@@ -93,12 +93,6 @@ h1 .mirror-keys { width: 150px; height: auto; display: block; }
 h1 .mirror-keys .w { fill: #fff; stroke: var(--accent); stroke-width: 1; }
 h1 .mirror-keys .gap { stroke: var(--accent-border); stroke-width: 1; }
 h1 .mirror-keys .b { fill: var(--accent-dark); }
-h1 .piano {
-  font: italic 600 22px/1 var(--heading);
-  letter-spacing: 4px;
-  margin-right: -4px;
-  color: var(--accent-dark);
-}
 .filters, .seg {
   display: inline-flex;
   background: var(--surface);

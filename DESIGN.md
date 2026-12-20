@@ -97,7 +97,7 @@ Persian, Noto Music for the sheet music's symbols, from Google Fonts with
 `display=block` (as behdad.org and Eneri: text waits for its font rather
 than flashing another). The title is symmetric, as the name is (a
 palindrome): HANNAH, centred over a small keyboard from A to G that
-mirrors around D, then *piano*.
+mirrors around D (the keyboard says "piano"; the word isn't needed).
 
 ## Privacy
 
