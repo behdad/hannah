@@ -115,6 +115,28 @@ try {
     : fail(`a frozen page: the song jumped from beat ${hidden.b.toFixed(2)} to ${hidden.c.toFixed(2)}`);
   checkErrors('a hidden page');
 
+  // Settings: each way of labelling the keys, on a lit key.
+  await b.js(`location.hash = '#/settings'; return true;`);
+  await sleep(200);
+  for (const [labels, want] of [['letters', /^[A-G][♯♭]*$/], ['solfege', /^(Do|Ré|Mi|Fa|Sol|La|Si)[♯♭]*$/], ['persian', /^(دو|ر|می|فا|سل|لا|سی)[♯♭]*$/], ['fingers', /^[1-5]$/]]) {
+    const got = await b.js(`
+      document.querySelector('[data-labels=${labels}]').click();
+      location.hash = '#/play/${SONGS[0].id}';
+      await new Promise(r => setTimeout(r, 300));
+      const p = window.__hannah.player;
+      p.seek(0); await p.play(); await new Promise(r => setTimeout(r, 200)); p.pause();
+      p.seek(0); await p.play(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const t = [...document.querySelectorAll('#keyboard .key[data-hand] .finger')].map(f => f.textContent);
+      p.pause();
+      location.hash = '#/settings';
+      await new Promise(r => setTimeout(r, 200));
+      return t;`);
+    got.length && got.every(t => want.test(t)) ? ok(`labels "${labels}": the lit keys say ${got.join(', ')}`) : fail(`labels "${labels}": the lit keys say "${got.join(', ')}"`);
+    checkErrors(`labels ${labels}`);
+  }
+  await b.js(`location.hash = '#/play/${SONGS[0].id}'; return true;`);
+  await sleep(300);
+
   // Space plays and pauses, even with a button focused (without pressing it).
   const space = await b.js(`
     const p = window.__hannah.player, cats = document.querySelector('#cats');

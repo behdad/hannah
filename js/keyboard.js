@@ -90,12 +90,14 @@ export class Keyboard {
     return this.geometry;
   }
 
-  light(midi, hand, finger) {
+  light(midi, hand, label) {
     const d = this.keys[midi];
     if (!d) return;
     this.lit.set(midi, (this.lit.get(midi) || 0) + 1);
     d.dataset.hand = hand;
-    d.querySelector('.finger').textContent = finger || '';
+    const f = d.querySelector('.finger');
+    f.textContent = label || '';
+    f.classList.toggle('long', (label || '').length > 1);
   }
 
   unlight(midi) {

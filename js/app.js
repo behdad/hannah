@@ -3,7 +3,7 @@
 // #/play/<id>.
 
 import { SONGS } from './songs.js';
-import { prepare } from './music.js';
+import { prepare, labelFor, LABELS } from './music.js';
 import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
@@ -22,7 +22,9 @@ const settings = {
   cats: store.get('cats', true),
   speed: store.get('speed', 1),
   origin: store.get('origin', 'all'),
+  labels: store.get('labels', 'fingers'), // on the keys and falling notes: music.js LABELS
 };
+if (!LABELS.includes(settings.labels)) settings.labels = 'fingers';
 
 // ---- The song list ----
 
@@ -71,6 +73,7 @@ for (const b of document.querySelectorAll('.filters button')) {
 
 const keyboard = new Keyboard($('#keyboard'));
 const falling = new Falling($('#falling'));
+falling.setLabels(settings.labels);
 const sheet = new Sheet($('#sheet'));
 let song = null;
 
@@ -113,7 +116,7 @@ const player = new Player({
     countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
-  onNoteOn: n => { keyboard.light(n.midi, n.hand, n.finger); catOn(n.midi); },
+  onNoteOn: n => { keyboard.light(n.midi, n.hand, labelFor(n, settings.labels)); catOn(n.midi); },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); },
   onEnd: () => syncPlaying(),
 });
@@ -167,7 +170,7 @@ function layoutPlayer() {
   falling.setSong(song, keyboard.geometry);
   if (settings.view === 'sheet') sheet.setSong(song);
   player.onBeat(player.beat);
-  for (const n of player.on) keyboard.light(n.midi, n.hand, n.finger);
+  for (const n of player.on) keyboard.light(n.midi, n.hand, labelFor(n, settings.labels));
 }
 
 function syncPlaying() {
@@ -240,6 +243,7 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('on', b.dataset.mode === settings.mode);
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
   for (const b of document.querySelectorAll('[data-origin]')) b.classList.toggle('on', b.dataset.origin === settings.origin);
+  for (const b of document.querySelectorAll('[data-labels]')) b.classList.toggle('on', b.dataset.labels === settings.labels);
   $('#cats').classList.toggle('on', settings.cats);
   $('#speed').value = settings.speed;
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
@@ -269,6 +273,25 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && player.playing) wakeLock(true);
 });
 
+// ---- Settings ----
+
+for (const b of document.querySelectorAll('[data-labels]')) {
+  b.addEventListener('click', () => {
+    settings.labels = b.dataset.labels;
+    store.set('labels', settings.labels);
+    falling.setLabels(settings.labels);
+    persianFont();
+    syncButtons();
+  });
+}
+// The falling notes are a canvas: with Persian names, draw them again once
+// the Persian font is in.
+const persianFont = () => settings.labels === 'persian'
+  && document.fonts?.load('700 16px Vazirmatn', 'دو ر می').then(() => { if (song) player.onBeat(player.beat); });
+persianFont();
+$('#open-settings').addEventListener('click', () => { location.hash = '#/settings'; });
+$('#settings-back').addEventListener('click', () => { location.hash = '#/'; });
+
 // ---- Screens ----
 
 function show(name) {
@@ -278,7 +301,10 @@ function show(name) {
 function route() {
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
   if (m) openSong(m[1]);
-  else {
+  else if (location.hash === '#/settings') {
+    player.pause(); syncPlaying(); clearCats(); song = null;
+    show('settings');
+  } else {
     player.pause();
     syncPlaying();
     clearCats();

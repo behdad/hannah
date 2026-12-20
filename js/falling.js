@@ -2,6 +2,8 @@
 // they're due, one color per hand, the finger number on each.  A canvas,
 // redrawn every frame from the song and the current beat.
 
+import { labelFor } from './music.js';
+
 const SECONDS_SHOWN = 3.2; // how far ahead the view reaches, at any tempo
 
 export class Falling {
@@ -9,6 +11,9 @@ export class Falling {
     this.canvas = canvas;
     this.g = canvas.getContext('2d');
   }
+
+  // What's written on the notes: 'fingers' or a way of naming them (music.js).
+  setLabels(labels) { this.labels = labels; }
 
   setSong(song, geometry) {
     this.song = song;
@@ -77,10 +82,15 @@ export class Falling {
       roundRect(g, x, top + 1, ww, hh, Math.min(6, ww / 3));
       g.fill();
       g.shadowBlur = 0;
-      if (n.finger && hh > 16) {
+      const label = labelFor(n, this.labels);
+      if (label && hh > 16) {
         g.fillStyle = '#fff';
-        g.font = `700 ${Math.round(Math.min(16, ww * 0.6))}px "PT Sans", sans-serif`;
-        g.fillText(String(n.finger), x + ww / 2, bottom - Math.min(11, hh / 2));
+        // As big as fits the note's width (a name is longer than a finger).
+        let size = Math.round(Math.min(16, ww * 0.6));
+        g.font = `700 ${size}px "PT Sans", Vazirmatn, sans-serif`;
+        const tw = g.measureText(label).width;
+        if (tw > ww - 4) { size = Math.max(8, Math.floor(size * (ww - 4) / tw)); g.font = `700 ${size}px "PT Sans", Vazirmatn, sans-serif`; }
+        g.fillText(label, x + ww / 2, bottom - Math.min(11, hh / 2));
       }
       g.globalAlpha = 1;
     }

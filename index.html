@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:18Z">
+  <meta name="hannah-built" content="2026-12-20 22:21Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,12 +19,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=3e6a8ed081">
+  <!-- Persian only for the note names (Settings): just those letters. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700&text=%D8%AF%D9%88%D8%B1%D9%85%DB%8C%D9%81%D8%A7%D8%B3%D9%84&display=block">
+  <link rel="stylesheet" href="css/app.css?v=1c814d702b">
 </head>
 <body>
   <main>
     <section id="home" class="screen">
       <header class="home-head">
+        <button type="button" id="open-settings" class="icon settings" title="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
+        </button>
         <!-- A palindrome over a keyboard that mirrors too: A to G, around D. -->
         <h1>
           <span class="name">Hannah</span>
@@ -49,6 +54,25 @@
       </header>
       <p id="ios-install" class="hint" hidden>To keep it on the home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. <button type="button" class="linkish">OK</button></p>
       <div id="songs" class="songs"></div>
+    </section>
+
+    <section id="settings" class="screen" hidden>
+      <header class="settings-head">
+        <button type="button" id="settings-back" class="icon" title="Songs">
+          <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+        </button>
+        <h2>Settings</h2>
+      </header>
+      <div class="card setting">
+        <h3>On the keys and the falling notes</h3>
+        <div class="choices">
+          <button type="button" data-labels="fingers"><b>1 2 3</b><span>Fingers</span></button>
+          <button type="button" data-labels="letters"><b>C D E</b><span>Note letters</span></button>
+          <button type="button" data-labels="solfege"><b>Do Ré Mi</b><span>Solfège (as in French)</span></button>
+          <button type="button" data-labels="persian"><b class="fa">دو ر می</b><span>Persian</span></button>
+        </div>
+        <p class="note">The sheet music always shows the fingers.</p>
+      </div>
     </section>
 
     <section id="play" class="screen" hidden>
@@ -120,9 +144,9 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=85319f52eb",
-      "./js/falling.js": "./js/falling.js?v=21573ecb6c",
-      "./js/keyboard.js": "./js/keyboard.js?v=09a8874127",
-      "./js/music.js": "./js/music.js?v=e0ef61c009",
+      "./js/falling.js": "./js/falling.js?v=bf678fb5a0",
+      "./js/keyboard.js": "./js/keyboard.js?v=25ce2565f8",
+      "./js/music.js": "./js/music.js?v=c1fc1bab64",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
       "./js/sheet.js": "./js/sheet.js?v=5f03c3d13c",
       "./js/songs.js": "./js/songs.js?v=a98e74ffdb",
@@ -131,14 +155,14 @@
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=85319f52eb">
-  <link rel="modulepreload" href="js/falling.js?v=21573ecb6c">
-  <link rel="modulepreload" href="js/keyboard.js?v=09a8874127">
-  <link rel="modulepreload" href="js/music.js?v=e0ef61c009">
+  <link rel="modulepreload" href="js/falling.js?v=bf678fb5a0">
+  <link rel="modulepreload" href="js/keyboard.js?v=25ce2565f8">
+  <link rel="modulepreload" href="js/music.js?v=c1fc1bab64">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
   <link rel="modulepreload" href="js/sheet.js?v=5f03c3d13c">
   <link rel="modulepreload" href="js/songs.js?v=a98e74ffdb">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=1c4ee62888"></script>
+  <script type="module" src="js/app.js?v=ea9d6219af"></script>
 </body>
 </html>

@@ -123,6 +123,7 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
   color: var(--on-accent);
 }
 .songs { max-width: 1100px; margin: 0 auto; }
+.home-head .settings { position: absolute; top: 0; left: 0; }
 .home-head .install { position: absolute; top: 0; right: 0; color: var(--ink); }
 .hint {
   max-width: 1100px;
@@ -176,6 +177,34 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
 }
 .tag.iranian { background: #e7f4e8; color: #2d6a37; }
 .tag.western { background: #e3edf8; color: #2c5a94; }
+
+/* ---- Settings ---- */
+
+#settings {
+  overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) 40px max(28px, env(safe-area-inset-left));
+  background: linear-gradient(var(--wash-from), var(--wash-to)) fixed;
+}
+.settings-head, .setting { max-width: 760px; margin: 0 auto; }
+.settings-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.settings-head h2 { margin: 0; font: 700 30px/1.2 var(--heading); color: var(--accent-dark); }
+.setting { padding: 18px 20px; }
+.setting h3 { margin: 0 0 12px; font: 700 19px/1.3 var(--sans); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.choices button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 14px 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+.choices b { font: 700 24px/1.2 var(--sans); color: var(--accent-dark); }
+.choices b.fa { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
+.choices span { font-size: 14px; color: var(--muted); }
+.choices button.on { background: var(--accent); border-color: var(--accent); }
+.choices button.on b, .choices button.on span { color: var(--on-accent); }
+.setting .note { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 
 /* ---- The player ---- */
 
@@ -359,6 +388,8 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
 }
 .key.black .finger { font-size: 15px; margin-bottom: 6px; }
+.key .finger.long { font-size: 15px; font-family: var(--sans), 'Vazirmatn'; }
+.key.black .finger.long { font-size: 11px; }
 
 /* The cats: each jumps up onto its key and sits there while the note
    sounds, then hops off. */
@@ -419,7 +450,8 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 }
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
-  .home-head .install { position: static; }
+  .home-head .settings { position: absolute; top: 0; left: 0; }
+.home-head .install { position: static; }
   .title h2 { font-size: 17px; }
   #song-sub { display: none; }
 }

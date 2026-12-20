@@ -81,6 +81,21 @@ export function prepare(song) {
   };
 }
 
+// What's written on a key or a falling note: its finger, or its name, in
+// letters (C D E), in solfège (Do Ré Mi, as in French) or in Persian
+// (دو ر می), with the song's own sharp or flat.
+const NAMES_IN = {
+  letters: { C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', A: 'A', B: 'B' },
+  solfege: { C: 'Do', D: 'Ré', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
+  persian: { C: 'دو', D: 'ر', E: 'می', F: 'فا', G: 'سل', A: 'لا', B: 'سی' },
+};
+const ALTER_SIGN = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' };
+export const LABELS = ['fingers', 'letters', 'solfege', 'persian'];
+export function labelFor(note, labels) {
+  if (labels === 'fingers' || !NAMES_IN[labels]) return note.finger ? String(note.finger) : '';
+  return NAMES_IN[labels][note.pitch.step] + ALTER_SIGN[note.pitch.alter];
+}
+
 export const isBlack = midi => [1, 3, 6, 8, 10].includes(((midi % 12) + 12) % 12);
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const noteName = midi => NAMES[((midi % 12) + 12) % 12];

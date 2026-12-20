@@ -39,6 +39,16 @@ AGENTS.md.)
   cat. The keyboard shows the song's range widened to whole octaves, and
   more, till white keys are at most 64px wide.
 
+## Settings
+
+`#/settings`, from the gear on the song list. *On the keys and the
+falling notes*: the fingers (1–5, the default: fingering is what she's
+learning), or the notes' names in letters (C D E), solfège as in French
+(Do Ré Mi) or Persian (دو ر می), with the song's own sharp or flat
+(`labelFor` in music.js). The sheet music always shows the fingers, as
+printed music does. The Persian names are the app's only Persian; their
+font (Vazirmatn) is loaded for just those letters.
+
 ## The cats
 
 Each key's own cat jumps onto it as the note sounds and hops off when it
@@ -49,9 +59,10 @@ wears; her designs replace the table (and the drawing, if need be).
 
 ## Language
 
-English only, Iranian songs included: Hannah is learning English, and
+English, Iranian songs included: Hannah is learning English, and
 the app helps. An Iranian song's title is its usual transliteration
-("Haji Firuz") with its meaning in English beside it; no Persian script.
+with its meaning in English beside it. The only Persian is the note
+names, if chosen in Settings.
 The page asks browsers not to translate it.
 
 ## Songs

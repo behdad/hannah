@@ -29,9 +29,10 @@ What she asked for:
   scoring it. If it's built, what the microphone hears is processed on
   the device only: never recorded, stored or sent anywhere.
 
-The app is in **English only**, Iranian songs included (titles
+The app is in **English**, Iranian songs included (titles
 transliterated, with their meaning in English): it should help Hannah
-learn English too.
+learn English too. The one exception, a setting: the note names on the
+keys can be in Persian (دو ر می), as they can in solfège (Do Ré Mi).
 
 Anything beyond this is still to be settled: ask before assuming.
 
