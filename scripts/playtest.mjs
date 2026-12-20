@@ -115,6 +115,26 @@ try {
     : fail(`a frozen page: the song jumped from beat ${hidden.b.toFixed(2)} to ${hidden.c.toFixed(2)}`);
   checkErrors('a hidden page');
 
+  // The sheet music follows the song: the line being played stays in view,
+  // to the end of the longest song.
+  const longest = [...SONGS].sort((x, y) => y.right.length - x.right.length)[0];
+  const follow = await b.js(`
+    location.hash = '#/play/${longest.id}';
+    await new Promise(r => setTimeout(r, 400));
+    document.querySelector('[data-view=sheet]').click();
+    const p = window.__hannah.player, v = document.querySelector('.sheet-view');
+    const out = [];
+    for (let beat = 0; beat < p.song.length; beat += p.song.beatsPerBar * 2) {
+      p.seek(beat); await new Promise(r => setTimeout(r, 700));
+      const c = document.querySelector('.score .cursor').getBoundingClientRect(), r = v.getBoundingClientRect();
+      if (c.top < r.top || c.bottom > r.bottom) out.push(beat);
+    }
+    return { out, scrolled: v.scrollTop };`);
+  follow.out.length ? fail(`${longest.id}: the sheet music didn't follow the song, out of view at beats ${follow.out.join(', ')}`)
+    : ok(`${longest.id}: the sheet music follows the song to the end (scrolled ${Math.round(follow.scrolled)}px)`);
+  checkErrors('the sheet music following');
+  await b.js(`window.__hannah.player.seek(0); document.querySelector('[data-view=falling]').click(); return true;`);
+
   // Settings: each way of labelling the keys, on a lit key.
   await b.js(`location.hash = '#/settings'; return true;`);
   await sleep(200);
@@ -128,10 +148,15 @@ try {
       p.seek(0); await p.play(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const t = [...document.querySelectorAll('#keyboard .key[data-hand] .finger')].map(f => f.textContent);
       p.pause();
+      // The sheet music says the same.
+      document.querySelector('[data-view=sheet]').click();
+      await new Promise(r => setTimeout(r, 200));
+      t.push(document.querySelector('.score .finger').textContent);
+      document.querySelector('[data-view=falling]').click();
       location.hash = '#/settings';
       await new Promise(r => setTimeout(r, 200));
       return t;`);
-    got.length && got.every(t => want.test(t)) ? ok(`labels "${labels}": the lit keys say ${got.join(', ')}`) : fail(`labels "${labels}": the lit keys say "${got.join(', ')}"`);
+    got.length && got.every(t => want.test(t)) ? ok(`labels "${labels}": the lit keys say ${got.slice(0, -1).join(', ')}, the sheet music ${got.at(-1)}`) : fail(`labels "${labels}": the lit keys say "${got.join(', ')}"`);
     checkErrors(`labels ${labels}`);
   }
   await b.js(`location.hash = '#/play/${SONGS[0].id}'; return true;`);

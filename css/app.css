@@ -31,6 +31,16 @@
   --left: var(--accent-dark);
   --left-dark: #5e2530;
   --left-bg: #ecd3d6;
+  /* The hands' colors as text and on the staff (on the page, not a key). */
+  --right-ink: var(--right-dark);
+  --left-ink: var(--left-dark);
+
+  /* The piano's white keys (and the title's). */
+  --white-key: #fff;
+  --white-key-top: #f4f1ee;
+  --white-key-pressed: #ece6e1;
+  /* Lines drawn over the page (the falling notes' bars): dark on light. */
+  --line-rgb: 0 0 0;
 
   --sans: 'PT Sans', system-ui, sans-serif;
   --title: 'Anton', 'Impact', sans-serif;
@@ -38,6 +48,43 @@
   --music: 'Noto Music', serif;
   color-scheme: light;
 }
+
+/* ---- Dark: html.dark, from Settings (or the sun/moon button), as in
+   Eneri: a near-black page, dark grey cards, the reds lighter.  The piano
+   stays a piano: ivory keys, a touch dimmer. ---- */
+html.dark {
+  color-scheme: dark;
+  --page: #111112;
+  --surface: #1c1c1e;
+  --accent-surface: #262628;
+  --accent-border: #3d3d41;
+  --ink: #ececee;
+  --muted: #a3a3a8;
+  --accent: #e26a6a;
+  --accent-link: #f08b8b;
+  --accent-dark: #f3a6a6;
+  --wash-from: #18181a;
+  --wash-to: #1f1f21;
+  --gold-bg: #3a3220;
+  --gold-border: #6b5a2a;
+  --shadow: 0 0 0 1px #2a2a2d;
+  /* The hands: the left still the darker red, both lit enough to read on
+     the dark page. */
+  --right: #d65656;
+  --right-dark: #b84444;
+  --left: #9c3a4b;
+  --left-dark: #7a2c3a;
+  --right-ink: #f08b8b;
+  --left-ink: #d9899a;
+  --white-key: #e9e5e1;
+  --white-key-top: #cfcac5;
+  --white-key-pressed: #cdc6c0;
+  --line-rgb: 255 255 255;
+}
+html.dark h1 .mirror-keys .b { fill: #2a2326; }
+html.dark .tag.iranian { background: #1f3325; color: #8fd19a; }
+html.dark .tag.western { background: #1e2a3b; color: #8db6ea; }
+html.dark .song[data-origin=iranian] { border-left-color: #4f9e5b; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -96,7 +143,7 @@ h1 .name {
 }
 h1 .mirror-keys { width: 0; min-width: 100%; height: auto; aspect-ratio: 70 / 15; display: block; }  /* (its own width: not counted, the name sets it) */
 h1 .mirror-keys * { vector-effect: non-scaling-stroke; }
-h1 .mirror-keys .w { fill: #fff; stroke: var(--accent); stroke-width: 1; }
+h1 .mirror-keys .w { fill: var(--white-key); stroke: var(--accent); stroke-width: 1; }
 h1 .mirror-keys .gap { stroke: var(--accent-border); stroke-width: 1; }
 h1 .mirror-keys .b { fill: var(--accent-dark); }
 .filters, .seg {
@@ -123,7 +170,8 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
   color: var(--on-accent);
 }
 .songs { max-width: 1100px; margin: 0 auto; }
-.home-head .settings { position: absolute; top: 0; left: 0; }
+/* Beside the title, on its left (the install button on its right). */
+.home-head .corner { position: absolute; top: 16px; left: 0; display: flex; gap: 8px; }
 .home-head .install { position: absolute; top: 0; right: 0; color: var(--ink); }
 .hint {
   max-width: 1100px;
@@ -200,6 +248,7 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
   cursor: pointer;
 }
 .choices b { font: 700 24px/1.2 var(--sans); color: var(--accent-dark); }
+.choices b.ic svg { width: 28px; height: 28px; display: block; margin: 1px 0; }
 .choices b.fa { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
 .choices span { font-size: 14px; color: var(--muted); }
 .choices button.on { background: var(--accent); border-color: var(--accent); }
@@ -281,7 +330,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 
 .stage { flex: 1; position: relative; min-height: 0; }
 .view { position: absolute; inset: 0; }
-.falling-view { background: linear-gradient(#fff 0%, var(--page) 100%); }
+.falling-view { background: linear-gradient(var(--surface) 0%, var(--page) 100%); }
 #falling { width: 100%; height: 100%; display: block; }
 .sheet-view { overflow-y: auto; background: var(--surface); display: flex; flex-direction: column; }
 /* Centred, across and (a short song) down. */
@@ -295,7 +344,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, .92);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   padding: 6px 16px 6px 8px;
   border-radius: 999px;
   box-shadow: var(--shadow);
@@ -328,7 +377,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   color: var(--accent);
   pointer-events: none;
   z-index: 4;
-  text-shadow: 0 4px 24px rgba(255, 255, 255, .9);
+  text-shadow: 0 4px 24px color-mix(in srgb, var(--surface) 90%, transparent);
 }
 .countdown.tick { animation: count .5s ease-out both; }
 @keyframes count {
@@ -361,7 +410,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 }
 .key.white {
   height: 100%;
-  background: linear-gradient(#f4f1ee, #fff 12%);
+  background: linear-gradient(var(--white-key-top), var(--white-key) 12%);
   border: 1px solid #b9b1ac;
   border-top: 0;
   z-index: 0;
@@ -373,7 +422,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   box-shadow: inset 0 -4px 0 rgba(255, 255, 255, .08), 0 2px 3px rgba(0, 0, 0, .4);
   z-index: 1;
 }
-.key.pressed.white { background: #ece6e1; }
+.key.pressed.white { background: var(--white-key-pressed); }
 .key.pressed.black { background: #4a4245; }
 .key.white[data-hand=right] { background: linear-gradient(var(--right-bg), var(--right) 85%); }
 .key.white[data-hand=left] { background: linear-gradient(var(--left-bg), var(--left) 85%); }
@@ -420,24 +469,24 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 
 /* The sheet music. */
 .score { display: block; margin: 0 auto; overflow: visible; }
-.score .staff { stroke: #555; stroke-width: 1; }
-.score .ledger { stroke: #333; stroke-width: 1.3; }
-.score .bar { stroke: #444; stroke-width: 1.2; }
+.score .staff { stroke: color-mix(in srgb, var(--ink) 85%, var(--surface)); stroke-width: 1; }
+.score .ledger { stroke: var(--ink); stroke-width: 1.3; }
+.score .bar { stroke: color-mix(in srgb, var(--ink) 92%, var(--surface)); stroke-width: 1.2; }
 .score .bar.end { stroke-width: 3.5; }
 .score .stem { stroke: var(--ink); stroke-width: 1.3; }
 .score .head, .score .dot, .score .flag, .score .beam, .score .rest, .score .glyph { fill: var(--ink); }
-.score .hole { fill: #fff; }
+.score .hole { fill: var(--surface); }
 .score .glyph { font-family: var(--music); }
 .score .clef { font-size: 40px; }
 .score .acc { font-size: 26px; dominant-baseline: central; text-anchor: middle; }
 .score .restglyph { font-size: 40px; dominant-baseline: central; }
 .score .timesig { font: 700 22px/1 Georgia, 'Times New Roman', serif; text-anchor: middle; fill: var(--ink); }
 .score .barnum { font: italic 11px var(--sans); fill: var(--muted); }
-.score .finger { font: 700 12px var(--sans); text-anchor: middle; dominant-baseline: central; }
-.score .note.right .finger { fill: var(--right-dark); }
-.score .note.left .finger { fill: var(--left-dark); }
-.score .note.on.right .head, .score .note.on.right .stem, .score .note.on.right .flag, .score .note.on.right .dot { fill: var(--right); }
-.score .note.on.left .head, .score .note.on.left .dot, .score .note.on.left .flag { fill: var(--left); }
+.score .finger { font: 700 12px var(--sans), 'Vazirmatn'; text-anchor: middle; dominant-baseline: central; }
+.score .note.right .finger { fill: var(--right-ink); }
+.score .note.left .finger { fill: var(--left-ink); }
+.score .note.on.right .head, .score .note.on.right .stem, .score .note.on.right .flag, .score .note.on.right .dot { fill: var(--right-ink); }
+.score .note.on.left .head, .score .note.on.left .dot, .score .note.on.left .flag { fill: var(--left-ink); }
 .score .note.on.right .stem { stroke: var(--right); }
 .score .note.on.left .stem { stroke: var(--left); }
 .score .cursor { fill: var(--accent); opacity: .35; }
@@ -450,8 +499,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 }
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
-  .home-head .settings { position: absolute; top: 0; left: 0; }
-.home-head .install { position: static; }
+  .home-head .install { position: static; }
   .title h2 { font-size: 17px; }
   #song-sub { display: none; }
 }

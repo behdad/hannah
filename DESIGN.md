@@ -41,13 +41,20 @@ AGENTS.md.)
 
 ## Settings
 
-`#/settings`, from the gear on the song list. *On the keys and the
-falling notes*: the fingers (1–5, the default: fingering is what she's
-learning), or the notes' names in letters (C D E), solfège as in French
-(Do Ré Mi) or Persian (دو ر می), with the song's own sharp or flat
-(`labelFor` in music.js). The sheet music always shows the fingers, as
-printed music does. The Persian names are the app's only Persian; their
-font (Vazirmatn) is loaded for just those letters.
+`#/settings`, from the gear beside the title (the sun or moon next to it
+flips light and dark).
+
+- *By the notes*, on the keys, the falling notes and the sheet music: the
+  fingers (1–5, the default: fingering is what she's learning), or the
+  notes' names in letters (C D E), solfège as in French (Do Ré Mi) or
+  Persian (دو ر می), with the song's own sharp or flat (`labelFor` in
+  music.js). The Persian names are the app's only Persian; their font
+  (Vazirmatn) is loaded for just those letters.
+- *Light or dark*: light (the default), dark, or as the tablet is, as in
+  Eneri. It's set before the first paint (index.html), so a dark page
+  never flashes light. Dark is Eneri's: a near-black page, dark grey
+  cards, the reds lighter; the left hand still the darker red. The piano
+  stays a piano, its white keys a dimmer ivory.
 
 ## The cats
 
@@ -101,11 +108,16 @@ from a tap (iPad Safari requires it).
 Drawn as SVG by `js/sheet.js`: note heads, stems, beams (within a beat),
 flags, dots, ledger lines and accidentals (where they differ from the
 key signature or an earlier one in the bar) are drawn; clefs, rests and
-accidental signs are glyphs from the Noto Music font. Bars are as wide as
-their notes need (longer notes, more room), packed into lines and
-stretched to the full width, except a short last line (unless it's the
-only one). The score is at most 1200px wide, centred: a line of music
-across a wide screen is hard to follow.
+accidental signs are glyphs from the Noto Music font. Every bar is the
+same width all through a song, so the line following the song moves at a
+steady pace, as the falling notes do: as many to a line as the busiest
+bar leaves room for, the lines flush to the width (each keeps the first
+line's room for the clef, key and time, so the bars line up down the
+page). Within a bar, notes are spaced by what they need (longer notes,
+more room). By each note, its finger or its name (Settings). The score is
+at most 1200px wide, centred: a line of music across a wide screen is
+hard to follow. While it plays, the line being played is kept at the
+top, the next in view below.
 
 ## Installing and offline
 

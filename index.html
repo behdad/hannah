@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:23Z">
+  <meta name="hannah-built" content="2026-12-20 22:28Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,17 +19,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=block">
+  <!-- Light, dark, or as the device is (Settings): set before the first
+       paint, so a dark page never flashes light. -->
+  <script>
+    try {
+      const m = JSON.parse(localStorage.getItem('hannah.theme')) || 'light';
+      if (m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
   <!-- Persian only for the note names (Settings): just those letters. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700&text=%D8%AF%D9%88%D8%B1%D9%85%DB%8C%D9%81%D8%A7%D8%B3%D9%84&display=block">
-  <link rel="stylesheet" href="css/app.css?v=1c814d702b">
+  <link rel="stylesheet" href="css/app.css?v=d83da5ccf9">
 </head>
 <body>
   <main>
     <section id="home" class="screen">
       <header class="home-head">
-        <button type="button" id="open-settings" class="icon settings" title="Settings">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
-        </button>
+        <div class="corner">
+          <button type="button" id="open-settings" class="icon" title="Settings">
+            <svg viewBox="0 0 24 24"><path d="M19.45 10.49 L21.92 10.70 L21.92 13.30 L19.45 13.51 L18.33 16.20 L19.93 18.09 L18.09 19.93 L16.20 18.33 L13.51 19.45 L13.30 21.92 L10.70 21.92 L10.49 19.45 L7.80 18.33 L5.91 19.93 L4.07 18.09 L5.67 16.20 L4.55 13.51 L2.08 13.30 L2.08 10.70 L4.55 10.49 L5.67 7.80 L4.07 5.91 L5.91 4.07 L7.80 5.67 L10.49 4.55 L10.70 2.08 L13.30 2.08 L13.51 4.55 L16.20 5.67 L18.09 4.07 L19.93 5.91 L18.33 7.80Z" /><circle cx="12" cy="12" r="3.2" /></svg>
+          </button>
+          <button type="button" class="icon theme-btn" title="Dark"></button>
+        </div>
         <!-- A palindrome over a keyboard that mirrors too: A to G, around D. -->
         <h1>
           <span class="name">Hannah</span>
@@ -64,14 +75,21 @@
         <h2>Settings</h2>
       </header>
       <div class="card setting">
-        <h3>On the keys and the falling notes</h3>
+        <h3>By the notes: on the keys, the falling notes and the sheet music</h3>
         <div class="choices">
           <button type="button" data-labels="fingers"><b>1 2 3</b><span>Fingers</span></button>
           <button type="button" data-labels="letters"><b>C D E</b><span>Note letters</span></button>
           <button type="button" data-labels="solfege"><b>Do Ré Mi</b><span>Solfège (as in French)</span></button>
           <button type="button" data-labels="persian"><b class="fa">دو ر می</b><span>Persian</span></button>
         </div>
-        <p class="note">The sheet music always shows the fingers.</p>
+      </div>
+      <div class="card setting">
+        <h3>Light or dark</h3>
+        <div class="choices">
+          <button type="button" data-theme="light"><b class="ic"><svg viewBox="0 0 24 24"><circle class="fill" cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" /></svg></b><span>Light</span></button>
+          <button type="button" data-theme="dark"><b class="ic"><svg viewBox="0 0 24 24"><path class="fill" d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" /></svg></b><span>Dark</span></button>
+          <button type="button" data-theme="auto"><b class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path class="fill" d="M12 3.5a8.5 8.5 0 0 1 0 17z" /></svg></b><span>As the tablet is</span></button>
+        </div>
       </div>
     </section>
 
@@ -144,25 +162,25 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=85319f52eb",
-      "./js/falling.js": "./js/falling.js?v=bf678fb5a0",
+      "./js/falling.js": "./js/falling.js?v=df1c0f779f",
       "./js/keyboard.js": "./js/keyboard.js?v=25ce2565f8",
       "./js/music.js": "./js/music.js?v=c1fc1bab64",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
-      "./js/sheet.js": "./js/sheet.js?v=5f03c3d13c",
+      "./js/sheet.js": "./js/sheet.js?v=652de7722b",
       "./js/songs.js": "./js/songs.js?v=61b739030b",
       "./js/sound.js": "./js/sound.js?v=c603a3572b"
     }
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=85319f52eb">
-  <link rel="modulepreload" href="js/falling.js?v=bf678fb5a0">
+  <link rel="modulepreload" href="js/falling.js?v=df1c0f779f">
   <link rel="modulepreload" href="js/keyboard.js?v=25ce2565f8">
   <link rel="modulepreload" href="js/music.js?v=c1fc1bab64">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
-  <link rel="modulepreload" href="js/sheet.js?v=5f03c3d13c">
+  <link rel="modulepreload" href="js/sheet.js?v=652de7722b">
   <link rel="modulepreload" href="js/songs.js?v=61b739030b">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=ea9d6219af"></script>
+  <script type="module" src="js/app.js?v=9680d7f708"></script>
 </body>
 </html>

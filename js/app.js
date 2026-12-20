@@ -75,6 +75,7 @@ const keyboard = new Keyboard($('#keyboard'));
 const falling = new Falling($('#falling'));
 falling.setLabels(settings.labels);
 const sheet = new Sheet($('#sheet'));
+sheet.setLabels(settings.labels);
 let song = null;
 
 const catLayer = $('#catlayer');
@@ -280,6 +281,7 @@ for (const b of document.querySelectorAll('[data-labels]')) {
     settings.labels = b.dataset.labels;
     store.set('labels', settings.labels);
     falling.setLabels(settings.labels);
+    sheet.setLabels(settings.labels);
     persianFont();
     syncButtons();
   });
@@ -291,6 +293,32 @@ const persianFont = () => settings.labels === 'persian'
 persianFont();
 $('#open-settings').addEventListener('click', () => { location.hash = '#/settings'; });
 $('#settings-back').addEventListener('click', () => { location.hash = '#/'; });
+
+// ---- Light or dark ----
+// Light (the default), dark, or as the device is ('auto'), as in Eneri.
+// index.html sets it before the first paint; the sun/moon button by the
+// title flips between light and dark, Settings has all three.
+
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const SUN = '<svg viewBox="0 0 24 24"><circle class="fill" cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" /></svg>';
+const MOON = '<svg viewBox="0 0 24 24"><path class="fill" d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" /></svg>';
+const isDark = () => document.documentElement.classList.contains('dark');
+function applyTheme() {
+  const mode = store.get('theme', 'light');
+  document.documentElement.classList.toggle('dark', mode === 'dark' || (mode === 'auto' && darkQuery.matches));
+  document.querySelector('meta[name=theme-color]').content = isDark() ? '#111112' : '#c84e4e';
+  // The button shows what a tap switches to.
+  for (const b of document.querySelectorAll('.theme-btn')) { b.innerHTML = isDark() ? SUN : MOON; b.title = isDark() ? 'Light' : 'Dark'; }
+  for (const b of document.querySelectorAll('[data-theme]')) b.classList.toggle('on', b.dataset.theme === mode);
+  // The falling notes are drawn from the colors, read once.
+  falling.resize();
+  if (song) player.onBeat(player.beat);
+}
+const setTheme = mode => { store.set('theme', mode); applyTheme(); };
+for (const b of document.querySelectorAll('[data-theme]')) b.addEventListener('click', () => setTheme(b.dataset.theme));
+for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
+darkQuery.addEventListener('change', applyTheme);
+applyTheme();
 
 // ---- Screens ----
 

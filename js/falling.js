@@ -32,6 +32,7 @@ export class Falling {
     this.color = { right: v('--right'), left: v('--left') };
     this.dark = { right: v('--right-dark'), left: v('--left-dark') };
     this.ink = v('--ink');
+    this.line = `rgb(${v('--line-rgb')} / `;
   }
 
   // beat: where the song is; bpm: the tempo it's played at.
@@ -46,7 +47,7 @@ export class Falling {
     // A faint line up from each C and F, so a note's place is easy to follow
     // down to its key.
     const { keys } = geometry;
-    g.fillStyle = 'rgba(0,0,0,.05)';
+    g.fillStyle = this.line + '.05)';
     for (const m in keys) {
       if (m % 12 === 0 || m % 12 === 5) g.fillRect(Math.round(keys[m].x), 0, 1, h);
     }
@@ -57,9 +58,9 @@ export class Falling {
     for (const bar of song.bars) {
       const yy = y(bar.start);
       if (yy < -2 || yy > h + 2) continue;
-      g.fillStyle = 'rgba(0,0,0,.12)';
+      g.fillStyle = this.line + '.12)';
       g.fillRect(0, Math.round(yy), w, 1);
-      g.fillStyle = 'rgba(0,0,0,.35)';
+      g.fillStyle = this.line + '.35)';
       g.fillText(String(bar.index + 1), 4, yy - 2);
     }
 

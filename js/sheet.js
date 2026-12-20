@@ -1,8 +1,11 @@
 // The sheet music: the song on a grand staff (right hand on the treble
-// staff, left hand on the bass), as SVG, with finger numbers, the notes
+// staff, left hand on the bass), as SVG, with finger numbers (or the
+// notes' names, as Settings says), the notes
 // lighting up in their hand's color as they sound, and a line that
 // follows the beat.  Clefs, rests and accidentals are glyphs from the
 // Noto Music font; note heads, stems, beams and flags are drawn.
+
+import { labelFor } from './music.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const S = 10;                  // one staff space, px (the SVG is scaled to fit)
@@ -52,6 +55,13 @@ export class Sheet {
     this.render();
   }
 
+  // What's written by the notes: 'fingers' or a way of naming them (music.js).
+  setLabels(labels) {
+    if (labels === this.labels) return;
+    this.labels = labels;
+    if (this.song && this.container.offsetParent) this.render();
+  }
+
   render() {
     const song = this.song;
     if (!song) return;
@@ -79,25 +89,23 @@ export class Sheet {
       return { bar, onsets: list, w: 1.5 * S + list.reduce((a, o) => a + o.w, 0) };
     });
 
-    // Bars into systems (lines of music), each stretched to the full width.
+    // Every bar the same width, all through the song (so the line that
+    // follows the song moves at a steady speed, as the falling notes do):
+    // as many to a line as the busiest bar allows, the lines flush to the
+    // width; a short last line keeps the same bars.  Each line leaves the
+    // first line's room for the clef, key and time, so all line up.
+    const head = header(true);
+    const room = width - 2 * MARGIN - head;
+    const widest = Math.max(...bars.map(b => b.w));
+    const perLine = Math.max(1, Math.floor(room / widest));
+    const barW = room / perLine;
     const systems = [];
-    let cur = null;
-    for (const b of bars) {
-      if (!cur || cur.used + b.w > width - 2 * MARGIN) {
-        cur = { bars: [], header: header(!systems.length), used: 0 };
-        cur.used = cur.header;
-        systems.push(cur);
-      }
-      cur.bars.push(b);
-      cur.used += b.w;
+    for (let i = 0; i < bars.length; i += perLine) {
+      const sb = bars.slice(i, i + perLine);
+      // (A bar too busy even alone on a line keeps its own width, shrunk.)
+      for (const b of sb) b.scale = Math.min(barW, room) / b.w;
+      systems.push({ bars: sb, header: head, used: head + sb.length * Math.min(barW, room) });
     }
-    systems.forEach((sys, i) => {
-      const room = width - 2 * MARGIN - sys.header;
-      const natural = sys.used - sys.header;
-      const last = i === systems.length - 1;
-      // A short last line keeps its natural spacing (unless it's the only one).
-      sys.scale = last && systems.length > 1 && natural < room * 0.7 ? 1 : room / natural;
-    });
 
     const svg = el('svg', { width, height: systems.length * SYSTEM, viewBox: `0 0 ${width} ${systems.length * SYSTEM}`, class: 'score' });
     this.svg = svg;
@@ -112,7 +120,7 @@ export class Sheet {
     const top = index * SYSTEM;
     const trebleTop = top + ABOVE, bassTop = trebleTop + 4 * S + GAP;
     const g = el('g', {}, svg);
-    const x0 = MARGIN, x1 = MARGIN + sys.header + (sys.used - sys.header) * sys.scale;
+    const x0 = MARGIN, x1 = MARGIN + sys.used;
 
     // Staff lines, the brace-less grand-staff line on the left, clefs, key, time.
     for (const st of [trebleTop, bassTop]) {
@@ -141,15 +149,15 @@ export class Sheet {
     // The bars.
     const anchors = [];
     let bx = x0 + sys.header;
-    for (const { bar, onsets, w } of sys.bars) {
+    for (const { bar, onsets, w, scale } of sys.bars) {
       const xs = new Map();
-      let ox = bx + 1.2 * S * sys.scale;
+      let ox = bx + 1.2 * S * scale;
       for (const o of onsets) {
         xs.set(o.t, ox + (o.acc ? 1.2 * S : 0));
         anchors.push({ t: o.t, x: ox + (o.acc ? 1.2 * S : 0) });
-        ox += o.w * sys.scale;
+        ox += o.w * scale;
       }
-      const bw = w * sys.scale;
+      const bw = w * scale;
       for (const [hand, st, base] of [['right', trebleTop, TREBLE_BOTTOM], ['left', bassTop, BASS_BOTTOM]]) {
         this.drawHand(g, bar, bar[hand], hand, { top: st, bottom: st + 4 * S, base, xs, barX: bx, barW: bw });
       }
@@ -234,14 +242,16 @@ export class Sheet {
         }
       }
 
-      // Fingers: over the right hand's notes, under the left's.
+      // Fingers (or the notes' names, as Settings says): over the right
+      // hand's notes, under the left's.
       const fs = hand === 'right' ? [...ps].reverse() : ps;
       fs.forEach((p, i) => {
-        if (!p.finger) return;
+        const label = labelFor({ finger: p.finger, pitch: p }, this.labels);
+        if (!label) return;
         const fy = hand === 'right'
           ? Math.min(staff.top - 1.6 * S, y(ps[ps.length - 1].diatonic) - (dir === 'up' ? 4.6 * S : 1.6 * S)) - i * 1.1 * S
           : Math.max(staff.bottom + 2.4 * S, y(ps[0].diatonic) + (dir === 'down' ? 5.2 * S : 2.2 * S)) + (ps.length - 1 - i) * 1.1 * S;
-        this.text(ng, p.finger, x, fy, 'finger');
+        this.text(ng, label, x, fy, 'finger');
       });
 
       if (shape === 'whole') continue;
@@ -381,9 +391,12 @@ export class Sheet {
     this.cursor.setAttribute('y', sys.trebleTop - S);
     if (i !== this.current) {
       this.current = i;
-      const c = this.container;
+      // The box that scrolls: the one around the music (which is centred
+      // in it), not the music's own.
+      const c = this.container.parentElement;
       // Keep the line being played at the top, the next one in view below.
-      const target = Math.max(0, sys.top);
+      const svgTop = this.svg.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop;
+      const target = Math.max(0, Math.min(c.scrollHeight - c.clientHeight, svgTop + sys.top - 8));
       if (Math.abs(c.scrollTop - target) > 2) c.scrollTo({ top: target, behavior: beat > 0 ? 'smooth' : 'instant' });
     }
   }
