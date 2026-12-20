@@ -1,0 +1,49 @@
+# Working on Hannah's piano
+
+A piano app Behdad is building for Hannah. What it should be (who it's
+for, what she wants from it) is still to be settled: ask before assuming.
+
+## How Behdad likes to work
+
+- **Push often.** The live version gets tried on phones right after.
+- **No pull requests.** Commit on main; the commit messages are the
+  record, so say what changed and why, in prose.
+- **Commit only what belongs to the change:** `git add` the files by
+  name, never `git add -A`.
+- **Test before shipping.** Ship only once the checks pass; a script
+  that tests what's staged and then pushes works well.
+- **The deploy command stays out of the repo** (it's in local git
+  config); don't write deploy details into any file here.
+- **Web is enough:** a static site (HTML, CSS, ES modules), no build
+  step, no server unless one is asked for. No app stores.
+- **Any browser you start runs muted** (`--mute-audio`): someone may be
+  using the same machine. For a piano especially.
+- **Keep DESIGN.md (once there is one) about how things are now and
+  why,** not their history.
+- **Show before shipping** anything visual: a screenshot, then wait for
+  "ship it".
+- **Children may use this:** no outside requests with their data.
+
+## Look
+
+Match behdad.org, as ~/eneri does: its `style.css` tokens copied into
+this repo's CSS, not linked, so the app stays self-contained.
+
+- Colors: accent `#c84e4e` (hover/dark `#843542`, links `#ad4141`), page
+  `#fef7f7`, white card with a soft shadow, ink `#333`, radius 8px.
+  The full set of tokens is at the top of ~/eneri/css/app.css.
+- Fonts (Google Fonts): PT Sans for text, Anton for titles, Playfair
+  Display for headings.
+
+## Shipping
+
+Live at https://behdad.org/hannah/ (GitHub: behdad/hannah; the server
+pulls it).
+
+- Ship with a `scripts/ship.sh` adapted from ~/eneri/scripts/ship.sh: it
+  tests exactly what's staged in a scratch worktree, and only then
+  commits, pushes and deploys. Use `hannah.deploy` where it says
+  `eneri.deploy`, and this project's own checks in place of Eneri's.
+- The deploy command is in `git config hannah.deploy` (local to this
+  checkout, already set). Don't copy it into any file.
+- Cache-busting `?v=` hashes on CSS/JS links, as in ~/eneri/scripts/bust.mjs.
