@@ -25,8 +25,8 @@ AGENTS.md.)
   on the bass, the notes that sound in their hand's color and a line
   following the beat; the line being played stays at the top.
 - **The hands.** Right hand red (the accent), left hand (the bass,
-  the backing) a dark raspberry, the same family told apart by how dark
-  it is, everywhere:
+  the backing) the theme's own dark red (behdad.org's hover color),
+  told apart by how dark it is, everywhere:
   the lit keys, the falling notes, the finger numbers on the staff. A lit
   key shows its finger number (1 thumb … 5 little finger).
 - **Tempo** 40–120% of the song's own, shown in beats a minute
