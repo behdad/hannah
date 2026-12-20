@@ -91,22 +91,29 @@ try {
     }
   }
 
-  // No frames for a second (a hidden window): the song carries on from
-  // where it was, not a second further on.
-  const stall = await b.js(`
+  // A hidden page: no frames, but the timer goes on, and so does the
+  // song.  A frozen page (no frames, no timer): the song waits where it
+  // was rather than jumping ahead.
+  const hidden = await b.js(`
     const p = window.__hannah.player;
     p.seek(2); await p.play();
     await new Promise(r => setTimeout(r, 300));
-    cancelAnimationFrame(p.raf);                       // as a hidden window: no frames
-    const before = p.beat;
+    cancelAnimationFrame(p.raf);                       // hidden: no frames
+    const a = p.beat;
+    await new Promise(r => setTimeout(r, 1000));
+    const b = p.beat;
+    clearInterval(p.pump);                             // frozen: no timer either
     await new Promise(r => setTimeout(r, 1200));
     p.tick();
-    const after = p.beat;
+    const c = p.beat;
     p.pause();
-    return { before, after };`);
-  stall.after - stall.before < 0.2 ? ok(`after a second with no frames the song carries on where it was (beat ${stall.before.toFixed(2)} → ${stall.after.toFixed(2)})`)
-    : fail(`after a second with no frames the song jumped from beat ${stall.before.toFixed(2)} to ${stall.after.toFixed(2)}`);
-  checkErrors('no frames');
+    return { a, b, c, expected: p.bpm / 60 };`);
+  const moved = hidden.b - hidden.a;
+  moved > hidden.expected * 0.7 ? ok(`a hidden page plays on (${moved.toFixed(2)} beats in a second)`)
+    : fail(`a hidden page: the song moved ${moved.toFixed(2)} beats in a second, not ${hidden.expected.toFixed(2)}`);
+  hidden.c - hidden.b < 0.3 ? ok(`a frozen page: the song waits where it was (beat ${hidden.b.toFixed(2)} → ${hidden.c.toFixed(2)})`)
+    : fail(`a frozen page: the song jumped from beat ${hidden.b.toFixed(2)} to ${hidden.c.toFixed(2)}`);
+  checkErrors('a hidden page');
 
   // Space plays and pauses, even with a button focused (without pressing it).
   const space = await b.js(`

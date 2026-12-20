@@ -6,7 +6,9 @@
 import { unlock, audioContext, playNote } from './sound.js';
 
 const LEAD_IN = 3; // beats before the first note, counted down 3 2 1 (app.js)
-const STALL = 0.3;  // s without a frame: the song waits instead of jumping ahead
+const STALL = 0.6;  // s with neither frames nor the timer: the song waits instead of jumping ahead
+const PUMP = 0.1e3; // ms between the timer's turns (for a hidden page)
+const AHEAD = 0.3;  // s of sound scheduled ahead: more than the timer's turn
 const LATE = 0.06;  // s: a note this late isn't sounded
 
 export class Player {
@@ -56,6 +58,10 @@ export class Player {
     if (this.scheduled < 0) this.scheduled = this.song.notes.length;
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(this.tick);
+    // Frames stop while the page is hidden; a timer keeps the sound going
+    // (a page playing sound keeps its timers running).
+    clearInterval(this.pump);
+    this.pump = setInterval(() => { if (this.playing) this.advance(); }, PUMP);
   }
 
   pause() {
@@ -64,6 +70,7 @@ export class Player {
     this.playing = false;
     this.t0 = undefined;
     cancelAnimationFrame(this.raf);
+    clearInterval(this.pump);
     this.allOff();
   }
 
@@ -109,21 +116,20 @@ export class Player {
     this.on.clear();
   }
 
-  tick() {
-    if (!this.playing) return;
-    let t = this.now();
-    // No frames for a while (the window was hidden or covered, and the
-    // browser stopped drawing): carry on from where the song was, not from
-    // where the clock got to, which would sound every note in between at
-    // once.
+  // The clock moves on, and the sound is scheduled ahead: from every frame
+  // and from the timer (which runs on while the page is hidden). False at
+  // the end of the song.
+  advance() {
+    const t = this.now();
+    // Neither frames nor the timer for a while (the page was frozen, or a
+    // silent song in a hidden page, whose timers the browser slows down):
+    // carry on from where the song was, not from where the clock got to,
+    // which would sound every note in between at once.
     if (t - this.lastT > STALL) { this.t0 = t; this.b0 = this.beat; }
     this.lastT = t;
     const beat = this.beat = this.beatAt(t);
     const notes = this.song.notes;
-
-    // Sound: scheduled a little ahead on the audio clock, so it's on time
-    // even when a frame is late.
-    const ahead = beat + 0.25 * this.bpm / 60;
+    const ahead = beat + AHEAD * this.bpm / 60;
     while (this.scheduled < notes.length && notes[this.scheduled].t < ahead) {
       const n = notes[this.scheduled++];
       // (A note already late is left out, never sounded all at once with others.)
@@ -132,24 +138,32 @@ export class Player {
         this.stops.set(n, playNote(n.midi, this.audioTimeOf(n.t), dur));
       }
     }
+    for (const [n, stop] of this.stops) if (beat >= n.t + n.dur) this.stops.delete(n);
+    if (beat >= this.song.length + 0.5) {
+      this.playing = false;
+      cancelAnimationFrame(this.raf);
+      clearInterval(this.pump);
+      this.allOff();
+      this.beat = this.song.length;
+      this.onBeat?.(this.beat);
+      this.onEnd?.();
+      return false;
+    }
+    return true;
+  }
 
-    // Keys and cats: what sounds now.
+  // A frame: the clock, then the keys and cats and the views.
+  tick() {
+    if (!this.playing || !this.advance()) return;
+    const beat = this.beat, notes = this.song.notes;
     for (const n of this.on) {
-      if (beat >= n.t + n.dur || beat < n.t) { this.on.delete(n); this.onNoteOff?.(n); this.stops.delete(n); }
+      if (beat >= n.t + n.dur || beat < n.t) { this.on.delete(n); this.onNoteOff?.(n); }
     }
     for (let i = this.firstNear(beat); i < notes.length && notes[i].t <= beat; i++) {
       const n = notes[i];
       if (beat < n.t + n.dur && !this.on.has(n)) { this.on.add(n); this.onNoteOn?.(n); }
     }
-
     this.onBeat?.(beat);
-    if (beat >= this.song.length + 0.5) {
-      this.playing = false;
-      this.allOff();
-      this.beat = this.song.length;
-      this.onEnd?.();
-      return;
-    }
     this.raf = requestAnimationFrame(this.tick);
   }
 

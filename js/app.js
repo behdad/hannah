@@ -263,8 +263,10 @@ async function wakeLock(on) {
     if (!on && lock) { await lock.release(); lock = null; }
   } catch {}
 }
+// A hidden page plays on (player.js); the screen lock is let go by the
+// browser then, so it's taken again on coming back.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && player.playing) { player.pause(); syncPlaying(); }
+  if (!document.hidden && player.playing) wakeLock(true);
 });
 
 // ---- Screens ----
