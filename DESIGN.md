@@ -24,7 +24,8 @@ AGENTS.md.)
   song as sheet music on a grand staff, right hand on the treble, left
   on the bass, the notes that sound in their hand's color and a line
   following the beat; the line being played stays at the top.
-- **The hands.** Right hand red (the accent), left hand blue, everywhere:
+- **The hands.** Right hand red (the accent), left hand a deep plum (in
+  the theme, but a different hue, so they part at a glance), everywhere:
   the lit keys, the falling notes, the finger numbers on the staff. A lit
   key shows its finger number (1 thumb … 5 little finger).
 - **Tempo** 40–120% of the song's own, shown in beats a minute

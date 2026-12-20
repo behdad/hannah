@@ -21,13 +21,15 @@
   --radius: 8px;
   --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 4px 14px rgba(132, 53, 66, .08);
 
-  /* The two hands: the right in the accent red, the left in blue. */
+  /* The two hands: the right in the accent red, the left in a deep plum,
+     in the theme's family but a different hue, so the hands still part at
+     a glance. */
   --right: #c84e4e;
   --right-dark: #9a3036;
   --right-bg: #f8d9d9;
-  --left: #4a7fc1;
-  --left-dark: #2c5a94;
-  --left-bg: #d9e6f6;
+  --left: #8a3d7f;
+  --left-dark: #5f2457;
+  --left-bg: #efd8ea;
 
   --sans: 'PT Sans', system-ui, sans-serif;
   --title: 'Anton', 'Impact', sans-serif;

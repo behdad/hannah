@@ -1,6 +1,7 @@
 // Plays the app in headless Chrome (muted), at a tablet's size in
 // landscape: the song list, then every song through to the end in both
-// views (fast, through the page's own player), with the cats on.  Fails on
+// views, with the cats on: the first for real (fast), the rest on a
+// made-up clock, checking the lit keys at every eighth of a beat.  Fails on
 // any page error, a song that doesn't draw or doesn't finish, keys or cats
 // that don't show, and sheet music missing notes.  Prints "All good" last
 // when everything passed (scripts/ship.sh looks for it).
@@ -30,39 +31,62 @@ try {
     for (let i = 0; i < 30 && !ready; i++) { await sleep(100); ready = await b.js(`return window.__hannah.song?.id === '${s.id}';`); }
     if (!ready) { fail(`${s.id}: didn't open`); continue; }
 
+    // The first song played for real (fast); every song stepped through on
+    // a made-up clock, an eighth of a beat at a time, checking that exactly
+    // the keys that should sound are lit, at every step.
     for (const view of ['falling', 'sheet']) {
+      const real = s === SONGS[0] && !process.env.SIM;   // (SIM=1: all on the made-up clock)
       const r = await b.js(`
-        const h = window.__hannah;
+        const h = window.__hannah, p = h.player;
         document.querySelector('[data-view=${view}]').click();
         if (!h.settings.cats) document.querySelector('#cats').click();
         document.querySelector('[data-mode=me]').click();   // silent: the playtest makes no sound anyway
-        h.player.seek(h.player.leadIn());
+        p.seek(p.leadIn());
         const keys = document.querySelectorAll('#keyboard .key').length;
         const heads = h.sheet.heads.size;
-        // Fast, but slow enough that every note is seen sounding.
-        h.player.setSpeed(${Math.max(2, s.tempo / 40)});
-        await h.player.play();
-        let maxLit = 0, maxCats = 0, maxFalling = 0, counts = new Set();
-        const t0 = performance.now();
-        while (h.player.playing && performance.now() - t0 < 60000) {
-          await new Promise(r => requestAnimationFrame(r));
+        let maxLit = 0, maxCats = 0, counts = new Set(), wrong = '';
+        const look = () => {
           maxLit = Math.max(maxLit, document.querySelectorAll('#keyboard .key[data-hand]').length);
           maxCats = Math.max(maxCats, document.querySelectorAll('#catlayer .cat').length);
           const cd = document.querySelector('#countdown');
           if (!cd.hidden) counts.add(cd.textContent);
+        };
+        if (${real}) {
+          p.setSpeed(Math.max(2, p.song.tempo / 40));       // fast, but every note seen
+          await p.play();
+          const t0 = performance.now();
+          while (p.playing && performance.now() - t0 < 60000) { await new Promise(r => requestAnimationFrame(r)); look(); }
+        } else {
+          await p.play();
+          cancelAnimationFrame(p.raf);
+          let fake = 0;
+          p.now = () => fake; p.useAudio = false; p.t0 = p.lastT = 0; p.b0 = p.beat;
+          const step = 60 / p.bpm / 8;
+          while (p.playing) {
+            fake += step;
+            p.tick();
+            cancelAnimationFrame(p.raf);
+            look();
+            if (!p.playing || wrong) break;
+            const want = new Set(p.song.notes.filter(n => p.beat >= n.t && p.beat < n.t + n.dur).map(n => n.midi));
+            const lit = new Set([...document.querySelectorAll('#keyboard .key[data-hand]')].map(k => +k.dataset.midi));
+            if (want.size !== lit.size || [...want].some(m => !lit.has(m))) wrong = 'at beat ' + p.beat.toFixed(2) + ': lit ' + [...lit] + ', should be ' + [...want];
+          }
+          delete p.now;
         }
-        const finished = !h.player.playing && h.player.beat >= h.song.length;
+        const finished = !p.playing && p.beat >= h.song.length;
         const litAfter = document.querySelectorAll('#keyboard .key[data-hand]').length;
-        h.player.setSpeed(h.settings.speed);
-        return { keys, heads, notes: h.song.notes.length, maxLit, maxCats, finished, litAfter, counts: [...counts].join(' '), countAfter: !document.querySelector('#countdown').hidden, beats: h.song.beatsPerBar };
+        p.setSpeed(h.settings.speed);
+        return { keys, heads, notes: h.song.notes.length, maxLit, maxCats, finished, litAfter, wrong, counts: [...counts].join(' '), countAfter: !document.querySelector('#countdown').hidden };
       `);
-      const where = `${s.id} (${view === 'sheet' ? 'sheet music' : 'play along'})`;
-      if (!r.finished) fail(`${where}: didn't play to the end`);
+      const where = `${s.id} (${view === 'sheet' ? 'sheet music' : 'play along'}${real ? ', for real' : ''})`;
+      if (r.wrong) fail(`${where}: the wrong keys lit ${r.wrong}`);
+      else if (!r.finished) fail(`${where}: didn't play to the end`);
       else if (!r.maxLit || !r.maxCats) fail(`${where}: no keys lit (${r.maxLit}) or no cats (${r.maxCats}) while playing`);
       else if (r.litAfter) fail(`${where}: ${r.litAfter} keys still lit at the end`);
       else if (r.counts !== '3 2 1' || r.countAfter) fail(`${where}: the count-in showed "${r.counts}"${r.countAfter ? ', and stayed' : ''}`);
       else if (view === 'sheet' && r.heads !== r.notes) fail(`${where}: the sheet music shows ${r.heads} of ${r.notes} notes`);
-      else ok(`${where}: counted in ${r.counts}, played to the end, ${r.keys} keys, up to ${r.maxLit} lit and ${r.maxCats} cats${view === 'sheet' ? `, all ${r.heads} notes on the staff` : ''}`);
+      else ok(`${where}: counted in ${r.counts}, played to the end${real ? '' : ', the right keys lit throughout'}, ${r.keys} keys, up to ${r.maxLit} lit and ${r.maxCats} cats${view === 'sheet' ? `, all ${r.heads} notes on the staff` : ''}`);
       checkErrors(where);
     }
   }
