@@ -27,8 +27,10 @@ AGENTS.md.)
 - **The hands.** Right hand red (the accent), left hand blue, everywhere:
   the lit keys, the falling notes, the finger numbers on the staff. A lit
   key shows its finger number (1 thumb … 5 little finger).
-- **Speed** 40–120% of the song's own tempo; one bar of lead-in before
-  the first note (the song slider's very start). The screen is kept awake while a song plays; it pauses
+- **Tempo** 40–120% of the song's own, shown in beats a minute
+  (♩ = 80) as on a metronome; three beats of lead-in
+  before the first note (the song slider's very start), counted down on
+  screen in time, 3 2 1, so she knows when to start and how fast. The screen is kept awake while a song plays; it pauses
   when the app goes to the background.
 - **Keys** can be tapped: they sound (whatever the mode) and bring their
   cat. The keyboard shows the song's range widened to whole octaves, and

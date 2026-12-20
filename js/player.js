@@ -5,7 +5,7 @@
 
 import { unlock, audioContext, playNote } from './sound.js';
 
-const LEAD_IN = 1; // bars before the first note, so it can fall in from the top
+const LEAD_IN = 3; // beats before the first note, counted down 3 2 1 (app.js)
 
 export class Player {
   constructor({ onBeat, onNoteOn, onNoteOff, onEnd }) {
@@ -32,7 +32,7 @@ export class Player {
   now() { return this.useAudio ? audioContext().currentTime : performance.now() / 1000; }
   // An audio-clock time for a beat, whichever clock the beat runs on.
   audioTimeOf(beat) { return this.useAudio ? this.timeOf(beat) : audioContext().currentTime + this.timeOf(beat) - this.now(); }
-  leadIn() { return -LEAD_IN * this.song.beatsPerBar; }
+  leadIn() { return -LEAD_IN; }
 
   reset() {
     this.allOff();

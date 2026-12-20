@@ -40,8 +40,12 @@
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
 input { accent-color: var(--accent); }
+input[type=range] { touch-action: none; }   /* (a drag moves the thumb, never the page) */
 
-html, body { height: 100%; }
+/* The page is exactly the screen (the song list scrolls inside itself):
+   nothing to nudge up and down while dragging a slider, on a tablet whose
+   browser bars come and go. */
+html, body { height: 100%; overflow: hidden; }
 html { background: var(--page); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -51,7 +55,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; touch-action: manipulation; }
-main { height: 100%; }
+main { height: 100%; height: 100dvh; }
 .screen { height: 100%; }
 
 /* ---- The song list ---- */
@@ -229,7 +233,19 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .toggle[aria-pressed=false] { color: var(--muted); }
 .speed { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .speed input { width: 90px; }
-.speed output { min-width: 3.2em; font-variant-numeric: tabular-nums; }
+/* A fixed box: the note comes from the music font, whose tall lines would
+   otherwise make the bar (and the page) jump as the number changes. */
+.speed output {
+  display: inline-block;
+  min-width: 4.4em;
+  height: 20px;
+  line-height: 20px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.speed .q { font-family: var(--music); font-size: 17px; line-height: 0; vertical-align: -1px; }
 
 .stage { flex: 1; position: relative; min-height: 0; }
 .view { position: absolute; inset: 0; }
@@ -270,6 +286,26 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .big.playing .when-playing { display: block; }
 #seek { width: min(36vw, 360px); }
 
+/* The count-in, over the view. */
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 min(34vh, 220px)/1 var(--title);
+  color: var(--accent);
+  pointer-events: none;
+  z-index: 4;
+  text-shadow: 0 4px 24px rgba(255, 255, 255, .9);
+}
+.countdown.tick { animation: count .5s ease-out both; }
+@keyframes count {
+  0%   { transform: scale(1.35); opacity: 0; }
+  30%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(.92); opacity: .75; }
+}
+@media (prefers-reduced-motion: reduce) { .countdown.tick { animation: none; } }
+
 /* The keys. */
 .keys-wrap {
   position: relative;
@@ -279,7 +315,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   padding-top: 6px;
   padding-bottom: env(safe-area-inset-bottom);
 }
-.keyboard { position: relative; height: calc(100% - 18px); touch-action: none; }
+.keyboard { position: relative; height: 100%; touch-action: none; }
 .key {
   position: absolute;
   top: 0;
@@ -320,24 +356,10 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
 }
 .key.black .finger { font-size: 15px; margin-bottom: 6px; }
-.legend {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  height: 18px;
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  font-size: 11px;
-  color: #cfc6c2;
-  align-items: center;
-}
-.legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.legend .l::before { background: var(--left); }
-.legend .r::before { background: var(--right); }
 
 /* The cats: each jumps up onto its key and sits there while the note
    sounds, then hops off. */
-.catlayer { position: absolute; inset: 6px 0 18px 0; pointer-events: none; z-index: 2; }
+.catlayer { position: absolute; inset: 6px 0 0 0; pointer-events: none; z-index: 2; }
 .cat {
   position: absolute;
   bottom: 24%;
@@ -390,7 +412,6 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
    labels go, the icons stay. */
 @media (max-width: 1000px) {
   .seg button, .toggle { font-size: 0 !important; gap: 0; padding: 7px 10px; }
-  .speed output { display: none; }
   .speed input { width: 70px; }
 }
 @media (max-width: 640px) {

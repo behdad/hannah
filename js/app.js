@@ -110,6 +110,7 @@ const player = new Player({
   onBeat: beat => {
     if (settings.view === 'falling') falling.draw(beat, player.bpm);
     else sheet.update(beat);
+    countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
   onNoteOn: n => { keyboard.light(n.midi, n.hand, n.finger); catOn(n.midi); },
@@ -140,6 +141,23 @@ function openSong(id) {
   $('#seek').max = song.length;
   $('#seek').value = 0;
   syncPlaying();
+  syncButtons();
+}
+
+// The count-in: the three beats before the first note, counted down
+// 3 2 1, in time, so she knows when to start and how fast.
+let counted = 0;
+function countdown(beat) {
+  const n = player.playing && beat < 0 ? Math.ceil(-beat - 1e-9) : 0;
+  if (n === counted) return;
+  counted = n;
+  const el = $('#countdown');
+  el.hidden = !n;
+  if (!n) return;
+  el.textContent = n;
+  el.classList.remove('tick');
+  void el.offsetWidth;            // (to start the animation again)
+  el.classList.add('tick');
 }
 
 function layoutPlayer() {
@@ -212,7 +230,8 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-origin]')) b.setAttribute('aria-pressed', b.dataset.origin === settings.origin);
   $('#cats').setAttribute('aria-pressed', settings.cats);
   $('#speed').value = settings.speed;
-  $('#speed-out').textContent = `${Math.round(settings.speed * 100)}%`;
+  // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
+  $('#speed-out').innerHTML = song ? `<span class="q">♩</span> = ${Math.round(song.tempo * settings.speed)}` : '';
 }
 
 function syncView() {

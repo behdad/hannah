@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:05Z">
+  <meta name="hannah-built" content="2026-12-20 22:08Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=a9e33e81c0">
+  <link rel="stylesheet" href="css/app.css?v=43ab522d27">
 </head>
 <body>
   <main>
@@ -85,10 +85,10 @@
             <svg viewBox="0 0 24 24"><path d="M5 20c-1-6 0-9 1-13l3 3h6l3-3c1 4 2 7 1 13z" class="fill" /></svg>
             Cats
           </button>
-          <label class="speed" title="Speed">
+          <label class="speed" title="Tempo (beats a minute)">
             <svg viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 1 8-8" /><path d="M12 12l4-4" /></svg>
-            <input type="range" id="speed" min="0.4" max="1.2" step="0.05" value="1" aria-label="Speed">
-            <output id="speed-out">100%</output>
+            <input type="range" id="speed" min="0.4" max="1.2" step="0.05" value="1" aria-label="Tempo">
+            <output id="speed-out"></output>
           </label>
         </div>
       </header>
@@ -96,6 +96,7 @@
       <div class="stage">
         <div class="view falling-view"><canvas id="falling"></canvas></div>
         <div class="view sheet-view" hidden><div id="sheet"></div></div>
+        <div id="countdown" class="countdown" aria-live="polite" hidden></div>
         <div class="transport">
           <button type="button" id="restart" class="icon" aria-label="From the start">
             <svg viewBox="0 0 24 24"><path d="M6 5v14" /><path d="M19 5 9 12l10 7z" class="fill" /></svg>
@@ -111,7 +112,6 @@
       <div class="keys-wrap">
         <div id="keyboard" class="keyboard"></div>
         <div id="catlayer" class="catlayer" aria-hidden="true"></div>
-        <div class="legend"><span class="l">Left hand</span><span class="r">Right hand</span></div>
       </div>
     </section>
   </main>
@@ -123,7 +123,7 @@
       "./js/falling.js": "./js/falling.js?v=21573ecb6c",
       "./js/keyboard.js": "./js/keyboard.js?v=09a8874127",
       "./js/music.js": "./js/music.js?v=e0ef61c009",
-      "./js/player.js": "./js/player.js?v=41fb2112d9",
+      "./js/player.js": "./js/player.js?v=a1fa789da7",
       "./js/sheet.js": "./js/sheet.js?v=5f03c3d13c",
       "./js/songs.js": "./js/songs.js?v=a98e74ffdb",
       "./js/sound.js": "./js/sound.js?v=c603a3572b"
@@ -134,11 +134,11 @@
   <link rel="modulepreload" href="js/falling.js?v=21573ecb6c">
   <link rel="modulepreload" href="js/keyboard.js?v=09a8874127">
   <link rel="modulepreload" href="js/music.js?v=e0ef61c009">
-  <link rel="modulepreload" href="js/player.js?v=41fb2112d9">
+  <link rel="modulepreload" href="js/player.js?v=a1fa789da7">
   <link rel="modulepreload" href="js/sheet.js?v=5f03c3d13c">
   <link rel="modulepreload" href="js/songs.js?v=a98e74ffdb">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=401962d146"></script>
+  <script type="module" src="js/app.js?v=0b56008dfd"></script>
 </body>
 </html>

@@ -42,24 +42,27 @@ try {
         // Fast, but slow enough that every note is seen sounding.
         h.player.setSpeed(${Math.max(2, s.tempo / 40)});
         await h.player.play();
-        let maxLit = 0, maxCats = 0, maxFalling = 0;
+        let maxLit = 0, maxCats = 0, maxFalling = 0, counts = new Set();
         const t0 = performance.now();
         while (h.player.playing && performance.now() - t0 < 60000) {
           await new Promise(r => requestAnimationFrame(r));
           maxLit = Math.max(maxLit, document.querySelectorAll('#keyboard .key[data-hand]').length);
           maxCats = Math.max(maxCats, document.querySelectorAll('#catlayer .cat').length);
+          const cd = document.querySelector('#countdown');
+          if (!cd.hidden) counts.add(cd.textContent);
         }
         const finished = !h.player.playing && h.player.beat >= h.song.length;
         const litAfter = document.querySelectorAll('#keyboard .key[data-hand]').length;
         h.player.setSpeed(h.settings.speed);
-        return { keys, heads, notes: h.song.notes.length, maxLit, maxCats, finished, litAfter };
+        return { keys, heads, notes: h.song.notes.length, maxLit, maxCats, finished, litAfter, counts: [...counts].join(' '), countAfter: !document.querySelector('#countdown').hidden, beats: h.song.beatsPerBar };
       `);
       const where = `${s.id} (${view === 'sheet' ? 'sheet music' : 'play along'})`;
       if (!r.finished) fail(`${where}: didn't play to the end`);
       else if (!r.maxLit || !r.maxCats) fail(`${where}: no keys lit (${r.maxLit}) or no cats (${r.maxCats}) while playing`);
       else if (r.litAfter) fail(`${where}: ${r.litAfter} keys still lit at the end`);
+      else if (r.counts !== '3 2 1' || r.countAfter) fail(`${where}: the count-in showed "${r.counts}"${r.countAfter ? ', and stayed' : ''}`);
       else if (view === 'sheet' && r.heads !== r.notes) fail(`${where}: the sheet music shows ${r.heads} of ${r.notes} notes`);
-      else ok(`${where}: played to the end, ${r.keys} keys, up to ${r.maxLit} lit and ${r.maxCats} cats${view === 'sheet' ? `, all ${r.heads} notes on the staff` : ''}`);
+      else ok(`${where}: counted in ${r.counts}, played to the end, ${r.keys} keys, up to ${r.maxLit} lit and ${r.maxCats} cats${view === 'sheet' ? `, all ${r.heads} notes on the staff` : ''}`);
       checkErrors(where);
     }
   }
