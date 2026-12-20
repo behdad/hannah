@@ -101,3 +101,23 @@ export const isBlack = midi => [1, 3, 6, 8, 10].includes(((midi % 12) + 12) % 12
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const noteName = midi => NAMES[((midi % 12) + 12) % 12];
 export const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
+
+// How hard a song is to play, as a number, to order the songs within a
+// level (the level is the coarse, hand-given rating): how many notes come
+// a second in each hand (the left counting more: two hands at once is the
+// big step), how far the hand jumps from note to note, how many black
+// keys, chords, and, a little, how long it is.
+export function difficulty(song) {
+  const s = song.notes ? song : prepare(song);
+  const seconds = s.length * 60 / s.tempo;
+  const onsets = h => new Set(s.notes.filter(n => n.hand === h).map(n => n.t)).size;
+  const right = s.notes.filter(n => n.hand === 'right');
+  let leap = 0;
+  for (let i = 1; i < right.length; i++) leap += Math.min(12, Math.abs(right[i].midi - right[i - 1].midi));
+  const black = s.notes.filter(n => [1, 3, 6, 8, 10].includes(n.midi % 12)).length / s.notes.length;
+  const items = s.bars.flatMap(b => [...b.right, ...b.left]).filter(it => it.pitches.length);
+  const chords = items.filter(it => it.pitches.length > 1).length / items.length;
+  return onsets('right') / seconds + 1.5 * onsets('left') / seconds
+    + 0.25 * leap / Math.max(1, right.length - 1)
+    + 2 * black + 1.5 * chords + 0.01 * s.bars.length;
+}

@@ -6,7 +6,9 @@ AGENTS.md.)
 ## Screens
 
 - **Songs** (`#/`): the built-in songs, grouped by level (★ to ★★★★★),
-  with a Western / Iranian filter and a search (any word of the title,
+  ordered easy to hard within each level (by `difficulty()`: notes a
+  second in each hand, the left counting more, leaps, black keys, chords,
+  length), with a Western / Iranian filter and a search (any word of the title,
   the Persian title, the meaning or the composer, ignoring case, accents
   and punctuation). Each card says whether it's for the
   right hand only or both hands.
@@ -46,6 +48,10 @@ AGENTS.md.)
   screen is kept awake while a song plays, and it plays on when the app
   goes to the background.
 - **Space** plays and pauses, wherever the focus is in the player.
+- **A computer's keyboard** plays the piano, laid out as one: the middle
+  row (A S D F G H J K L ; ') is the white keys from middle C, the row
+  above (W E, T Y U, O P) the black ones; Z and X move an octave down or
+  up. By the keys' places, not their letters, so any layout works.
 - **Keys** can be tapped: they sound (whatever the mode) and bring their
   cat. The keyboard shows the song's range widened to whole octaves, and
   more, till white keys are at most 64px wide.

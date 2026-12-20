@@ -135,6 +135,17 @@ try {
   checkErrors('the sheet music following');
   await b.js(`window.__hannah.player.seek(0); document.querySelector('[data-view=falling]').click(); return true;`);
 
+  // A computer's keyboard plays the piano: D is E4, held while down.
+  const typed = await b.js(`
+    location.hash = '#/play/ode-to-joy'; await new Promise(r => setTimeout(r, 600));
+    const k = () => document.querySelector('#keyboard .key[data-midi="64"]').classList.contains('pressed');
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', key: 'd', bubbles: true }));
+    const down = k();
+    document.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD', key: 'd', bubbles: true }));
+    return { down, up: !k() };`);
+  typed.down && typed.up ? ok("the computer's keyboard plays: D holds E4 down, and lets it go") : fail(`computer keyboard: ${JSON.stringify(typed)}`);
+  checkErrors("the computer's keyboard");
+
   // The title's keys play, and light up.
   const titleKey = await b.js(`
     location.hash = '#/'; await new Promise(r => setTimeout(r, 200));

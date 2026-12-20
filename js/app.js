@@ -3,7 +3,7 @@
 // #/play/<id>.
 
 import { SONGS } from './songs.js';
-import { prepare, labelFor, LABELS } from './music.js';
+import { prepare, labelFor, LABELS, difficulty } from './music.js';
 import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
@@ -39,6 +39,10 @@ const fold = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const hay = new Map(SONGS.map(s => [s, ' ' + fold([s.title, s.titleFa, s.meaning, s.composer].join(' '))]));
 const matches = (s, q) => fold(q).split(' ').filter(Boolean).every(w => hay.get(s).includes(w));
 
+// Within a level, easy to hard.
+const HARD = new Map(SONGS.map(s => [s, difficulty(s)]));
+const hardness = s => HARD.get(s);
+
 function renderSongs() {
   const box = $('#songs');
   box.textContent = '';
@@ -47,7 +51,7 @@ function renderSongs() {
   $('#no-songs').hidden = list.length > 0;
   $('#no-songs span').textContent = q.trim();
   for (let level = 1; level <= 5; level++) {
-    const here = list.filter(s => s.level === level);
+    const here = list.filter(s => s.level === level).sort((a, b) => hardness(a) - hardness(b));
     if (!here.length) continue;
     const sec = document.createElement('section');
     sec.className = 'level';
@@ -151,13 +155,60 @@ const player = new Player({
 player.speed = settings.speed;
 player.sound = settings.mode === 'app';
 
-// Tapping a key plays it (whatever the mode), and its cat jumps.
-keyboard.onPress = midi => {
+// Tapping a key plays it (whatever the mode), and its cat jumps; it
+// sounds until let go.  Several at once, as on a piano.
+const held = new Map();   // midi → stop
+function press(midi) {
+  if (held.has(midi)) return;
   unlock();
-  const stop = playNote(midi, 0, 4);
+  held.set(midi, playNote(midi, 0, 4));
   catOn(midi);
-  keyboard.onRelease = m => { if (m === midi) { stop(); catOff(midi); } };
+}
+function release(midi) {
+  held.get(midi)?.();
+  held.delete(midi);
+  catOff(midi);
+}
+keyboard.onPress = press;
+keyboard.onRelease = release;
+
+// A computer's keyboard plays the piano too, laid out as one: the middle
+// row is the white keys from middle C (A S D F G H J K L ; '), the row
+// above the black keys (W E, T Y U, O P); Z and X move down and up an
+// octave.  By where the keys are, not their letters, so it works in any
+// layout (Persian included).
+const WHITE_ROW = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote'];
+const BLACK_ROW = { KeyW: 1, KeyE: 3, KeyT: 6, KeyY: 8, KeyU: 10, KeyO: 13, KeyP: 15 };
+const WHITE_STEPS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17];
+let octave = 0;
+const fromKey = new Map();   // code → midi it started, so letting go stops that one
+const midiFor = code => {
+  const w = WHITE_ROW.indexOf(code);
+  const step = w >= 0 ? WHITE_STEPS[w] : BLACK_ROW[code];
+  return step === undefined ? null : 60 + 12 * octave + step;
 };
+document.addEventListener('keydown', e => {
+  if ($('#play').hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.code === 'KeyZ' || e.code === 'KeyX') { octave = Math.max(-3, Math.min(2, octave + (e.code === 'KeyX' ? 1 : -1))); return; }
+  const midi = midiFor(e.code);
+  if (midi === null || !keyboard.keys[midi]) return;
+  e.preventDefault();
+  fromKey.set(e.code, midi);
+  keyboard.keys[midi].classList.add('pressed');
+  press(midi);
+});
+document.addEventListener('keyup', e => {
+  const midi = fromKey.get(e.code);
+  if (midi === undefined) return;
+  fromKey.delete(e.code);
+  keyboard.keys[midi]?.classList.remove('pressed');
+  release(midi);
+});
+// (Switching away mid-note: let every key go.)
+window.addEventListener('blur', () => {
+  for (const [code, midi] of fromKey) { keyboard.keys[midi]?.classList.remove('pressed'); release(midi); }
+  fromKey.clear();
+});
 
 function openSong(id) {
   const s = SONGS.find(x => x.id === id);
