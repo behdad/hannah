@@ -122,8 +122,12 @@ export class Keyboard {
   light(midi, hand, label) {
     const d = this.keys[midi];
     if (!d) return;
+    // The same note again, right after (or while it still sounds): the
+    // key would just stay lit, so it shows the new strike, briefly unlit.
+    const again = this.lit.has(midi) || performance.now() - (d.offAt || -1e9) < 60;
     this.lit.set(midi, (this.lit.get(midi) || 0) + 1);
     d.dataset.hand = hand;
+    if (again) { d.classList.remove('again'); void d.offsetWidth; d.classList.add('again'); }
     const f = d.querySelector('.finger');
     f.textContent = label || '';
     f.classList.toggle('long', (label || '').length > 1);
@@ -135,6 +139,7 @@ export class Keyboard {
     const n = (this.lit.get(midi) || 1) - 1;
     if (n > 0) { this.lit.set(midi, n); return; }
     this.lit.delete(midi);
+    d.offAt = performance.now();
     delete d.dataset.hand;
     d.querySelector('.finger').textContent = '';
   }

@@ -198,6 +198,32 @@ h1 .mirror-keys { touch-action: manipulation; }
 }
 .style.chosen select { background: var(--accent); border-color: var(--accent); color: #fff; }
 .style.chosen svg { stroke: #fff; }
+/* (Only the menu itself: its open list stays plain, not all red.) */
+.style option { background: var(--surface); color: var(--ink); }
+/* The open list, in the theme where the browser lets it be styled (Chrome's
+   customizable select); elsewhere it's the browser's own. */
+@supports (appearance: base-select) {
+  .style select, .style select::picker(select) { appearance: base-select; }
+  .style select { display: flex; align-items: center; }
+  .style select::picker-icon { display: none; }   /* (our own chevron) */
+  .style select::picker(select) {
+    margin-top: 6px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--accent-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
+  }
+  .style option {
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .style option::checkmark { display: none; }
+  .style option:hover, .style option:focus-visible { background: var(--right-bg); outline: 0; }
+  .style option:checked { color: var(--accent); font-weight: 700; }
+}
 .style select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .style svg {
   position: absolute;
@@ -575,6 +601,18 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .key.white[data-hand=left] { background: linear-gradient(var(--left-bg), var(--left) 85%); }
 .key.black[data-hand=right] { background: linear-gradient(var(--right), var(--right-dark)); }
 .key.black[data-hand=left] { background: linear-gradient(var(--left), var(--left-dark)); }
+/* A note struck again: the key goes back to unlit for a moment. */
+.key.again::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--white-key);
+  pointer-events: none;
+  animation: again .16s ease-in forwards;
+}
+.key.black.again::after { background: #1d1719; }
+@keyframes again { from { opacity: 1; } to { opacity: 0; } }
 .key .octave { position: absolute; bottom: 4px; font-size: 11px; color: #9a908c; }
 .key .octave[lang=fa] { font-family: 'Vazirmatn', var(--sans); font-size: 12px; }
 /* Middle C, in every naming: where she finds her place. */

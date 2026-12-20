@@ -57,6 +57,8 @@ AGENTS.md.)
   row (A S D F G H J K L ; ') is the white keys from middle C, the row
   above (W E, T Y U, O P) the black ones; Z and X move an octave down or
   up. By the keys' places, not their letters, so any layout works.
+- **The same note twice** in a row: the key flashes back to unlit for an
+  instant at the second strike, or it would just stay lit.
 - **Sliding** along the keys with a finger or the mouse held down plays
   each key in turn, as a glissando. The keys (and the falling notes and
   the title's keys) have no context menu: right-click and a long press

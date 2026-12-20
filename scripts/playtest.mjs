@@ -198,6 +198,22 @@ try {
     : fail(`the name's reset went wrong: ${JSON.stringify(reset)}`);
   checkErrors("the name's reset");
 
+  // The same note twice in a row shows the second strike (Twinkle's first
+  // two Cs): the key flashes unlit again.
+  const again = await b.js(`
+    location.hash = '#/play/twinkle-twinkle?view=falling&sound=off&cats=off&labels=fingers'; await new Promise(r => setTimeout(r, 700));
+    const k = document.querySelector('#keyboard .key[data-midi="60"]');
+    let seen = false;
+    const mo = new MutationObserver(() => { if (k.classList.contains('again')) seen = true; });
+    mo.observe(k, { attributes: true, attributeFilter: ['class'] });
+    document.querySelector('#playpause').click();
+    await new Promise(r => setTimeout(r, 5500));
+    document.querySelector('#playpause').click(); document.querySelector('#restart').click();
+    mo.disconnect();
+    return seen;`);
+  again ? ok('the same note twice: the key shows the second strike') : fail("the same note twice: the key just stayed lit");
+  checkErrors('the same note twice');
+
   // A computer's keyboard plays the piano: D is E4, held while down.
   const typed = await b.js(`
     location.hash = '#/play/ode-to-joy'; await new Promise(r => setTimeout(r, 600));
