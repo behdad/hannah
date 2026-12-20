@@ -159,8 +159,22 @@ try {
     got.length && got.every(t => want.test(t)) ? ok(`labels "${labels}": the lit keys say ${got.slice(0, -1).join(', ')}, the sheet music ${got.at(-1)}`) : fail(`labels "${labels}": the lit keys say "${got.join(', ')}"`);
     checkErrors(`labels ${labels}`);
   }
+  // Just the notes on the sheet music: no names or fingers by them.
+  const bare = await b.js(`
+    document.querySelector('[data-sheet-labels=false]').click();
+    location.hash = '#/play/${SONGS[0].id}';
+    await new Promise(r => setTimeout(r, 300));
+    document.querySelector('[data-view=sheet]').click();
+    await new Promise(r => setTimeout(r, 200));
+    const n = document.querySelectorAll('.score .finger').length;
+    location.hash = '#/settings';
+    await new Promise(r => setTimeout(r, 200));
+    document.querySelector('[data-sheet-labels=true]').click();
+    return n;`);
+  bare === 0 ? ok('just the notes on the sheet music, when asked') : fail(`"just the notes": the sheet music still has ${bare} labels`);
   await b.js(`location.hash = '#/play/${SONGS[0].id}'; return true;`);
   await sleep(300);
+  await b.js(`document.querySelector('[data-view=falling]').click(); return true;`);
 
   // Space plays and pauses, even with a button focused (without pressing it).
   const space = await b.js(`

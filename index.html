@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:28Z">
+  <meta name="hannah-built" content="2026-12-20 22:32Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
   </script>
   <!-- Persian only for the note names (Settings): just those letters. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700&text=%D8%AF%D9%88%D8%B1%D9%85%DB%8C%D9%81%D8%A7%D8%B3%D9%84&display=block">
-  <link rel="stylesheet" href="css/app.css?v=d83da5ccf9">
+  <link rel="stylesheet" href="css/app.css?v=b392461aa9">
 </head>
 <body>
   <main>
@@ -75,12 +75,17 @@
         <h2>Settings</h2>
       </header>
       <div class="card setting">
-        <h3>By the notes: on the keys, the falling notes and the sheet music</h3>
+        <h3>By the notes: on the keys and the falling notes</h3>
         <div class="choices">
           <button type="button" data-labels="fingers"><b>1 2 3</b><span>Fingers</span></button>
           <button type="button" data-labels="letters"><b>C D E</b><span>Note letters</span></button>
           <button type="button" data-labels="solfege"><b>Do Ré Mi</b><span>Solfège (as in French)</span></button>
           <button type="button" data-labels="persian"><b class="fa">دو ر می</b><span>Persian</span></button>
+        </div>
+        <h3 class="then">And on the sheet music</h3>
+        <div class="choices two">
+          <button type="button" data-sheet-labels="true"><b id="sheet-with-sample">Do Ré Mi</b><span id="sheet-with">With note names</span></button>
+          <button type="button" data-sheet-labels="false"><b class="music">♩ ♪ ♩</b><span>Just the notes</span></button>
         </div>
       </div>
       <div class="card setting">
@@ -88,7 +93,7 @@
         <div class="choices">
           <button type="button" data-theme="light"><b class="ic"><svg viewBox="0 0 24 24"><circle class="fill" cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" /></svg></b><span>Light</span></button>
           <button type="button" data-theme="dark"><b class="ic"><svg viewBox="0 0 24 24"><path class="fill" d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" /></svg></b><span>Dark</span></button>
-          <button type="button" data-theme="auto"><b class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path class="fill" d="M12 3.5a8.5 8.5 0 0 1 0 17z" /></svg></b><span>As the tablet is</span></button>
+          <button type="button" data-theme="auto"><b class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path class="fill" d="M12 3.5a8.5 8.5 0 0 1 0 17z" /></svg></b><span>Automatic</span></button>
         </div>
       </div>
     </section>
@@ -164,7 +169,7 @@
       "./js/cats.js": "./js/cats.js?v=85319f52eb",
       "./js/falling.js": "./js/falling.js?v=df1c0f779f",
       "./js/keyboard.js": "./js/keyboard.js?v=25ce2565f8",
-      "./js/music.js": "./js/music.js?v=c1fc1bab64",
+      "./js/music.js": "./js/music.js?v=830cc8ce25",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
       "./js/sheet.js": "./js/sheet.js?v=652de7722b",
       "./js/songs.js": "./js/songs.js?v=61b739030b",
@@ -175,12 +180,12 @@
   <link rel="modulepreload" href="js/cats.js?v=85319f52eb">
   <link rel="modulepreload" href="js/falling.js?v=df1c0f779f">
   <link rel="modulepreload" href="js/keyboard.js?v=25ce2565f8">
-  <link rel="modulepreload" href="js/music.js?v=c1fc1bab64">
+  <link rel="modulepreload" href="js/music.js?v=830cc8ce25">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
   <link rel="modulepreload" href="js/sheet.js?v=652de7722b">
   <link rel="modulepreload" href="js/songs.js?v=61b739030b">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=9680d7f708"></script>
+  <script type="module" src="js/app.js?v=cfbee5733b"></script>
 </body>
 </html>

@@ -23,6 +23,7 @@ const settings = {
   speed: store.get('speed', 1),
   origin: store.get('origin', 'all'),
   labels: store.get('labels', 'fingers'), // on the keys and falling notes: music.js LABELS
+  sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
 };
 if (!LABELS.includes(settings.labels)) settings.labels = 'fingers';
 
@@ -75,7 +76,8 @@ const keyboard = new Keyboard($('#keyboard'));
 const falling = new Falling($('#falling'));
 falling.setLabels(settings.labels);
 const sheet = new Sheet($('#sheet'));
-sheet.setLabels(settings.labels);
+const sheetLabels = () => sheet.setLabels(settings.sheetLabels ? settings.labels : 'none');
+sheetLabels();
 let song = null;
 
 const catLayer = $('#catlayer');
@@ -245,6 +247,12 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
   for (const b of document.querySelectorAll('[data-origin]')) b.classList.toggle('on', b.dataset.origin === settings.origin);
   for (const b of document.querySelectorAll('[data-labels]')) b.classList.toggle('on', b.dataset.labels === settings.labels);
+  for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
+  // The sheet music's first choice: with what's chosen above.
+  const chosen = document.querySelector(`[data-labels=${settings.labels}] b`);
+  $('#sheet-with').textContent = settings.labels === 'fingers' ? 'With fingers' : 'With note names';
+  $('#sheet-with-sample').textContent = chosen.textContent;
+  $('#sheet-with-sample').className = chosen.className;
   $('#cats').classList.toggle('on', settings.cats);
   $('#speed').value = settings.speed;
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
@@ -281,7 +289,7 @@ for (const b of document.querySelectorAll('[data-labels]')) {
     settings.labels = b.dataset.labels;
     store.set('labels', settings.labels);
     falling.setLabels(settings.labels);
-    sheet.setLabels(settings.labels);
+    sheetLabels();
     persianFont();
     syncButtons();
   });
@@ -291,6 +299,14 @@ for (const b of document.querySelectorAll('[data-labels]')) {
 const persianFont = () => settings.labels === 'persian'
   && document.fonts?.load('700 16px Vazirmatn', 'دو ر می').then(() => { if (song) player.onBeat(player.beat); });
 persianFont();
+for (const b of document.querySelectorAll('[data-sheet-labels]')) {
+  b.addEventListener('click', () => {
+    settings.sheetLabels = b.dataset.sheetLabels === 'true';
+    store.set('sheetLabels', settings.sheetLabels);
+    sheetLabels();
+    syncButtons();
+  });
+}
 $('#open-settings').addEventListener('click', () => { location.hash = '#/settings'; });
 $('#settings-back').addEventListener('click', () => { location.hash = '#/'; });
 

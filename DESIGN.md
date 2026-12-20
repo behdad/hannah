@@ -49,9 +49,11 @@ flips light and dark).
   notes' names in letters (C D E), solfège as in French (Do Ré Mi) or
   Persian (دو ر می), with the song's own sharp or flat (`labelFor` in
   music.js). The Persian names are the app's only Persian; their font
-  (Vazirmatn) is loaded for just those letters.
-- *Light or dark*: light (the default), dark, or as the tablet is, as in
-  Eneri. It's set before the first paint (index.html), so a dark page
+  (Vazirmatn) is loaded for just those letters. The sheet music shows
+  the same, or just the notes (she reads them, and may want to without
+  help).
+- *Light or dark*: light (the default), dark, or automatic (as the
+  tablet is), as in Eneri. It's set before the first paint (index.html), so a dark page
   never flashes light. Dark is Eneri's: a near-black page, dark grey
   cards, the reds lighter; the left hand still the darker red. The piano
   stays a piano, its white keys a dimmer ivory.
