@@ -7,12 +7,20 @@ phones and desktops as secondary.
 
 What she asked for:
 
-- **Both hands shown** as a piece is played.
+- **Both hands shown** as a piece is played: the keys to press light
+  up, one color for the left hand and another for the right, with
+  finger numbers.
 - **Two modes:** the app plays the notes, or the app stays silent and
-  she plays.
-- **Cats jumping on the keys,** which she can turn on or off. Each key
-  has its own cat, each with different flowers; Hannah has ideas for
-  what each cat wears, which Behdad will pass on.
+  she plays her real piano while the tablet listens through the
+  microphone and follows along. What the microphone hears is processed
+  on the device only: never recorded, stored or sent anywhere.
+- **Cats jumping on the keys,** which she can turn on or off: each key's
+  own cat jumps onto it as that note sounds. Every key has its own cat,
+  each with different flowers; Hannah has ideas for what each cat wears,
+  which Behdad will pass on. Until then the cats are placeholders: don't
+  invent their final outfits.
+- **Choose a song** from a built-in starter set.
+- **A notes page.**
 
 Anything beyond this is still to be settled: ask before assuming.
 
