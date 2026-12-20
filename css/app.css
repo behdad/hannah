@@ -514,7 +514,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   padding-top: 6px;
   padding-bottom: env(safe-area-inset-bottom);
 }
-.keyboard { position: relative; height: 100%; touch-action: none; }
+.keyboard { position: relative; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .key {
   position: absolute;
   top: 0;
@@ -547,6 +547,9 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .key.black[data-hand=right] { background: linear-gradient(var(--right), var(--right-dark)); }
 .key.black[data-hand=left] { background: linear-gradient(var(--left), var(--left-dark)); }
 .key .octave { position: absolute; bottom: 4px; font-size: 11px; color: #9a908c; }
+.key .octave[lang=fa] { font-family: 'Vazirmatn', var(--sans); font-size: 12px; }
+/* Middle C, in every naming: where she finds her place. */
+.key .octave.middle { color: var(--accent); font-weight: 700; }
 .key[data-hand] .octave { display: none; }
 .key .finger {
   font: 700 20px/1 var(--sans);

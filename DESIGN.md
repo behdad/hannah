@@ -56,6 +56,10 @@ AGENTS.md.)
   row (A S D F G H J K L ; ') is the white keys from middle C, the row
   above (W E, T Y U, O P) the black ones; Z and X move an octave down or
   up. By the keys' places, not their letters, so any layout works.
+- **Sliding** along the keys with a finger or the mouse held down plays
+  each key in turn, as a glissando. The keys (and the falling notes and
+  the title's keys) have no context menu: right-click and a long press
+  are for playing.
 - **Keys** can be tapped: they sound (whatever the mode) and bring their
   cat. The keyboard shows the song's range widened to whole octaves, and
   more, till white keys are at most 64px wide.
@@ -167,6 +171,14 @@ when the browser allows it. iPad Safari has no such offer, so a one-time
 hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with
 PNGs made from it (180 for iPad, 192 and 512, and a maskable 512 with
 the picture inside Android's safe circle).
+
+## The keyboard's Cs
+
+Each C on the player's keyboard is named, to find your place, in the
+note names chosen in Settings: C4 in letters (and with fingers), with
+the octave as letter names number them; Do or دو in solfège or Persian,
+which don't number octaves. Middle C is in the accent colour in every
+naming: the key she finds first.
 
 ## Addresses
 

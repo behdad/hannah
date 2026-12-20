@@ -2,7 +2,7 @@
 // one sits (shared with the falling notes, which land on them), lighting
 // keys in the hand's color with the finger number, and taps.
 
-import { isBlack } from './music.js';
+import { isBlack, cName } from './music.js';
 
 const A0 = 21, C8 = 108;
 const WHITE_MAX = 64; // px: wider white keys look like a toy
@@ -48,17 +48,46 @@ export class Keyboard {
     this.onPress = onPress;
     this.keys = {};
     this.lit = new Map(); // midi → count of notes holding it
+    // Each finger (or the mouse) holds the key under it; sliding along
+    // the keys lets that one go and plays the next (a glissando).
+    const down = new Map();   // pointerId → the key it holds
+    const keyAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.key');
+    const hold = (id, k) => {
+      const was = down.get(id);
+      if (was === k) return;
+      if (was) { was.classList.remove('pressed'); this.onRelease?.(+was.dataset.midi); }
+      if (k && el.contains(k)) {
+        down.set(id, k);
+        k.classList.add('pressed');
+        this.onPress?.(+k.dataset.midi);
+      } else down.delete(id);
+    };
     el.addEventListener('pointerdown', e => {
       const k = e.target.closest('.key');
       if (!k) return;
       e.preventDefault();
-      const midi = +k.dataset.midi;
-      k.classList.add('pressed');
-      const up = () => { k.classList.remove('pressed'); this.onRelease?.(midi); };
-      k.addEventListener('pointerup', up, { once: true });
-      k.addEventListener('pointerleave', up, { once: true });
-      this.onPress?.(midi);
+      // (A touch would keep sending its moves to the first key.)
+      if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+      hold(e.pointerId, k);
     });
+    window.addEventListener('pointermove', e => { if (down.has(e.pointerId)) hold(e.pointerId, keyAt(e)); });
+    for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => hold(e.pointerId, null));
+    // No menu (or a long press's text selection) on the keys: they're for playing.
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  // The Cs' names, in the note names chosen (music.js cName).
+  setLabels(labels) {
+    this.labels = labels;
+    this.nameCs();
+  }
+  nameCs() {
+    for (const [m, d] of Object.entries(this.keys)) {
+      const label = d.querySelector('.octave');
+      if (!label) continue;
+      label.textContent = cName(+m, this.labels);
+      label.lang = this.labels === 'persian' ? 'fa' : '';
+    }
   }
 
   build(range) {
@@ -77,8 +106,7 @@ export class Keyboard {
       d.style.width = `${k.w}px`;
       if (m % 12 === 0) {
         const label = document.createElement('span');
-        label.className = 'octave';
-        label.textContent = `C${m / 12 - 1}`;
+        label.className = 'octave' + (m === 60 ? ' middle' : '');
         d.append(label);
       }
       const f = document.createElement('span');
@@ -87,6 +115,7 @@ export class Keyboard {
       this.el.append(d);
       this.keys[m] = d;
     }
+    this.nameCs();
     return this.geometry;
   }
 

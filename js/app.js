@@ -116,7 +116,9 @@ function renderSongs() {
   }
 }
 
-// The title's keys play: each its note, lit while it sounds.
+// The title's keys play: each its note, lit while it sounds.  (No menu
+// on them, nor on the falling notes: right-click or a long press.)
+for (const el of [$('.mirror-keys'), $('.falling-view')]) el.addEventListener('contextmenu', e => e.preventDefault());
 $('.mirror-keys').addEventListener('pointerdown', e => {
   const key = e.target.closest('[data-midi]');
   if (!key) return;
@@ -149,7 +151,7 @@ $('#style').addEventListener('change', e => {
 
 const keyboard = new Keyboard($('#keyboard'));
 const falling = new Falling($('#falling'));
-falling.setLabels(settings.labels);
+falling.setLabels(settings.labels); keyboard.setLabels(settings.labels);
 const sheet = new Sheet($('#sheet'));
 const sheetLabels = () => sheet.setLabels(settings.sheetLabels ? settings.labels : 'none');
 sheetLabels();
@@ -471,7 +473,7 @@ for (const b of document.querySelectorAll('[data-labels]')) {
   b.addEventListener('click', () => {
     settings.labels = b.dataset.labels;
     store.set('labels', settings.labels);
-    falling.setLabels(settings.labels);
+    falling.setLabels(settings.labels); keyboard.setLabels(settings.labels);
     sheetLabels();
     persianFont();
     syncButtons();
@@ -538,7 +540,7 @@ function fromUrl(s) {
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
     if (LABELS.includes(q.get('labels')) && q.get('labels') !== settings.labels) {
       settings.labels = q.get('labels'); store.set('labels', settings.labels);
-      falling.setLabels(settings.labels); sheetLabels(); persianFont();
+      falling.setLabels(settings.labels); keyboard.setLabels(settings.labels); sheetLabels(); persianFont();
     }
   } else {
     if (q.has('style') && [...$('#style').options].some(o => o.value === q.get('style'))) { settings.style = q.get('style'); store.set('style', settings.style); $('#style').value = settings.style; }

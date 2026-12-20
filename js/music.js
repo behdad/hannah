@@ -46,6 +46,17 @@ export function parseHand(text, hand) {
 const barLength = song => song.time[0] * 4 / song.time[1];
 
 // The song, ready to play and draw: { ...song, bars, notes, length, range }.
+// A song's words (`lyrics`), as sung: one token for each right-hand note
+// (a chord is one note; rests have none), bars split by "|" as in the
+// notes.  A token is a word or a syllable; a syllable that ends with "-"
+// goes on in the next one (twin- kle); "_" is a note with no new word
+// (a held syllable, or a note between lines).  An Iranian song's words
+// are in Persian, in the order they're sung.
+//   lyrics: "Twin- kle twin- kle lit- tle star | how I won- der what you are"
+export function parseLyrics(text) {
+  return text.split('|').map(bar => bar.trim().split(/\s+/).filter(Boolean));
+}
+
 export function prepare(song) {
   const right = parseHand(song.right, 'right');
   const left = song.left ? parseHand(song.left, 'left') : [];
@@ -72,6 +83,19 @@ export function prepare(song) {
     bars.push(bar);
     t += len;
   }
+  // The words, on their notes: item.lyric = { text, more } (more: the word
+  // goes on in the next syllable).
+  if (song.lyrics) {
+    const words = parseLyrics(song.lyrics);
+    bars.forEach((bar, i) => {
+      const notes = bar.right.filter(it => it.pitches.length);
+      notes.forEach((it, j) => {
+        const w = words[i]?.[j];
+        if (!w || w === '_') return;
+        it.lyric = { text: w.replace(/-$/, ''), more: w.endsWith('-') };
+      });
+    });
+  }
   notes.sort((a, b) => a.t - b.t || a.midi - b.midi);
   notes.forEach((n, i) => { n.id = i; });
   const midis = notes.map(n => n.midi);
@@ -89,6 +113,13 @@ const NAMES_IN = {
   solfege: { C: 'Do', D: 'Ré', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
   persian: { C: 'دو', D: 'ر', E: 'می', F: 'فا', G: 'سل', A: 'لا', B: 'سی' },
 };
+// The name written on each C of the keyboard, to find your place: C4 in
+// letters (or with fingers), with its octave as letter names number them;
+// Do or دو in the others, which don't (middle C is marked by colour).
+export function cName(midi, labels) {
+  if (labels === 'solfege' || labels === 'persian') return NAMES_IN[labels].C;
+  return `C${Math.floor(midi / 12) - 1}`;
+}
 const ALTER_SIGN = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' };
 export const LABELS = ['fingers', 'letters', 'solfege', 'persian'];
 export function labelFor(note, labels) {
