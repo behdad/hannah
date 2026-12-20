@@ -6,6 +6,8 @@
 import { unlock, audioContext, playNote } from './sound.js';
 
 const LEAD_IN = 3; // beats before the first note, counted down 3 2 1 (app.js)
+const STALL = 0.3;  // s without a frame: the song waits instead of jumping ahead
+const LATE = 0.06;  // s: a note this late isn't sounded
 
 export class Player {
   constructor({ onBeat, onNoteOn, onNoteOff, onEnd }) {
@@ -69,7 +71,7 @@ export class Player {
   anchor() {
     const ctx = audioContext();
     this.useAudio = !!ctx && ctx.state === 'running';
-    this.t0 = this.now(); this.b0 = this.beat;
+    this.t0 = this.lastT = this.now(); this.b0 = this.beat;
   }
   beatAt(t) { return this.b0 + (t - this.t0) * this.bpm / 60; }
   timeOf(beat) { return this.t0 + (beat - this.b0) * 60 / this.bpm; }
@@ -109,7 +111,13 @@ export class Player {
 
   tick() {
     if (!this.playing) return;
-    const t = this.now();
+    let t = this.now();
+    // No frames for a while (the window was hidden or covered, and the
+    // browser stopped drawing): carry on from where the song was, not from
+    // where the clock got to, which would sound every note in between at
+    // once.
+    if (t - this.lastT > STALL) { this.t0 = t; this.b0 = this.beat; }
+    this.lastT = t;
     const beat = this.beat = this.beatAt(t);
     const notes = this.song.notes;
 
@@ -118,7 +126,8 @@ export class Player {
     const ahead = beat + 0.25 * this.bpm / 60;
     while (this.scheduled < notes.length && notes[this.scheduled].t < ahead) {
       const n = notes[this.scheduled++];
-      if (this.sound && audioContext()) {
+      // (A note already late is left out, never sounded all at once with others.)
+      if (this.sound && audioContext() && this.audioTimeOf(n.t) > audioContext().currentTime - LATE) {
         const dur = n.dur * 60 / this.bpm * 0.96;
         this.stops.set(n, playNote(n.midi, this.audioTimeOf(n.t), dur));
       }

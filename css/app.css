@@ -229,7 +229,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   gap: 6px;
   cursor: pointer;
 }
-.toggle[aria-pressed=true] { background: var(--gold-bg); border-color: var(--gold-border); }
+.toggle[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }   /* on: red, as every other switch that's on */
 .toggle[aria-pressed=false] { color: var(--muted); }
 .speed { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .speed input { width: 90px; }

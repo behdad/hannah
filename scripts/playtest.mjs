@@ -67,6 +67,23 @@ try {
     }
   }
 
+  // No frames for a second (a hidden window): the song carries on from
+  // where it was, not a second further on.
+  const stall = await b.js(`
+    const p = window.__hannah.player;
+    p.seek(2); await p.play();
+    await new Promise(r => setTimeout(r, 300));
+    cancelAnimationFrame(p.raf);                       // as a hidden window: no frames
+    const before = p.beat;
+    await new Promise(r => setTimeout(r, 1200));
+    p.tick();
+    const after = p.beat;
+    p.pause();
+    return { before, after };`);
+  stall.after - stall.before < 0.2 ? ok(`after a second with no frames the song carries on where it was (beat ${stall.before.toFixed(2)} → ${stall.after.toFixed(2)})`)
+    : fail(`after a second with no frames the song jumped from beat ${stall.before.toFixed(2)} to ${stall.after.toFixed(2)}`);
+  checkErrors('no frames');
+
   // Tapping a key: it plays, and its cat jumps on.
   const tap = await b.js(`
     const k = document.querySelector('#keyboard .key.white:nth-child(3)');

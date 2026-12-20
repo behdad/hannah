@@ -73,7 +73,10 @@ Made on the device with Web Audio (`js/sound.js`): a few harmonics, a
 quick strike and a decay faster for higher notes, through a low-pass
 filter that closes as the note fades. No recordings to download. Notes
 are scheduled a quarter of a second ahead on the audio clock, and the
-picture follows that clock, so sound and picture agree. Audio starts
+picture follows that clock, so sound and picture agree. If the browser
+stops drawing for a while (a hidden or covered window), the song carries
+on from where it was rather than catching up, and a note already late is
+never sounded (else they'd all sound at once); a hidden page pauses. Audio starts
 from a tap (iPad Safari requires it).
 
 ## Sheet music
