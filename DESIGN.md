@@ -76,9 +76,13 @@ The page asks browsers not to translate it.
 
 ## Songs
 
-`js/songs.js`: public-domain melodies, Western and Iranian, each
-transcribed from the source it names; the left-hand parts and the
-fingering are this app's own arrangement. Iranian tunes are ones that
+`js/songs.js`: melodies free to use where the app is hosted, Western
+and Iranian: traditional tunes, composers long dead, and Iranian songs
+written and first published in Iran (Iran has no copyright relations
+with the US or Canada; diaspora releases are protected, so they're out).
+Each is transcribed from the source it names; the left-hand parts and
+the fingering are this app's own arrangement, unless the song says it
+keeps the composer's. Iranian tunes are ones that
 are played on a piano without quarter-tones. A song is text, one string
 per hand (format in `js/music.js`): `E4:1:3` is E above middle C, one
 beat, third finger; `C3+G3:2:5+1` a chord; `r:1` a rest; `|` a bar line.

@@ -22,9 +22,12 @@ What she asked for:
   which Behdad will pass on. Until then the cats are placeholders: don't
   invent their final outfits.
 - **Choose a song** from a built-in starter set: simple melodies, Western
-  and Iranian, from public sources (public domain: traditional tunes or
-  composers long dead), rated by difficulty. Transcribe them from a
-  source, not from memory: she plays and will hear a wrong note.
+  and Iranian, from public sources, rated by difficulty. Free to use where
+  the app is hosted (North America): traditional tunes, composers long
+  dead, and Iranian songs written and first published in Iran (Iran has
+  no copyright relations with the US or Canada). Not songs first
+  published outside Iran, such as diaspora releases. Transcribe them
+  from a source, not from memory: she plays and will hear a wrong note.
 - **Later, optional:** listening to her play through the microphone and
   scoring it. If it's built, what the microphone hears is processed on
   the device only: never recorded, stored or sent anywhere.
