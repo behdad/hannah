@@ -11,16 +11,23 @@ What she asked for:
   up, one color for the left hand and another for the right, with
   finger numbers.
 - **Two modes:** the app plays the notes, or the app stays silent and
-  she plays her real piano while the tablet listens through the
-  microphone and follows along. What the microphone hears is processed
-  on the device only: never recorded, stored or sent anywhere.
+  she plays along on her real piano.
+- **A play-along view,** like the generated piano videos: notes fall
+  toward the keys and land as they're due.
+- **Sheet music:** she already reads notes, so the notes page shows the
+  song on a staff.
 - **Cats jumping on the keys,** which she can turn on or off: each key's
   own cat jumps onto it as that note sounds. Every key has its own cat,
   each with different flowers; Hannah has ideas for what each cat wears,
   which Behdad will pass on. Until then the cats are placeholders: don't
   invent their final outfits.
-- **Choose a song** from a built-in starter set.
-- **A notes page.**
+- **Choose a song** from a built-in starter set: simple melodies, Western
+  and Iranian, from public sources (public domain: traditional tunes or
+  composers long dead), rated by difficulty. Transcribe them from a
+  source, not from memory: she plays and will hear a wrong note.
+- **Later, optional:** listening to her play through the microphone and
+  scoring it. If it's built, what the microphone hears is processed on
+  the device only: never recorded, stored or sent anywhere.
 
 Anything beyond this is still to be settled: ask before assuming.
 
