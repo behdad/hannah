@@ -66,6 +66,9 @@ rewrite(join(ROOT, 'index.html'), t => {
   const t2 = t
     .replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?]+\.(?:js|css|webmanifest|svg|png))(?:\?v=[0-9a-f]+)?(")/g,
       (m, pre, path, post) => `${pre}${path}?v=${path.endsWith('.js') ? version.get(join(ROOT, path)) : assetHash(path)}${post}`)
+    // The card a shared link shows: its full address, with a version too.
+    .replace(/(content="https:\/\/[^"]*\/)(og-card\.png)(?:\?v=[0-9a-f]+)?(")/g,
+      (m, pre, path, post) => `${pre}${path}?v=${assetHash(path)}${post}`)
     .replace(new RegExp(`${START}[\\s\\S]*?${END}`), '')
     .replace(/(  <script type="module" src="js\/app\.js)/, `${block}$1`);
   // The build date: only if something else changed (else every run would

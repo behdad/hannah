@@ -134,6 +134,14 @@ at most 1200px wide, centred: a line of music across a wide screen is
 hard to follow. While it plays, the line being played is kept at the
 top, the next in view below.
 
+## Sharing
+
+A shared link shows `og-card.png` (1200×630, as Eneri's): the title as
+on the song list, a line on what's inside, and a slice of the piano
+with both hands lit, notes falling onto them and two of the cats. It's
+drawn as `og-card.svg` and rendered by `node scripts/og-card.mjs`
+(headless Chrome); `scripts/bust.mjs` versions its address.
+
 ## Installing and offline
 
 `sw.js` keeps the app's files on the device, so it opens and plays with
