@@ -212,14 +212,13 @@ $('#seek').addEventListener('input', e => {
 });
 $('#seek').addEventListener('change', () => { seeking = false; });
 
-for (const b of document.querySelectorAll('[data-mode]')) {
-  b.addEventListener('click', () => {
-    settings.mode = b.dataset.mode;
-    store.set('mode', settings.mode);
-    player.setSound(settings.mode === 'app');
-    syncButtons();
-  });
-}
+// The speaker: the app plays the notes, or stays silent and she plays.
+$('#sound').addEventListener('click', () => {
+  settings.mode = settings.mode === 'app' ? 'me' : 'app';
+  store.set('mode', settings.mode);
+  player.setSound(settings.mode === 'app');
+  syncButtons();
+});
 for (const b of document.querySelectorAll('[data-view]')) {
   b.addEventListener('click', () => {
     settings.view = b.dataset.view;
@@ -243,7 +242,8 @@ $('#speed').addEventListener('input', e => {
 });
 
 function syncButtons() {
-  for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('on', b.dataset.mode === settings.mode);
+  $('#sound').classList.toggle('on', settings.mode === 'app');
+  $('#sound').title = settings.mode === 'app' ? 'The app plays the notes (tap: you play, it stays silent)' : 'Silent: you play (tap: the app plays the notes)';
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
   for (const b of document.querySelectorAll('[data-origin]')) b.classList.toggle('on', b.dataset.origin === settings.origin);
   for (const b of document.querySelectorAll('[data-labels]')) b.classList.toggle('on', b.dataset.labels === settings.labels);

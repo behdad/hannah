@@ -269,16 +269,22 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
   -webkit-user-select: none;
 }
 .bar {
-  display: flex;
+  /* Three parts: back and the title; play, in the middle; the switches.
+     The middle is centred when the sides leave room, else as near as
+     they let it be. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   background: var(--surface);
   box-shadow: var(--shadow);
   position: relative;
   z-index: 2;
 }
-.title { flex: 1; min-width: 0; }
+.bar-start { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.title { min-width: 0; }
+.bar .controls { justify-self: end; }
 .title h2 {
   margin: 0;
   font: 700 20px/1.15 var(--heading);
@@ -287,10 +293,12 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#song-sub { font-size: 13px; color: var(--muted); white-space: nowrap; }
+#song-sub { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .controls { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .controls .seg { box-shadow: none; }
-.controls .seg button { padding: 6px 11px; font-size: 15px; }
+.controls .seg button { padding: 7px 12px; }
+/* The switches are icons (each has its title): she learns them. */
+.controls .toggle { padding: 7px 12px; }
 button svg, label svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .icon {
@@ -338,24 +346,18 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 #falling { width: 100%; height: 100%; display: block; }
 .sheet-view { overflow-y: auto; background: var(--surface); display: flex; flex-direction: column; }
 /* Centred, across and (a short song) down. */
-#sheet { padding: 8px 0 80px; margin: auto 0; }
+#sheet { padding: 8px 0 24px; margin: auto 0; }
 
+/* Play, from the start, and where the song is: in the bar, between the
+   title and the switches, so nothing floats over the music. */
 .transport {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
+  width: clamp(200px, 26vw, 400px);
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  padding: 6px 16px 6px 8px;
-  border-radius: 999px;
-  box-shadow: var(--shadow);
-  z-index: 3;
+  gap: 8px;
 }
 .big {
-  width: 52px; height: 52px;
+  width: 46px; height: 46px; flex: none;
   border: 0;
   border-radius: 50%;
   background: var(--accent);
@@ -369,7 +371,12 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .big svg { width: 26px; height: 26px; }
 .big .when-playing, .big.playing .when-paused { display: none; }
 .big.playing .when-playing { display: block; }
-#seek { width: min(36vw, 360px); }
+#seek { flex: 1; min-width: 60px; }
+.transport .icon { flex: none; }
+/* Sound: the speaker, on (the app plays) or crossed out (she plays). */
+.sound { padding: 6px 10px; }
+.sound .when-off, .sound:not(.on) .when-on { display: none; }
+.sound:not(.on) .when-off { display: block; }
 
 /* The count-in, over the view. */
 .countdown {
@@ -498,7 +505,6 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 /* Narrower screens (a phone in landscape, a tablet held upright): the
    labels go, the icons stay. */
 @media (max-width: 1000px) {
-  .seg button, .toggle { font-size: 0 !important; gap: 0; padding: 7px 10px; }
   .speed input { width: 70px; }
 }
 @media (max-width: 640px) {
@@ -508,7 +514,3 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   #song-sub { display: none; }
 }
 
-/* In the play-along view the controls float at the top, out of the way of
-   the notes landing on the keys. */
-.falling-view:not([hidden]) ~ .transport { top: 10px; bottom: auto; left: 10px; transform: none; }
-.falling-view:not([hidden]) ~ .transport #seek { width: min(24vw, 240px); }

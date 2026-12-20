@@ -8,14 +8,17 @@ AGENTS.md.)
 - **Songs** (`#/`): the built-in songs, grouped by level (★ to ★★★★★),
   with a Western / Iranian filter. Each card says whether it's for the
   right hand only or both hands.
-- **Player** (`#/play/<id>`): a bar of controls on top, the view in the
-  middle, the keyboard at the bottom. Made for a tablet in landscape; on
-  narrower screens the control labels give way to their icons.
+- **Player** (`#/play/<id>`): one bar on top, in three parts: back and
+  the song's title; play (from the start, play/pause, where the song is)
+  in the middle, centred when the sides leave room; the switches (sound,
+  view, cats, tempo), icons only, each with its title: she learns them.
+  Below it the view, then the keyboard; nothing floats over the music.
+  Made for a tablet in landscape.
 
 ## The player
 
-- **Who plays.** *App plays*: the app sounds the notes. *I play*: it's
-  silent and Hannah plays along on her real piano. Everything else
+- **Who plays.** The speaker: on, the app sounds the notes; crossed
+  out, it's silent and Hannah plays along on her real piano. Everything else
   (keys, falling notes, sheet music, cats) is the same in both, so she
   can listen first and then play the same picture.
 - **Two views.** *Play along*: notes fall toward the keys and land on
@@ -32,8 +35,9 @@ AGENTS.md.)
 - **Tempo** 40–120% of the song's own, shown in beats a minute
   (♩ = 80) as on a metronome; three beats of lead-in
   before the first note (the song slider's very start), counted down on
-  screen in time, 3 2 1, so she knows when to start and how fast. The screen is kept awake while a song plays; it pauses
-  when the app goes to the background.
+  screen in time, 3 2 1, so she knows when to start and how fast. The
+  screen is kept awake while a song plays, and it plays on when the app
+  goes to the background.
 - **Space** plays and pauses, wherever the focus is in the player.
 - **Keys** can be tapped: they sound (whatever the mode) and bring their
   cat. The keyboard shows the song's range widened to whole octaves, and

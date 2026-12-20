@@ -40,7 +40,7 @@ try {
         const h = window.__hannah, p = h.player;
         document.querySelector('[data-view=${view}]').click();
         if (!h.settings.cats) document.querySelector('#cats').click();
-        document.querySelector('[data-mode=me]').click();   // silent: the playtest makes no sound anyway
+        if (document.querySelector('#sound').classList.contains('on')) document.querySelector('#sound').click();   // silent: the playtest makes no sound anyway
         p.seek(p.leadIn());
         const keys = document.querySelectorAll('#keyboard .key').length;
         const heads = h.sheet.heads.size;
