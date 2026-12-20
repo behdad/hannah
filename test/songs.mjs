@@ -5,7 +5,7 @@
 // can draw, and every song names a source.
 
 import { SONGS } from '../js/songs.js';
-import { prepare, parseHand } from '../js/music.js';
+import { prepare, parseHand, parseLyrics } from '../js/music.js';
 import { drawable } from '../js/sheet.js';
 
 let fails = 0;
@@ -28,6 +28,22 @@ for (const song of SONGS) {
   // only.  (The title itself is in English letters, with its meaning.)
   if (song.titleFa && (song.origin !== 'iranian' || !/^[\u0600-\u06FF\u200C ]+$/.test(song.titleFa))) fail(song, `titleFa "${song.titleFa}": an Iranian song's title in Persian letters only`);
   if (/[\u0600-\u06FF]/.test(song.title + (song.meaning || '') + song.composer)) fail(song, 'title, meaning and composer are in English letters (a Persian title goes in titleFa)');
+
+  // The words: as many bars as the notes, a token for each right-hand note.
+  if (song.lyrics !== undefined) {
+    const words = parseLyrics(song.lyrics);
+    let right;
+    try { right = parseHand(song.right, 'right'); } catch { right = []; }
+    if (words.length !== right.length) fail(song, `lyrics: ${words.length} bars, the right hand ${right.length}`);
+    words.forEach((w, i) => {
+      const n = (right[i] || []).filter(it => it.pitches.length).length;
+      if (w.length !== n) fail(song, `lyrics, bar ${i + 1}: ${w.length} words or syllables for ${n} notes (${w.join(' ')})`);
+    });
+    const persian = /[\u0600-\u06FF]/.test(song.lyrics);
+    if (persian && song.origin !== 'iranian') fail(song, 'lyrics in Persian letters are for Iranian songs');
+    if (song.origin === 'iranian' && !persian) fail(song, "an Iranian song's lyrics are in Persian letters");
+    if (!song.lyricsSource) fail(song, 'lyrics name their source (lyricsSource: where the words, and their fit to the notes, came from)');
+  }
 
   let hands;
   try {

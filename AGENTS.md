@@ -34,9 +34,10 @@ What she asked for:
 
 The app is in **English**, Iranian songs included (titles
 transliterated, with their meaning in English): it should help Hannah
-learn English too. Two exceptions: an Iranian song shows its Persian
-title too, as a second line under the English one; and, a setting, the
-note names can be in Persian (دو ر می), as they can in solfège (Do Ré Mi).
+learn English too. Three exceptions: an Iranian song shows its Persian
+title too, as a second line under the English one; its words (lyrics)
+are in Persian, as sung; and, a setting, the note names can be in
+Persian (دو ر می), as they can in solfège (Do Ré Mi).
 
 Anything beyond this is still to be settled: ask before assuming.
 

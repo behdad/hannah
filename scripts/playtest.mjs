@@ -135,6 +135,69 @@ try {
   checkErrors('the sheet music following');
   await b.js(`window.__hannah.player.seek(0); document.querySelector('[data-view=falling]').click(); return true;`);
 
+  // Sliding along the keys plays each in turn: down on C4, over to E4
+  // (C4 let go, E4 held), up (nothing held); and no menu on the keys.
+  const slide = await b.js(`
+    location.hash = '#/play/ode-to-joy'; await new Promise(r => setTimeout(r, 600));
+    const key = m => document.querySelector('#keyboard .key[data-midi="' + m + '"]');
+    const at = m => { const r = key(m).getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.bottom - 10 }; };
+    const ev = (type, m, target = window) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, ...at(m) }));
+    ev('pointerdown', 60, key(60));
+    const first = key(60).classList.contains('pressed');
+    ev('pointermove', 64);
+    const moved = !key(60).classList.contains('pressed') && key(64).classList.contains('pressed');
+    ev('pointerup', 64);
+    const up = !document.querySelector('#keyboard .key.pressed');
+    const menu = !key(62).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    return { first, moved, up, menu };`);
+  slide.first && slide.moved && slide.up && slide.menu ? ok('sliding along the keys plays each in turn, and lets go; no menu on the keys') : fail(`sliding on the keys: ${JSON.stringify(slide)}`);
+  checkErrors('sliding on the keys');
+
+  // Words: a song's words under its notes on the sheet, and as a line in
+  // the play-along view, its syllable lit as it's sung; Settings turns them
+  // off.  (Placeholder words, made here: a token for each note.)
+  const words = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const { SONGS } = await import('./js/songs.js');
+    const { parseHand } = await import('./js/music.js');
+    const s = SONGS.find(x => x.id === 'twinkle-twinkle');
+    const had = [s.lyrics, s.lyricsSource];
+    s.lyrics = parseHand(s.right, 'right').map(bar => bar.filter(it => it.pitches.length).map((_, j) => j % 2 ? 'la' : 'lo-').join(' ')).join(' | ');
+    location.hash = '#/play/twinkle-twinkle?view=sheet&sound=off&cats=off&labels=fingers'; await wait(900);
+    const r = { sheet: document.querySelectorAll('#sheet .lyric:not(.hyphen)').length, notes: s.lyrics.split(/\\s+/).filter(w => w !== '|').length };
+    location.hash = '#/play/twinkle-twinkle?view=falling&sound=off&cats=off&labels=fingers'; await wait(700);
+    document.querySelector('#playpause').click(); await wait(4000);   // (past the count-in)
+    r.line = !document.querySelector('#lyric-line').hidden && !!document.querySelector('#lyric-line .now, #lyric-line .sung');
+    document.querySelector('#playpause').click();
+    document.querySelector('#restart').click();
+    location.hash = '#/settings'; await wait(300);
+    document.querySelector('[data-lyrics=false]').click();
+    location.hash = '#/play/twinkle-twinkle?view=sheet&sound=on&cats=on&labels=fingers'; await wait(900);
+    r.off = document.querySelectorAll('#sheet .lyric').length;
+    location.hash = '#/settings'; await wait(300);
+    document.querySelector('[data-lyrics=true]').click();
+    [s.lyrics, s.lyricsSource] = had;
+    location.hash = '#/play/twinkle-twinkle?view=falling&sound=on&cats=on&labels=fingers'; await wait(700);
+    return r;`);
+  words.sheet === words.notes && words.line && words.off === 0
+    ? ok(`words: all ${words.sheet} under their notes, the line in the play-along view lit as sung, none when turned off`)
+    : fail(`words went wrong: ${JSON.stringify(words)}`);
+  checkErrors('words');
+
+  // The menu goes red when not every song; the name brings every song back.
+  const reset = await b.js(`
+    location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
+    const st = document.querySelector('#style'); st.value = 'classical'; st.dispatchEvent(new Event('change'));
+    const s = document.querySelector('#search'); s.value = 'bach'; s.dispatchEvent(new Event('input'));
+    const red = document.querySelector('.style').classList.contains('chosen');
+    const few = document.querySelectorAll('#songs .song').length;
+    document.querySelector('h1 .name').click();
+    return { red, few, all: document.querySelectorAll('#songs .song').length, style: st.value, q: s.value, plain: !document.querySelector('.style').classList.contains('chosen'), hash: location.hash };`);
+  reset.red && reset.all > reset.few && reset.style === 'all' && reset.q === '' && reset.plain && reset.hash === '#/'
+    ? ok(`a style chosen, the menu is red; the name brings all ${reset.all} songs back, menu and search cleared`)
+    : fail(`the name's reset went wrong: ${JSON.stringify(reset)}`);
+  checkErrors("the name's reset");
+
   // A computer's keyboard plays the piano: D is E4, held while down.
   const typed = await b.js(`
     location.hash = '#/play/ode-to-joy'; await new Promise(r => setTimeout(r, 600));

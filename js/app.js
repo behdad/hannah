@@ -26,6 +26,7 @@ const settings = {
   order: store.get('order', 'level'),   // 'level' or 'newest'
   labels: store.get('labels', 'fingers'), // on the keys and falling notes: music.js LABELS
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
+  lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
 };
 if (!LABELS.includes(settings.labels)) settings.labels = 'fingers';
 
@@ -144,8 +145,21 @@ for (const b of document.querySelectorAll('[data-order]')) {
 $('#style').addEventListener('change', e => {
   settings.style = e.target.value;
   store.set('style', settings.style);
+  syncButtons();
   renderSongs();
 });
+// The name: back to every song (the menu to All songs, the search cleared).
+$('h1 .name').addEventListener('click', () => {
+  settings.style = 'all';
+  store.set('style', 'all');
+  $('#style').value = 'all';
+  $('#search').value = '';
+  syncButtons();
+  renderSongs();
+  $('#home').scrollTo({ top: 0, behavior: 'smooth' });
+});
+// (The words' setting only once a song has words.)
+$('[data-lyrics]').closest('.card').hidden = !SONGS.some(s => s.lyrics);
 
 // ---- The player ----
 
@@ -155,6 +169,48 @@ falling.setLabels(settings.labels); keyboard.setLabels(settings.labels);
 const sheet = new Sheet($('#sheet'));
 const sheetLabels = () => sheet.setLabels(settings.sheetLabels ? settings.labels : 'none');
 sheetLabels();
+sheet.setLyrics(settings.lyrics);
+
+// The words, in the play-along view: the line being sung (this bar and the
+// next), across the top, the syllable being sung lit, the ones sung dimmed.
+const lyricLine = {
+  build() {
+    const box = $('#lyric-line');
+    box.textContent = '';
+    this.items = [];
+    const show = settings.lyrics && song && song.bars.some(b => b.right.some(it => it.lyric));
+    box.hidden = !show;
+    if (!show) return;
+    const fa = /[\u0600-\u06FF]/.test(song.lyrics);
+    box.dir = fa ? 'rtl' : 'ltr';
+    box.lang = fa ? 'fa' : 'en';
+    for (const bar of song.bars) for (const it of bar.right) {
+      if (!it.lyric) continue;
+      const s = document.createElement('span');
+      s.textContent = it.lyric.text + (it.lyric.more ? '' : ' ');
+      this.items.push({ t: it.t, end: it.t + it.dur, bar: bar.index, el: s });
+    }
+    this.shown = -1;
+  },
+  update(beat) {
+    if (!this.items?.length) return;
+    let i = this.items.findLastIndex(x => x.t <= beat);
+    const bar = song.bars.findIndex(b => beat < b.start + b.len);
+    // The line: from the bar now (or the next with words) to the one after.
+    const from = Math.max(0, bar < 0 ? song.bars.length - 1 : bar);
+    const first = this.items.find(x => x.bar >= from)?.bar ?? from;
+    if (first !== this.shown) {
+      this.shown = first;
+      const box = $('#lyric-line');
+      box.textContent = '';
+      for (const x of this.items) if (x.bar === first || x.bar === first + 1) box.append(x.el);
+    }
+    this.items.forEach((x, j) => {
+      x.el.classList.toggle('now', j === i && beat < x.end + 0.05);
+      x.el.classList.toggle('sung', j < i || (j === i && beat >= x.end + 0.05));
+    });
+  },
+};
 let song = null;
 
 const catLayer = $('#catlayer');
@@ -191,7 +247,7 @@ function clearCats() {
 
 const player = new Player({
   onBeat: beat => {
-    if (settings.view === 'falling') falling.draw(beat, player.bpm);
+    if (settings.view === 'falling') { falling.draw(beat, player.bpm); lyricLine.update(beat); }
     else sheet.update(beat);
     countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
@@ -278,6 +334,7 @@ function openSong(id) {
   $('.falling-view').hidden = settings.view !== 'falling';
   $('.sheet-view').hidden = settings.view !== 'sheet';
   player.setSong(song);
+  lyricLine.build();
   layoutPlayer();
   buildDrum();
   $('#seek').min = 0;
@@ -434,6 +491,9 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-order]')) b.classList.toggle('on', b.dataset.order === settings.order);
   for (const b of document.querySelectorAll('[data-labels]')) b.classList.toggle('on', b.dataset.labels === settings.labels);
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
+  for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
+  // Not every song: the menu says so, in the accent.
+  $('.style').classList.toggle('chosen', settings.style !== 'all');
   // The sheet music's first choice: with what's chosen above.
   const chosen = document.querySelector(`[data-labels=${settings.labels}] b`);
   $('#sheet-with').textContent = settings.labels === 'fingers' ? 'With fingers' : 'With note names';
@@ -484,6 +544,14 @@ for (const b of document.querySelectorAll('[data-labels]')) {
 const persianFont = () => settings.labels === 'persian'
   && document.fonts?.load('700 16px Vazirmatn', 'دو ر می').then(() => { if (song) player.onBeat(player.beat); });
 persianFont();
+for (const b of document.querySelectorAll('[data-lyrics]')) {
+  b.addEventListener('click', () => {
+    settings.lyrics = b.dataset.lyrics === 'true';
+    store.set('lyrics', settings.lyrics);
+    sheet.setLyrics(settings.lyrics);
+    syncButtons();
+  });
+}
 for (const b of document.querySelectorAll('[data-sheet-labels]')) {
   b.addEventListener('click', () => {
     settings.sheetLabels = b.dataset.sheetLabels === 'true';

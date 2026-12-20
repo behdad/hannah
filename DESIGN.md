@@ -9,7 +9,8 @@ AGENTS.md.)
   by level (or newest first, under the day each was added, from the
   song's `added`; within a day by level), easy to hard within each level (by `difficulty()`: notes a
   second in each hand, the left counting more, leaps, black keys, chords,
-  length), with a menu of which songs (all, Iranian, or a style:
+  length), with a menu of which songs (in the accent when not all songs; the
+  name HANNAH clears it and the search) (all, Iranian, or a style:
   children's, folk and popular, classical, holidays, rags and blues,
   Romani; a style is listed once a song has it; Iranian is any style,
   as an Iranian birthday song is a holiday one too) and a search (any word of the title,
@@ -171,6 +172,25 @@ when the browser allows it. iPad Safari has no such offer, so a one-time
 hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with
 PNGs made from it (180 for iPad, 192 and 512, and a maskable 512 with
 the picture inside Android's safe circle).
+
+## Words
+
+A song may have its words (`lyrics`), as sung: one token for each
+right-hand note, bars split by "|" as in the notes, "-" ending a syllable
+whose word goes on, "_" for a note with no new word (music.js,
+`parseLyrics`). They're transcribed from sources, like the notes, and
+`lyricsSource` says where the words and their fit came from. English
+songs in English (or the original, where it's in Latin letters and
+that's how children sing it); Iranian songs in Persian, as sung.
+
+- On the sheet music, under the treble staff, each syllable under its
+  note (a hyphen between a word's syllables), lit with the note. The
+  staves part to make room, and a note is at least as wide as its word.
+- In the play-along view, the line being sung (this bar and the next)
+  across the top, where the notes are still far from the keys: the
+  syllable being sung in the accent, those sung dimmed.
+- Settings, "Song words", turns them off. The setting shows only once a
+  song has words.
 
 ## The keyboard's Cs
 

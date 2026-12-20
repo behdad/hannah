@@ -141,6 +141,7 @@ h1 {
   color: var(--accent);
 }
 h1 .name {
+  cursor: pointer;
   font: 400 52px/1 var(--title);
   text-transform: uppercase;
   letter-spacing: 6px;
@@ -195,6 +196,8 @@ h1 .mirror-keys { touch-action: manipulation; }
   box-shadow: var(--shadow);
   cursor: pointer;
 }
+.style.chosen select { background: var(--accent); border-color: var(--accent); color: #fff; }
+.style.chosen svg { stroke: #fff; }
 .style select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .style svg {
   position: absolute;
@@ -331,6 +334,7 @@ h1 .mirror-keys { touch-action: manipulation; }
 .setting h3.then { margin-top: 20px; }
 .setting + .setting { margin-top: 18px; }
 .choices b.music { font-family: var(--music); font-weight: 400; }
+.choices b.words { font-family: var(--sans); font-weight: 400; font-style: italic; }
 .choices.two { grid-template-columns: repeat(2, minmax(150px, 220px)); }
 .choices b.ic svg { width: 28px; height: 28px; display: block; margin: 1px 0; }
 .choices b.fa { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
@@ -449,6 +453,29 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 
 .stage { flex: 1; position: relative; min-height: 0; }
 .view { position: absolute; inset: 0; }
+/* The words being sung, across the top of the play-along view (where the
+   notes are still far from the keys). */
+#lyric-line {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  margin: 0;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow);
+  font: 400 22px/1.4 var(--sans);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+#lyric-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
+#lyric-line .sung { color: var(--muted); }
+#lyric-line .now { color: var(--accent); font-weight: 700; }
 .falling-view { background: linear-gradient(var(--surface) 0%, var(--page) 100%); }
 #falling { width: 100%; height: 100%; display: block; }
 .sheet-view { overflow-y: auto; background: var(--surface); display: flex; flex-direction: column; }
@@ -528,14 +555,16 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 }
 .key.white {
   height: 100%;
-  background: linear-gradient(var(--white-key-top), var(--white-key) 12%);
+  /* (A solid colour under the shading: the press fades from it, not from
+     transparent, which flashed the dark backing through.) */
+  background: linear-gradient(var(--white-key-top), var(--white-key) 12%) var(--white-key);
   border: 1px solid #b9b1ac;
   border-top: 0;
   z-index: 0;
 }
 .key.black {
   height: 62%;
-  background: linear-gradient(#3a3336, #1d1719);
+  background: linear-gradient(#3a3336, #1d1719) #1d1719;
   border-radius: 0 0 4px 4px;
   box-shadow: inset 0 -4px 0 rgba(255, 255, 255, .08), 0 2px 3px rgba(0, 0, 0, .4);
   z-index: 1;
@@ -606,6 +635,11 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .score .finger { font: 700 12px var(--sans), 'Vazirmatn'; text-anchor: middle; dominant-baseline: central; }
 .score .note.right .finger { fill: var(--right-ink); }
 .score .note.left .finger { fill: var(--left-ink); }
+/* The words, under the treble staff: lit with their note. */
+.score .lyric { font: 400 13px var(--sans); text-anchor: middle; fill: var(--ink); }
+.score .lyric.fa { font: 400 14px 'Vazirmatn', var(--sans); }
+.score .lyric.hyphen { fill: var(--muted); }
+.score .note.on .lyric { fill: var(--accent); font-weight: 700; }
 .score .note.on.right .head, .score .note.on.right .stem, .score .note.on.right .flag, .score .note.on.right .dot { fill: var(--right-ink); }
 .score .note.on.left .head, .score .note.on.left .dot, .score .note.on.left .flag { fill: var(--left-ink); }
 .score .note.on.right .stem { stroke: var(--right); }

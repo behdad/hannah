@@ -14,7 +14,8 @@ const BASS_BOTTOM = 18;        // G2
 const ABOVE = 6 * S;           // room above the treble staff
 const GAP = 8 * S;             // between the staves
 const BELOW = 6 * S;           // room below the bass staff
-const SYSTEM = ABOVE + 4 * S + GAP + 4 * S + BELOW;
+const WORDS = 2.6 * S;         // more between the staves, for the words
+const LYRIC_Y = 3.5 * S;       // the words' baseline, under the treble staff
 const MARGIN = 1.5 * S;
 
 const GLYPH = {
@@ -52,6 +53,13 @@ export class Sheet {
     this.systems = [];
   }
 
+  // The words under the notes (a song that has them), or not.
+  setLyrics(on) {
+    if (on === this.lyrics) return;
+    this.lyrics = on;
+    if (this.song && this.container.offsetParent) this.render();
+  }
+
   setSong(song) {
     this.song = song;
     this.render();
@@ -73,6 +81,13 @@ export class Sheet {
     const width = Math.max(320, Math.min(1200, this.container.clientWidth));
     const keyCount = Math.abs(song.key);
     const header = first => 3.6 * S + keyCount * 1.05 * S + (first ? 3 * S : 0) + S;
+    // With words, the staves part for them, and a note is at least as wide
+    // as its syllable.
+    this.words = this.lyrics !== false && song.bars.some(b => b.right.some(it => it.lyric));
+    this.gap = GAP + (this.words ? WORDS : 0);
+    this.system = ABOVE + 4 * S + this.gap + 4 * S + BELOW;
+    const fa = /[\u0600-\u06FF]/;
+    const wordW = it => it?.lyric && this.words ? it.lyric.text.length * (fa.test(it.lyric.text) ? 0.62 : 0.72) * S + 1.1 * S : 0;
 
     // How wide each bar wants to be: a step for each onset, longer for
     // longer notes, more where there's an accidental.
@@ -87,6 +102,7 @@ export class Sheet {
       list.forEach((o, i) => {
         const next = i + 1 < list.length ? list[i + 1].t : bar.start + bar.len;
         o.w = S * (1.6 + 2.4 * Math.sqrt(next - o.t)) + (o.acc ? 1.2 * S : 0);
+        o.w = Math.max(o.w, wordW(bar.right.find(it => it.t === o.t)));
       });
       return { bar, onsets: list, w: 1.5 * S + list.reduce((a, o) => a + o.w, 0) };
     });
@@ -109,18 +125,19 @@ export class Sheet {
       systems.push({ bars: sb, header: head, used: head + sb.length * Math.min(barW, room) });
     }
 
-    const svg = el('svg', { width, height: systems.length * SYSTEM, viewBox: `0 0 ${width} ${systems.length * SYSTEM}`, class: 'score' });
+    const svg = el('svg', { width, height: systems.length * this.system, viewBox: `0 0 ${width} ${systems.length * this.system}`, class: 'score' });
     this.svg = svg;
     this.systems = systems.map((sys, i) => this.drawSystem(svg, sys, i, width));
-    this.cursor = el('rect', { class: 'cursor', width: 2, height: 4 * S + GAP + 4 * S + 2 * S, rx: 1 }, svg);
+    this.cursor = el('rect', { class: 'cursor', width: 2, height: 4 * S + this.gap + 4 * S + 2 * S, rx: 1 }, svg);
     this.container.append(svg);
     this.current = -1;
   }
 
   drawSystem(svg, sys, index, width) {
     const song = this.song;
-    const top = index * SYSTEM;
-    const trebleTop = top + ABOVE, bassTop = trebleTop + 4 * S + GAP;
+    const top = index * this.system;
+    const trebleTop = top + ABOVE, bassTop = trebleTop + 4 * S + this.gap;
+    this.marks = [];   // the words' places on this line, for the hyphens
     const g = el('g', {}, svg);
     const x0 = MARGIN, x1 = MARGIN + sys.used;
 
@@ -168,6 +185,11 @@ export class Sheet {
       el('line', { x1: bx, x2: bx, y1: trebleTop, y2: bassTop + 4 * S, class: last ? 'bar end' : 'bar' }, g);
       if (sys.bars[0].bar === bar) this.text(g, bar.index + 1, x0, trebleTop - 1.6 * S, 'barnum');
     }
+    // A hyphen between the syllables of a word, halfway.
+    this.marks.forEach((m, i) => {
+      const next = this.marks[i + 1];
+      if (m.more && next) this.text(g, '-', (m.x + next.x) / 2, trebleTop + 4 * S + LYRIC_Y, 'lyric hyphen');
+    });
     const end = sys.bars[sys.bars.length - 1].bar;
     anchors.push({ t: end.start + end.len, x: bx - 0.5 * S });
     return { top, trebleTop, anchors, start: sys.bars[0].bar.start, end: end.start + end.len };
@@ -255,6 +277,13 @@ export class Sheet {
           : Math.max(staff.bottom + 2.4 * S, y(ps[0].diatonic) + (dir === 'down' ? 5.2 * S : 2.2 * S)) + (ps.length - 1 - i) * 1.1 * S;
         this.text(ng, label, x, fy, 'finger');
       });
+
+      // The word sung on it, under the treble staff (lit with the note).
+      if (hand === 'right' && it.lyric && this.words) {
+        const w = this.text(ng, it.lyric.text, x, staff.bottom + LYRIC_Y, 'lyric');
+        if (/[\u0600-\u06FF]/.test(it.lyric.text)) { w.classList.add('fa'); w.setAttribute('direction', 'rtl'); }
+        this.marks.push({ x, more: it.lyric.more });
+      }
 
       if (shape === 'whole') continue;
       const sx = dir === 'up' ? x + hw - 0.6 : x - hw + 0.6;
