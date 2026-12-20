@@ -20,7 +20,7 @@ const MARGIN = 1.5 * S;
 const GLYPH = {
   treble: '\u{1D11E}', bass: '\u{1D122}',
   sharp: '\u266F', flat: '\u266D', natural: '\u266E',
-  rest1: '\u{1D13D}', rest05: '\u{1D13E}', rest025: '\u{1D13F}',
+  rest1: '\u{1D13D}', rest05: '\u{1D13E}', rest025: '\u{1D13F}', rest0125: '\u{1D140}',
 };
 
 // Sharps and flats of the key signature, in order, as diatonic places on
@@ -32,8 +32,10 @@ const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF';
 const SHAPES = {
   6: ['whole', 1], 4: ['whole', 0], 3: ['half', 1], 2: ['half', 0],
   1.5: ['quarter', 1], 1: ['quarter', 0], 0.75: ['eighth', 1], 0.5: ['eighth', 0],
-  0.375: ['16th', 1], 0.25: ['16th', 0],
+  0.375: ['16th', 1], 0.25: ['16th', 0], 0.1875: ['32nd', 1], 0.125: ['32nd', 0],
 };
+// How many flags or beams each short note has.
+const FLAGS = { eighth: 1, '16th': 2, '32nd': 3 };
 export const drawable = dur => dur in SHAPES;
 
 const el = (name, attrs = {}, parent) => {
@@ -263,7 +265,7 @@ export class Sheet {
       if (!grp) {
         const s = stems.get(it);
         this.stem(ng, s, s.end);
-        if (shape === 'eighth' || shape === '16th') this.flag(ng, s, shape === '16th' ? 2 : 1);
+        if (FLAGS[shape]) this.flag(ng, s, FLAGS[shape]);
       }
     }
 
@@ -290,17 +292,19 @@ export class Sheet {
         el('path', { d: `M${xa} ${yAt(xa) + o + dy} L${xb} ${yAt(xb) + o + dy} L${xb} ${yAt(xb) + o + dy + th} L${xa} ${yAt(xa) + o + dy + th} Z`, class: 'beam' }, bg);
       };
       beam(xA, xB, 0);
-      // Second beams, for sixteenths: joined where neighbours have one too,
-      // else a stub toward the neighbour.
-      grp.forEach((it, i) => {
-        if (it.dur > 0.375) return;
-        const nx = grp[i + 1], pv = grp[i - 1];
-        if (nx && nx.dur <= 0.375) beam(ss[i].x, ss[i + 1].x, 1);
-        else if (!(pv && pv.dur <= 0.375)) {
-          const toward = nx ? 1 : -1;
-          beam(Math.min(ss[i].x, ss[i].x + toward * S), Math.max(ss[i].x, ss[i].x + toward * S), 1);
-        }
-      });
+      // Second beams for sixteenths, third for thirty-seconds: joined where
+      // the neighbour has one too, else a stub toward the neighbour.
+      for (const [level, most] of [[1, 0.375], [2, 0.1875]]) {
+        grp.forEach((it, i) => {
+          if (it.dur > most) return;
+          const nx = grp[i + 1], pv = grp[i - 1];
+          if (nx && nx.dur <= most) beam(ss[i].x, ss[i + 1].x, level);
+          else if (!(pv && pv.dur <= most)) {
+            const toward = nx ? 1 : -1;
+            beam(Math.min(ss[i].x, ss[i].x + toward * S), Math.max(ss[i].x, ss[i].x + toward * S), level);
+          }
+        });
+      }
     }
   }
 
@@ -347,7 +351,7 @@ export class Sheet {
       el('rect', { x: x - 0.6 * S, y: staff.top + S, width: 1.2 * S, height: 0.5 * S, class: 'rest' }, g);
       return;
     }
-    const glyph = it.dur >= 1 ? GLYPH.rest1 : it.dur >= 0.5 ? GLYPH.rest05 : GLYPH.rest025;
+    const glyph = it.dur >= 1 ? GLYPH.rest1 : it.dur >= 0.5 ? GLYPH.rest05 : it.dur >= 0.25 ? GLYPH.rest025 : GLYPH.rest0125;
     this.glyph(g, glyph, x - 0.5 * S, mid, 'restglyph');
     if (it.dur === 1.5 || it.dur === 0.75) el('circle', { cx: x + 0.9 * S, cy: mid - 0.5 * S, r: 0.17 * S, class: 'dot' }, g);
   }
