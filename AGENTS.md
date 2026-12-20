@@ -29,6 +29,10 @@ What she asked for:
   scoring it. If it's built, what the microphone hears is processed on
   the device only: never recorded, stored or sent anywhere.
 
+The app is in **English only**, Iranian songs included (titles
+transliterated, with their meaning in English): it should help Hannah
+learn English too.
+
 Anything beyond this is still to be settled: ask before assuming.
 
 ## How Behdad likes to work

@@ -1,11 +1,13 @@
 <!DOCTYPE html>
+<!-- translate="no": the app is in English on purpose (Hannah is learning
+     it); a browser's translator shouldn't turn it into another language. -->
 <html lang="en" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:03Z">
+  <meta name="hannah-built" content="2026-12-20 22:05Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,8 +18,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=f49f083754">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Vazirmatn:wght@400;600&display=block">
-  <link rel="stylesheet" href="css/app.css?v=e7be6055c9">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=block">
+  <link rel="stylesheet" href="css/app.css?v=a9e33e81c0">
 </head>
 <body>
   <main>
@@ -26,13 +28,13 @@
         <!-- A palindrome over a keyboard that mirrors too: A to G, around D. -->
         <h1 aria-label="Hannah's Piano">
           <span class="name">Hannah</span>
-          <svg class="mirror-keys" viewBox="0 0 70 18" aria-hidden="true">
-            <rect class="w" x="0.5" y="0.5" width="69" height="17" rx="2" />
-            <path class="gap" d="M10 1v16M20 1v16M30 1v16M40 1v16M50 1v16M60 1v16" />
-            <rect class="b" x="7" y="0.5" width="6" height="10" rx="1" />
-            <rect class="b" x="27" y="0.5" width="6" height="10" rx="1" />
-            <rect class="b" x="37" y="0.5" width="6" height="10" rx="1" />
-            <rect class="b" x="57" y="0.5" width="6" height="10" rx="1" />
+          <svg class="mirror-keys" viewBox="0 0 70 15" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="w" x="0.5" y="0.5" width="69" height="14" rx="1.5" />
+            <path class="gap" d="M10 1v13M20 1v13M30 1v13M40 1v13M50 1v13M60 1v13" />
+            <rect class="b" x="7" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b" x="27" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b" x="37" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b" x="57" y="0.5" width="6" height="8.5" rx="0.8" />
           </svg>
         </h1>
         <button type="button" id="install" class="toggle install" hidden>
@@ -137,6 +139,6 @@
   <link rel="modulepreload" href="js/songs.js?v=a98e74ffdb">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=13546eaa9c"></script>
+  <script type="module" src="js/app.js?v=401962d146"></script>
 </body>
 </html>

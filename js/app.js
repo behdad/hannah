@@ -46,10 +46,10 @@ function renderSongs() {
       a.className = 'song card';
       a.href = `#/play/${s.id}`;
       a.dataset.origin = s.origin;
-      a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}<span class="c"></span>`
+      a.innerHTML = `<span class="t"></span>${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
         + `<span class="tags"><span class="tag ${s.origin}">${s.origin === 'iranian' ? 'Iranian' : 'Western'}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
       a.querySelector('.t').textContent = s.title;
-      if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
+      if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
       a.querySelector('.c').textContent = s.composer;
       grid.append(a);
     }
@@ -132,8 +132,7 @@ function openSong(id) {
   if (!s) { location.hash = '#/'; return; }
   song = prepare(s);
   $('#song-title').textContent = s.title;
-  $('#song-sub').textContent = [s.titleFa, s.composer].filter(Boolean).join(' · ');
-  $('#song-sub').lang = s.titleFa ? 'fa' : 'en';
+  $('#song-sub').textContent = [s.meaning && `“${s.meaning}”`, s.composer].filter(Boolean).join(' · ');
   show('play');
   player.setSong(song);
   layoutPlayer();

@@ -42,6 +42,13 @@ has the C cat), in `js/cats.js`, as a table of coats and flowers and one
 drawing. **They are placeholders:** Hannah has designed what each cat
 wears; her designs replace the table (and the drawing, if need be).
 
+## Language
+
+English only, Iranian songs included: Hannah is learning English, and
+the app helps. An Iranian song's title is its usual transliteration
+("Haji Firuz") with its meaning in English beside it; no Persian script.
+The page asks browsers not to translate it.
+
 ## Songs
 
 `js/songs.js`: public-domain melodies, Western and Iranian, each
@@ -92,8 +99,8 @@ the picture inside Android's safe circle).
 ## Look
 
 behdad.org's: its tokens copied into `css/app.css`; PT Sans for text,
-Playfair Display for headings, Anton for the title, Vazirmatn for
-Persian, Noto Music for the sheet music's symbols, from Google Fonts with
+Playfair Display for headings, Anton for the title, Noto Music for the
+sheet music's symbols, from Google Fonts with
 `display=block` (as behdad.org and Eneri: text waits for its font rather
 than flashing another). The title is symmetric, as the name is (a
 palindrome): HANNAH, centred over a small keyboard from A to G that

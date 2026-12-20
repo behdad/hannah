@@ -22,7 +22,7 @@ for (const song of SONGS) {
   if (!(song.level >= 1 && song.level <= 5)) fail(song, `level ${song.level}`);
   if (!Number.isInteger(song.key) || Math.abs(song.key) > 7) fail(song, `key ${song.key}`);
   if (!song.sources?.length || song.sources.some(s => !s.name || !/^https:\/\//.test(s.url || ''))) fail(song, 'every song names its source(s), with an https link');
-  if (song.origin === 'iranian' && !song.titleFa) fail(song, 'no Persian title');
+  if (song.titleFa) fail(song, 'the app is in English only: no Persian title (a transliterated title, and its meaning)');
 
   let hands;
   try {

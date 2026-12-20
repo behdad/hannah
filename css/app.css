@@ -32,7 +32,6 @@
   --sans: 'PT Sans', system-ui, sans-serif;
   --title: 'Anton', 'Impact', sans-serif;
   --heading: 'Playfair Display', Georgia, serif;
-  --persian: 'Vazirmatn', system-ui, sans-serif;
   --music: 'Noto Music', serif;
   color-scheme: light;
 }
@@ -54,7 +53,6 @@ body {
 button { font: inherit; color: inherit; touch-action: manipulation; }
 main { height: 100%; }
 .screen { height: 100%; }
-[lang=fa] { font-family: var(--persian); }
 
 /* ---- The song list ---- */
 
@@ -77,9 +75,9 @@ main { height: 100%; }
    is around D. */
 h1 {
   margin: 0;
-  display: flex;
+  display: inline-flex;          /* as wide as the name, and the keys with it */
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 6px;
   color: var(--accent);
 }
@@ -87,9 +85,10 @@ h1 .name {
   font: 400 52px/1 var(--title);
   text-transform: uppercase;
   letter-spacing: 6px;
-  margin-right: -6px;          /* (the spacing after the last letter: kept centred) */
+  margin-right: -6px;          /* (no spacing after the last letter: the keys end where the H does) */
 }
-h1 .mirror-keys { width: 150px; height: auto; display: block; }
+h1 .mirror-keys { width: 0; min-width: 100%; height: auto; aspect-ratio: 70 / 15; display: block; }  /* (its own width: not counted, the name sets it) */
+h1 .mirror-keys * { vector-effect: non-scaling-stroke; }
 h1 .mirror-keys .w { fill: #fff; stroke: var(--accent); stroke-width: 1; }
 h1 .mirror-keys .gap { stroke: var(--accent-border); stroke-width: 1; }
 h1 .mirror-keys .b { fill: var(--accent-dark); }
@@ -158,7 +157,7 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
 .song[data-origin=iranian] { border-left-color: #3b8447; }
 .song:active { transform: scale(.98); }
 .song .t { font: 700 19px/1.25 var(--sans); }
-.song .fa { font-size: 18px; color: var(--accent-dark); text-align: left; }
+.song .m { font-style: italic; color: var(--accent-dark); }
 .song .c { color: var(--muted); font-size: 14px; }
 .tags { margin-top: auto; padding-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
 .tag {
