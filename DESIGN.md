@@ -76,6 +76,17 @@ accidental signs are glyphs from the Noto Music font. Bars are as wide as
 their notes need (longer notes, more room), packed into lines and
 stretched to the full width, except a short last line.
 
+## Installing and offline
+
+`sw.js` keeps the app's files on the device, so it opens and plays with
+no connection (the page itself is fetched network-first, so a deploy
+shows at once; versioned files come from the cache). Chrome on Android
+then offers to install it: the song list shows an *Install app* button
+when the browser allows it. iPad Safari has no such offer, so a one-time
+hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with
+PNGs made from it (180 for iPad, 192 and 512, and a maskable 512 with
+the picture inside Android's safe circle).
+
 ## Privacy
 
 No accounts, no analytics, nothing sent anywhere: the only outside
@@ -87,7 +98,6 @@ song filter) stay in the browser's localStorage.
 - Listening to her play and scoring it (optional, later): the
   microphone's sound would be processed on the device only, never
   recorded, stored or sent.
-- Offline (a service worker).
 
 ## Checks
 

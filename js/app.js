@@ -266,5 +266,33 @@ syncView();
 renderSongs();
 route();
 
+// ---- Installing ----
+// Offline, and installable: the service worker (sw.js).  Chrome on Android
+// offers "Install app" (beforeinstallprompt): a button for it on the song
+// list.  iPad Safari has no such event: a one-time hint, Share → Add to
+// Home Screen.  Neither once it's installed.
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js?v=c851a77a92').catch(() => {});
+}
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvent = e;
+  $('#install').hidden = standalone();
+});
+window.addEventListener('appinstalled', () => { installEvent = null; $('#install').hidden = true; });
+$('#install').addEventListener('click', async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice.catch(() => {});
+  installEvent = null;
+  $('#install').hidden = true;
+});
+const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (ios && !standalone() && !store.get('iosHint', false)) $('#ios-install').hidden = false;
+$('#ios-install button').addEventListener('click', () => { store.set('iosHint', true); $('#ios-install').hidden = true; });
+
 // For the playtest (scripts/playtest.mjs).
 window.__hannah = { player, keyboard, sheet, get song() { return song; }, settings };

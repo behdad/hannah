@@ -5,7 +5,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 21:57Z">
+  <meta name="hannah-built" content="2026-12-20 21:59Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,23 +13,28 @@
   <title>Hannah's Piano</title>
   <link rel="icon" href="icons/icon.svg?v=39e4d0e1ef" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png?v=529a6abb5e">
-  <link rel="manifest" href="manifest.webmanifest?v=8827629e1f">
+  <link rel="manifest" href="manifest.webmanifest?v=f49f083754">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Vazirmatn:wght@400;600&display=swap">
-  <link rel="stylesheet" href="css/app.css?v=dfde41f635">
+  <link rel="stylesheet" href="css/app.css?v=bfa1a14aa8">
 </head>
 <body>
   <main>
     <section id="home" class="screen">
       <header class="home-head">
         <h1>Hannah's Piano</h1>
+        <button type="button" id="install" class="toggle install" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          Install app
+        </button>
         <div class="filters" role="group" aria-label="Which songs">
           <button type="button" data-origin="all" aria-pressed="true">All</button>
           <button type="button" data-origin="western" aria-pressed="false">Western</button>
           <button type="button" data-origin="iranian" aria-pressed="false">Iranian</button>
         </div>
       </header>
+      <p id="ios-install" class="hint" hidden>To keep it on the home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. <button type="button" class="linkish">OK</button></p>
       <div id="songs" class="songs"></div>
     </section>
 
@@ -121,6 +126,6 @@
   <link rel="modulepreload" href="js/songs.js?v=a98e74ffdb">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=562fc88c9f"></script>
+  <script type="module" src="js/app.js?v=e0568d1fc8"></script>
 </body>
 </html>

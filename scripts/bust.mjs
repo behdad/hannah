@@ -28,6 +28,9 @@ const JS_SPEC = /((?:\bfrom\s*|\bimport\s*\(?\s*)['"])(\.{1,2}\/[^'"?]+?\.js)(?:
 const STATIC = /(?:\bfrom\s*|^\s*import\s*)['"](\.{1,2}\/[^'"?]+?\.js)['"]/gm;
 
 const appJs = join(ROOT, 'js/app.js');
+
+// The service worker is registered from app.js but resolved against the page.
+rewrite(appJs, t => t.replace(/register\('sw\.js(?:\?v=[0-9a-f]+)?'/, `register('sw.js?v=${assetHash('sw.js')}'`));
 const version = new Map(), statics = new Set();
 const visit = file => {
   if (version.has(file)) return;

@@ -14,6 +14,7 @@ const walk = dir => {
   }
 };
 ['js', 'scripts', 'test'].forEach(walk);
+files.push('sw.js');
 let fails = 0;
 for (const f of files) {
   const r = spawnSync(process.execPath, ['--check', join(ROOT, f)], { encoding: 'utf8' });
