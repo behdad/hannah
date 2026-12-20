@@ -9,7 +9,10 @@ AGENTS.md.)
   by level (or newest first, under the day each was added, from the
   song's `added`; within a day by level), easy to hard within each level (by `difficulty()`: notes a
   second in each hand, the left counting more, leaps, black keys, chords,
-  length), with a Western / Iranian filter and a search (any word of the title,
+  length), with a menu of which songs (all, Iranian, or a style:
+  children's, folk and popular, classical, holidays, rags and blues,
+  Romani; a style is listed once a song has it; Iranian is any style,
+  as an Iranian birthday song is a holiday one too) and a search (any word of the title,
   the Persian title, the meaning or the composer, ignoring case, accents
   and punctuation). Each card says whether it's for the
   right hand only or both hands.
@@ -164,6 +167,22 @@ when the browser allows it. iPad Safari has no such offer, so a one-time
 hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with
 PNGs made from it (180 for iPad, 192 and 512, and a maskable 512 with
 the picture inside Android's safe circle).
+
+## Addresses
+
+The address always says what's on screen, so it can be copied and sent
+(to her teacher, say), and opens the same:
+
+- `#/?style=folk&order=newest&q=gol`: the song list, as chosen (only
+  what differs from all songs, by level, no search).
+- `#/play/fur-elise?tempo=60&view=sheet&sound=off&cats=on&labels=letters`:
+  a song, at that tempo, in that view, the app playing or silent, cats
+  on or off, labelled so. All of them, always, so a link means the same
+  on another tablet.
+
+Opening one sets those as if chosen here (they're kept). After that the
+address follows each change, replacing itself rather than adding a step
+for Back. In the hash, so the static site needs nothing for it.
 
 ## Look
 

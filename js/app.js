@@ -21,7 +21,8 @@ const settings = {
   view: store.get('view', 'falling'),   // 'falling' | 'sheet'
   cats: store.get('cats', true),
   speed: store.get('speed', 1),
-  origin: store.get('origin', 'all'),
+  // (Which songs: all, Iranian, or one style. Was "origin": Iranian carries over.)
+  style: store.get('style', store.get('origin', 'all') === 'iranian' ? 'iranian' : 'all'),
   order: store.get('order', 'level'),   // 'level' or 'newest'
   labels: store.get('labels', 'fingers'), // on the keys and falling notes: music.js LABELS
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
@@ -47,6 +48,21 @@ const dayName = day => {
   return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 };
 
+// Which songs: all of them, the Iranian ones (any style: they're her
+// family's), or one style.  The menu lists a style only once a song has it.
+const STYLES = {
+  all: 'All songs', iranian: 'Iranian', children: 'Children’s songs', folk: 'Folk and popular',
+  classical: 'Classical', holiday: 'Holidays', rag: 'Rags and blues', romani: 'Romani',
+};
+const TAGS = { children: 'Children’s', folk: 'Folk', classical: 'Classical', holiday: 'Holiday', rag: 'Rag and blues', romani: 'Romani' };
+const inStyle = (s, style) => style === 'all' || (style === 'iranian' ? s.origin === 'iranian' : s.style === style);
+for (const [value, name] of Object.entries(STYLES)) {
+  if (!SONGS.some(s => inStyle(s, value))) continue;
+  $('#style').append(new Option(name, value));
+}
+if (!SONGS.some(s => inStyle(s, settings.style))) settings.style = 'all';
+$('#style').value = settings.style;
+
 // Within a level, easy to hard.
 const HARD = new Map(SONGS.map(s => [s, difficulty(s)]));
 const hardness = s => HARD.get(s);
@@ -55,8 +71,9 @@ function renderSongs() {
   const box = $('#songs');
   box.textContent = '';
   const q = $('#search').value;
-  const list = SONGS.filter(s => (settings.origin === 'all' || s.origin === settings.origin) && matches(s, q));
+  const list = SONGS.filter(s => inStyle(s, settings.style) && matches(s, q));
   $('#no-songs').hidden = list.length > 0;
+  syncUrl();
   $('#no-songs span').textContent = q.trim();
   // By level (easy to hard within each), or newest first under the day
   // each came (within a day, by level and easy to hard).
@@ -87,7 +104,7 @@ function renderSongs() {
       a.dataset.origin = s.origin;
       if (settings.order === 'newest') a.dataset.stars = stars(s.level);
       a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
-        + `<span class="tags"><span class="tag ${s.origin}">${s.origin === 'iranian' ? 'Iranian' : 'Western'}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
+        + `<span class="tags">${s.origin === 'iranian' ? '<span class="tag iranian">Iranian</span>' : ''}<span class="tag style">${TAGS[s.style]}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
       a.querySelector('.t').textContent = s.title;
       if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
       if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
@@ -122,14 +139,11 @@ for (const b of document.querySelectorAll('[data-order]')) {
   });
 }
 
-for (const b of document.querySelectorAll('.filters [data-origin]')) {
-  b.addEventListener('click', () => {
-    settings.origin = b.dataset.origin;
-    store.set('origin', settings.origin);
-    syncButtons();
-    renderSongs();
-  });
-}
+$('#style').addEventListener('change', e => {
+  settings.style = e.target.value;
+  store.set('style', settings.style);
+  renderSongs();
+});
 
 // ---- The player ----
 
@@ -246,6 +260,7 @@ function openSong(id) {
   const s = SONGS.find(x => x.id === id);
   if (!s) { location.hash = '#/'; return; }
   song = prepare(s);
+  fromUrl(s);
   $('#song-title').textContent = s.title;
   // Under the title: its Persian title (an Iranian song), its meaning, its composer.
   $('#song-sub').textContent = '';
@@ -257,6 +272,9 @@ function openSong(id) {
     $('#song-sub').append(b);
   });
   show('play');
+  // (The view, as chosen: a link may have chosen it.)
+  $('.falling-view').hidden = settings.view !== 'falling';
+  $('.sheet-view').hidden = settings.view !== 'sheet';
   player.setSong(song);
   layoutPlayer();
   buildDrum();
@@ -407,10 +425,10 @@ drum.addEventListener('click', e => {
 });
 
 function syncButtons() {
+  syncUrl();
   $('#sound').classList.toggle('on', settings.mode === 'app');
   $('#sound').title = settings.mode === 'app' ? 'The app plays the notes (tap: you play, it stays silent)' : 'Silent: you play (tap: the app plays the notes)';
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
-  for (const b of document.querySelectorAll('[data-origin]')) b.classList.toggle('on', b.dataset.origin === settings.origin);
   for (const b of document.querySelectorAll('[data-order]')) b.classList.toggle('on', b.dataset.order === settings.order);
   for (const b of document.querySelectorAll('[data-labels]')) b.classList.toggle('on', b.dataset.labels === settings.labels);
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
@@ -503,14 +521,59 @@ applyTheme();
 
 // ---- Screens ----
 
+// The address says what's on screen, so it can be copied and sent:
+//   #/?style=folk&order=newest&q=gol             the songs, as chosen
+//   #/play/fur-elise?tempo=60&view=sheet&sound=off&cats=on&labels=letters
+// Opening one sets those (and keeps them, as if chosen here); the address
+// follows every change after (replacing itself: not a step for Back).
+const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
+const VIEWS = ['falling', 'sheet'];
+function fromUrl(s) {
+  const q = query();
+  if (s) {
+    const tempo = +q.get('tempo');
+    if (tempo >= 20 && tempo <= 300) { settings.speed = tempo / s.tempo; store.set('speed', settings.speed); }
+    if (VIEWS.includes(q.get('view'))) { settings.view = q.get('view'); store.set('view', settings.view); }
+    if (['on', 'off'].includes(q.get('sound'))) { settings.mode = q.get('sound') === 'on' ? 'app' : 'me'; store.set('mode', settings.mode); player.setSound(settings.mode === 'app'); }
+    if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
+    if (LABELS.includes(q.get('labels')) && q.get('labels') !== settings.labels) {
+      settings.labels = q.get('labels'); store.set('labels', settings.labels);
+      falling.setLabels(settings.labels); sheetLabels(); persianFont();
+    }
+  } else {
+    if (q.has('style') && [...$('#style').options].some(o => o.value === q.get('style'))) { settings.style = q.get('style'); store.set('style', settings.style); $('#style').value = settings.style; }
+    if (['level', 'newest'].includes(q.get('order'))) { settings.order = q.get('order'); store.set('order', settings.order); }
+    if (q.has('q')) $('#search').value = q.get('q');
+  }
+}
+let routed = false;   // (not before the address has been read)
+function syncUrl() {
+  if (!routed) return;
+  let hash;
+  if (!$('#play').hidden && song) {
+    hash = `#/play/${song.id}?` + new URLSearchParams({
+      tempo: bpm(), view: settings.view, sound: settings.mode === 'app' ? 'on' : 'off',
+      cats: settings.cats ? 'on' : 'off', labels: settings.labels,
+    });
+  } else if (!$('#home').hidden) {
+    const q = new URLSearchParams();
+    if (settings.style !== 'all') q.set('style', settings.style);
+    if (settings.order !== 'level') q.set('order', settings.order);
+    if ($('#search').value.trim()) q.set('q', $('#search').value.trim());
+    hash = '#/' + (q.size ? '?' + q : '');
+  } else return;
+  if (hash !== location.hash) history.replaceState(null, '', hash);
+}
+
 function show(name) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== name;
 }
 
 function route() {
+  routed = true;
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
   if (m) openSong(m[1]);
-  else if (location.hash === '#/settings') {
+  else if (location.hash.startsWith('#/settings')) {
     player.pause(); syncPlaying(); clearCats(); song = null;
     show('settings');
   } else {
@@ -519,6 +582,9 @@ function route() {
     clearCats();
     song = null;
     show('home');
+    fromUrl(null);
+    syncButtons();
+    renderSongs();
   }
 }
 

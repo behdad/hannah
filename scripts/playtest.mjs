@@ -163,16 +163,43 @@ try {
     const all = n();
     document.querySelector('[data-order=newest]').click();
     const r = { all, newest: n(), head: document.querySelector('#songs h3')?.textContent };
-    document.querySelector('[data-origin=iranian]').click();
+    const style = v => { const s = document.querySelector('#style'); s.value = v; s.dispatchEvent(new Event('change')); };
+    style('iranian');
     r.iranian = [...document.querySelectorAll('#songs .song')].every(a => a.dataset.origin === 'iranian') && n() > 0;
-    document.querySelector('[data-origin=all]').click();
+    style('classical');
+    r.classical = n() > 0 && n() < all;
+    style('all');
     document.querySelector('[data-order=level]').click();
     r.back = n();
     return r;`);
-  newest.newest === newest.all && /^Added /.test(newest.head) && newest.iranian && newest.back === newest.all
-    ? ok(`newest first: all ${newest.all} songs under "${newest.head}"; the Iranian filter still works`)
+  newest.newest === newest.all && /^Added /.test(newest.head) && newest.iranian && newest.classical && newest.back === newest.all
+    ? ok(`newest first: all ${newest.all} songs under "${newest.head}"; the Iranian and Classical choices still work`)
     : fail(`newest first went wrong: ${JSON.stringify(newest)}`);
   checkErrors('newest first');
+
+  // Copyable addresses: one opens a song as it says, and the address
+  // follows changes; the song list's says its choices.
+  const url = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/play/fur-elise?tempo=60&view=sheet&sound=off&cats=off&labels=letters'; await wait(900);
+    const r = { view: !document.querySelector('.sheet-view').hidden, sound: !document.querySelector('#sound').classList.contains('on'),
+      cats: !document.querySelector('#cats').classList.contains('on'), tempo: document.querySelector('#tempo .mid')?.textContent || document.querySelector('.speed').textContent };
+    document.querySelector('#cats').click(); await wait(100);
+    r.after = location.hash;
+    location.hash = '#/?style=classical&order=newest&q=minuet'; await wait(500);
+    r.home = [document.querySelector('#style').value, document.querySelector('[data-order=newest]').classList.contains('on'), document.querySelector('#search').value, document.querySelectorAll('#songs .song').length];
+    const s = document.querySelector('#search'); s.value = ''; s.dispatchEvent(new Event('input'));
+    const st = document.querySelector('#style'); st.value = 'all'; st.dispatchEvent(new Event('change'));
+    document.querySelector('[data-order=level]').click();
+    r.cleared = location.hash;
+    location.hash = '#/play/fur-elise?view=falling&sound=on&cats=on&labels=fingers'; await wait(700);
+    document.querySelector('#tempo span.own').click(); await wait(300);   // (back to the song's own tempo)
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  url.view && url.sound && url.cats && /tempo=60/.test(url.after) && /cats=on/.test(url.after) && url.home[0] === 'classical' && url.home[1] && url.home[2] === 'minuet' && url.home[3] > 0 && url.cleared === '#/'
+    ? ok(`addresses: a song's opens it as it says (the sheet, silent, no cats, ♩ = 60), and follows a change (${url.after.split('?')[1]}); the list's sets its choices; cleared, it's #/`)
+    : fail(`addresses went wrong: ${JSON.stringify(url)}`);
+  checkErrors('addresses');
 
   // Search: a word finds its songs (ignoring accents), Persian too; nothing
   // found says so; cleared, every song is back.
