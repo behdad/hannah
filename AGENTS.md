@@ -1,11 +1,13 @@
 # Working on Hannah's piano
 
-A piano app Behdad is building for Hannah. What it should be (who it's
-for, what she wants from it) is still to be settled: ask before assuming.
+A piano app Behdad is building for Hannah, mostly for a tablet held in
+landscape: design for that screen and for touch first, and treat phones
+and desktops as secondary. The rest of what it should be (what she wants
+from it) is still to be settled: ask before assuming.
 
 ## How Behdad likes to work
 
-- **Push often.** The live version gets tried on phones right after.
+- **Push often.** The live version gets tried on a tablet right after.
 - **No pull requests.** Commit on main; the commit messages are the
   record, so say what changed and why, in prose.
 - **Commit only what belongs to the change:** `git add` the files by
