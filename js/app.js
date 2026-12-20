@@ -266,6 +266,8 @@ syncButtons();
 syncView();
 renderSongs();
 route();
+// The canvas drew its numbers before the fonts came: again, once they're here.
+document.fonts?.ready.then(() => { if (song) player.onBeat(player.beat); });
 
 // ---- Installing ----
 // Offline, and installable: the service worker (sw.js).  Chrome on Android

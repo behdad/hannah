@@ -64,18 +64,40 @@ main { height: 100%; }
   background: linear-gradient(var(--wash-from), var(--wash-to)) fixed;
 }
 .home-head {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   max-width: 1100px;
-  margin: 0 auto 8px;
+  margin: 0 auto 4px;
+  text-align: center;
 }
+/* The title: symmetric, as the name is (a palindrome) and as the keyboard
+   is around D. */
 h1 {
-  font: 400 44px/1.1 var(--title);
-  color: var(--accent);
-  letter-spacing: .5px;
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+h1 .name {
+  font: 400 52px/1 var(--title);
+  text-transform: uppercase;
+  letter-spacing: 6px;
+  margin-right: -6px;          /* (the spacing after the last letter: kept centred) */
+}
+h1 .mirror-keys { width: 150px; height: auto; display: block; }
+h1 .mirror-keys .w { fill: #fff; stroke: var(--accent); stroke-width: 1; }
+h1 .mirror-keys .gap { stroke: var(--accent-border); stroke-width: 1; }
+h1 .mirror-keys .b { fill: var(--accent-dark); }
+h1 .piano {
+  font: italic 600 22px/1 var(--heading);
+  letter-spacing: 4px;
+  margin-right: -4px;
+  color: var(--accent-dark);
 }
 .filters, .seg {
   display: inline-flex;
@@ -101,7 +123,7 @@ h1 {
   color: var(--on-accent);
 }
 .songs { max-width: 1100px; margin: 0 auto; }
-.home-head .install { margin-left: auto; }
+.home-head .install { position: absolute; top: 0; right: 0; }
 .hint {
   max-width: 1100px;
   margin: 8px auto 0;
@@ -379,8 +401,8 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   .speed input { width: 70px; }
 }
 @media (max-width: 640px) {
-  h1 { font-size: 34px; }
-  .home-head { flex-wrap: wrap; }
+  h1 .name { font-size: 40px; }
+  .home-head .install { position: static; }
   .title h2 { font-size: 17px; }
   #song-sub { display: none; }
 }

@@ -89,6 +89,16 @@ hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with
 PNGs made from it (180 for iPad, 192 and 512, and a maskable 512 with
 the picture inside Android's safe circle).
 
+## Look
+
+behdad.org's: its tokens copied into `css/app.css`; PT Sans for text,
+Playfair Display for headings, Anton for the title, Vazirmatn for
+Persian, Noto Music for the sheet music's symbols, from Google Fonts with
+`display=block` (as behdad.org and Eneri: text waits for its font rather
+than flashing another). The title is symmetric, as the name is (a
+palindrome): HANNAH, centred over a small keyboard from A to G that
+mirrors around D, then *piano*.
+
 ## Privacy
 
 No accounts, no analytics, nothing sent anywhere: the only outside
