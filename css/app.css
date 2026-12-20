@@ -375,4 +375,5 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 
 /* In the play-along view the controls float at the top, out of the way of
    the notes landing on the keys. */
-.falling-view:not([hidden]) ~ .transport { top: 12px; bottom: auto; }
+.falling-view:not([hidden]) ~ .transport { top: 10px; bottom: auto; left: 10px; transform: none; }
+.falling-view:not([hidden]) ~ .transport #seek { width: min(24vw, 240px); }

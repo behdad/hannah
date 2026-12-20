@@ -87,7 +87,7 @@ song filter) stay in the browser's localStorage.
 - Listening to her play and scoring it (optional, later): the
   microphone's sound would be processed on the device only, never
   recorded, stored or sent.
-- Offline (a service worker) and a PNG home-screen icon for iPad.
+- Offline (a service worker).
 
 ## Checks
 
