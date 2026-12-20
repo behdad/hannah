@@ -155,6 +155,25 @@ try {
   titleKey ? ok("the title's keys play: D lights up") : fail("the title's D key didn't light up when tapped");
   checkErrors("the title's keys");
 
+  // Newest first: every song is there, under its day; the filter still
+  // works; back to by level.
+  const newest = await b.js(`
+    location.hash = '#/'; await new Promise(r => setTimeout(r, 200));
+    const n = () => document.querySelectorAll('#songs .song').length;
+    const all = n();
+    document.querySelector('[data-order=newest]').click();
+    const r = { all, newest: n(), head: document.querySelector('#songs h3')?.textContent };
+    document.querySelector('[data-origin=iranian]').click();
+    r.iranian = [...document.querySelectorAll('#songs .song')].every(a => a.dataset.origin === 'iranian') && n() > 0;
+    document.querySelector('[data-origin=all]').click();
+    document.querySelector('[data-order=level]').click();
+    r.back = n();
+    return r;`);
+  newest.newest === newest.all && /^Added /.test(newest.head) && newest.iranian && newest.back === newest.all
+    ? ok(`newest first: all ${newest.all} songs under "${newest.head}"; the Iranian filter still works`)
+    : fail(`newest first went wrong: ${JSON.stringify(newest)}`);
+  checkErrors('newest first');
+
   // Search: a word finds its songs (ignoring accents), Persian too; nothing
   // found says so; cleared, every song is back.
   const found = await b.js(`

@@ -6,7 +6,8 @@ AGENTS.md.)
 ## Screens
 
 - **Songs** (`#/`): the built-in songs, grouped by level (★ to ★★★★★),
-  ordered easy to hard within each level (by `difficulty()`: notes a
+  by level (or newest first, under the day each was added, from the
+  song's `added`; within a day by level), easy to hard within each level (by `difficulty()`: notes a
   second in each hand, the left counting more, leaps, black keys, chords,
   length), with a Western / Iranian filter and a search (any word of the title,
   the Persian title, the meaning or the composer, ignoring case, accents

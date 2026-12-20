@@ -205,6 +205,18 @@ h1 .mirror-keys { touch-action: manipulation; }
   width: 200px;
 }
 .search input::placeholder { color: var(--muted); }
+/* In the newest-first order, a card shows its level's stars. */
+.song[data-stars]::before {
+  content: attr(data-stars);
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #e0a526;
+}
+.song[data-stars] { position: relative; }
+.song[data-stars] .t { padding-right: 70px; }
 .none { text-align: center; color: var(--muted); margin: 30px 0; }
 /* An Iranian song's Persian title, under its own. */
 .song .fa { display: block; font: 400 17px/1.5 'Vazirmatn', var(--sans); color: var(--accent-dark); text-align: left; }

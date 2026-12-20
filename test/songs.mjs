@@ -18,6 +18,7 @@ for (const song of SONGS) {
   for (const k of ['id', 'title', 'composer', 'origin', 'level', 'tempo', 'time', 'right']) {
     if (song[k] === undefined || song[k] === '') fail(song, `no ${k}`);
   }
+  if (!/^\d{4}-\d\d-\d\d$/.test(song.added || '')) fail(song, `added "${song.added}": the day it was added, as 2026-12-20`);
   if (!['western', 'iranian'].includes(song.origin)) fail(song, `origin "${song.origin}"`);
   if (!(song.level >= 1 && song.level <= 5)) fail(song, `level ${song.level}`);
   if (!Number.isInteger(song.key) || Math.abs(song.key) > 7) fail(song, `key ${song.key}`);

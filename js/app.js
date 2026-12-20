@@ -22,6 +22,7 @@ const settings = {
   cats: store.get('cats', true),
   speed: store.get('speed', 1),
   origin: store.get('origin', 'all'),
+  order: store.get('order', 'level'),   // 'level' or 'newest'
   labels: store.get('labels', 'fingers'), // on the keys and falling notes: music.js LABELS
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
 };
@@ -39,6 +40,13 @@ const fold = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const hay = new Map(SONGS.map(s => [s, ' ' + fold([s.title, s.titleFa, s.meaning, s.composer].join(' '))]));
 const matches = (s, q) => fold(q).split(' ').filter(Boolean).every(w => hay.get(s).includes(w));
 
+// "Added Sunday, December 20" (and "Added today").
+const dayName = day => {
+  const d = new Date(day + 'T12:00');
+  if (day === new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)) return 'today';
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+};
+
 // Within a level, easy to hard.
 const HARD = new Map(SONGS.map(s => [s, difficulty(s)]));
 const hardness = s => HARD.get(s);
@@ -50,12 +58,26 @@ function renderSongs() {
   const list = SONGS.filter(s => (settings.origin === 'all' || s.origin === settings.origin) && matches(s, q));
   $('#no-songs').hidden = list.length > 0;
   $('#no-songs span').textContent = q.trim();
-  for (let level = 1; level <= 5; level++) {
-    const here = list.filter(s => s.level === level).sort((a, b) => hardness(a) - hardness(b));
-    if (!here.length) continue;
+  // By level (easy to hard within each), or newest first under the day
+  // each came (within a day, by level and easy to hard).
+  const groups = [];
+  if (settings.order === 'newest') {
+    const sorted = [...list].sort((a, b) => b.added.localeCompare(a.added) || a.level - b.level || hardness(a) - hardness(b));
+    for (const s of sorted) {
+      const day = s.added;
+      if (groups.at(-1)?.day !== day) groups.push({ day, head: `Added ${dayName(day)}`, songs: [] });
+      groups.at(-1).songs.push(s);
+    }
+  } else {
+    for (let level = 1; level <= 5; level++) {
+      const songs = list.filter(s => s.level === level).sort((a, b) => hardness(a) - hardness(b));
+      if (songs.length) groups.push({ head: `<span class="stars">${stars(level)}</span> ${LEVELS[level]}`, songs });
+    }
+  }
+  for (const { head, songs: here } of groups) {
     const sec = document.createElement('section');
     sec.className = 'level';
-    sec.innerHTML = `<h3><span class="stars">${stars(level)}</span> ${LEVELS[level]}</h3>`;
+    sec.innerHTML = `<h3>${head}</h3>`;
     const grid = document.createElement('div');
     grid.className = 'grid';
     for (const s of here) {
@@ -63,6 +85,7 @@ function renderSongs() {
       a.className = 'song card';
       a.href = `#/play/${s.id}`;
       a.dataset.origin = s.origin;
+      if (settings.order === 'newest') a.dataset.stars = stars(s.level);
       a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
         + `<span class="tags"><span class="tag ${s.origin}">${s.origin === 'iranian' ? 'Iranian' : 'Western'}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
       a.querySelector('.t').textContent = s.title;
@@ -90,7 +113,16 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
 $('#search').addEventListener('input', renderSongs);
 $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
 
-for (const b of document.querySelectorAll('.filters button')) {
+for (const b of document.querySelectorAll('[data-order]')) {
+  b.addEventListener('click', () => {
+    settings.order = b.dataset.order;
+    store.set('order', settings.order);
+    syncButtons();
+    renderSongs();
+  });
+}
+
+for (const b of document.querySelectorAll('.filters [data-origin]')) {
   b.addEventListener('click', () => {
     settings.origin = b.dataset.origin;
     store.set('origin', settings.origin);
@@ -379,6 +411,7 @@ function syncButtons() {
   $('#sound').title = settings.mode === 'app' ? 'The app plays the notes (tap: you play, it stays silent)' : 'Silent: you play (tap: the app plays the notes)';
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
   for (const b of document.querySelectorAll('[data-origin]')) b.classList.toggle('on', b.dataset.origin === settings.origin);
+  for (const b of document.querySelectorAll('[data-order]')) b.classList.toggle('on', b.dataset.order === settings.order);
   for (const b of document.querySelectorAll('[data-labels]')) b.classList.toggle('on', b.dataset.labels === settings.labels);
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
   // The sheet music's first choice: with what's chosen above.
