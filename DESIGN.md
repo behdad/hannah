@@ -32,6 +32,7 @@ AGENTS.md.)
   before the first note (the song slider's very start), counted down on
   screen in time, 3 2 1, so she knows when to start and how fast. The screen is kept awake while a song plays; it pauses
   when the app goes to the background.
+- **Space** plays and pauses, wherever the focus is in the player.
 - **Keys** can be tapped: they sound (whatever the mode) and bring their
   cat. The keyboard shows the song's range widened to whole octaves, and
   more, till white keys are at most 64px wide.

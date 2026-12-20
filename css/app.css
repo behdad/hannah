@@ -115,12 +115,12 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
   gap: 6px;
   white-space: nowrap;
 }
-.filters button[aria-pressed=true], .seg button[aria-pressed=true] {
+.filters button.on, .seg button.on {
   background: var(--accent);
   color: var(--on-accent);
 }
 .songs { max-width: 1100px; margin: 0 auto; }
-.home-head .install { position: absolute; top: 0; right: 0; }
+.home-head .install { position: absolute; top: 0; right: 0; color: var(--ink); }
 .hint {
   max-width: 1100px;
   margin: 8px auto 0;
@@ -229,8 +229,8 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   gap: 6px;
   cursor: pointer;
 }
-.toggle[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }   /* on: red, as every other switch that's on */
-.toggle[aria-pressed=false] { color: var(--muted); }
+.toggle.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }   /* on: red, as every other switch that's on */
+.toggle:not(.on) { color: var(--muted); }
 .speed { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .speed input { width: 90px; }
 /* A fixed box: the note comes from the music font, whose tall lines would

@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:09Z">
+  <meta name="hannah-built" content="2026-12-20 22:13Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,16 +19,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=2119dc955a">
+  <link rel="stylesheet" href="css/app.css?v=84373179b7">
 </head>
 <body>
   <main>
     <section id="home" class="screen">
       <header class="home-head">
         <!-- A palindrome over a keyboard that mirrors too: A to G, around D. -->
-        <h1 aria-label="Hannah's Piano">
+        <h1>
           <span class="name">Hannah</span>
-          <svg class="mirror-keys" viewBox="0 0 70 15" preserveAspectRatio="none" aria-hidden="true">
+          <svg class="mirror-keys" viewBox="0 0 70 15" preserveAspectRatio="none">
             <rect class="w" x="0.5" y="0.5" width="69" height="14" rx="1.5" />
             <path class="gap" d="M10 1v13M20 1v13M30 1v13M40 1v13M50 1v13M60 1v13" />
             <rect class="b" x="7" y="0.5" width="6" height="8.5" rx="0.8" />
@@ -41,10 +41,10 @@
           <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
           Install app
         </button>
-        <div class="filters" role="group" aria-label="Which songs">
-          <button type="button" data-origin="all" aria-pressed="true">All</button>
-          <button type="button" data-origin="western" aria-pressed="false">Western</button>
-          <button type="button" data-origin="iranian" aria-pressed="false">Iranian</button>
+        <div class="filters">
+          <button type="button" data-origin="all" class="on">All</button>
+          <button type="button" data-origin="western">Western</button>
+          <button type="button" data-origin="iranian">Iranian</button>
         </div>
       </header>
       <p id="ios-install" class="hint" hidden>To keep it on the home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. <button type="button" class="linkish">OK</button></p>
@@ -53,7 +53,7 @@
 
     <section id="play" class="screen" hidden>
       <header class="bar">
-        <button type="button" id="back" class="icon" aria-label="Songs">
+        <button type="button" id="back" class="icon" title="Songs">
           <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
         </button>
         <div class="title">
@@ -61,33 +61,33 @@
           <span id="song-sub"></span>
         </div>
         <div class="controls">
-          <div class="seg" role="group" aria-label="Who plays">
-            <button type="button" data-mode="app" aria-pressed="true" title="The app plays the notes">
+          <div class="seg">
+            <button type="button" data-mode="app" class="on" title="The app plays the notes">
               <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" class="fill" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
               App plays
             </button>
-            <button type="button" data-mode="me" aria-pressed="false" title="The app is silent: you play">
+            <button type="button" data-mode="me" title="The app is silent: you play">
               <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" class="fill" /><path d="M17 9l5 6M22 9l-5 6" /></svg>
               I play
             </button>
           </div>
-          <div class="seg" role="group" aria-label="View">
-            <button type="button" data-view="falling" aria-pressed="true" title="Notes falling to the keys">
+          <div class="seg">
+            <button type="button" data-view="falling" class="on" title="Notes falling to the keys">
               <svg viewBox="0 0 24 24"><rect x="5" y="3" width="4" height="8" rx="1.5" class="fill" /><rect x="14" y="8" width="4" height="10" rx="1.5" class="fill" /><path d="M2 21h20" /></svg>
               Play along
             </button>
-            <button type="button" data-view="sheet" aria-pressed="false" title="Sheet music">
+            <button type="button" data-view="sheet" title="Sheet music">
               <svg viewBox="0 0 24 24"><path d="M2 6h20M2 10h20M2 14h20" opacity=".5" /><ellipse cx="9" cy="16" rx="3" ry="2.2" class="fill" /><path d="M12 16V3" /></svg>
               Notes
             </button>
           </div>
-          <button type="button" id="cats" class="toggle" aria-pressed="true" title="Cats on the keys">
+          <button type="button" id="cats" class="toggle on" title="Cats on the keys">
             <svg viewBox="0 0 24 24"><path d="M5 20c-1-6 0-9 1-13l3 3h6l3-3c1 4 2 7 1 13z" class="fill" /></svg>
             Cats
           </button>
           <label class="speed" title="Tempo (beats a minute)">
             <svg viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 1 8-8" /><path d="M12 12l4-4" /></svg>
-            <input type="range" id="speed" min="0.4" max="1.2" step="0.05" value="1" aria-label="Tempo">
+            <input type="range" id="speed" min="0.4" max="1.2" step="0.05" value="1">
             <output id="speed-out"></output>
           </label>
         </div>
@@ -96,22 +96,22 @@
       <div class="stage">
         <div class="view falling-view"><canvas id="falling"></canvas></div>
         <div class="view sheet-view" hidden><div id="sheet"></div></div>
-        <div id="countdown" class="countdown" aria-live="polite" hidden></div>
+        <div id="countdown" class="countdown" hidden></div>
         <div class="transport">
-          <button type="button" id="restart" class="icon" aria-label="From the start">
+          <button type="button" id="restart" class="icon" title="From the start">
             <svg viewBox="0 0 24 24"><path d="M6 5v14" /><path d="M19 5 9 12l10 7z" class="fill" /></svg>
           </button>
-          <button type="button" id="playpause" class="big" aria-label="Play">
+          <button type="button" id="playpause" class="big" title="Play">
             <svg viewBox="0 0 24 24" class="when-paused"><path d="M7 4.5v15l12.5-7.5z" class="fill" /></svg>
             <svg viewBox="0 0 24 24" class="when-playing"><rect x="6" y="4.5" width="4" height="15" rx="1" class="fill" /><rect x="14" y="4.5" width="4" height="15" rx="1" class="fill" /></svg>
           </button>
-          <input type="range" id="seek" min="0" max="1" step="0.25" value="0" aria-label="Where in the song">
+          <input type="range" id="seek" min="0" max="1" step="0.25" value="0">
         </div>
       </div>
 
       <div class="keys-wrap">
         <div id="keyboard" class="keyboard"></div>
-        <div id="catlayer" class="catlayer" aria-hidden="true"></div>
+        <div id="catlayer" class="catlayer"></div>
       </div>
     </section>
   </main>
@@ -119,7 +119,7 @@
   <script type="importmap">
   {
     "imports": {
-      "./js/cats.js": "./js/cats.js?v=50bf635479",
+      "./js/cats.js": "./js/cats.js?v=85319f52eb",
       "./js/falling.js": "./js/falling.js?v=21573ecb6c",
       "./js/keyboard.js": "./js/keyboard.js?v=09a8874127",
       "./js/music.js": "./js/music.js?v=e0ef61c009",
@@ -130,7 +130,7 @@
     }
   }
   </script>
-  <link rel="modulepreload" href="js/cats.js?v=50bf635479">
+  <link rel="modulepreload" href="js/cats.js?v=85319f52eb">
   <link rel="modulepreload" href="js/falling.js?v=21573ecb6c">
   <link rel="modulepreload" href="js/keyboard.js?v=09a8874127">
   <link rel="modulepreload" href="js/music.js?v=e0ef61c009">
@@ -139,6 +139,6 @@
   <link rel="modulepreload" href="js/songs.js?v=a98e74ffdb">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=0b56008dfd"></script>
+  <script type="module" src="js/app.js?v=75756622d5"></script>
 </body>
 </html>

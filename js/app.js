@@ -38,7 +38,7 @@ function renderSongs() {
     if (!here.length) continue;
     const sec = document.createElement('section');
     sec.className = 'level';
-    sec.innerHTML = `<h3><span class="stars" aria-label="Level ${level} of 5">${stars(level)}</span> ${LEVELS[level]}</h3>`;
+    sec.innerHTML = `<h3><span class="stars">${stars(level)}</span> ${LEVELS[level]}</h3>`;
     const grid = document.createElement('div');
     grid.className = 'grid';
     for (const s of here) {
@@ -173,15 +173,27 @@ function layoutPlayer() {
 function syncPlaying() {
   const b = $('#playpause');
   b.classList.toggle('playing', player.playing);
-  b.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
+  b.title = player.playing ? 'Pause' : 'Play';
   wakeLock(player.playing);
 }
 
-$('#playpause').addEventListener('click', async () => {
+function playPause() {
   if (player.playing) player.pause();
-  else { player.play(); }
+  else player.play();
   syncPlaying();
-});
+}
+$('#playpause').addEventListener('click', playPause);
+
+// Space: play / pause, wherever the focus is in the player (not also
+// pressing a focused button, which space would: on keyup, hence both).
+for (const type of ['keydown', 'keyup']) {
+  document.addEventListener(type, e => {
+    if (e.key !== ' ' || $('#play').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'keydown' && !e.repeat) playPause();
+  }, true);
+}
 $('#restart').addEventListener('click', () => { player.seek(player.leadIn()); clearCats(); });
 $('#back').addEventListener('click', () => { location.hash = '#/'; });
 
@@ -225,10 +237,10 @@ $('#speed').addEventListener('input', e => {
 });
 
 function syncButtons() {
-  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === settings.mode);
-  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === settings.view);
-  for (const b of document.querySelectorAll('[data-origin]')) b.setAttribute('aria-pressed', b.dataset.origin === settings.origin);
-  $('#cats').setAttribute('aria-pressed', settings.cats);
+  for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('on', b.dataset.mode === settings.mode);
+  for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
+  for (const b of document.querySelectorAll('[data-origin]')) b.classList.toggle('on', b.dataset.origin === settings.origin);
+  $('#cats').classList.toggle('on', settings.cats);
   $('#speed').value = settings.speed;
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
   $('#speed-out').innerHTML = song ? `<span class="q">♩</span> = ${Math.round(song.tempo * settings.speed)}` : '';

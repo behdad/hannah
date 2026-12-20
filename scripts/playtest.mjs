@@ -84,6 +84,23 @@ try {
     : fail(`after a second with no frames the song jumped from beat ${stall.before.toFixed(2)} to ${stall.after.toFixed(2)}`);
   checkErrors('no frames');
 
+  // Space plays and pauses, even with a button focused (without pressing it).
+  const space = await b.js(`
+    const p = window.__hannah.player, cats = document.querySelector('#cats');
+    p.seek(p.leadIn());
+    cats.focus();
+    const before = cats.classList.contains('on');
+    const key = type => document.activeElement.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true, cancelable: true }));
+    key('keydown'); key('keyup');
+    await new Promise(r => setTimeout(r, 500));
+    const playing = p.playing;
+    key('keydown'); key('keyup');
+    await new Promise(r => setTimeout(r, 100));
+    return { playing, paused: !p.playing, catsSame: cats.classList.contains('on') === before };`);
+  space.playing && space.paused && space.catsSame ? ok('space plays and pauses, even with a button focused')
+    : fail(`space: ${JSON.stringify(space)}`);
+  checkErrors('space');
+
   // Tapping a key: it plays, and its cat jumps on.
   const tap = await b.js(`
     const k = document.querySelector('#keyboard .key.white:nth-child(3)');

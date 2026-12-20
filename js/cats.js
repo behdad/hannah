@@ -28,7 +28,7 @@ export const catFor = midi => CATS[((midi % 12) + 12) % 12];
 export function catSvg(cat) {
   const petals = [0, 72, 144, 216, 288].map(a =>
     `<ellipse cx="0" cy="-7" rx="5" ry="7" transform="rotate(${a})" fill="${cat.petal}"/>`).join('');
-  return `<svg viewBox="0 0 100 110" aria-hidden="true">
+  return `<svg viewBox="0 0 100 110">
   <path d="M78 92 C96 88 98 70 88 64" fill="none" stroke="${cat.ear}" stroke-width="7" stroke-linecap="round"/>
   <ellipse cx="50" cy="82" rx="30" ry="26" fill="${cat.coat}"/>
   <ellipse cx="50" cy="90" rx="15" ry="14" fill="#fff" opacity=".55"/>
