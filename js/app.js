@@ -1,0 +1,270 @@
+// Hannah's piano: the song list, and the player (keys, falling notes or
+// sheet music, cats, sound).  The address says where: #/ (the songs) or
+// #/play/<id>.
+
+import { SONGS } from './songs.js';
+import { prepare } from './music.js';
+import { Keyboard } from './keyboard.js';
+import { Falling } from './falling.js';
+import { Sheet } from './sheet.js';
+import { Player } from './player.js';
+import { unlock, playNote } from './sound.js';
+import { catFor, catSvg } from './cats.js';
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('hannah.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('hannah.' + k, JSON.stringify(v)); } catch {} },
+};
+const settings = {
+  mode: store.get('mode', 'app'),       // 'app': the app plays; 'me': silent, she plays
+  view: store.get('view', 'falling'),   // 'falling' | 'sheet'
+  cats: store.get('cats', true),
+  speed: store.get('speed', 1),
+  origin: store.get('origin', 'all'),
+};
+
+// ---- The song list ----
+
+const LEVELS = ['', 'First steps', 'Easy', 'Both hands', 'Getting there', 'Challenge'];
+const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+function renderSongs() {
+  const box = $('#songs');
+  box.textContent = '';
+  const list = SONGS.filter(s => settings.origin === 'all' || s.origin === settings.origin);
+  for (let level = 1; level <= 5; level++) {
+    const here = list.filter(s => s.level === level);
+    if (!here.length) continue;
+    const sec = document.createElement('section');
+    sec.className = 'level';
+    sec.innerHTML = `<h3><span class="stars" aria-label="Level ${level} of 5">${stars(level)}</span> ${LEVELS[level]}</h3>`;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    for (const s of here) {
+      const a = document.createElement('a');
+      a.className = 'song card';
+      a.href = `#/play/${s.id}`;
+      a.dataset.origin = s.origin;
+      a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}<span class="c"></span>`
+        + `<span class="tags"><span class="tag ${s.origin}">${s.origin === 'iranian' ? 'Iranian' : 'Western'}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
+      a.querySelector('.t').textContent = s.title;
+      if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
+      a.querySelector('.c').textContent = s.composer;
+      grid.append(a);
+    }
+    sec.append(grid);
+    box.append(sec);
+  }
+}
+
+for (const b of document.querySelectorAll('.filters button')) {
+  b.addEventListener('click', () => {
+    settings.origin = b.dataset.origin;
+    store.set('origin', settings.origin);
+    syncButtons();
+    renderSongs();
+  });
+}
+
+// ---- The player ----
+
+const keyboard = new Keyboard($('#keyboard'));
+const falling = new Falling($('#falling'));
+const sheet = new Sheet($('#sheet'));
+let song = null;
+
+const catLayer = $('#catlayer');
+const cats = new Map(); // midi → its cat element, while on the key
+
+function catOn(midi) {
+  if (!settings.cats || !keyboard.geometry) return;
+  const k = keyboard.geometry.keys[midi];
+  if (!k) return;
+  let c = cats.get(midi);
+  if (c) { c.count++; c.el.classList.remove('leaving'); return; }
+  const el = document.createElement('div');
+  el.className = 'cat' + (k.black ? ' on-black' : '');
+  const size = Math.min(k.black ? keyboard.geometry.whiteWidth * 0.95 : k.w * 0.95, 70);
+  el.style.width = `${size}px`;
+  el.style.left = `${k.x + k.w / 2 - size / 2}px`;
+  el.innerHTML = catSvg(catFor(midi));
+  catLayer.append(el);
+  cats.set(midi, { el, count: 1 });
+}
+
+function catOff(midi) {
+  const c = cats.get(midi);
+  if (!c || --c.count > 0) return;
+  cats.delete(midi);
+  c.el.classList.add('leaving');
+  setTimeout(() => { if (c.el.classList.contains('leaving')) c.el.remove(); }, 380);
+}
+
+function clearCats() {
+  for (const c of cats.values()) c.el.remove();
+  cats.clear();
+}
+
+const player = new Player({
+  onBeat: beat => {
+    if (settings.view === 'falling') falling.draw(beat, player.bpm);
+    else sheet.update(beat);
+    if (!seeking) $('#seek').value = Math.max(0, beat);
+  },
+  onNoteOn: n => { keyboard.light(n.midi, n.hand, n.finger); catOn(n.midi); },
+  onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); },
+  onEnd: () => syncPlaying(),
+});
+player.speed = settings.speed;
+player.sound = settings.mode === 'app';
+
+// Tapping a key plays it (whatever the mode), and its cat jumps.
+keyboard.onPress = midi => {
+  unlock();
+  const stop = playNote(midi, 0, 4);
+  catOn(midi);
+  keyboard.onRelease = m => { if (m === midi) { stop(); catOff(midi); } };
+};
+
+function openSong(id) {
+  const s = SONGS.find(x => x.id === id);
+  if (!s) { location.hash = '#/'; return; }
+  song = prepare(s);
+  $('#song-title').textContent = s.title;
+  $('#song-sub').textContent = [s.titleFa, s.composer].filter(Boolean).join(' · ');
+  $('#song-sub').lang = s.titleFa ? 'fa' : 'en';
+  show('play');
+  player.setSong(song);
+  layoutPlayer();
+  $('#seek').min = player.leadIn();
+  $('#seek').max = song.length;
+  $('#seek').value = player.leadIn();
+  syncPlaying();
+}
+
+function layoutPlayer() {
+  if (!song) return;
+  clearCats();
+  keyboard.build(song.range);
+  falling.setSong(song, keyboard.geometry);
+  if (settings.view === 'sheet') sheet.setSong(song);
+  player.onBeat(player.beat);
+  for (const n of player.on) keyboard.light(n.midi, n.hand, n.finger);
+}
+
+function syncPlaying() {
+  const b = $('#playpause');
+  b.classList.toggle('playing', player.playing);
+  b.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
+  wakeLock(player.playing);
+}
+
+$('#playpause').addEventListener('click', async () => {
+  if (player.playing) player.pause();
+  else { player.play(); }
+  syncPlaying();
+});
+$('#restart').addEventListener('click', () => { player.seek(player.leadIn()); clearCats(); });
+$('#back').addEventListener('click', () => { location.hash = '#/'; });
+
+let seeking = false;
+$('#seek').addEventListener('input', e => {
+  seeking = true;
+  player.seek(+e.target.value);
+  clearCats();
+});
+$('#seek').addEventListener('change', () => { seeking = false; });
+
+for (const b of document.querySelectorAll('[data-mode]')) {
+  b.addEventListener('click', () => {
+    settings.mode = b.dataset.mode;
+    store.set('mode', settings.mode);
+    player.setSound(settings.mode === 'app');
+    syncButtons();
+  });
+}
+for (const b of document.querySelectorAll('[data-view]')) {
+  b.addEventListener('click', () => {
+    settings.view = b.dataset.view;
+    store.set('view', settings.view);
+    syncButtons();
+    syncView();
+  });
+}
+$('#cats').addEventListener('click', () => {
+  settings.cats = !settings.cats;
+  store.set('cats', settings.cats);
+  if (!settings.cats) clearCats();
+  else for (const n of player.on) catOn(n.midi);
+  syncButtons();
+});
+$('#speed').addEventListener('input', e => {
+  settings.speed = +e.target.value;
+  store.set('speed', settings.speed);
+  player.setSpeed(settings.speed);
+  syncButtons();
+});
+
+function syncButtons() {
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === settings.mode);
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === settings.view);
+  for (const b of document.querySelectorAll('[data-origin]')) b.setAttribute('aria-pressed', b.dataset.origin === settings.origin);
+  $('#cats').setAttribute('aria-pressed', settings.cats);
+  $('#speed').value = settings.speed;
+  $('#speed-out').textContent = `${Math.round(settings.speed * 100)}%`;
+}
+
+function syncView() {
+  $('.falling-view').hidden = settings.view !== 'falling';
+  $('.sheet-view').hidden = settings.view !== 'sheet';
+  if (!song) return;
+  if (settings.view === 'falling') falling.resize();
+  else sheet.setSong(song);
+  player.onBeat(player.beat);
+}
+
+// The screen stays on while a song plays (where the browser can).
+let lock = null;
+async function wakeLock(on) {
+  try {
+    if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+    if (!on && lock) { await lock.release(); lock = null; }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && player.playing) { player.pause(); syncPlaying(); }
+});
+
+// ---- Screens ----
+
+function show(name) {
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== name;
+}
+
+function route() {
+  const m = /^#\/play\/([\w-]+)/.exec(location.hash);
+  if (m) openSong(m[1]);
+  else {
+    player.pause();
+    syncPlaying();
+    clearCats();
+    song = null;
+    show('home');
+  }
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(layoutPlayer, 120);
+});
+window.addEventListener('hashchange', route);
+
+syncButtons();
+syncView();
+renderSongs();
+route();
+
+// For the playtest (scripts/playtest.mjs).
+window.__hannah = { player, keyboard, sheet, get song() { return song; }, settings };

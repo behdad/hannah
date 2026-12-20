@@ -1,0 +1,388 @@
+// The sheet music: the song on a grand staff (right hand on the treble
+// staff, left hand on the bass), as SVG, with finger numbers, the notes
+// lighting up in their hand's color as they sound, and a line that
+// follows the beat.  Clefs, rests and accidentals are glyphs from the
+// Noto Music font; note heads, stems, beams and flags are drawn.
+
+const NS = 'http://www.w3.org/2000/svg';
+const S = 10;                  // one staff space, px (the SVG is scaled to fit)
+const TREBLE_BOTTOM = 30;      // E4, as a diatonic number (see music.js)
+const BASS_BOTTOM = 18;        // G2
+const ABOVE = 6 * S;           // room above the treble staff
+const GAP = 8 * S;             // between the staves
+const BELOW = 6 * S;           // room below the bass staff
+const SYSTEM = ABOVE + 4 * S + GAP + 4 * S + BELOW;
+const MARGIN = 1.5 * S;
+
+const GLYPH = {
+  treble: '\u{1D11E}', bass: '\u{1D122}',
+  sharp: '\u266F', flat: '\u266D', natural: '\u266E',
+  rest1: '\u{1D13D}', rest05: '\u{1D13E}', rest025: '\u{1D13F}',
+};
+
+// Sharps and flats of the key signature, in order, as diatonic places on
+// the treble staff (the bass staff: two octaves, 14 places, lower).
+const SHARP_PLACES = [38, 35, 39, 36, 33, 37, 34];   // F5 C5 G5 D5 A4 E5 B4
+const FLAT_PLACES = [34, 37, 33, 36, 32, 35, 31];    // B4 E5 A4 D5 G4 C5 F4
+const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF';
+
+const SHAPES = {
+  6: ['whole', 1], 4: ['whole', 0], 3: ['half', 1], 2: ['half', 0],
+  1.5: ['quarter', 1], 1: ['quarter', 0], 0.75: ['eighth', 1], 0.5: ['eighth', 0],
+  0.375: ['16th', 1], 0.25: ['16th', 0],
+};
+export const drawable = dur => dur in SHAPES;
+
+const el = (name, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.append(e);
+  return e;
+};
+
+export class Sheet {
+  constructor(container) {
+    this.container = container;
+    this.heads = new Map();   // note id → its head (and stem/flag group)
+    this.systems = [];
+  }
+
+  setSong(song) {
+    this.song = song;
+    this.render();
+  }
+
+  render() {
+    const song = this.song;
+    if (!song) return;
+    this.container.textContent = '';
+    this.heads.clear();
+    const width = Math.max(320, this.container.clientWidth);
+    const keyCount = Math.abs(song.key);
+    const header = first => 3.6 * S + keyCount * 1.05 * S + (first ? 3 * S : 0) + S;
+
+    // How wide each bar wants to be: a step for each onset, longer for
+    // longer notes, more where there's an accidental.
+    const bars = song.bars.map(bar => {
+      const onsets = new Map();
+      for (const h of ['right', 'left']) for (const it of bar[h]) {
+        const o = onsets.get(it.t) || { t: it.t, acc: false };
+        if (it.pitches.some(p => p.alter)) o.acc = true;
+        onsets.set(it.t, o);
+      }
+      const list = [...onsets.values()].sort((a, b) => a.t - b.t);
+      list.forEach((o, i) => {
+        const next = i + 1 < list.length ? list[i + 1].t : bar.start + bar.len;
+        o.w = S * (1.6 + 2.4 * Math.sqrt(next - o.t)) + (o.acc ? 1.2 * S : 0);
+      });
+      return { bar, onsets: list, w: 1.5 * S + list.reduce((a, o) => a + o.w, 0) };
+    });
+
+    // Bars into systems (lines of music), each stretched to the full width.
+    const systems = [];
+    let cur = null;
+    for (const b of bars) {
+      if (!cur || cur.used + b.w > width - 2 * MARGIN) {
+        cur = { bars: [], header: header(!systems.length), used: 0 };
+        cur.used = cur.header;
+        systems.push(cur);
+      }
+      cur.bars.push(b);
+      cur.used += b.w;
+    }
+    systems.forEach((sys, i) => {
+      const room = width - 2 * MARGIN - sys.header;
+      const natural = sys.used - sys.header;
+      const last = i === systems.length - 1;
+      sys.scale = last && natural < room * 0.7 ? 1 : room / natural;
+    });
+
+    const svg = el('svg', { width, height: systems.length * SYSTEM, viewBox: `0 0 ${width} ${systems.length * SYSTEM}`, class: 'score' });
+    this.svg = svg;
+    this.systems = systems.map((sys, i) => this.drawSystem(svg, sys, i, width));
+    this.cursor = el('rect', { class: 'cursor', width: 2, height: 4 * S + GAP + 4 * S + 2 * S, rx: 1 }, svg);
+    this.container.append(svg);
+    this.current = -1;
+  }
+
+  drawSystem(svg, sys, index, width) {
+    const song = this.song;
+    const top = index * SYSTEM;
+    const trebleTop = top + ABOVE, bassTop = trebleTop + 4 * S + GAP;
+    const g = el('g', {}, svg);
+    const x0 = MARGIN, x1 = MARGIN + sys.header + (sys.used - sys.header) * sys.scale;
+
+    // Staff lines, the brace-less grand-staff line on the left, clefs, key, time.
+    for (const st of [trebleTop, bassTop]) {
+      for (let i = 0; i < 5; i++) el('line', { x1: x0, x2: x1, y1: st + i * S, y2: st + i * S, class: 'staff' }, g);
+    }
+    el('line', { x1: x0, x2: x0, y1: trebleTop, y2: bassTop + 4 * S, class: 'bar' }, g);
+    this.glyph(g, GLYPH.treble, x0 + 0.5 * S, trebleTop + 3 * S, 'clef');
+    this.glyph(g, GLYPH.bass, x0 + 0.5 * S, bassTop + 3.4 * S, 'clef');
+    let x = x0 + 3.6 * S;
+    const places = song.key > 0 ? SHARP_PLACES : FLAT_PLACES;
+    for (let i = 0; i < Math.abs(song.key); i++) {
+      for (const [st, shift] of [[trebleTop, 0], [bassTop, 14]]) {
+        const bottom = st + 4 * S, base = st === trebleTop ? TREBLE_BOTTOM : BASS_BOTTOM;
+        const d = places[i] - shift;
+        this.glyph(g, song.key > 0 ? GLYPH.sharp : GLYPH.flat, x, bottom - (d - base) * S / 2, 'acc');
+      }
+      x += 1.05 * S;
+    }
+    if (index === 0) {
+      for (const st of [trebleTop, bassTop]) {
+        this.text(g, song.time[0], x + 1.2 * S, st + 1.9 * S, 'timesig');
+        this.text(g, song.time[1], x + 1.2 * S, st + 3.9 * S, 'timesig');
+      }
+    }
+
+    // The bars.
+    const anchors = [];
+    let bx = x0 + sys.header;
+    for (const { bar, onsets, w } of sys.bars) {
+      const xs = new Map();
+      let ox = bx + 1.2 * S * sys.scale;
+      for (const o of onsets) {
+        xs.set(o.t, ox + (o.acc ? 1.2 * S : 0));
+        anchors.push({ t: o.t, x: ox + (o.acc ? 1.2 * S : 0) });
+        ox += o.w * sys.scale;
+      }
+      const bw = w * sys.scale;
+      for (const [hand, st, base] of [['right', trebleTop, TREBLE_BOTTOM], ['left', bassTop, BASS_BOTTOM]]) {
+        this.drawHand(g, bar, bar[hand], hand, { top: st, bottom: st + 4 * S, base, xs, barX: bx, barW: bw });
+      }
+      bx += bw;
+      const last = bar.index === song.bars.length - 1;
+      el('line', { x1: bx, x2: bx, y1: trebleTop, y2: bassTop + 4 * S, class: last ? 'bar end' : 'bar' }, g);
+      if (sys.bars[0].bar === bar) this.text(g, bar.index + 1, x0, trebleTop - 1.6 * S, 'barnum');
+    }
+    const end = sys.bars[sys.bars.length - 1].bar;
+    anchors.push({ t: end.start + end.len, x: bx - 0.5 * S });
+    return { top, trebleTop, anchors, start: sys.bars[0].bar.start, end: end.start + end.len };
+  }
+
+  drawHand(g, bar, items, hand, staff) {
+    if (!items.length) return;
+    const y = d => staff.bottom - (d - staff.base) * S / 2;
+    const middle = staff.base + 4;            // the middle line
+    // Accidentals in force in this bar: from the key signature, then as
+    // the bar goes.
+    const keyAlter = {};
+    const order = this.song.key > 0 ? SHARP_ORDER : FLAT_ORDER;
+    for (let i = 0; i < Math.abs(this.song.key); i++) keyAlter[order[i]] = Math.sign(this.song.key);
+    const inForce = new Map();
+    const alterOf = p => inForce.has(`${p.step}${p.octave}`) ? inForce.get(`${p.step}${p.octave}`) : (keyAlter[p.step] || 0);
+
+    // Beams: runs of eighths and shorter within one beat.
+    const unit = this.song.time[1] === 8 && this.song.time[0] % 3 === 0 ? 1.5 : 1;
+    const groups = [];
+    let run = [];
+    const flush = () => { if (run.length) groups.push(run); run = []; };
+    for (const it of items) {
+      const short = !it.rest && it.dur < 1;
+      const beatOf = Math.floor((it.t - bar.start) / unit + 1e-6);
+      if (short && run.length && beatOf === run.beat) run.push(it);
+      else { flush(); if (short) { run = [it]; run.beat = beatOf; } }
+      if (!short) flush();
+    }
+    flush();
+    const beamed = new Map();
+    for (const grp of groups) if (grp.length > 1) for (const it of grp) beamed.set(it, grp);
+
+    // Stem direction: away from the farthest note; one for a whole beam.
+    const dirOf = list => {
+      let far = 0;
+      for (const it of list) for (const p of it.pitches) if (Math.abs(p.diatonic - middle) > Math.abs(far)) far = p.diatonic - middle;
+      return far > 0 ? 'down' : 'up';
+    };
+    const stems = new Map();
+
+    for (const it of items) {
+      const x = staff.xs.get(it.t);
+      const [shape, dots] = SHAPES[it.dur] || ['quarter', 0];
+      if (it.rest) { this.drawRest(g, it, x, staff, bar); continue; }
+      const grp = beamed.get(it);
+      const dir = grp ? (grp.dir ||= dirOf(grp)) : dirOf([it]);
+      const ng = el('g', { class: `note ${hand}` }, g);
+      const ps = [...it.pitches].sort((a, b) => a.diatonic - b.diatonic);
+      const hw = shape === 'whole' ? 0.8 * S : 0.62 * S;  // half the head's width
+
+      // Heads (a second in a chord goes to the other side of the stem).
+      let prev = null;
+      for (const p of ps) {
+        const hy = y(p.diatonic);
+        const off = prev !== null && p.diatonic - prev.d === 1 && !prev.off ? (dir === 'up' ? 2 * hw : -2 * hw) : 0;
+        prev = { d: p.diatonic, off };
+        const head = this.head(ng, x + off, hy, shape);
+        this.heads.set(p, { head, group: ng });
+        // Ledger lines.
+        for (let d = staff.base - 2; d >= p.diatonic; d -= 2) el('line', { x1: x - hw - 0.4 * S, x2: x + hw + 0.4 * S, y1: y(d), y2: y(d), class: 'ledger' }, ng);
+        for (let d = staff.base + 10; d <= p.diatonic; d += 2) el('line', { x1: x - hw - 0.4 * S, x2: x + hw + 0.4 * S, y1: y(d), y2: y(d), class: 'ledger' }, ng);
+        // Accidental: where it differs from what's in force.
+        const key = `${p.step}${p.octave}`;
+        if (alterOf(p) !== p.alter) {
+          const glyph = p.alter > 0 ? GLYPH.sharp : p.alter < 0 ? GLYPH.flat : GLYPH.natural;
+          this.glyph(ng, glyph, x - hw - 1.25 * S, hy, 'acc');
+          inForce.set(key, p.alter);
+        }
+        // Dots, in a space.
+        for (let i = 0; i < dots; i++) {
+          const dy = p.diatonic % 2 === TREBLE_BOTTOM % 2 ? -S / 2 : 0;  // on a line: up into the space
+          el('circle', { cx: x + hw + 0.55 * S + i * 0.6 * S, cy: hy + dy, r: 0.17 * S, class: 'dot' }, ng);
+        }
+      }
+
+      // Fingers: over the right hand's notes, under the left's.
+      const fs = hand === 'right' ? [...ps].reverse() : ps;
+      fs.forEach((p, i) => {
+        if (!p.finger) return;
+        const fy = hand === 'right'
+          ? Math.min(staff.top - 1.6 * S, y(ps[ps.length - 1].diatonic) - (dir === 'up' ? 4.6 * S : 1.6 * S)) - i * 1.1 * S
+          : Math.max(staff.bottom + 2.4 * S, y(ps[0].diatonic) + (dir === 'down' ? 5.2 * S : 2.2 * S)) + (ps.length - 1 - i) * 1.1 * S;
+        this.text(ng, p.finger, x, fy, 'finger');
+      });
+
+      if (shape === 'whole') continue;
+      const sx = dir === 'up' ? x + hw - 0.6 : x - hw + 0.6;
+      const near = y(dir === 'up' ? ps[0].diatonic : ps[ps.length - 1].diatonic);
+      const far = y(dir === 'up' ? ps[ps.length - 1].diatonic : ps[0].diatonic);
+      const len = 3.4 * S;
+      stems.set(it, { x: sx, near, far, end: dir === 'up' ? far - len : far + len, dir, group: ng });
+      if (!grp) {
+        const s = stems.get(it);
+        this.stem(ng, s, s.end);
+        if (shape === 'eighth' || shape === '16th') this.flag(ng, s, shape === '16th' ? 2 : 1);
+      }
+    }
+
+    // Beams: a straight beam, its slope limited, every stem long enough.
+    for (const grp of groups) {
+      if (grp.length < 2) continue;
+      const ss = grp.map(it => stems.get(it));
+      const up = ss[0].dir === 'up';
+      const xA = ss[0].x, xB = ss[ss.length - 1].x;
+      let slope = (ss[ss.length - 1].end - ss[0].end) / Math.max(1, xB - xA);
+      slope = Math.max(-0.12, Math.min(0.12, slope));
+      let shift = 0;
+      for (const s of ss) {
+        const at = ss[0].end + slope * (s.x - xA);
+        const need = up ? s.far - 2.8 * S : s.far + 2.8 * S;
+        shift = up ? Math.min(shift, need - at) : Math.max(shift, need - at);
+      }
+      const yAt = xx => ss[0].end + shift + slope * (xx - xA);
+      ss.forEach(s => this.stem(s.group, s, yAt(s.x)));
+      const bg = ss[ss.length - 1].group;
+      const th = 0.5 * S, dy = up ? 0 : -th;
+      const beam = (xa, xb, level) => {
+        const o = (up ? 1 : -1) * level * 0.8 * S;
+        el('path', { d: `M${xa} ${yAt(xa) + o + dy} L${xb} ${yAt(xb) + o + dy} L${xb} ${yAt(xb) + o + dy + th} L${xa} ${yAt(xa) + o + dy + th} Z`, class: 'beam' }, bg);
+      };
+      beam(xA, xB, 0);
+      // Second beams, for sixteenths: joined where neighbours have one too,
+      // else a stub toward the neighbour.
+      grp.forEach((it, i) => {
+        if (it.dur > 0.375) return;
+        const nx = grp[i + 1], pv = grp[i - 1];
+        if (nx && nx.dur <= 0.375) beam(ss[i].x, ss[i + 1].x, 1);
+        else if (!(pv && pv.dur <= 0.375)) {
+          const toward = nx ? 1 : -1;
+          beam(Math.min(ss[i].x, ss[i].x + toward * S), Math.max(ss[i].x, ss[i].x + toward * S), 1);
+        }
+      });
+    }
+  }
+
+  head(g, x, y, shape) {
+    const open = shape === 'half' || shape === 'whole';
+    if (shape === 'whole') {
+      const h = el('ellipse', { cx: x, cy: y, rx: 0.8 * S, ry: 0.5 * S, class: 'head' }, g);
+      el('ellipse', { cx: x, cy: y, rx: 0.32 * S, ry: 0.42 * S, transform: `rotate(-50 ${x} ${y})`, class: 'hole' }, g);
+      return h;
+    }
+    const h = el('ellipse', { cx: x, cy: y, rx: 0.64 * S, ry: 0.44 * S, transform: `rotate(-22 ${x} ${y})`, class: 'head' }, g);
+    if (open) el('ellipse', { cx: x, cy: y, rx: 0.5 * S, ry: 0.2 * S, transform: `rotate(-30 ${x} ${y})`, class: 'hole' }, g);
+    return h;
+  }
+
+  stem(g, s, end) {
+    el('line', { x1: s.x, x2: s.x, y1: s.near, y2: end, class: 'stem' }, g);
+  }
+
+  flag(g, s, count) {
+    for (let i = 0; i < count; i++) {
+      const up = s.dir === 'up', y0 = s.end + (up ? 1 : -1) * i * 0.8 * S, k = up ? 1 : -1;
+      el('path', {
+        d: `M${s.x} ${y0} C${s.x + 0.3 * S} ${y0 + k * 1.2 * S} ${s.x + 1.6 * S} ${y0 + k * 1.6 * S} ${s.x + 1.1 * S} ${y0 + k * 3.2 * S}`
+          + ` C${s.x + 1.3 * S} ${y0 + k * 2 * S} ${s.x + 0.6 * S} ${y0 + k * 1.6 * S} ${s.x} ${y0 + k * 1.3 * S} Z`,
+        class: 'flag',
+      }, g);
+    }
+  }
+
+  drawRest(g, it, x, staff, bar) {
+    const mid = staff.top + 2 * S;
+    if (it.dur === bar.len && it.dur >= 2) {          // a whole bar's rest: centred, hanging from the 4th line
+      const cx = staff.barX + staff.barW / 2;
+      el('rect', { x: cx - 0.6 * S, y: staff.top + S, width: 1.2 * S, height: 0.5 * S, class: 'rest' }, g);
+      return;
+    }
+    if (it.dur === 2 || it.dur === 3) {
+      el('rect', { x: x - 0.6 * S, y: mid - 0.5 * S, width: 1.2 * S, height: 0.5 * S, class: 'rest' }, g);
+      if (it.dur === 3) el('circle', { cx: x + S, cy: mid - 0.75 * S, r: 0.17 * S, class: 'dot' }, g);
+      return;
+    }
+    if (it.dur === 4) {
+      el('rect', { x: x - 0.6 * S, y: staff.top + S, width: 1.2 * S, height: 0.5 * S, class: 'rest' }, g);
+      return;
+    }
+    const glyph = it.dur >= 1 ? GLYPH.rest1 : it.dur >= 0.5 ? GLYPH.rest05 : GLYPH.rest025;
+    this.glyph(g, glyph, x - 0.5 * S, mid, 'restglyph');
+    if (it.dur === 1.5 || it.dur === 0.75) el('circle', { cx: x + 0.9 * S, cy: mid - 0.5 * S, r: 0.17 * S, class: 'dot' }, g);
+  }
+
+  glyph(g, ch, x, y, cls) {
+    const t = el('text', { x, y, class: `glyph ${cls}` }, g);
+    t.textContent = ch;
+    return t;
+  }
+
+  text(g, s, x, y, cls) {
+    const t = el('text', { x, y, class: cls }, g);
+    t.textContent = s;
+    return t;
+  }
+
+  // The song is at `beat`: light what sounds, gray what's done, move the line.
+  update(beat) {
+    if (!this.song) return;
+    for (const n of this.song.notes) {
+      const h = this.heads.get(n.pitch);
+      if (!h) continue;
+      const state = beat >= n.t + n.dur ? 'done' : beat >= n.t ? 'on' : '';
+      if (h.state !== state) {
+        h.state = state;
+        h.group.classList.toggle('on', state === 'on');
+      }
+    }
+    const i = this.systems.findIndex(s => beat < s.end);
+    const sys = this.systems[i < 0 ? this.systems.length - 1 : i];
+    if (!sys) return;
+    const a = sys.anchors;
+    let x = a[0].x;
+    if (beat >= a[0].t) {
+      for (let j = 0; j + 1 < a.length; j++) {
+        if (beat >= a[j].t && beat <= a[j + 1].t) { x = a[j].x + (a[j + 1].x - a[j].x) * (beat - a[j].t) / ((a[j + 1].t - a[j].t) || 1); break; }
+        x = a[j + 1].x;
+      }
+    }
+    this.cursor.setAttribute('x', x - 1);
+    this.cursor.setAttribute('y', sys.trebleTop - S);
+    if (i !== this.current) {
+      this.current = i;
+      const c = this.container;
+      // Keep the line being played at the top, the next one in view below.
+      const target = Math.max(0, sys.top);
+      if (Math.abs(c.scrollTop - target) > 2) c.scrollTo({ top: target, behavior: beat > 0 ? 'smooth' : 'instant' });
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Hannah's Piano",
+  "short_name": "Piano",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#fef7f7",
+  "theme_color": "#c84e4e",
+  "icons": [{ "src": "icons/icon.svg?v=39e4d0e1ef", "sizes": "any", "type": "image/svg+xml" }]
+}

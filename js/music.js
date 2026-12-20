@@ -1,0 +1,87 @@
+// Songs as written in songs.js, made into what the views need: bars of
+// items (for the sheet music) and a flat, time-ordered list of notes (for
+// the keys, the falling notes and the sound).  No DOM here: the tests
+// import it in Node.
+//
+// A hand is a string of tokens: `|` between bars, `PITCH:BEATS:FINGER` for
+// a note (C4 is middle C), `A3+C4:1:5+3` for a chord, `r:BEATS` for a
+// rest.  Beats are quarter notes.
+
+const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const STEP_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+const ALTERS = { '': 0, '#': 1, '##': 2, b: -1, bb: -2 };
+
+export function parsePitch(s) {
+  const m = /^([A-G])(##|#|bb|b)?(-?\d)$/.exec(s);
+  if (!m) throw new Error(`bad pitch "${s}"`);
+  const alter = ALTERS[m[2] || ''], octave = +m[3];
+  return {
+    step: m[1], alter, octave,
+    midi: 12 * (octave + 1) + STEPS[m[1]] + alter,
+    // Lines and spaces up from C0: where it sits on a staff.
+    diatonic: octave * 7 + STEP_INDEX[m[1]],
+  };
+}
+
+export function parseHand(text, hand) {
+  const bars = [[]];
+  for (const tok of text.trim().split(/\s+/).filter(Boolean)) {
+    if (tok === '|') { bars.push([]); continue; }
+    const parts = tok.split(':');
+    if (parts[0] === 'r') {
+      if (parts.length !== 2) throw new Error(`bad rest "${tok}"`);
+      bars[bars.length - 1].push({ rest: true, dur: +parts[1], hand, pitches: [] });
+      continue;
+    }
+    if (parts.length !== 3) throw new Error(`bad note "${tok}"`);
+    const names = parts[0].split('+'), fingers = parts[2].split('+').map(Number);
+    if (names.length !== fingers.length) throw new Error(`"${tok}": as many fingers as notes`);
+    const pitches = names.map((n, i) => ({ ...parsePitch(n), name: n, finger: fingers[i] }));
+    bars[bars.length - 1].push({ rest: false, dur: +parts[1], hand, pitches });
+  }
+  if (!bars[bars.length - 1].length) bars.pop(); // a trailing |
+  return bars;
+}
+
+const barLength = song => song.time[0] * 4 / song.time[1];
+
+// The song, ready to play and draw: { ...song, bars, notes, length, range }.
+export function prepare(song) {
+  const right = parseHand(song.right, 'right');
+  const left = song.left ? parseHand(song.left, 'left') : [];
+  const full = barLength(song);
+  const count = Math.max(right.length, left.length);
+  const bars = [], notes = [];
+  let t = 0;
+  for (let i = 0; i < count; i++) {
+    const hands = { right: right[i] || [], left: left[i] || [] };
+    const sum = items => items.reduce((a, it) => a + it.dur, 0);
+    const len = Math.max(sum(hands.right), sum(hands.left)) || full;
+    const bar = { index: i, start: t, len, right: [], left: [] };
+    for (const h of ['right', 'left']) {
+      let u = t;
+      for (const it of hands[h]) {
+        const item = { ...it, t: u };
+        bar[h].push(item);
+        for (const p of item.pitches) {
+          notes.push({ t: u, dur: it.dur, midi: p.midi, finger: p.finger, hand: h, name: p.name, item, pitch: p });
+        }
+        u += it.dur;
+      }
+    }
+    bars.push(bar);
+    t += len;
+  }
+  notes.sort((a, b) => a.t - b.t || a.midi - b.midi);
+  notes.forEach((n, i) => { n.id = i; });
+  const midis = notes.map(n => n.midi);
+  return {
+    ...song, bars, notes, length: t, beatsPerBar: full,
+    range: [Math.min(...midis), Math.max(...midis)],
+  };
+}
+
+export const isBlack = midi => [1, 3, 6, 8, 10].includes(((midi % 12) + 12) % 12);
+const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+export const noteName = midi => NAMES[((midi % 12) + 12) % 12];
+export const frequency = midi => 440 * 2 ** ((midi - 69) / 12);

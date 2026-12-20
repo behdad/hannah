@@ -1,0 +1,100 @@
+# Hannah's piano: design
+
+How the app works now, and why. (What it's for, and how to work on it:
+AGENTS.md.)
+
+## Screens
+
+- **Songs** (`#/`): the built-in songs, grouped by level (★ to ★★★★★),
+  with a Western / Iranian filter. Each card says whether it's for the
+  right hand only or both hands.
+- **Player** (`#/play/<id>`): a bar of controls on top, the view in the
+  middle, the keyboard at the bottom. Made for a tablet in landscape; on
+  narrower screens the control labels give way to their icons.
+
+## The player
+
+- **Who plays.** *App plays*: the app sounds the notes. *I play*: it's
+  silent and Hannah plays along on her real piano. Everything else
+  (keys, falling notes, sheet music, cats) is the same in both, so she
+  can listen first and then play the same picture.
+- **Two views.** *Play along*: notes fall toward the keys and land on
+  them as they're due, about three seconds ahead whatever the tempo, so
+  she can read ahead; bar lines cross the view, numbered. *Notes*: the
+  song as sheet music on a grand staff, right hand on the treble, left
+  on the bass, the notes that sound in their hand's color and a line
+  following the beat; the line being played stays at the top.
+- **The hands.** Right hand red (the accent), left hand blue, everywhere:
+  the lit keys, the falling notes, the finger numbers on the staff. A lit
+  key shows its finger number (1 thumb … 5 little finger).
+- **Speed** 40–120% of the song's own tempo; one bar of lead-in before
+  the first note. The screen is kept awake while a song plays; it pauses
+  when the app goes to the background.
+- **Keys** can be tapped: they sound (whatever the mode) and bring their
+  cat. The keyboard shows the song's range widened to whole octaves, and
+  more, till white keys are at most 64px wide.
+
+## The cats
+
+Each key's own cat jumps onto it as the note sounds and hops off when it
+ends; a toggle turns them off. The cats belong to pitch classes (every C
+has the C cat), in `js/cats.js`, as a table of coats and flowers and one
+drawing. **They are placeholders:** Hannah has designed what each cat
+wears; her designs replace the table (and the drawing, if need be).
+
+## Songs
+
+`js/songs.js`: public-domain melodies, Western and Iranian, each
+transcribed from the source it names; the left-hand parts and the
+fingering are this app's own arrangement. Iranian tunes are ones that
+are played on a piano without quarter-tones. A song is text, one string
+per hand (format in `js/music.js`): `E4:1:3` is E above middle C, one
+beat, third finger; `C3+G3:2:5+1` a chord; `r:1` a rest; `|` a bar line.
+`test/songs.mjs` checks every bar adds up, both hands have the same
+bars, fingers are 1–5, notes are in the hand's range and drawable.
+
+Levels: 1 one hand in a five-finger position; 2 one hand with a shift or
+some eighths, or a very simple left hand; 3 both hands, left hand single
+notes; 4 both hands with more rhythm, accidentals or shifts; 5 the
+hardest here.
+
+## Sound
+
+Made on the device with Web Audio (`js/sound.js`): a few harmonics, a
+quick strike and a decay faster for higher notes, through a low-pass
+filter that closes as the note fades. No recordings to download. Notes
+are scheduled a quarter of a second ahead on the audio clock, and the
+picture follows that clock, so sound and picture agree. Audio starts
+from a tap (iPad Safari requires it).
+
+## Sheet music
+
+Drawn as SVG by `js/sheet.js`: note heads, stems, beams (within a beat),
+flags, dots, ledger lines and accidentals (where they differ from the
+key signature or an earlier one in the bar) are drawn; clefs, rests and
+accidental signs are glyphs from the Noto Music font. Bars are as wide as
+their notes need (longer notes, more room), packed into lines and
+stretched to the full width, except a short last line.
+
+## Privacy
+
+No accounts, no analytics, nothing sent anywhere: the only outside
+requests are for Google Fonts. Settings (mode, view, cats, speed, the
+song filter) stay in the browser's localStorage.
+
+## Not yet
+
+- Listening to her play and scoring it (optional, later): the
+  microphone's sound would be processed on the device only, never
+  recorded, stored or sent.
+- Offline (a service worker) and a PNG home-screen icon for iPad.
+
+## Checks
+
+- `npm test`: every script parses; the songs are well formed.
+- `npm run playtest`: headless Chrome, muted, at 1180×820: the song
+  list, then every song played to the end in both views, keys lit, cats
+  shown, every note on the staff, no page errors.
+- `npm run shot -- DIR [song]`: screenshots at the same size.
+- `scripts/ship.sh "message"` runs all of that on exactly what's staged,
+  then commits, pushes and deploys.
