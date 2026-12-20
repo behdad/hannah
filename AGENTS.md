@@ -1,9 +1,20 @@
 # Working on Hannah's piano
 
-A piano app Behdad is building for Hannah, mostly for a tablet held in
-landscape: design for that screen and for touch first, and treat phones
-and desktops as secondary. The rest of what it should be (what she wants
-from it) is still to be settled: ask before assuming.
+A piano-learning app Behdad is building for Hannah, his 10-year-old
+niece, who plays the piano and asked for it. It is mostly for a tablet
+held in landscape: design for that screen and for touch first, and treat
+phones and desktops as secondary.
+
+What she asked for:
+
+- **Both hands shown** as a piece is played.
+- **Two modes:** the app plays the notes, or the app stays silent and
+  she plays.
+- **Cats jumping on the keys,** which she can turn on or off. Each key
+  has its own cat, each with different flowers; Hannah has ideas for
+  what each cat wears, which Behdad will pass on.
+
+Anything beyond this is still to be settled: ask before assuming.
 
 ## How Behdad likes to work
 
