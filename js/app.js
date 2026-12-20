@@ -32,10 +32,20 @@ if (!LABELS.includes(settings.labels)) settings.labels = 'fingers';
 const LEVELS = ['', 'First steps', 'Easy', 'Both hands', 'Getting there', 'Challenge'];
 const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 
+// Search: every word typed is in the song's title, its Persian title, its
+// meaning or its composer, ignoring case, accents and punctuation (so
+// "frere" finds Frère Jacques, "gol e" Gol-e Gandom).
+const fold = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
+const hay = new Map(SONGS.map(s => [s, ' ' + fold([s.title, s.titleFa, s.meaning, s.composer].join(' '))]));
+const matches = (s, q) => fold(q).split(' ').filter(Boolean).every(w => hay.get(s).includes(w));
+
 function renderSongs() {
   const box = $('#songs');
   box.textContent = '';
-  const list = SONGS.filter(s => settings.origin === 'all' || s.origin === settings.origin);
+  const q = $('#search').value;
+  const list = SONGS.filter(s => (settings.origin === 'all' || s.origin === settings.origin) && matches(s, q));
+  $('#no-songs').hidden = list.length > 0;
+  $('#no-songs span').textContent = q.trim();
   for (let level = 1; level <= 5; level++) {
     const here = list.filter(s => s.level === level);
     if (!here.length) continue;
@@ -49,9 +59,10 @@ function renderSongs() {
       a.className = 'song card';
       a.href = `#/play/${s.id}`;
       a.dataset.origin = s.origin;
-      a.innerHTML = `<span class="t"></span>${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
+      a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
         + `<span class="tags"><span class="tag ${s.origin}">${s.origin === 'iranian' ? 'Iranian' : 'Western'}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
       a.querySelector('.t').textContent = s.title;
+      if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
       if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
       a.querySelector('.c').textContent = s.composer;
       grid.append(a);
@@ -60,6 +71,9 @@ function renderSongs() {
     box.append(sec);
   }
 }
+
+$('#search').addEventListener('input', renderSongs);
+$('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
 
 for (const b of document.querySelectorAll('.filters button')) {
   b.addEventListener('click', () => {
@@ -139,7 +153,15 @@ function openSong(id) {
   if (!s) { location.hash = '#/'; return; }
   song = prepare(s);
   $('#song-title').textContent = s.title;
-  $('#song-sub').textContent = [s.meaning && `“${s.meaning}”`, s.composer].filter(Boolean).join(' · ');
+  // Under the title: its Persian title (an Iranian song), its meaning, its composer.
+  $('#song-sub').textContent = '';
+  [s.titleFa, s.meaning && `“${s.meaning}”`, s.composer].filter(Boolean).forEach((t, i) => {
+    if (i) $('#song-sub').append(' · ');
+    const b = document.createElement('bdi');
+    b.textContent = t;
+    if (t === s.titleFa) { b.lang = 'fa'; b.className = 'fa'; }
+    $('#song-sub').append(b);
+  });
   show('play');
   player.setSong(song);
   layoutPlayer();

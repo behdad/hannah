@@ -6,7 +6,9 @@ AGENTS.md.)
 ## Screens
 
 - **Songs** (`#/`): the built-in songs, grouped by level (★ to ★★★★★),
-  with a Western / Iranian filter. Each card says whether it's for the
+  with a Western / Iranian filter and a search (any word of the title,
+  the Persian title, the meaning or the composer, ignoring case, accents
+  and punctuation). Each card says whether it's for the
   right hand only or both hands.
 - **Player** (`#/play/<id>`): one bar on top, in three parts: back and
   the song's title; play (from the start, play/pause, where the song is)
@@ -79,8 +81,11 @@ wears; her designs replace the table (and the drawing, if need be).
 
 English, Iranian songs included: Hannah is learning English, and
 the app helps. An Iranian song's title is its usual transliteration
-with its meaning in English beside it. The only Persian is the note
-names, if chosen in Settings.
+with its meaning in English beside it, and its Persian title as a
+quieter second line (`titleFa`, taken from its sources, as she knows
+it). The only other Persian is the note names, if chosen in Settings.
+The Persian font (Vazirmatn) is fetched only for the Arabic-script
+letters, and only when they're shown.
 The page asks browsers not to translate it.
 
 ## Songs

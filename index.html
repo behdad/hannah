@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:54Z">
+  <meta name="hannah-built" content="2026-12-20 23:00Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -42,9 +42,11 @@
       if (m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
     } catch {}
   </script>
-  <!-- Persian only for the note names (Settings): just those letters. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700&text=%D8%AF%D9%88%D8%B1%D9%85%DB%8C%D9%81%D8%A7%D8%B3%D9%84&display=block">
-  <link rel="stylesheet" href="css/app.css?v=649e26b0d3">
+  <!-- Persian: the Iranian songs' Persian titles, and the note names if
+       chosen in Settings.  (Only the Arabic-script part of the font is
+       fetched, and only when Persian is shown.) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
+  <link rel="stylesheet" href="css/app.css?v=6ad3a79d40">
 </head>
 <body>
   <main>
@@ -72,14 +74,21 @@
           <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
           Install app
         </button>
-        <div class="filters">
-          <button type="button" data-origin="all" class="on">All</button>
-          <button type="button" data-origin="western">Western</button>
-          <button type="button" data-origin="iranian">Iranian</button>
+        <div class="find">
+          <div class="filters">
+            <button type="button" data-origin="all" class="on">All</button>
+            <button type="button" data-origin="western">Western</button>
+            <button type="button" data-origin="iranian">Iranian</button>
+          </div>
+          <label class="search">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+            <input type="search" id="search" placeholder="Find a song" autocomplete="off" spellcheck="false">
+          </label>
         </div>
       </header>
       <p id="ios-install" class="hint" hidden>To keep it on the home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. <button type="button" class="linkish">OK</button></p>
       <div id="songs" class="songs"></div>
+      <p id="no-songs" class="none" hidden>No song matches “<span></span>”.</p>
     </section>
 
     <section id="settings" class="screen" hidden>
@@ -179,7 +188,7 @@
       "./js/music.js": "./js/music.js?v=830cc8ce25",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
       "./js/sheet.js": "./js/sheet.js?v=c7e611efe8",
-      "./js/songs.js": "./js/songs.js?v=54a7d316a0",
+      "./js/songs.js": "./js/songs.js?v=6e95b23f77",
       "./js/sound.js": "./js/sound.js?v=c603a3572b"
     }
   }
@@ -190,9 +199,9 @@
   <link rel="modulepreload" href="js/music.js?v=830cc8ce25">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
   <link rel="modulepreload" href="js/sheet.js?v=c7e611efe8">
-  <link rel="modulepreload" href="js/songs.js?v=54a7d316a0">
+  <link rel="modulepreload" href="js/songs.js?v=6e95b23f77">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=37d23861c2"></script>
+  <script type="module" src="js/app.js?v=3db03adeb9"></script>
 </body>
 </html>

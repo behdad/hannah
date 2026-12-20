@@ -203,6 +203,7 @@ export const SONGS = [
   {
     id: "barun-barune",
     title: "Barun Barune",
+    titleFa: "بارون بارونه",
     meaning: "It's Raining",
     composer: "Ataollah Khorram (music); words by Cyrus Arianpour",
     origin: "iranian",
@@ -224,6 +225,7 @@ export const SONGS = [
   {
     id: "gol-e-gandom",
     title: "Gol-e Gandom",
+    titleFa: "گل گندم",
     meaning: "Wheat Flower",
     composer: "Traditional (Fars, Iran)",
     origin: "iranian",
@@ -244,6 +246,7 @@ export const SONGS = [
   {
     id: "shekar-e-ahoo",
     title: "Shekar-e Ahoo",
+    titleFa: "شکار آهو",
     meaning: "The Deer Hunt",
     composer: "Traditional (Shiraz, Fars)",
     origin: "iranian",
@@ -264,6 +267,7 @@ export const SONGS = [
   {
     id: "tavalodet-mobarak",
     title: "Tavalodet Mobarak",
+    titleFa: "تولدت مبارک",
     meaning: "Happy Birthday",
     composer: "Anoushiravan Rohani (music, 1970); words by Parviz Khatibi and Nozar Parang",
     origin: "iranian",
@@ -285,6 +289,7 @@ export const SONGS = [
   {
     id: "yek-gol",
     title: "Yek Gol-e Gusheh-ye Chaman",
+    titleFa: "یک گل گوشه چمن",
     meaning: "A Flower in the Corner of the Meadow",
     composer: "Traditional (Shiraz, Fars)",
     origin: "iranian",
@@ -608,6 +613,7 @@ export const SONGS = [
   {
     id: "dokhtar-e-boyer-ahmadi",
     title: "Dokhtar-e Boyer-Ahmadi",
+    titleFa: "دختر بویر احمدی",
     meaning: "The Girl from Boyer-Ahmad",
     composer: "Traditional (Lori, Kohgiluyeh and Boyer-Ahmad, Iran)",
     origin: "iranian",
@@ -628,6 +634,7 @@ export const SONGS = [
   {
     id: "jan-e-maryam",
     title: "Jan-e Maryam",
+    titleFa: "جان مریم",
     meaning: "Dear Maryam",
     composer: "Kambiz Mozhdehi (music); words by Mohammad Nouri",
     origin: "iranian",
@@ -649,6 +656,7 @@ export const SONGS = [
   {
     id: "sari-gelin",
     title: "Sari Gelin",
+    titleFa: "ساری گلین",
     meaning: "Fair-haired Bride",
     composer: "Traditional (Azerbaijani; sung in Iranian Azerbaijan and the Caucasus)",
     origin: "iranian",

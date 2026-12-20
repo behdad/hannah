@@ -135,6 +135,22 @@ try {
   checkErrors('the sheet music following');
   await b.js(`window.__hannah.player.seek(0); document.querySelector('[data-view=falling]').click(); return true;`);
 
+  // Search: a word finds its songs (ignoring accents), Persian too; nothing
+  // found says so; cleared, every song is back.
+  const found = await b.js(`
+    location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
+    const s = document.querySelector('#search'), n = () => document.querySelectorAll('#songs .song').length;
+    const all = n();
+    const typed = async q => { s.value = q; s.dispatchEvent(new Event('input')); return [...document.querySelectorAll('#songs .song .t')].map(t => t.textContent); };
+    const r = { all, frere: await typed('frere'), gol: await typed('gol gandom'), fa: await typed('گندم'), none: (await typed('zzzz')).length, said: !document.querySelector('#no-songs').hidden };
+    await typed('');
+    r.back = n();
+    return r;`);
+  found.frere.includes('Frère Jacques') && found.gol.includes('Gol-e Gandom') && found.fa.includes('Gol-e Gandom') && found.none === 0 && found.said && found.back === found.all
+    ? ok(`search: "frere" finds ${found.frere.join(', ')}; "gol gandom" and "گندم" find Gol-e Gandom; nothing found says so; cleared, all ${found.all} are back`)
+    : fail(`search went wrong: ${JSON.stringify(found)}`);
+  checkErrors('search');
+
   // Settings: each way of labelling the keys, on a lit key.
   await b.js(`location.hash = '#/settings'; return true;`);
   await sleep(200);

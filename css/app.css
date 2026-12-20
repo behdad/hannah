@@ -170,6 +170,35 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
   color: var(--on-accent);
 }
 .songs { max-width: 1100px; margin: 0 auto; }
+/* The filter and the search, side by side. */
+.find { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 0 14px;
+  height: 44px;
+  box-shadow: var(--shadow);
+  color: var(--muted);
+}
+.search:focus-within { border-color: var(--accent); }
+.search input {
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;   /* (16px or more: iOS doesn't zoom in) */
+  color: var(--ink);
+  width: 200px;
+}
+.search input::placeholder { color: var(--muted); }
+.none { text-align: center; color: var(--muted); margin: 30px 0; }
+/* An Iranian song's Persian title, under its own. */
+.song .fa { display: block; font: 400 17px/1.5 'Vazirmatn', var(--sans); color: var(--accent-dark); text-align: left; }
+#song-sub .fa { font-family: 'Vazirmatn', var(--sans); }
 /* Beside the title, on its left (the install button on its right). */
 .home-head .corner { position: absolute; top: 16px; left: 0; display: flex; gap: 8px; }
 .home-head .install { position: absolute; top: 0; right: 0; color: var(--ink); }

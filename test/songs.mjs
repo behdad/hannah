@@ -22,7 +22,10 @@ for (const song of SONGS) {
   if (!(song.level >= 1 && song.level <= 5)) fail(song, `level ${song.level}`);
   if (!Number.isInteger(song.key) || Math.abs(song.key) > 7) fail(song, `key ${song.key}`);
   if (!song.sources?.length || song.sources.some(s => !s.name || !/^https:\/\//.test(s.url || ''))) fail(song, 'every song names its source(s), with an https link');
-  if (song.titleFa) fail(song, 'titles are in English: no Persian title (a transliterated title, and its meaning)');
+  // An Iranian song's Persian title, as a second line: Persian letters
+  // only.  (The title itself is in English letters, with its meaning.)
+  if (song.titleFa && (song.origin !== 'iranian' || !/^[\u0600-\u06FF\u200C ]+$/.test(song.titleFa))) fail(song, `titleFa "${song.titleFa}": an Iranian song's title in Persian letters only`);
+  if (/[\u0600-\u06FF]/.test(song.title + (song.meaning || '') + song.composer)) fail(song, 'title, meaning and composer are in English letters (a Persian title goes in titleFa)');
 
   let hands;
   try {
