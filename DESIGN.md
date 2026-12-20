@@ -167,6 +167,9 @@ sheet music's symbols, from Google Fonts with
 than flashing another). The title is symmetric, as the name is (a
 palindrome): HANNAH, centred over a small keyboard from A to G that
 mirrors around D (the keyboard says "piano"; the word isn't needed).
+Its keys play when tapped, A3 to G4, each lit while it sounds. The song
+list keeps room for a scrollbar whether there is one or not, so a
+filtered list too short to scroll doesn't shift the page.
 
 ## Privacy
 

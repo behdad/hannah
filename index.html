@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 23:00Z">
+  <meta name="hannah-built" content="2026-12-20 23:03Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -46,7 +46,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=6ad3a79d40">
+  <link rel="stylesheet" href="css/app.css?v=e03c3c954b">
 </head>
 <body>
   <main>
@@ -63,11 +63,19 @@
           <span class="name">Hannah</span>
           <svg class="mirror-keys" viewBox="0 0 70 15" preserveAspectRatio="none">
             <rect class="w" x="0.5" y="0.5" width="69" height="14" rx="1.5" />
+            <!-- Each key plays its note when tapped: A3 to G4. -->
+            <rect class="k" data-midi="57" x="0.5" y="0.5" width="9.5" height="14" />
+            <rect class="k" data-midi="59" x="10" y="0.5" width="10" height="14" />
+            <rect class="k" data-midi="60" x="20" y="0.5" width="10" height="14" />
+            <rect class="k" data-midi="62" x="30" y="0.5" width="10" height="14" />
+            <rect class="k" data-midi="64" x="40" y="0.5" width="10" height="14" />
+            <rect class="k" data-midi="65" x="50" y="0.5" width="10" height="14" />
+            <rect class="k" data-midi="67" x="60" y="0.5" width="9.5" height="14" />
             <path class="gap" d="M10 1v13M20 1v13M30 1v13M40 1v13M50 1v13M60 1v13" />
-            <rect class="b" x="7" y="0.5" width="6" height="8.5" rx="0.8" />
-            <rect class="b" x="27" y="0.5" width="6" height="8.5" rx="0.8" />
-            <rect class="b" x="37" y="0.5" width="6" height="8.5" rx="0.8" />
-            <rect class="b" x="57" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b" data-midi="58" x="7" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b" data-midi="61" x="27" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b" data-midi="63" x="37" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b" data-midi="66" x="57" y="0.5" width="6" height="8.5" rx="0.8" />
           </svg>
         </h1>
         <button type="button" id="install" class="toggle install" hidden>
@@ -202,6 +210,6 @@
   <link rel="modulepreload" href="js/songs.js?v=6e95b23f77">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=3db03adeb9"></script>
+  <script type="module" src="js/app.js?v=17d58f905f"></script>
 </body>
 </html>

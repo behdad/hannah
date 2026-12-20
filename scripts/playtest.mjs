@@ -135,6 +135,15 @@ try {
   checkErrors('the sheet music following');
   await b.js(`window.__hannah.player.seek(0); document.querySelector('[data-view=falling]').click(); return true;`);
 
+  // The title's keys play, and light up.
+  const titleKey = await b.js(`
+    location.hash = '#/'; await new Promise(r => setTimeout(r, 200));
+    const k = document.querySelector('.mirror-keys [data-midi="62"]');
+    k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    return k.classList.contains('on');`);
+  titleKey ? ok("the title's keys play: D lights up") : fail("the title's D key didn't light up when tapped");
+  checkErrors("the title's keys");
+
   // Search: a word finds its songs (ignoring accents), Persian too; nothing
   // found says so; cleared, every song is back.
   const found = await b.js(`

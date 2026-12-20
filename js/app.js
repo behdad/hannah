@@ -72,6 +72,17 @@ function renderSongs() {
   }
 }
 
+// The title's keys play: each its note, lit while it sounds.
+$('.mirror-keys').addEventListener('pointerdown', e => {
+  const key = e.target.closest('[data-midi]');
+  if (!key) return;
+  e.preventDefault();
+  unlock();
+  playNote(+key.dataset.midi, 0, 0.6);
+  key.classList.add('on');
+  setTimeout(() => key.classList.remove('on'), 350);
+});
+
 $('#search').addEventListener('input', renderSongs);
 $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
 
