@@ -324,20 +324,47 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 }
 .toggle.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }   /* on: red, as every other switch that's on */
 .toggle:not(.on) { color: var(--muted); }
-.speed { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
-.speed input { width: 90px; }
-/* A fixed box: the note comes from the music font, whose tall lines would
-   otherwise make the bar (and the page) jump as the number changes. */
-.speed output {
-  display: inline-block;
-  min-width: 4.4em;
-  height: 20px;
-  line-height: 20px;
-  overflow: hidden;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 0 6px 0 14px;
+  font-size: 15px;
   color: var(--ink);
+  height: 46px;
 }
+/* The drum: three numbers seen, the middle one chosen. */
+.drum {
+  --item: 14px;
+  height: 46px;
+  width: 3em;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding: calc((46px - var(--item)) / 2) 0;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / 30%), #000 38%, #000 62%, rgb(0 0 0 / 30%));
+  mask-image: linear-gradient(rgb(0 0 0 / 30%), #000 38%, #000 62%, rgb(0 0 0 / 30%));
+  font-variant-numeric: tabular-nums;
+  touch-action: pan-y;
+}
+.drum::-webkit-scrollbar { display: none; }
+.drum span {
+  display: block;
+  height: var(--item);
+  line-height: var(--item);
+  text-align: center;
+  scroll-snap-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.drum span.mid { color: var(--ink); font-size: 17px; font-weight: 700; }
+.drum span.own:not(.mid) { color: var(--accent); }
+/* Not the song's own tempo: in the accent, to say so. */
+.speed.changed .drum span.mid { color: var(--accent); }
 .speed .q { font-family: var(--music); font-size: 17px; line-height: 0; vertical-align: -1px; }
 
 .stage { flex: 1; position: relative; min-height: 0; }
@@ -504,9 +531,6 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 
 /* Narrower screens (a phone in landscape, a tablet held upright): the
    labels go, the icons stay. */
-@media (max-width: 1000px) {
-  .speed input { width: 70px; }
-}
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }

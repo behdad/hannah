@@ -32,8 +32,13 @@ AGENTS.md.)
   told apart by how dark it is, everywhere:
   the lit keys, the falling notes, the finger numbers on the staff. A lit
   key shows its finger number (1 thumb … 5 little finger).
-- **Tempo** 40–120% of the song's own, shown in beats a minute
-  (♩ = 80) as on a metronome; three beats of lead-in
+- **Tempo** in beats a minute (♩ = 80), on a drum: a short strip of
+  numbers flicked (or scrolled with the mouse wheel) that snaps to one,
+  its neighbours faded above and below. The numbers are a metronome's
+  (Maelzel's scale, 40 to 208, closer together where it's slow) and the
+  song's own, which is in red; tapping a number chooses it, tapping the
+  middle one goes back to the song's own, and the tempo is in red while
+  it isn't. It carries over to the next song as a share of its own tempo; three beats of lead-in
   before the first note (the song slider's very start), counted down on
   screen in time, 3 2 1, so she knows when to start and how fast. The
   screen is kept awake while a song plays, and it plays on when the app

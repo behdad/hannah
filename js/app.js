@@ -143,6 +143,7 @@ function openSong(id) {
   show('play');
   player.setSong(song);
   layoutPlayer();
+  buildDrum();
   $('#seek').min = 0;
   $('#seek').max = song.length;
   $('#seek').value = 0;
@@ -234,11 +235,59 @@ $('#cats').addEventListener('click', () => {
   else for (const n of player.on) catOn(n.midi);
   syncButtons();
 });
-$('#speed').addEventListener('input', e => {
-  settings.speed = +e.target.value;
+// Tempo, in beats a minute, on a drum: a short strip of numbers to flick
+// (or scroll with the mouse wheel), snapping to one, its neighbours faded
+// above and below; tap one to choose it, the middle one for the song's own.
+// The numbers are a metronome's (Maelzel's scale, 40 to 208: closer
+// together where it's slow), and the song's own.  The tempo is kept as a
+// share of the song's own, so a slower practice tempo carries over to the
+// next song.
+const MAELZEL = [
+  40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 63, 66, 69, 72, 76, 80, 84, 88, 92, 96,
+  100, 104, 108, 112, 116, 120, 126, 132, 138, 144, 152, 160, 168, 176, 184, 192, 200, 208,
+];
+const drum = $('#tempo');
+let drumValues = [], drumTimer = 0, drumQuiet = false;
+const bpm = () => song ? Math.round(song.tempo * settings.speed) : 0;
+const itemHeight = () => drum.firstElementChild?.offsetHeight || 1;
+
+function buildDrum() {
+  drumValues = [...new Set([...MAELZEL, song.tempo])].sort((a, b) => a - b);
+  drum.innerHTML = drumValues.map(v => `<span data-bpm="${v}"${v === song.tempo ? ' class="own"' : ''}>${v}</span>`).join('');
+  // The nearest number to the tempo carried over.
+  const near = drumValues.reduce((a, v) => Math.abs(v - bpm()) < Math.abs(a - bpm()) ? v : a);
+  setBpm(near, 'instant');
+}
+function setBpm(b, behavior = 'smooth') {
+  if (!song) return;
+  settings.speed = b / song.tempo;
   store.set('speed', settings.speed);
   player.setSpeed(settings.speed);
   syncButtons();
+  // The drum to it (not heard as the drum's own scrolling).
+  const i = drumValues.indexOf(b);
+  if (i >= 0 && Math.abs(drum.scrollTop - i * itemHeight()) > 1) {
+    drumQuiet = true;
+    drum.scrollTo({ top: i * itemHeight(), behavior });
+    clearTimeout(drumTimer);
+    drumTimer = setTimeout(() => { drumQuiet = false; }, behavior === 'instant' ? 50 : 500);
+  }
+}
+// Flicked or scrolled: once it settles, the number in the middle.
+drum.addEventListener('scroll', () => {
+  const i = Math.max(0, Math.min(drumValues.length - 1, Math.round(drum.scrollTop / itemHeight())));
+  for (const [k, el] of [...drum.children].entries()) el.classList.toggle('mid', k === i);
+  if (drumQuiet) return;
+  clearTimeout(drumTimer);
+  drumTimer = setTimeout(() => {
+    const v = drumValues[Math.round(drum.scrollTop / itemHeight())];
+    if (v && v !== bpm()) setBpm(v);
+  }, 140);
+});
+drum.addEventListener('click', e => {
+  const v = +e.target.dataset?.bpm;
+  if (!v) return;
+  setBpm(v === bpm() ? song.tempo : v);
 });
 
 function syncButtons() {
@@ -254,9 +303,8 @@ function syncButtons() {
   $('#sheet-with-sample').textContent = chosen.textContent;
   $('#sheet-with-sample').className = chosen.className;
   $('#cats').classList.toggle('on', settings.cats);
-  $('#speed').value = settings.speed;
+  $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
-  $('#speed-out').innerHTML = song ? `<span class="q">♩</span> = ${Math.round(song.tempo * settings.speed)}` : '';
 }
 
 function syncView() {

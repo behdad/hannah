@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-20 22:40Z">
+  <meta name="hannah-built" content="2026-12-20 22:46Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta name="theme-color" content="#c84e4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
   </script>
   <!-- Persian only for the note names (Settings): just those letters. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700&text=%D8%AF%D9%88%D8%B1%D9%85%DB%8C%D9%81%D8%A7%D8%B3%D9%84&display=block">
-  <link rel="stylesheet" href="css/app.css?v=b3f6cd3b6e">
+  <link rel="stylesheet" href="css/app.css?v=649e26b0d3">
 </head>
 <body>
   <main>
@@ -135,11 +135,10 @@
           <button type="button" id="cats" class="toggle on" title="Cats on the keys">
             <svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M12 21.5c-4.7 0-8.5-2.8-8.5-7.2 0-2 .6-3.8 1.5-5.2L4.6 2.6l5.3 3.6a9 9 0 0 1 4.2 0l5.3-3.6-.4 6.5c.9 1.4 1.5 3.2 1.5 5.2 0 4.4-3.8 7.2-8.5 7.2zM9 13.2a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm6 0a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm-3 4.1-1.2 1.1h2.4z" /></svg>
           </button>
-          <label class="speed" title="Tempo (beats a minute)">
-            <svg viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 1 8-8" /><path d="M12 12l4-4" /></svg>
-            <input type="range" id="speed" min="0.4" max="1.2" step="0.05" value="1">
-            <output id="speed-out"></output>
-          </label>
+          <div class="speed" title="Tempo, in beats a minute: flick or scroll; tap a number to choose it, the middle one for the song's own">
+            <span class="q">♩</span> =
+            <div id="tempo" class="drum"></div>
+          </div>
         </div>
       </header>
 
@@ -179,6 +178,6 @@
   <link rel="modulepreload" href="js/songs.js?v=2bb8908db4">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=baea05e014"></script>
+  <script type="module" src="js/app.js?v=37d23861c2"></script>
 </body>
 </html>

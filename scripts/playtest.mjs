@@ -176,6 +176,24 @@ try {
   await sleep(300);
   await b.js(`document.querySelector('[data-view=falling]').click(); return true;`);
 
+  // Tempo, on the drum: scrolled to another number, it's the tempo once it
+  // settles; tapping a number chooses it; tapping the middle one goes back
+  // to the song's own.
+  const tempo = await b.js(`
+    const d = document.querySelector('#tempo'), p = window.__hannah.player;
+    const now = () => Math.round(p.song.tempo * p.speed);
+    const r = [now()];
+    const h = d.firstElementChild.offsetHeight, i = [...d.children].findIndex(e => +e.dataset.bpm === now());
+    d.scrollTop = (i - 3) * h;
+    await new Promise(res => setTimeout(res, 600)); r.push(now());
+    d.children[i + 2].click(); r.push(now());
+    await new Promise(res => setTimeout(res, 600));
+    d.children[i + 2].click(); r.push(now());
+    return r;`);
+  const [own, scrolled, tapped, back] = tempo;
+  scrolled < own && tapped > own && back === own ? ok(`tempo on the drum: ${tempo.join(' → ')} (scrolled down three, tapped two up, tapped again for the song's own)`)
+    : fail(`the tempo drum didn't do as it should: ${tempo.join(' → ')}`);
+
   // Space plays and pauses, even with a button focused (without pressing it).
   const space = await b.js(`
     const p = window.__hannah.player, cats = document.querySelector('#cats');
