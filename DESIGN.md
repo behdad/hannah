@@ -24,8 +24,9 @@ AGENTS.md.)
   song as sheet music on a grand staff, right hand on the treble, left
   on the bass, the notes that sound in their hand's color and a line
   following the beat; the line being played stays at the top.
-- **The hands.** Right hand red (the accent), left hand a deep plum (in
-  the theme, but a different hue, so they part at a glance), everywhere:
+- **The hands.** Right hand red (the accent), left hand (the bass,
+  the backing) a dark raspberry, the same family told apart by how dark
+  it is, everywhere:
   the lit keys, the falling notes, the finger numbers on the staff. A lit
   key shows its finger number (1 thumb … 5 little finger).
 - **Tempo** 40–120% of the song's own, shown in beats a minute
@@ -129,8 +130,10 @@ song filter) stay in the browser's localStorage.
 
 - `npm test`: every script parses; the songs are well formed.
 - `npm run playtest`: headless Chrome, muted, at 1180×820: the song
-  list, then every song played to the end in both views, keys lit, cats
-  shown, every note on the staff, no page errors.
+  list; the first song played for real; every song stepped through on a
+  made-up clock in both views, checking at each eighth of a beat that
+  exactly the right keys are lit, with cats, the count-in and every note
+  on the staff; space, taps, a hidden window; no page errors.
 - `npm run shot -- DIR [song]`: screenshots at the same size.
 - `scripts/ship.sh "message"` runs all of that on exactly what's staged,
   then commits, pushes and deploys.

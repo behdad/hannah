@@ -21,15 +21,16 @@
   --radius: 8px;
   --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 4px 14px rgba(132, 53, 66, .08);
 
-  /* The two hands: the right in the accent red, the left in a deep plum,
-     in the theme's family but a different hue, so the hands still part at
-     a glance. */
+  /* The two hands: the right (the melody) in the accent red, the left
+     (the bass, the backing) in a dark raspberry: the same family, told
+     apart by how dark it is.  (On black keys each is a shade darker; the
+     right's stays well lighter than the left's.) */
   --right: #c84e4e;
-  --right-dark: #9a3036;
+  --right-dark: #b13f40;
   --right-bg: #f8d9d9;
-  --left: #8a3d7f;
-  --left-dark: #5f2457;
-  --left-bg: #efd8ea;
+  --left: #7d2e45;
+  --left-dark: #5a1f31;
+  --left-bg: #ecd2da;
 
   --sans: 'PT Sans', system-ui, sans-serif;
   --title: 'Anton', 'Impact', sans-serif;
