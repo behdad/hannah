@@ -110,7 +110,7 @@ const player = new Player({
   onBeat: beat => {
     if (settings.view === 'falling') falling.draw(beat, player.bpm);
     else sheet.update(beat);
-    if (!seeking) $('#seek').value = Math.max(0, beat);
+    if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
   onNoteOn: n => { keyboard.light(n.midi, n.hand, n.finger); catOn(n.midi); },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); },
@@ -137,9 +137,9 @@ function openSong(id) {
   show('play');
   player.setSong(song);
   layoutPlayer();
-  $('#seek').min = player.leadIn();
+  $('#seek').min = 0;
   $('#seek').max = song.length;
-  $('#seek').value = player.leadIn();
+  $('#seek').value = 0;
   syncPlaying();
 }
 
@@ -171,7 +171,8 @@ $('#back').addEventListener('click', () => { location.hash = '#/'; });
 let seeking = false;
 $('#seek').addEventListener('input', e => {
   seeking = true;
-  player.seek(+e.target.value);
+  const v = +e.target.value;
+  player.seek(v > 0 ? v : player.leadIn());   // the very start: with the lead-in
   clearCats();
 });
 $('#seek').addEventListener('change', () => { seeking = false; });

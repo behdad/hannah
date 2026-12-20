@@ -57,7 +57,8 @@ export class Sheet {
     if (!song) return;
     this.container.textContent = '';
     this.heads.clear();
-    const width = Math.max(320, this.container.clientWidth);
+    // Not wider than this: a line of music across a wide screen is hard to follow.
+    const width = Math.max(320, Math.min(1200, this.container.clientWidth));
     const keyCount = Math.abs(song.key);
     const header = first => 3.6 * S + keyCount * 1.05 * S + (first ? 3 * S : 0) + S;
 
@@ -94,7 +95,8 @@ export class Sheet {
       const room = width - 2 * MARGIN - sys.header;
       const natural = sys.used - sys.header;
       const last = i === systems.length - 1;
-      sys.scale = last && natural < room * 0.7 ? 1 : room / natural;
+      // A short last line keeps its natural spacing (unless it's the only one).
+      sys.scale = last && systems.length > 1 && natural < room * 0.7 ? 1 : room / natural;
     });
 
     const svg = el('svg', { width, height: systems.length * SYSTEM, viewBox: `0 0 ${width} ${systems.length * SYSTEM}`, class: 'score' });

@@ -28,7 +28,7 @@ AGENTS.md.)
   the lit keys, the falling notes, the finger numbers on the staff. A lit
   key shows its finger number (1 thumb … 5 little finger).
 - **Speed** 40–120% of the song's own tempo; one bar of lead-in before
-  the first note. The screen is kept awake while a song plays; it pauses
+  the first note (the song slider's very start). The screen is kept awake while a song plays; it pauses
   when the app goes to the background.
 - **Keys** can be tapped: they sound (whatever the mode) and bring their
   cat. The keyboard shows the song's range widened to whole octaves, and
@@ -74,7 +74,9 @@ flags, dots, ledger lines and accidentals (where they differ from the
 key signature or an earlier one in the bar) are drawn; clefs, rests and
 accidental signs are glyphs from the Noto Music font. Bars are as wide as
 their notes need (longer notes, more room), packed into lines and
-stretched to the full width, except a short last line.
+stretched to the full width, except a short last line (unless it's the
+only one). The score is at most 1200px wide, centred: a line of music
+across a wide screen is hard to follow.
 
 ## Installing and offline
 
