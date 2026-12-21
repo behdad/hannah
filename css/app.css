@@ -718,7 +718,7 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 #piano-note.struck { animation: struck .35s ease-out; }
 @keyframes struck { from { transform: scale(1.25); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { #piano-note.struck { animation: none; } }
-.octaves { display: flex; align-items: center; gap: 10px; }
+.octaves { display: flex; align-items: center; gap: 10px; width: auto; }   /* (its own width: centred in the bar) */
 #octave-map { width: 212px; height: 32px; overflow: visible; cursor: grab; touch-action: none; }
 #octave-map:active { cursor: grabbing; }
 #octave-map * { vector-effect: non-scaling-stroke; }
