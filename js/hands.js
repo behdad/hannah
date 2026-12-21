@@ -27,7 +27,12 @@ function handSvg(hand) {
       + `<g class="flower" transform="translate(${cx} ${top + w / 2 + 1}) scale(.5)"><circle class="disc" r="13"/>${flowerSvg(f)}</g></g>`;
   }).join('');
   const palm = `<rect class="palm" x="${Math.min(m(25), m(92))}" y="60" width="67" height="48" rx="16"/>`;
-  return `<svg viewBox="0 0 100 112">${fingers}${palm}</svg>`;
+  // (The shading: light from above, the fingertips and palm rounder
+  // toward their edges; its colours are in the CSS.)
+  const shade = `<defs><linearGradient id="shade-${hand}" x1="0" y1="0" x2="0" y2="1">`
+    + '<stop class="lit" offset="0"/><stop class="mid" offset=".55"/><stop class="dim" offset="1"/></linearGradient>'
+    + `<radialGradient id="palm-${hand}" cx=".5" cy=".3" r=".75"><stop class="lit" offset="0"/><stop class="mid" offset=".6"/><stop class="dim" offset="1"/></radialGradient></defs>`;
+  return `<svg viewBox="0 0 100 112">${shade}${fingers}${palm}</svg>`;
 }
 
 export class Hands {

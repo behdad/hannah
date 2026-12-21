@@ -465,7 +465,13 @@ function openSong(id) {
   song = prepare(s);
   song.chords = chordsOf(song);
   fromUrl(s);
-  $('#song-title').textContent = s.title;
+  // Its level in stars before its title, as on the song list.
+  $('#song-title').textContent = '';
+  const lv = document.createElement('span');
+  lv.className = 'stars';
+  lv.textContent = stars(s.level);
+  lv.title = `Level ${s.level} of 5`;
+  $('#song-title').append(lv, s.title);
   // Under the title: its Persian title (an Iranian song), its meaning, its composer.
   $('#song-sub').textContent = '';
   [s.titleFa, s.meaning && `“${s.meaning}”`, s.composer].filter(Boolean).forEach((t, i) => {

@@ -109,7 +109,9 @@ Each song is an object in `SONGS`, with its fields in this order
   (Iranian songs, required; Kalinka, Sur le pont d'Avignon).
 - `composer`: who and when, in English letters: `Traditional (Fars,
   Iran)`, `Hassan Radmard (music), Shokat Malek Jahanbani (words),
-  before 1974`, `W. C. Handy (1914)`. It's searched.
+  before 1974`, `W. C. Handy (1914)`. It's searched. Only what's
+  known: no year when there's none (not "year not established"), and
+  doubts about who or when go in `transcription`, not here.
 - `origin`: `iranian` or `western`. Western means not Iranian: the
   Korean, Japanese, Czech and Russian songs are `western`.
 - `style`: one of the styles below. An Iranian song has one too

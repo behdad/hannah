@@ -337,7 +337,7 @@ try {
     location.hash = '#/play/ode-to-joy?view=falling&sound=off&cats=on&fingers=on'; await wait(500);
     const p = window.__hannah.player;
     p.seek(4.5); await p.play(); await wait(300); p.pause(); await wait(100);
-    const got = { on: p.on.size, fingers: document.querySelectorAll('.hand .digit.on').length, cats: document.querySelectorAll('.cat').length };
+    const got = { on: p.on.size, fingers: document.querySelectorAll('.hand .digit.on').length, cats: document.querySelectorAll('#catlayer .cat:not(.leaving)').length };   // (not a cat still leaving from the note before)
     p.seek(8.2); await wait(100);
     got.moved = [...p.on].every(n => n.t <= 8.2 && 8.2 < n.t + n.dur) && p.on.size > 0;
     p.seek(p.leadIn()); await wait(100);
