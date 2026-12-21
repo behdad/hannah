@@ -297,8 +297,13 @@ in the order above. `npm test` checks the order, and
 
 So nobody adds them again without settling what stopped them:
 
-- **The House of the Rising Sun**: Lomax's 1941 copyright may have been
-  renewed; Turner's major-key version isn't the familiar tune. Not in.
+- **The House of the Rising Sun**: the only free-looking notated source,
+  Georgia Turner's version in John A. and Alan Lomax's *Our Singing
+  Country* (1941), was renewed in 1968 (R448629, by Alan Lomax; Catalog
+  of Copyright Entries 1968, books, p. 2806), so it's protected in the
+  US through 2036; in Canada the Lomaxes' part (the words as combined)
+  through 2072. The familiar tune is the Animals' (1964) and the
+  arrangements before it, all protected. Not in; look again in 2037.
 - **Sari Gelin's Persian words**: the tune is in, with no words; that
   the Persian words ("Damankeshan") were first released in Iran isn't
   confirmed.
