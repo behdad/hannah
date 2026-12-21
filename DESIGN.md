@@ -57,8 +57,10 @@ AGENTS.md.)
 
 - **Who plays.** A hand for each hand, a speaker between them, in one
   pill: a hand filled (white on red), the app plays it; an outline, it's
-  silent and she plays it on her real piano. The speaker, crossed out
-  when nothing sounds, turns them all off, or from silence both on: so
+  silent and she plays it on her real piano. The speaker (two waves for
+  both hands, one for one, crossed out for none; red, as the hands are,
+  while any sounds, so the pill is all red with both and all white in
+  silence) turns them all off, or from silence both on: so
   the hands read as the sound's, and silence is one tap. Both
   filled, the app plays the song (to listen first); neither, she plays
   it all; one, she practises the other hand with the app playing along,

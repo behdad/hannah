@@ -491,14 +491,16 @@ h1 .mirror-keys { touch-action: manipulation; }
    between its fingers in the pill's red; an outline in the hand's
    colour when she does. */
 .plays .hand-icon { width: 22px; height: 22px; stroke-width: 1.6; }
-/* The speaker between them: waves while any hand sounds, crossed out when
-   none does; never red (the hands say which). */
-/* (A hand's pill is straight on the speaker's side.) */
+/* The speaker between them: red, its waves white, while any hand sounds
+   (joined to the red hands, straight-edged); gray and crossed out when
+   none does. */
+.plays { gap: 0; }
 .plays [data-plays=left] { border-radius: 999px 0 0 999px; }
 .plays [data-plays=right] { border-radius: 0 999px 999px 0; }
-.plays #sound { padding: 7px 6px; color: var(--muted); }
-.plays #sound.loud { color: var(--accent-dark); }
+.plays #sound { padding: 7px 8px; color: var(--muted); border-radius: 0; }
+.plays #sound.loud { background: var(--accent); color: var(--on-accent); }
 .plays #sound:not(.loud) .when-on, .plays #sound.loud .when-off { display: none; }
+.plays #sound.one .wave2 { display: none; }   /* two waves for both hands, one for one */
 .plays [data-plays=left] .hand-icon { transform: scaleX(-1); }
 .plays button.on .hand-icon path { fill: currentColor; stroke: var(--accent); stroke-width: 1.2; }
 .plays button:not(.on)[data-plays=left] { color: var(--left); }
