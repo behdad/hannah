@@ -1,0 +1,68 @@
+// Two hands, seen from above as they rest on the keys (fingers away from
+// her, the thumbs inward): as a note sounds, its finger lights up in its
+// hand's colour, so "3" is a finger, not a number to count.
+
+// The right hand; the left is its mirror.  Each finger: its centre across,
+// its top, length, width, and a tilt about its base (the thumb's).
+const FINGERS = [
+  { f: 1, x: 29, top: 58, h: 42, w: 18, tilt: -40 },
+  { f: 2, x: 34, top: 16, h: 60, w: 16 },
+  { f: 3, x: 51, top: 7, h: 68, w: 16 },
+  { f: 4, x: 68, top: 14, h: 62, w: 16 },
+  { f: 5, x: 84, top: 31, h: 46, w: 15 },
+];
+
+function handSvg(hand) {
+  const m = hand === 'left' ? x => 100 - x : x => x;
+  const s = hand === 'left' ? -1 : 1;
+  const fingers = FINGERS.map(({ f, x, top, h, w, tilt = 0 }) => {
+    const cx = m(x), base = top + h;
+    return `<g class="digit" data-f="${f}" transform="rotate(${s * tilt} ${cx} ${base})">`
+      + `<rect x="${cx - w / 2}" y="${top}" width="${w}" height="${h}" rx="${w / 2}"/>`
+      + `<text x="${cx}" y="${top + w / 2 + 1}">${f}</text></g>`;
+  }).join('');
+  const palm = `<rect class="palm" x="${Math.min(m(25), m(92))}" y="60" width="67" height="48" rx="16"/>`;
+  return `<svg viewBox="0 0 100 112">${fingers}${palm}</svg>`;
+}
+
+export class Hands {
+  constructor(left, right) {
+    this.el = { left, right };
+    for (const h of ['left', 'right']) {
+      this.el[h].innerHTML = handSvg(h);
+      this.el[h].dataset.hand = h;
+    }
+    this.count = new Map();   // "right3" → notes sounding with it
+  }
+
+  // Only the hands the song plays.
+  setSong(song) {
+    this.clear();
+    for (const h of ['left', 'right']) this.el[h].classList.toggle('unused', !song.notes.some(n => n.hand === h));
+  }
+
+  on(n) {
+    if (!n.finger) return;
+    const k = n.hand + n.finger;
+    this.count.set(k, (this.count.get(k) || 0) + 1);
+    const d = this.digit(n);
+    // (Struck again: a little hop, to show it.)
+    d.classList.remove('on'); void d.getBoundingClientRect(); d.classList.add('on');
+  }
+
+  off(n) {
+    if (!n.finger) return;
+    const k = n.hand + n.finger;
+    const c = (this.count.get(k) || 1) - 1;
+    if (c > 0) { this.count.set(k, c); return; }
+    this.count.delete(k);
+    this.digit(n).classList.remove('on');
+  }
+
+  clear() {
+    this.count.clear();
+    for (const d of document.querySelectorAll('.hand .digit.on')) d.classList.remove('on');
+  }
+
+  digit(n) { return this.el[n.hand].querySelector(`.digit[data-f="${n.finger}"]`); }
+}

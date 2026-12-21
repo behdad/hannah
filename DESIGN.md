@@ -81,7 +81,15 @@ flips light and dark).
   finger: on a lit key the finger at the bottom, the name higher; on a
   falling note the same, the name only where the note is long enough;
   on the staff the finger next to the note, as printed fingering is,
-  and the name beyond it. The Persian names are the app's only Persian; their font
+  and the name beyond it.
+- *The hands:* with the fingers on, the play-along view shows both hands
+  at the top in the middle, side by side as they sit at the piano (the
+  words line just under them), seen from above as they rest on
+  the keys, the thumbs inward, each finger numbered. As a note sounds,
+  its finger lights up in its hand's colour: "4" becomes a finger to
+  move, not a number to count. A hand the song doesn't use isn't shown.
+  Not on the sheet music, which shows the fingers by the notes and
+  needs its room. The Persian names are the app's only Persian; their font
   (Vazirmatn) is loaded for just those letters. The sheet music shows
   the same, or just the notes (she reads them, and may want to without
   help).

@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-21 00:29Z">
+  <meta name="hannah-built" content="2026-12-21 00:39Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -46,7 +46,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=b097a100e3">
+  <link rel="stylesheet" href="css/app.css?v=13deb432ff">
 </head>
 <body>
   <main>
@@ -191,7 +191,7 @@
       </header>
 
       <div class="stage">
-        <div class="view falling-view"><canvas id="falling"></canvas><p id="lyric-line" hidden></p></div>
+        <div class="view falling-view"><canvas id="falling"></canvas><div class="overhead"><div id="hands"><div id="hand-left" class="hand"></div><div id="hand-right" class="hand"></div></div><p id="lyric-line" hidden></p></div></div>
         <div class="view sheet-view" hidden><div id="sheet"></div></div>
         <div id="countdown" class="countdown" hidden></div>
       </div>
@@ -208,6 +208,7 @@
     "imports": {
       "./js/cats.js": "./js/cats.js?v=85319f52eb",
       "./js/falling.js": "./js/falling.js?v=a1ae5adbb4",
+      "./js/hands.js": "./js/hands.js?v=a7c00c8281",
       "./js/keyboard.js": "./js/keyboard.js?v=e5a5a9f764",
       "./js/music.js": "./js/music.js?v=1eee0787ec",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
@@ -219,6 +220,7 @@
   </script>
   <link rel="modulepreload" href="js/cats.js?v=85319f52eb">
   <link rel="modulepreload" href="js/falling.js?v=a1ae5adbb4">
+  <link rel="modulepreload" href="js/hands.js?v=a7c00c8281">
   <link rel="modulepreload" href="js/keyboard.js?v=e5a5a9f764">
   <link rel="modulepreload" href="js/music.js?v=1eee0787ec">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
@@ -226,6 +228,6 @@
   <link rel="modulepreload" href="js/songs.js?v=ccb3f54bd0">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=d35e49af72"></script>
+  <script type="module" src="js/app.js?v=5f911ebc60"></script>
 </body>
 </html>

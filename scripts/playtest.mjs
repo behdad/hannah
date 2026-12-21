@@ -225,6 +225,32 @@ try {
   typed.down && typed.up ? ok("the computer's keyboard plays: D holds E4 down, and lets it go") : fail(`computer keyboard: ${JSON.stringify(typed)}`);
   checkErrors("the computer's keyboard");
 
+  // The hands: while it plays, the fingers lit are the sounding notes'
+  // (both hands, in Für Elise); no hands with the fingers off.
+  const handsSeen = await b.js(`
+    location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=on'; await new Promise(r => setTimeout(r, 500));
+    const p = window.__hannah.player;
+    p.seek(0); await p.play();
+    const seen = new Set(); let wrong = '';
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 150));
+      const want = new Set([...p.on].filter(n => n.finger).map(n => n.hand + n.finger));
+      const lit = new Set([...document.querySelectorAll('.hand .digit.on')].map(d => d.closest('.hand').dataset.hand + d.dataset.f));
+      if ([...want].sort().join() !== [...lit].sort().join()) wrong ||= 'sounding ' + [...want] + ', lit ' + [...lit];
+      for (const x of lit) seen.add(x);
+    }
+    p.pause();
+    const after = document.querySelectorAll('.hand .digit.on').length;
+    const shown = getComputedStyle(document.querySelector('#hand-left')).display !== 'none';
+    location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=off'; await new Promise(r => setTimeout(r, 300));
+    const hidden = getComputedStyle(document.querySelector('#hands')).display === 'none';
+    location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=on'; await new Promise(r => setTimeout(r, 300));
+    return { seen: [...seen].sort(), wrong, after, shown, hidden };`);
+  !handsSeen.wrong && handsSeen.seen.some(x => x.startsWith('left')) && handsSeen.seen.some(x => x.startsWith('right')) && !handsSeen.after && handsSeen.shown && handsSeen.hidden
+    ? ok(`the hands light the fingers playing (${handsSeen.seen.join(' ')}), none once paused, and go with the fingers turned off`)
+    : fail(`the hands: ${JSON.stringify(handsSeen)}`);
+  checkErrors('the hands');
+
   // The title's keys play, and light up.
   const titleKey = await b.js(`
     location.hash = '#/'; await new Promise(r => setTimeout(r, 200));

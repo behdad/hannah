@@ -10,6 +10,7 @@ import { Sheet } from './sheet.js';
 import { Player } from './player.js';
 import { unlock, playNote } from './sound.js';
 import { catFor, catSvg } from './cats.js';
+import { Hands } from './hands.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -256,6 +257,11 @@ function clearCats() {
   cats.clear();
 }
 
+// The two hands, their fingers lit as they play (with the fingers on).
+const hands = new Hands($('#hand-left'), $('#hand-right'));
+const showHands = () => $('.falling-view').classList.toggle('with-hands', settings.fingers);
+showHands();
+
 const player = new Player({
   onBeat: beat => {
     if (settings.view === 'falling') { falling.draw(beat, player.bpm); lyricLine.update(beat); }
@@ -263,8 +269,8 @@ const player = new Player({
     countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
-  onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi); },
-  onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); },
+  onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi); hands.on(n); },
+  onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
   onEnd: () => syncPlaying(),
 });
 player.speed = settings.speed;
@@ -376,6 +382,8 @@ function layoutPlayer() {
   clearCats();
   keyboard.build(song.range);
   falling.setSong(song, keyboard.geometry);
+  hands.setSong(song);
+  for (const n of player.on) hands.on(n);
   if (settings.view === 'sheet') sheet.setSong(song);
   player.onBeat(player.beat);
   for (const n of player.on) keyboard.light(n.midi, n.hand, parts(n));
@@ -545,6 +553,7 @@ document.addEventListener('visibilitychange', () => {
 // Fingers on or off; the names, or none: both apply at once, everywhere.
 function applyLabels() {
   falling.setLabels(labels()); keyboard.setLabels(labels());
+  showHands();
   sheetLabels();
   persianFont();
   for (const n of player.on) keyboard.light(n.midi, n.hand, parts(n));
@@ -637,7 +646,7 @@ function fromUrl(s) {
     const names = q.get('names') ?? (old ? (old === 'fingers' ? 'none' : old) : null);
     if (['on', 'off'].includes(fingers)) { settings.fingers = fingers === 'on'; store.set('fingers', settings.fingers); }
     if (names === 'none' || NAMINGS.includes(names)) { settings.names = names; store.set('names', settings.names); }
-    falling.setLabels(labels()); keyboard.setLabels(labels()); sheetLabels(); persianFont();
+    falling.setLabels(labels()); keyboard.setLabels(labels()); sheetLabels(); persianFont(); showHands();
   } else {
     if (q.has('style') && [...$('#style').options].some(o => o.value === q.get('style'))) { settings.style = q.get('style'); store.set('style', settings.style); $('#style').value = settings.style; }
     if (['level', 'newest'].includes(q.get('order'))) { settings.order = q.get('order'); store.set('order', settings.order); }

@@ -482,12 +482,21 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .view { position: absolute; inset: 0; }
 /* The words being sung, across the top of the play-along view (where the
    notes are still far from the keys). */
-#lyric-line {
+/* Over the falling notes, at the top in the middle: the hands, and the
+   words line under them. */
+.overhead {
   position: absolute;
   top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 40px);
+  left: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+#lyric-line {
+  max-width: 100%;
   margin: 0;
   padding: 6px 18px;
   border-radius: 999px;
@@ -707,3 +716,34 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   #song-sub { display: none; }
 }
 
+/* The two hands, side by side as they sit at the piano (the left hand
+   left), their fingers lit as they play. */
+#hands {
+  display: none;
+  gap: 10px;
+  padding: 6px 10px 2px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow);
+}
+.with-hands #hands { display: flex; }
+.hand { width: clamp(80px, 9vw, 110px); }
+.hand.unused { display: none; }
+.hand svg { display: block; width: 100%; overflow: visible; }
+.hand .digit rect, .hand .palm {
+  fill: var(--page);
+  stroke: color-mix(in srgb, var(--muted) 60%, transparent);
+  stroke-width: 1.5;
+}
+.hand .digit text {
+  font: 700 12px var(--sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--muted);
+}
+.hand .digit.on rect { stroke: none; }
+.hand[data-hand=right] .digit.on rect { fill: var(--right); }
+.hand[data-hand=left] .digit.on rect { fill: var(--left); }
+.hand .digit.on text { fill: #fff; font-size: 14px; }
+.hand .digit.on { animation: tap .18s ease-out; }
+@keyframes tap { from { translate: 0 -5px; } }
