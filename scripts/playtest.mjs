@@ -652,6 +652,54 @@ try {
     : fail(`record on the piano: ${JSON.stringify(rec)}`);
   checkErrors('record');
 
+  // Your songs: a recording is on the song list (and found by its name);
+  // its card plays it on the piano.  Sent: the link holds all of it, and
+  // opened where the songbook is empty, it's there, ready.
+  const mine = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+    const book = () => JSON.parse(localStorage.getItem('hannah.book') || '[]');
+    for (const k of ['book', 'bookAt']) localStorage.removeItem('hannah.' + k);
+    location.hash = '#/piano'; await wait(400);
+    document.querySelector('#rec').click();
+    key('keydown', 'KeyA'); await wait(150); key('keyup', 'KeyA'); await wait(100);
+    key('keydown', 'KeyS'); await wait(150); key('keyup', 'KeyS');
+    document.querySelector('#rec').click();
+    const name = document.querySelector('#take-name');
+    name.value = 'Cat song'; name.dispatchEvent(new Event('change'));
+    const notes = JSON.stringify(book()[0].notes);
+    location.hash = '#/'; await wait(400);
+    const search = q => { const s = document.querySelector('#search'); s.value = q; s.dispatchEvent(new Event('input')); };
+    const r = { row: !document.querySelector('#mine').hidden && document.querySelector('#mine .song.mine .t')?.textContent === 'Cat song' };
+    search('cat so'); r.found = !document.querySelector('#mine').hidden;
+    search('zebra'); r.notFound = document.querySelector('#mine').hidden;
+    search('');
+    document.querySelector('#mine .song.mine').click(); await wait(400);
+    r.plays = location.hash === '#/piano' && document.querySelector('#take').dataset.state === 'playing';
+    await wait(600);
+    let url = null;
+    const had = navigator.share;
+    navigator.share = async d => { url = d.url; };
+    document.querySelector('#take-share').click(); await wait(300);
+    navigator.share = had;
+    r.link = !!url && url.includes('#/piano?rec=') && /^[ab][A-Za-z0-9_-]+$/.test(url.split('rec=')[1]) && url.length;
+    document.querySelector('#take-del').click(); document.querySelector('#take-del').click();   // (gone from here: as if elsewhere)
+    r.deleted = !book().some(x => x.name === 'Cat song');
+    location.hash = '#/'; await wait(300);
+    location.hash = url.slice(url.indexOf('#')); await wait(600);
+    const got = book()[0], cats = () => book().filter(x => x.name === 'Cat song').length;
+    r.received = cats() === 1 && got.name === 'Cat song' && JSON.stringify(got.notes.map(n => n.m)) === JSON.stringify(JSON.parse(notes).map(n => n.m))
+      && document.querySelector('#take-name').value === 'Cat song' && location.hash === '#/piano' && /songbook/.test(document.querySelector('#toast').textContent);
+    location.hash = url.slice(url.indexOf('#')); await wait(600);
+    r.once = cats() === 1;
+    for (const k of ['book', 'bookAt']) localStorage.removeItem('hannah.' + k);
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  mine.row && mine.found && mine.notFound && mine.plays && mine.link && mine.deleted && mine.received && mine.once
+    ? ok(`your songs: a recording on the list, found by name; its card plays it; sent as a link of ${mine.link} characters, opened elsewhere it's in the songbook (once)`)
+    : fail(`your songs: ${JSON.stringify(mine)}`);
+  checkErrors('your songs');
+
   // Share: with no share sheet (as here), the link copied, or a word on
   // why not; either way, a word that comes and goes.
   const shared = await b.js(`

@@ -10,6 +10,7 @@ import { Sheet } from './sheet.js';
 import { Player } from './player.js';
 import { unlock, playNote, audioContext } from './sound.js';
 import { Listener } from './listen.js';
+import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
@@ -170,6 +171,19 @@ function songCard(s, played) {
   return a;
 }
 
+// One of her recordings, as a card: its name, how long, when; a tap
+// plays it on the piano.
+function myCard(r) {
+  const a = document.createElement('a');
+  a.className = 'song card mine';
+  a.href = `#/piano?take=${r.id}`;
+  a.innerHTML = '<span class="t"></span><span class="c"></span><span class="dot"></span>';
+  a.querySelector('.t').textContent = r.name;
+  a.querySelector('.c').textContent = recorder.about(r);
+  a.addEventListener('click', () => unlock());   // (its sound starts from this tap)
+  return a;
+}
+
 // A row of cards under its heading, scrolling sideways (each level's own,
 // so all five fit on a screen or two, and a row stays where it was).
 // A row says there's more: a card is cut in half at the edge, and round
@@ -180,7 +194,7 @@ function songCard(s, played) {
 // to a level).
 const ARROW = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const opened = () => new Set(store.get('open', []));
-function songRow(box, key, head, songs, played, at, grid = false) {
+function songRow(box, key, head, songs, played, at, grid = false, card = songCard) {
   const sec = document.createElement('section');
   sec.className = 'level';
   const n = `${songs.length} ${songs.length === 1 ? 'song' : 'songs'}`;
@@ -210,7 +224,7 @@ function songRow(box, key, head, songs, played, at, grid = false) {
   const row = document.createElement('div');
   row.className = grid || open ? 'row grid' : 'row';
   row.dataset.row = key;
-  for (const s of songs) row.append(songCard(s, played));
+  for (const s of songs) row.append(card(s, played));
   const wrap = sec.querySelector('.row-wrap');
   wrap.append(row);
   for (const [cls, d, dir] of [['prev', 'M15 5 8 12l7 7', -1], ['next', 'M9 5l7 7-7 7', 1]]) {
@@ -244,13 +258,21 @@ function renderSongs() {
   const q = $('#search').value;
   const list = SONGS.filter(s => inStyle(s, settings.style) && matches(s, q));
   const played = new Set(store.get('finished', []));
-  $('#no-songs').hidden = list.length > 0;
+  // Her own: the recordings in her songbook (with all songs, found by
+  // their names too).
+  const words = fold(q).split(' ').filter(Boolean);
+  const mine = settings.style !== 'all' ? [] : recorder.book().filter(r => words.every(w => (' ' + fold(r.name)).includes(w)));
+  const own = $('#mine');
+  own.textContent = '';
+  own.hidden = !mine.length;
+  $('#no-songs').hidden = list.length + mine.length > 0;
   syncUrl();
   $('#no-songs span').textContent = q.trim();
   // Keep playing: the songs opened last, the last first (not while searching).
   const last = q.trim() ? [] : store.get('recent', []).map(id => SONGS.find(s => s.id === id)).filter(s => s && inStyle(s, settings.style));
   recent.hidden = !last.length;
   if (last.length) songRow(recent, 'recent', 'Keep playing', last, played, at);
+  if (mine.length) songRow(own, 'mine', 'Your songs', mine, played, at, !!q.trim(), myCard);
   // Each level, easy to hard: rows, or grids while searching or showing
   // one kind (few songs to a level).
   const grid = !!q.trim() || settings.style !== 'all';
@@ -701,19 +723,43 @@ const recorder = (() => {
     for (const m of [...down.keys()]) release(m);
     if (notes.length) {
       const k = 1 + Math.max(0, ...book.map(r => +(/^My song (\d+)$/.exec(r.name)?.[1] || 0)));
-      const r = { id: Date.now(), name: `My song ${k}`, notes, at: Date.now() };
-      book.unshift(r);
-      book = book.slice(0, MAX_BOOK);
-      chosen = r.id;
-      // (Full: the oldest go till it fits, but never the one just made.)
-      while (!save()) {
-        if (book.length <= 1) { book = book.filter(x => x !== r); chosen = book[0]?.id; full = true; save(); break; }
-        book.pop();
-      }
+      keep({ id: Date.now(), name: `My song ${k}`, notes, at: Date.now() });
     }
     notes = null;
     render();
   }
+  // A recording into the songbook, first, and chosen.  (Full: the oldest
+  // go till it fits, but never this one.)
+  function keep(r) {
+    full = false;
+    book.unshift(r);
+    book = book.slice(0, MAX_BOOK);
+    chosen = r.id;
+    while (!save()) {
+      if (book.length <= 1) { book = book.filter(x => x !== r); chosen = book[0]?.id; full = true; save(); break; }
+      book.pop();
+    }
+    return !full;
+  }
+  // One sent to her (a link): into her songbook, ready to play (one she
+  // has already, chosen).
+  async function receive(text) {
+    const r = await decodeTake(text);
+    if (!r || r === 'old') { toast(r ? "This browser can't open that recording" : "That link's recording is cut short"); return; }
+    stopRec(); stopPlay();
+    const same = book.find(x => x.name === r.name && JSON.stringify(x.notes) === JSON.stringify(r.notes));
+    if (same) { chosen = same.id; save(); }
+    else if (!keep({ id: Date.now(), name: r.name, notes: r.notes, at: Date.now() })) { render(); return; }
+    render();
+    toast(`“${r.name}” is in your songbook`);
+  }
+  // Sent: a link holding all of it (its name, its notes).
+  $('#take-share').addEventListener('click', async () => {
+    const r = current();
+    if (!r) return;
+    const url = `${location.origin}${location.pathname}#/piano?rec=${await encodeTake(r)}`;
+    shareLink(url, r.name, `${r.name}, played on the piano`);
+  });
   function press(midi) {
     if (!notes) return;
     if (!notes.length) t0 = now();
@@ -802,6 +848,9 @@ const recorder = (() => {
     press, release,
     stop() { stopRec(); stopPlay(); list.hidden = true; },
     get busy() { return !!notes || timers.length > 0; },   // (recording, or playing one back)
+    book: () => book, about, receive,
+    // (One of hers, from its card: chosen, and played.)
+    open(id) { const r = book.find(x => x.id === id); if (!r) return; stopRec(); choose(r); render(); play(); },
     space() { if (notes) stopRec(); else if (timers.length) stopPlay(); else play(); },
   };
 })();
@@ -1020,6 +1069,9 @@ $('#seek').addEventListener('change', () => { seeking = false; });
 let toastTimer;
 function toast(text) {
   const t = $('#toast');
+  // (Over the song, or over the piano: wherever it's seen.)
+  const host = $('#piano').hidden ? $('#play .stage') : $('.piano-stage');
+  if (t.parentElement !== host) host.append(t);
   t.textContent = text;
   t.hidden = false;
   t.classList.remove('gone'); void t.offsetWidth;
@@ -1027,9 +1079,9 @@ function toast(text) {
   toastTimer = setTimeout(() => t.classList.add('gone'), 1600);
 }
 $('#toast').addEventListener('transitionend', e => { if (e.target.classList.contains('gone')) e.target.hidden = true; });
-$('#share').addEventListener('click', () => {
-  if (!song) return;
-  const url = location.href;
+$('#share').addEventListener('click', () => { if (song) shareLink(location.href, song.title, `${song.title}, on the piano`); });
+// A link: to the share sheet, or else copied.
+function shareLink(url, title, text) {
   // (Copied the old way where the clipboard says no.)
   const oldCopy = () => {
     const t = document.createElement('textarea');
@@ -1041,9 +1093,9 @@ $('#share').addEventListener('click', () => {
     toast(done ? 'Link copied' : "Couldn't copy the link: it's the page's address");
   };
   const copy = () => navigator.clipboard ? navigator.clipboard.writeText(url).then(() => toast('Link copied'), oldCopy) : oldCopy();
-  if (navigator.share) navigator.share({ title: song.title, text: `${song.title}, on the piano`, url }).catch(e => { if (e.name !== 'AbortError') copy(); });
+  if (navigator.share) navigator.share({ title, text, url }).catch(e => { if (e.name !== 'AbortError') copy(); });
   else copy();
-});
+}
 
 // Tapping the sheet music: the song goes there (playing on, or paused,
 // the notes there lit), as the slider would take it.  (A tap, not a
@@ -1480,6 +1532,14 @@ function route() {
     leaveSong();
     show('piano');
     layoutPiano();
+    // (A recording asked for, one of hers or one sent: then the plain
+    // address, so it isn't asked for again.)
+    const q = query();
+    if (q.get('take') || q.get('rec')) {
+      history.replaceState(null, '', '#/piano');
+      if (q.get('take')) recorder.open(+q.get('take'));
+      else recorder.receive(q.get('rec'));
+    }
   } else if (location.hash.startsWith('#/settings')) {
     leaveSong();
     show('settings');

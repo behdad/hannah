@@ -402,6 +402,9 @@ h1 .mirror-keys { touch-action: manipulation; }
 .cat-rag { --cat: #7a52b0; --cat-ink: #5d3a8a; --cat-bg: #eee6f6; }
 .cat-romani { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fbe7d9; }
 .song .c { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Her own recordings: the record button's dot where a song's hands are. */
+.song.mine .dot { margin-top: auto; padding-top: 8px; }
+.song.mine .dot::before { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
 .song .hands { margin-top: auto; padding-top: 8px; display: flex; gap: 3px; }
 /* Which hands play it: a hand each, in the hands' colours, the lines
    between the fingers in the card's white (the left mirrored, its thumb
@@ -796,6 +799,8 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 .book .rec-row b { font: 700 16px var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .book .rec-row small { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .take-del { background: none; color: var(--muted); border-radius: 999px; padding: 8px; }
+.take-share { background: none; color: var(--muted); border-radius: 999px; padding: 8px; }
+.take-share:hover { color: var(--accent); }
 .take-del svg { width: 20px; height: 20px; }
 .take-del span { display: none; }
 /* Asking: the bin red, and "Delete?" in a bubble under it (the card
@@ -815,8 +820,8 @@ html.dark #octave-map .w.in { fill: #5a3036; }
    beats, the time.  Kept: Play too, and Delete. */
 /* (What's there keeps its place from one state to the next, unseen
    while it can't be used: the card doesn't move under her finger.) */
-.take:not(.has) .take-play, .take:not(.has) .take-del, .take:not(.has) .take-book { display: none; }
-.take[data-state=recording] .take-play, .take[data-state=recording] .take-del, .take[data-state=recording] .take-book,
+.take:not(.has) .take-play, .take:not(.has) .take-del, .take:not(.has) .take-book, .take:not(.has) .take-share { display: none; }
+.take[data-state=recording] .take-play, .take[data-state=recording] .take-del, .take[data-state=recording] .take-book, .take[data-state=recording] .take-share,
 .take[data-state=playing] .take-del { visibility: hidden; }
 .take[data-state=empty] .take-what { font-weight: 400; color: var(--muted); }
 .take[data-state=recording] .take-what::before {

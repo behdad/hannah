@@ -209,7 +209,7 @@ says where things are:
 - A recording chosen (the newest, or one chosen in the songbook): *▶*
   to play it; its name, with a pencil (a tap changes it, in place); how
   long, how many notes and when it was made; *● New* to record another;
-  the songbook, with how many; a bin to delete it, which asks first
+  the songbook, with how many; send (a link holding all of it, below); a bin to delete it, which asks first
   (the bin turns red and *Delete?* shows in a bubble under it; a second tap deletes). What can't be used just now (play while recording, the bin while playing) keeps its place unseen, so the card never moves under her finger.
 - Playing it back: *■* to stop, a bar filling, the time of the whole.
   It plays as she played, the keys lit, the cats on them, each note
@@ -221,8 +221,22 @@ chosen one marked; a tap on a row chooses it, on its ▶ plays it too; a
 tap anywhere else closes it. Space plays the chosen one and stops it,
 and ends a recording, whatever has the focus (not while naming one). A hundred are kept at most; if the device's
 storage is full, the oldest go to make room (and if even then it won't
-fit, the card says it wasn't kept). On this device only. No metronome
+fit, the card says it wasn't kept). No metronome
 and no rounding to beats: it's her playing, heard back, not a score.
+
+*Your songs*: her recordings on the song list too, a row under *Keep
+playing* (with all songs; a search finds them by name), each card its
+name, how long and when, with the record button's red dot; a tap opens
+the piano and plays it.
+
+Sending one: the share button on the card makes a link that holds all
+of it, its name and every note (`#/piano?rec=…`, recording.js: each
+note's key, start and length to a hundredth of a second, squeezed,
+base64url; a few characters a note). It's after the `#`, which a
+browser never sends to a server: nothing is uploaded, the link is the
+recording. Opened, the recording goes in that device's songbook (once:
+the same one again is just chosen), ready to play, and the address is
+the piano's again.
 
 ## Settings
 
@@ -550,7 +564,8 @@ is recorded, kept or sent.
 
 ## Checks
 
-- `npm test`: every script parses; the songs are well formed; Listen
+- `npm test`: every script parses; the songs are well formed; a
+  recording's link reads back the same; Listen
   hears made-up piano notes as it should (test/listen.mjs).
 - `npm run playtest`: headless Chrome, muted, at 1180×820: the song
   list; the first song played for real; every song stepped through on a

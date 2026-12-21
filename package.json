@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node test/syntax.mjs && node test/songs.mjs && node test/listen.mjs",
+    "test": "node test/syntax.mjs && node test/songs.mjs && node test/recording.mjs && node test/listen.mjs",
     "serve": "python3 -m http.server 8650 --bind 0.0.0.0",
     "bust": "node scripts/bust.mjs",
     "playtest": "node scripts/playtest.mjs",
