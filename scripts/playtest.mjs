@@ -241,14 +241,15 @@ try {
       for (const x of lit) seen.add(x);
     }
     p.pause();
-    const after = document.querySelectorAll('.hand .digit.on').length;
+    // (Paused: the fingers of the notes sounding then stay lit.)
+    const after = document.querySelectorAll('.hand .digit.on').length - new Set([...p.on].map(n => n.hand + n.finger)).size;
     const shown = getComputedStyle(document.querySelector('#hand-left')).display !== 'none';
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=off'; await new Promise(r => setTimeout(r, 300));
     const hidden = getComputedStyle(document.querySelector('#hands')).display === 'none';
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=on'; await new Promise(r => setTimeout(r, 300));
     return { seen: [...seen].sort(), wrong, after, shown, hidden };`);
   !handsSeen.wrong && handsSeen.seen.some(x => x.startsWith('left')) && handsSeen.seen.some(x => x.startsWith('right')) && !handsSeen.after && handsSeen.shown && handsSeen.hidden
-    ? ok(`the hands light the fingers playing (${handsSeen.seen.join(' ')}), none once paused, and go with the fingers turned off`)
+    ? ok(`the hands light the fingers playing (${handsSeen.seen.join(' ')}), the same ones held once paused, and go with the fingers turned off`)
     : fail(`the hands: ${JSON.stringify(handsSeen)}`);
   checkErrors('the hands');
 
@@ -288,6 +289,7 @@ try {
       }
     }
     p.pause();
+    p.seek(p.leadIn());   // (paused mid-song its notes stay lit, cats and all: back to the start, none)
     await new Promise(r => setTimeout(r, 500));
     const k = document.querySelector('#keyboard .key[data-midi="64"]');
     k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 7 }));
@@ -327,6 +329,28 @@ try {
     ? ok('away from a song playing, it plays on: the bar at the bottom, space pauses and plays (not in the search box), its title goes back to it where it is; left paused, no bar')
     : fail(`playing on, away: ${JSON.stringify(away)}`);
   checkErrors('playing on, away');
+
+  // Paused: the notes at that moment stay lit (keys, fingers, cats), to
+  // see how they're played; moved to while paused, the notes there.
+  const held = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/play/ode-to-joy?view=falling&sound=off&cats=on&fingers=on'; await wait(500);
+    const p = window.__hannah.player;
+    p.seek(4.5); await p.play(); await wait(300); p.pause(); await wait(100);
+    const got = { on: p.on.size, fingers: document.querySelectorAll('.hand .digit.on').length, cats: document.querySelectorAll('.cat').length };
+    p.seek(8.2); await wait(100);
+    got.moved = [...p.on].every(n => n.t <= 8.2 && 8.2 < n.t + n.dur) && p.on.size > 0;
+    p.seek(p.leadIn()); await wait(100);
+    p.seek(4.5); await wait(50);
+    const d = document.querySelector('.hand .digit.on'), r = d.getBoundingClientRect();
+    got.tappable = !!document.elementFromPoint(r.left + r.width / 2, r.top + 8)?.closest('.digit.on');
+    p.seek(p.leadIn()); await wait(100);
+    got.start = p.on.size;
+    return got;`);
+  held.on > 0 && held.fingers === held.on && held.cats === held.on && held.moved && held.tappable && held.start === 0
+    ? ok(`paused: ${held.on} notes stay lit, their fingers and cats too, a lit finger tappable; moved to while paused, the notes there`)
+    : fail(`paused: ${JSON.stringify(held)}`);
+  checkErrors('paused');
 
   // A song played to the end: the party (flowers, the cats, a cheer),
   // bigger the first time.

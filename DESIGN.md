@@ -110,6 +110,16 @@ flips light and dark).
   cards, the reds lighter; the left hand still the darker red. The piano
   stays a piano, its white keys a dimmer ivory.
 
+## Paused
+
+A pause stops the sound, not the picture: the notes sounding at that
+moment stay lit, on the keys with their fingers, on the hands and with
+their cats, to look at how they're played. Moved to while paused (the
+slider), the notes there light up instead, so a passage can be gone
+through a moment at a time. Between notes, nothing is lit.
+Paused, a lit finger on the hands plays its note when tapped, to
+hear what each finger holds down.
+
 ## Surprises
 
 - **A song played to the end** (celebrate.js): a cheer (Bravo!,
@@ -175,9 +185,10 @@ beat, third finger; `C3+G3:2:5+1` a chord; `r:1` a rest; `|` a bar line.
 bars, fingers are 1–5, notes are in the hand's range and drawable.
 
 Levels: 1 one hand in a five-finger position; 2 one hand with a shift or
-some eighths, or a very simple left hand; 3 both hands, left hand single
-notes; 4 both hands with more rhythm, accidentals or shifts; 5 the
-hardest here.
+some eighths, or a very simple left hand (a held note or chord a bar);
+3 both hands, the left hand single notes or held chords; 4 both hands
+with more rhythm, accidentals or shifts, a bass-and-chord left hand
+(oom-pah), or chords in the right hand; 5 the hardest here.
 
 ## Sound
 

@@ -775,6 +775,8 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   box-shadow: var(--shadow);
 }
 .with-hands #hands { display: flex; }
+/* Paused, a lit finger plays its note when tapped (app.js). */
+.hand .digit.on { pointer-events: auto; cursor: pointer; }
 .hand { width: clamp(80px, 9vw, 110px); }
 .hand.unused { display: none; }
 .hand svg { display: block; width: 100%; overflow: visible; }

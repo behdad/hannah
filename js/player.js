@@ -71,7 +71,24 @@ export class Player {
     this.t0 = undefined;
     cancelAnimationFrame(this.raf);
     clearInterval(this.pump);
-    this.allOff();
+    this.stopSound();
+    this.hold();
+  }
+
+  // Paused (or moved to while paused): the notes at the beat stay lit,
+  // keys, fingers and cats, to see how they're played; only their sound
+  // stops.  (Between notes, nothing.)
+  hold() {
+    if (!this.song) return;
+    const beat = this.beat, notes = this.song.notes, now = new Set();
+    for (let i = this.firstNear(beat); i < notes.length && notes[i].t <= beat; i++) if (beat < notes[i].t + notes[i].dur) now.add(notes[i]);
+    for (const n of this.on) if (!now.has(n)) { this.on.delete(n); this.onNoteOff?.(n); }
+    for (const n of now) if (!this.on.has(n)) { this.on.add(n); this.onNoteOn?.(n); }
+  }
+
+  stopSound() {
+    for (const stop of this.stops.values()) stop();
+    this.stops.clear();
   }
 
   // From now, the beat moves at the tempo from where it is.
@@ -96,8 +113,8 @@ export class Player {
   seek(beat) {
     const was = this.playing;
     this.pause();
-    this.allOff();
     this.beat = beat;
+    this.hold();
     this.onBeat?.(beat);
     if (was) this.play();
   }
@@ -110,8 +127,7 @@ export class Player {
   }
 
   allOff() {
-    for (const stop of this.stops.values()) stop();
-    this.stops.clear();
+    this.stopSound();
     for (const n of this.on) this.onNoteOff?.(n);
     this.on.clear();
   }

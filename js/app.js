@@ -347,6 +347,19 @@ function clearCats() {
 
 // The two hands, their fingers lit as they play (with the fingers on).
 const hands = new Hands($('#hand-left'), $('#hand-right'));
+// Paused, a lit finger tapped on the hands plays its note(s) and hops:
+// to hear what each finger is holding down.
+$('#hands').addEventListener('pointerdown', e => {
+  const d = e.target.closest('.digit.on');
+  if (!d || player.playing) return;
+  e.preventDefault();
+  const hand = d.closest('.hand').dataset.hand, f = +d.dataset.f;
+  const notes = [...player.on].filter(n => n.hand === hand && n.finger === f);
+  if (!notes.length) return;
+  unlock();
+  for (const n of notes) playNote(n.midi, 0, 0.8);
+  d.classList.remove('on'); void d.getBoundingClientRect(); d.classList.add('on');
+});
 const showHands = () => $('.falling-view').classList.toggle('with-hands', settings.fingers);
 showHands();
 
@@ -503,7 +516,7 @@ function layoutPlayer() {
   for (const n of player.on) hands.on(n);
   if (settings.view === 'sheet') sheet.setSong(song);
   player.onBeat(player.beat);
-  for (const n of player.on) keyboard.light(n.midi, n.hand, parts(n));
+  for (const n of player.on) { keyboard.light(n.midi, n.hand, parts(n)); if (settings.cats) catOn(n.midi, n.finger); }
 }
 
 function syncPlaying() {
@@ -534,15 +547,15 @@ for (const type of ['keydown', 'keyup']) {
     if (type === 'keydown' && !e.repeat) playPause();
   }, true);
 }
-$('#restart').addEventListener('click', () => { player.seek(player.leadIn()); clearCats(); });
+$('#restart').addEventListener('click', () => player.seek(player.leadIn()));
 $('#back').addEventListener('click', () => { location.hash = '#/'; });
 
 let seeking = false;
 $('#seek').addEventListener('input', e => {
   seeking = true;
   const v = +e.target.value;
+  // (The notes there lit, cats and all, the ones no longer there let go.)
   player.seek(v > 0 ? v : player.leadIn());   // the very start: with the lead-in
-  clearCats();
 });
 $('#seek').addEventListener('change', () => { seeking = false; });
 
