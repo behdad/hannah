@@ -768,7 +768,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
    left), their fingers lit as they play. */
 #hands {
   display: none;
-  gap: 10px;
+  gap: 24px;
   padding: 6px 10px 2px;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
@@ -793,5 +793,9 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .hand[data-hand=right] .digit.on rect { fill: var(--right); }
 .hand[data-hand=left] .digit.on rect { fill: var(--left); }
 .hand .digit.on text { fill: #fff; font-size: 14px; }
+/* Resting, the flower; lit, the number. */
+.hand .digit text { display: none; }
+.hand .digit.on text { display: block; }
+.hand .digit.on .flower { display: none; }
 .hand .digit.on { animation: tap .18s ease-out; }
 @keyframes tap { from { translate: 0 -5px; } }

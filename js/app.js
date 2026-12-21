@@ -267,7 +267,8 @@ let song = null;
 const catLayer = $('#catlayer');
 const cats = new Map(); // midi → its cat element, while on the key
 
-function catOn(midi) {
+// The finger's cat (a key tapped by hand: the plain cat).
+function catOn(midi, finger) {
   if (!settings.cats || !keyboard.geometry) return;
   const k = keyboard.geometry.keys[midi];
   if (!k) return;
@@ -278,7 +279,8 @@ function catOn(midi) {
   const size = Math.min(k.black ? keyboard.geometry.whiteWidth * 0.95 : k.w * 0.95, 70);
   el.style.width = `${size}px`;
   el.style.left = `${k.x + k.w / 2 - size / 2}px`;
-  el.innerHTML = catSvg(catFor(midi));
+  el.innerHTML = catSvg(catFor(finger));
+  el.dataset.flower = catFor(finger).flower || '';
   catLayer.append(el);
   cats.set(midi, { el, count: 1 });
 }
@@ -308,7 +310,7 @@ const player = new Player({
     countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
-  onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi); hands.on(n); },
+  onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n); },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
   onEnd: () => syncPlaying(),
 });
@@ -485,7 +487,7 @@ $('#cats').addEventListener('click', () => {
   settings.cats = !settings.cats;
   store.set('cats', settings.cats);
   if (!settings.cats) clearCats();
-  else for (const n of player.on) catOn(n.midi);
+  else for (const n of player.on) catOn(n.midi, n.finger);
   syncButtons();
 });
 // Tempo, in beats a minute, on a drum: a short strip of numbers to flick

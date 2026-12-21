@@ -271,6 +271,34 @@ try {
     : fail(`chords: ${JSON.stringify(chordsSeen)}`);
   checkErrors('chords');
 
+  // Hannah's cats: each finger's with its flower (1 sunflower … 5 tulip),
+  // a key tapped by hand the plain cat.
+  const catsSeen = await b.js(`
+    const FLOWER = { 1: 'sunflower', 2: 'lily', 3: 'rose', 4: 'hyacinth', 5: 'tulip' };
+    location.hash = '#/play/twinkle-twinkle?view=falling&sound=off&cats=on'; await new Promise(r => setTimeout(r, 500));
+    const p = window.__hannah.player;
+    p.seek(0); await p.play();
+    let wrong = '', seen = new Set();
+    for (let i = 0; i < 20; i++) {
+      await new Promise(r => setTimeout(r, 150));
+      const want = new Set([...p.on].map(n => FLOWER[n.finger]));
+      for (const c of document.querySelectorAll('#catlayer .cat:not(.leaving)')) {
+        seen.add(c.dataset.flower);
+        if (!want.has(c.dataset.flower)) wrong ||= c.dataset.flower + ' while ' + [...want];
+      }
+    }
+    p.pause();
+    await new Promise(r => setTimeout(r, 500));
+    const k = document.querySelector('#keyboard .key[data-midi="64"]');
+    k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 7 }));
+    const tapped = [...document.querySelectorAll('#catlayer .cat:not(.leaving)')].map(c => c.dataset.flower);
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 }));
+    return { seen: [...seen], wrong, tapped };`);
+  !catsSeen.wrong && catsSeen.seen.length >= 2 && catsSeen.tapped.length === 1 && catsSeen.tapped[0] === ''
+    ? ok(`Hannah's cats: each with its finger's flower (${catsSeen.seen.join(', ')}); a tapped key's cat has none`)
+    : fail(`cats: ${JSON.stringify(catsSeen)}`);
+  checkErrors('cats');
+
   // The title's keys play, and light up.
   const titleKey = await b.js(`
     location.hash = '#/'; await new Promise(r => setTimeout(r, 200));

@@ -16,11 +16,13 @@ What she asked for:
   toward the keys and land as they're due.
 - **Sheet music:** she already reads notes, so the notes page shows the
   song on a staff.
-- **Cats jumping on the keys,** which she can turn on or off: each key's
-  own cat jumps onto it as that note sounds. Every key has its own cat,
-  each with different flowers; Hannah has ideas for what each cat wears,
-  which Behdad will pass on. Until then the cats are placeholders: don't
-  invent their final outfits.
+- **Cats jumping on the keys,** which she can turn on or off: each
+  *finger* has its own cat, which jumps onto the key that finger plays as
+  the note sounds. Hannah chose their flowers: 1 (the thumb) a sunflower
+  (aftabgardan), 2 a lily (soosan), 3 a rose (roz), 4 a hyacinth
+  (sonbol), 5 a tulip (laleh); the same five cats for both hands. A key
+  she taps herself gets a plain cat with no flower. The rest of how the
+  cats look is still a placeholder: don't invent it.
 - **Choose a song** from a built-in starter set: simple melodies, Western
   and Iranian, from public sources, rated by difficulty. Free to use where
   the app is hosted (North America): traditional tunes, composers long

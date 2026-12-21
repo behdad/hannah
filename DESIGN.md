@@ -85,18 +85,19 @@ flips light and dark).
   finger: on a lit key the finger at the bottom, the name higher; on a
   falling note the same, the name only where the note is long enough;
   on the staff the finger next to the note, as printed fingering is,
-  and the name beyond it.
-- *The hands:* with the fingers on, the play-along view shows both hands
-  at the top in the middle, side by side as they sit at the piano (the
-  words line just under them), seen from above as they rest on
-  the keys, the thumbs inward, each finger numbered. As a note sounds,
-  its finger lights up in its hand's colour: "4" becomes a finger to
-  move, not a number to count. A hand the song doesn't use isn't shown.
-  Not on the sheet music, which shows the fingers by the notes and
-  needs its room. The Persian names are the app's only Persian; their font
+  and the name beyond it. The Persian names are the app's only Persian; their font
   (Vazirmatn) is loaded for just those letters. The sheet music shows
   the same, or just the notes (she reads them, and may want to without
   help).
+- *The hands:* with the fingers on, the play-along view shows both hands
+  at the top in the middle, side by side as they sit at the piano (the
+  words line just under them), seen from above as they rest on
+  the keys, the thumbs inward, each fingertip with its cat's flower (see The cats). As a note
+  sounds, its finger lights up in its hand's colour, with its number, as
+  on the note falling to it: "4" becomes a finger to
+  move, not a number to count. A hand the song doesn't use isn't shown.
+  Not on the sheet music, which shows the fingers by the notes and
+  needs its room.
 - *Light or dark*: light (the default), dark, or automatic (as the
   tablet is), as in Eneri. It's set before the first paint (index.html), so a dark page
   never flashes light. Dark is Eneri's: a near-black page, dark grey
@@ -105,11 +106,16 @@ flips light and dark).
 
 ## The cats
 
-Each key's own cat jumps onto it as the note sounds and hops off when it
-ends; a toggle turns them off. The cats belong to pitch classes (every C
-has the C cat), in `js/cats.js`, as a table of coats and flowers and one
-drawing. **They are placeholders:** Hannah has designed what each cat
-wears; her designs replace the table (and the drawing, if need be).
+Each finger has its own cat, which jumps onto the key that finger plays
+as the note sounds and hops off when it ends; a toggle turns them off.
+The flowers are Hannah's: 1 (the thumb) a sunflower, 2 a lily, 3 a rose,
+4 a hyacinth, 5 a tulip, the same five cats for both hands, each flower
+drawn as itself, behind the cat's ear. The same flowers sit above the
+fingers of the hands drawn over the falling notes, so a finger, its
+number and its cat go together. A key she taps herself has no finger:
+it gets a plain cat with no flower. In `js/cats.js`: a table by finger
+and one drawing. **The coats are placeholders** until Hannah says how
+her cats look.
 
 ## Language
 
