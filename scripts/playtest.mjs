@@ -299,6 +299,35 @@ try {
     : fail(`cats: ${JSON.stringify(catsSeen)}`);
   checkErrors('cats');
 
+  // Away from a song playing: it plays on, with a bar at the bottom; space
+  // pauses and plays it (not in the search box); its title goes back to it,
+  // where it is.  Left paused, there's no bar.
+  const away = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const p = window.__hannah.player;
+    location.hash = '#/play/twinkle-twinkle?view=falling&sound=off&cats=on'; await wait(500);
+    p.seek(0); await p.play(); await wait(300);
+    location.hash = '#/'; await wait(400);
+    const bar = !document.querySelector('#now-playing').hidden, title = document.querySelector('#np-title').textContent;
+    const b1 = p.beat; await wait(400); const on = p.playing && p.beat > b1;
+    const space = (type, target = document.body) => target.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
+    space('keydown'); space('keyup'); await wait(100);
+    const paused = !p.playing;
+    const s = document.querySelector('#search'); s.focus(); space('keydown', s); space('keyup', s); s.blur();
+    const stillPaused = !p.playing;
+    space('keydown'); space('keyup'); await wait(300);
+    const again = p.playing;
+    const at = p.beat;
+    document.querySelector('#np-title').click(); await wait(400);
+    const back = !document.querySelector('#play').hidden && p.playing && p.beat >= at && document.querySelector('#now-playing').hidden;
+    p.pause(); location.hash = '#/'; await wait(300);
+    const none = document.querySelector('#now-playing').hidden && !p.playing;
+    return { bar, title, on, paused, stillPaused, again, back, none };`);
+  Object.entries(away).every(([k, v]) => k === 'title' ? v === 'Twinkle, Twinkle, Little Star' : v)
+    ? ok('away from a song playing, it plays on: the bar at the bottom, space pauses and plays (not in the search box), its title goes back to it where it is; left paused, no bar')
+    : fail(`playing on, away: ${JSON.stringify(away)}`);
+  checkErrors('playing on, away');
+
   // The title's keys play, and light up.
   const titleKey = await b.js(`
     location.hash = '#/'; await new Promise(r => setTimeout(r, 200));

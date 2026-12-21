@@ -71,6 +71,12 @@ AGENTS.md.)
   cat. The keyboard shows the song's range widened to whole octaves, and
   more, till white keys are at most 64px wide.
 
+Leaving a song while it plays, it plays on: the song list and Settings
+show a bar at the bottom with its play / pause and its title, which goes
+back to it as it is, where it is; space plays and pauses it there too
+(not while typing a search). Left paused, a song is put away, and so is
+one played to the end away from it.
+
 ## Settings
 
 `#/settings`, from the gear beside the title (the sun or moon next to it

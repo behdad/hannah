@@ -312,7 +312,8 @@ const player = new Player({
   },
   onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n); },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
-  onEnd: () => syncPlaying(),
+  // (Played to the end away from it: put away, and the bar goes.)
+  onEnd: () => { if (away) { clearCats(); song = null; away = false; } syncPlaying(); },
 });
 player.speed = settings.speed;
 player.sound = settings.mode === 'app';
@@ -375,6 +376,20 @@ window.addEventListener('blur', () => {
 function openSong(id) {
   const s = SONGS.find(x => x.id === id);
   if (!s) { location.hash = '#/'; return; }
+  // Back to the song playing on (from the bar at the bottom): as it is, where it is.
+  if (away && song?.id === id && player.song === song) {
+    away = false;
+    fromUrl(s);
+    show('play');
+    $('.falling-view').hidden = settings.view !== 'falling';
+    $('.sheet-view').hidden = settings.view !== 'sheet';
+    layoutPlayer();
+    player.onBeat(player.beat);
+    syncPlaying();
+    syncButtons();
+    return;
+  }
+  away = false;
   song = prepare(s);
   song.chords = chordsOf(song);
   fromUrl(s);
@@ -421,7 +436,7 @@ function countdown(beat) {
 }
 
 function layoutPlayer() {
-  if (!song) return;
+  if (!song || $('#play').hidden) return;   // (playing on away from it: laid out on coming back)
   clearCats();
   keyboard.build(song.range);
   falling.setSong(song, keyboard.geometry);
@@ -436,6 +451,7 @@ function syncPlaying() {
   const b = $('#playpause');
   b.classList.toggle('playing', player.playing);
   b.title = player.playing ? 'Pause' : 'Play';
+  syncNowPlaying();
   wakeLock(player.playing);
 }
 
@@ -450,7 +466,10 @@ $('#playpause').addEventListener('click', playPause);
 // pressing a focused button, which space would: on keyup, hence both).
 for (const type of ['keydown', 'keyup']) {
   document.addEventListener(type, e => {
-    if (e.key !== ' ' || $('#play').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+    // (Away from the song, with it playing on: space still plays and
+    // pauses it, but not while typing a search.)
+    if ($('#play').hidden && (!away || e.target.closest?.('input, textarea, select'))) return;
     e.preventDefault();
     e.stopPropagation();
     if (type === 'keydown' && !e.repeat) playPause();
@@ -736,18 +755,35 @@ function show(name) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== name;
 }
 
+// Leaving a song while it plays, it plays on (the bar at the bottom: its
+// title, back to it, and play / pause); left paused, it's put away.
+let away = false;
+function leaveSong() {
+  if (song && (away || player.playing)) away = true;
+  else { player.pause(); clearCats(); song = null; away = false; }
+  syncPlaying();
+}
+function syncNowPlaying() {
+  const on = away && !!song;
+  $('#now-playing').hidden = !on;
+  document.body.classList.toggle('playing-on', on);
+  if (!on) return;
+  $('#np-title').textContent = song.title;
+  $('#np-title').href = `#/play/${song.id}`;
+  $('#np-play').classList.toggle('playing', player.playing);
+  $('#np-play').title = player.playing ? 'Pause' : 'Play';
+}
+$('#np-play').addEventListener('click', playPause);
+
 function route() {
   routed = true;
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
   if (m) openSong(m[1]);
   else if (location.hash.startsWith('#/settings')) {
-    player.pause(); syncPlaying(); clearCats(); song = null;
+    leaveSong();
     show('settings');
   } else {
-    player.pause();
-    syncPlaying();
-    clearCats();
-    song = null;
+    leaveSong();
     show('home');
     fromUrl(null);
     syncButtons();
