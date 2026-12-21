@@ -12,6 +12,8 @@ import { unlock, playNote } from './sound.js';
 import { catFor, catSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
+import { celebrate } from './celebrate.js';
+import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -82,6 +84,44 @@ $('#style').value = settings.style;
 // Within a level, easy to hard.
 const HARD = new Map(SONGS.map(s => [s, difficulty(s)]));
 const hardness = s => HARD.get(s);
+
+// A feast day (feasts.js): its card at the top of the song list, its
+// things (a tap and they hop), songs for the day; snow at the winter
+// holidays.
+const feast = feastNow();
+function renderFeast() {
+  const f = FEASTS[feast], box = $('#feast');
+  box.hidden = !f;
+  if (!f) return;
+  box.dataset.feast = feast;
+  box.innerHTML = `<div class="things">${f.things.map(t => thingSvg(t, 'thing')).join('')}</div>`
+    + '<div class="words"><h2></h2><p></p><div class="feast-songs"></div></div>';
+  box.querySelector('h2').textContent = f.title;
+  box.querySelector('p').textContent = f.line;
+  for (const id of f.songs) {
+    const s = SONGS.find(x => x.id === id);
+    if (!s) continue;
+    const a = document.createElement('a');
+    a.href = `#/play/${id}`;
+    a.textContent = s.title;
+    box.querySelector('.feast-songs').append(a);
+  }
+  for (const t of box.querySelectorAll('.thing')) {
+    t.addEventListener('click', () => { t.classList.remove('hop'); void t.getBoundingClientRect(); t.classList.add('hop'); });
+  }
+  if (f.snow && !$('#home .snow')) {
+    const snow = document.createElement('div');
+    snow.className = 'snow';
+    for (let i = 0; i < 36; i++) {
+      const fl = document.createElement('i');
+      fl.style.cssText = `left:${(i * 37) % 100}%;--s:${3 + (i % 4) * 2}px;--dx:${((i % 5) - 2) * 14}px;`
+        + `animation-duration:${9 + (i % 6) * 2}s;animation-delay:-${(i * 1.9) % 14}s`;
+      snow.append(fl);
+    }
+    $('#home').prepend(snow);
+  }
+}
+renderFeast();
 
 function renderSongs() {
   const box = $('#songs');
@@ -313,7 +353,17 @@ const player = new Player({
   onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n); },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
   // (Played to the end away from it: put away, and the bar goes.)
-  onEnd: () => { if (away) { clearCats(); song = null; away = false; } syncPlaying(); },
+  onEnd: () => {
+    if (away) { clearCats(); song = null; away = false; }
+    else if (song) {
+      // Played to the end: a party (bigger the first time for this song).
+      const done = store.get('finished', []);
+      const first = !done.includes(song.id);
+      if (first) store.set('finished', [...done, song.id]);
+      celebrate({ first, cats: settings.cats, things: FEASTS[feast]?.things });
+    }
+    syncPlaying();
+  },
 });
 player.speed = settings.speed;
 player.sound = settings.mode === 'app';

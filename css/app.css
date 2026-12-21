@@ -831,3 +831,104 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 }
 #np-title::after { content: ' ›'; color: var(--muted); }
 .playing-on #home, .playing-on #settings { padding-bottom: 90px; }
+
+/* A song played to the end: a cheer, flowers bursting up from the keys
+   and drifting down, the five cats hopping (celebrate.js). */
+.celebrate { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.celebrate .bloom {
+  position: absolute;
+  top: 70%;
+  animation: bloom 3s cubic-bezier(.2, .7, .4, 1) both;
+}
+.celebrate .bloom svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes bloom {
+  0%   { transform: translate(0, 0) scale(.2) rotate(0); opacity: 0; }
+  12%  { opacity: 1; }
+  40%  { transform: translate(var(--dx), calc(-1 * var(--h))) scale(1) rotate(calc(var(--r) / 3)); }
+  100% { transform: translate(calc(var(--dx) * 1.8), 34vh) scale(.9) rotate(var(--r)); opacity: 0; }
+}
+.celebrate .cheer {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  font: 400 min(18vh, 130px)/1 var(--title);
+  color: var(--accent);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 4px 30px color-mix(in srgb, var(--surface) 95%, transparent);
+  animation: cheer 4s ease-out both;
+}
+.celebrate.first .cheer { animation-duration: 5s; }
+.celebrate .cheer small { display: block; margin-top: 10px; font: 700 min(4vh, 26px) var(--sans); color: var(--accent-dark); }
+@keyframes cheer {
+  0%   { transform: translate(-50%, -50%) scale(.4); opacity: 0; }
+  14%  { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  22%  { transform: translate(-50%, -50%) scale(1); }
+  80%  { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+.celebrate .cheer-cats {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: min(3vw, 24px);
+  animation: cheer-cats 4s ease-out both;
+}
+.celebrate.first .cheer-cats { animation-duration: 5s; }
+.celebrate .cheer-cats span { width: min(11vw, 90px); animation: hop .5s ease-in-out 6 alternate both; }
+.celebrate .cheer-cats svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25)); }
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-30%); } }
+@keyframes cheer-cats { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* A feast day's card at the top of the song list (feasts.js): its things
+   (a tap and they hop), a greeting, songs for the day. */
+.feast {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1100px;
+  margin: 4px auto 22px;
+  padding: 14px 22px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-left: 5px solid var(--accent);
+}
+.feast[hidden] { display: none; }
+.feast[data-feast=nowruz] { border-left-color: #5aa845; }
+.feast[data-feast=winter] { border-left-color: #4a7fc1; }
+.feast .things { display: flex; gap: 4px; flex: none; }
+.feast .thing { width: 64px; height: 64px; cursor: pointer; overflow: visible; }
+.feast .thing.hop { animation: thing-hop .5s cubic-bezier(.3, .7, .4, 1); }
+@keyframes thing-hop { 40% { transform: translateY(-18px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
+.feast h2 { margin: 0 0 2px; font: 400 30px/1.1 var(--title); color: var(--accent); }
+.feast p { margin: 0 0 8px; color: var(--ink); }
+.feast-songs { display: flex; flex-wrap: wrap; gap: 8px; }
+.feast-songs a {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-surface);
+  color: var(--accent-dark);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+}
+.feast-songs a::before { content: '♪ '; }
+/* Snow, falling on the song list (behind the cards). */
+#home .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+#home .snow i {
+  position: absolute;
+  top: -12px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(74, 127, 193, .45);
+  animation: snow linear infinite;
+}
+@keyframes snow { to { transform: translate(var(--dx), 105vh); } }
+@media (prefers-reduced-motion: reduce) { #home .snow { display: none; } }
+#home > :not(.snow) { position: relative; z-index: 1; }

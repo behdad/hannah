@@ -328,6 +328,26 @@ try {
     : fail(`playing on, away: ${JSON.stringify(away)}`);
   checkErrors('playing on, away');
 
+  // A song played to the end: the party (flowers, the cats, a cheer),
+  // bigger the first time.
+  const party = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    localStorage.removeItem('hannah.finished');
+    location.hash = '#/play/hot-cross-buns?view=falling&sound=off&cats=on'; await wait(500);
+    const p = window.__hannah.player;
+    p.seek(p.song.length - 0.2); await p.play(); await wait(900);
+    const c = document.querySelector('.celebrate');
+    const got = { cheer: c?.querySelector('.cheer')?.firstChild?.textContent, first: c?.classList.contains('first'), blooms: c?.querySelectorAll('.bloom').length, cats: c?.querySelectorAll('.cheer-cats span').length };
+    c?.remove();
+    p.seek(p.song.length - 0.2); await p.play(); await wait(900);
+    got.again = !document.querySelector('.celebrate')?.classList.contains('first');
+    document.querySelector('.celebrate')?.remove();
+    return got;`);
+  party.cheer && party.first && party.blooms > 20 && party.cats === 5 && party.again
+    ? ok(`played to the end: "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second`)
+    : fail(`the party: ${JSON.stringify(party)}`);
+  checkErrors('the party');
+
   // The title's keys play, and light up.
   const titleKey = await b.js(`
     location.hash = '#/'; await new Promise(r => setTimeout(r, 200));

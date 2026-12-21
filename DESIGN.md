@@ -110,6 +110,26 @@ flips light and dark).
   cards, the reds lighter; the left hand still the darker red. The piano
   stays a piano, its white keys a dimmer ivory.
 
+## Surprises
+
+- **A song played to the end** (celebrate.js): a cheer (Bravo!,
+  Wonderful!, …), the five cats' flowers bursting up from the keys and
+  drifting down, and the five cats in a row, hopping. The first time a
+  song is played through, more of it, and "First time all the way
+  through!" (the songs played through are kept on the device for just
+  that). Nothing is scored or counted. With reduced motion, just the
+  cheer.
+- **Feast days** (feasts.js, as Eneri's): a card at the top of the song
+  list with the day's things (a tap and they hop), a greeting and songs
+  for the day, and the things among the flowers when a song's played
+  through. Yalda (Azar 29 and 30): a pomegranate and watermelon.
+  Nowruz (Esfand 28 to Farvardin 13, about March 19 to April 2, Sizdah
+  Bedar included): sabzeh
+  and a goldfish. The winter
+  holidays (December 24 to January 1): a tree, a snowflake, snow falling
+  on the list. Persian dates by the browser's Persian calendar.
+  `?feast=yalda` (nowruz, winter) before the `#` shows one on any day.
+
 ## The cats
 
 Each finger has its own cat, which jumps onto the key that finger plays
