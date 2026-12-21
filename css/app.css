@@ -534,6 +534,28 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
   pointer-events: none;
 }
 #lyric-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
+/* The chord now, beside the words (or alone), the next one smaller. */
+.overhead .lines { display: flex; gap: 8px; align-items: center; justify-content: center; max-width: 100%; }
+#lyric-line { min-width: 0; }
+#chord-line {
+  flex: none;
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow);
+  font: 400 22px/1.4 var(--sans);
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+#chord-line[hidden] { display: none; }
+#chord-line b { color: var(--accent-dark); }
+#chord-line .next { font-size: 15px; color: var(--muted); }
+#chord-line .next::before { content: '→ '; }
+#chord-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
+#chord-line[lang=fa] .next::before { content: '← '; }
 #lyric-line .sung { color: var(--muted); }
 #lyric-line .now { color: var(--accent); font-weight: 700; }
 .falling-view { background: linear-gradient(var(--surface) 0%, var(--page) 100%); }
@@ -718,6 +740,8 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .score .barnum { font: italic 11px var(--sans); fill: var(--muted); }
 .score .finger { font: 700 12px var(--sans), 'Vazirmatn'; text-anchor: middle; dominant-baseline: central; }
 .score .finger.name { font-weight: 400; font-size: 12.5px; }
+.score .chord { font: 700 15px var(--sans); fill: var(--accent-dark); }
+.score .chord.fa { font-family: 'Vazirmatn', var(--sans); direction: rtl; text-anchor: end; }
 .score .note.right .finger { fill: var(--right-ink); }
 .score .note.left .finger { fill: var(--left-ink); }
 /* The words, under the treble staff: lit with their note. */

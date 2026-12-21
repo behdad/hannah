@@ -252,6 +252,25 @@ try {
     : fail(`the hands: ${JSON.stringify(handsSeen)}`);
   checkErrors('the hands');
 
+  // Chords: named above the sheet music and beside the words (Jingle
+  // Bells: C, then F in bar 5), in the notes' naming; none when turned off.
+  const chordsSeen = await b.js(`
+    location.hash = '#/play/jingle-bells?view=sheet&sound=off&cats=off&names=none&chords=on'; await new Promise(r => setTimeout(r, 900));
+    const sheet = [...document.querySelectorAll('.score .chord')].map(t => t.textContent);
+    location.hash = '#/play/jingle-bells?view=falling&sound=off&cats=off&names=solfege&chords=on'; await new Promise(r => setTimeout(r, 500));
+    const p = window.__hannah.player;
+    p.seek(16.5); window.__hannah.player.onBeat(16.5);
+    const line = document.querySelector('#chord-line b')?.textContent;
+    const shown = !document.querySelector('#chord-line').hidden;
+    location.hash = '#/play/jingle-bells?view=sheet&sound=off&cats=off&names=none&chords=off'; await new Promise(r => setTimeout(r, 900));
+    const off = document.querySelectorAll('.score .chord').length;
+    location.hash = '#/play/jingle-bells?view=falling&sound=off&cats=off&names=none&chords=on'; await new Promise(r => setTimeout(r, 300));
+    return { sheet, line, shown, off };`);
+  chordsSeen.sheet.slice(0, 2).join() === 'C,F' && chordsSeen.line === 'Fa' && chordsSeen.shown && !chordsSeen.off
+    ? ok(`chords: on the sheet music ${chordsSeen.sheet.join(' ')}; beside the words, in solfège, ${chordsSeen.line}; none when turned off`)
+    : fail(`chords: ${JSON.stringify(chordsSeen)}`);
+  checkErrors('chords');
+
   // The title's keys play, and light up.
   const titleKey = await b.js(`
     location.hash = '#/'; await new Promise(r => setTimeout(r, 200));

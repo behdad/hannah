@@ -11,6 +11,7 @@ import { Player } from './player.js';
 import { unlock, playNote } from './sound.js';
 import { catFor, catSvg } from './cats.js';
 import { Hands } from './hands.js';
+import { chordsOf, chordName } from './chords.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -32,6 +33,7 @@ const settings = {
   names: store.get('names', NAMINGS.includes(store.get('labels')) ? store.get('labels') : 'none'),
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
   lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
+  chords: store.get('chords', true),    // the chords' names: above the notes, and by the words
 };
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
 const labels = () => ({ fingers: settings.fingers, names: settings.names });
@@ -185,6 +187,39 @@ const sheet = new Sheet($('#sheet'));
 const sheetLabels = () => sheet.setLabels(settings.sheetLabels ? labels() : null);
 sheetLabels();
 sheet.setLyrics(settings.lyrics);
+// The chords, named as the notes are (letters with none chosen).
+const chordNaming = () => settings.chords ? (settings.names === 'none' ? 'letters' : settings.names) : null;
+sheet.setChords(chordNaming());
+
+// The chord now, in the play-along view, and the next one, smaller.
+const chordLine = {
+  build() {
+    const box = $('#chord-line');
+    this.list = settings.chords && song ? song.chords : [];
+    box.hidden = !this.list.some(c => !c.none);
+    box.lang = settings.names === 'persian' ? 'fa' : 'en';
+    this.shown = null;
+  },
+  update(beat) {
+    if (!this.list?.length) return;
+    const i = this.list.findLastIndex(c => c.t <= beat + 0.02);
+    if (i === this.shown) return;
+    this.shown = i;
+    const now = i >= 0 ? this.list[i] : null;
+    const next = this.list.slice(i + 1).find(c => !c.none);
+    const box = $('#chord-line');
+    box.textContent = '';
+    const b = document.createElement('b');
+    b.textContent = now && !now.none ? chordName(now, chordNaming()) : '–';
+    box.append(b);
+    if (next) {
+      const n = document.createElement('span');
+      n.className = 'next';
+      n.textContent = chordName(next, chordNaming());
+      box.append(n);
+    }
+  },
+};
 
 // The words, in the play-along view: the line being sung (this bar and the
 // next), across the top, the syllable being sung lit, the ones sung dimmed.
@@ -268,7 +303,7 @@ showHands();
 
 const player = new Player({
   onBeat: beat => {
-    if (settings.view === 'falling') { falling.draw(beat, player.bpm); lyricLine.update(beat); }
+    if (settings.view === 'falling') { falling.draw(beat, player.bpm); lyricLine.update(beat); chordLine.update(beat); }
     else sheet.update(beat);
     countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
@@ -339,6 +374,7 @@ function openSong(id) {
   const s = SONGS.find(x => x.id === id);
   if (!s) { location.hash = '#/'; return; }
   song = prepare(s);
+  song.chords = chordsOf(song);
   fromUrl(s);
   $('#song-title').textContent = s.title;
   // Under the title: its Persian title (an Iranian song), its meaning, its composer.
@@ -356,6 +392,7 @@ function openSong(id) {
   $('.sheet-view').hidden = settings.view !== 'sheet';
   player.setSong(song);
   lyricLine.build();
+  chordLine.build();
   layoutPlayer();
   buildDrum();
   $('#seek').min = 0;
@@ -516,6 +553,7 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-names]')) b.classList.toggle('on', b.dataset.names === settings.names);
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
+  for (const b of document.querySelectorAll('[data-chords]')) b.classList.toggle('on', b.dataset.chords === String(settings.chords));
   // Not every song: the menu says so, in the accent.
   $('.style').classList.toggle('chosen', settings.style !== 'all');
   $('.style').className = $('.style').className.replace(/\s*cat-\S+/g, '') + ` cat-${settings.style}`;
@@ -558,6 +596,7 @@ document.addEventListener('visibilitychange', () => {
 // Fingers on or off; the names, or none: both apply at once, everywhere.
 function applyLabels() {
   falling.setLabels(labels()); keyboard.setLabels(labels());
+  applyChords();
   showHands();
   sheetLabels();
   persianFont();
@@ -583,6 +622,19 @@ for (const b of document.querySelectorAll('[data-names]')) {
 const persianFont = () => settings.names === 'persian'
   && document.fonts?.load('700 16px Vazirmatn', 'دو ر می').then(() => { if (song) player.onBeat(player.beat); });
 persianFont();
+function applyChords() {
+  sheet.setChords(chordNaming());
+  chordLine.build();
+  if (song && player.song) player.onBeat(player.beat);   // (not while a song's still opening)
+}
+for (const b of document.querySelectorAll('[data-chords]')) {
+  b.addEventListener('click', () => {
+    settings.chords = b.dataset.chords === 'true';
+    store.set('chords', settings.chords);
+    applyChords();
+    syncButtons();
+  });
+}
 for (const b of document.querySelectorAll('[data-lyrics]')) {
   b.addEventListener('click', () => {
     settings.lyrics = b.dataset.lyrics === 'true';
@@ -645,13 +697,14 @@ function fromUrl(s) {
     if (VIEWS.includes(q.get('view'))) { settings.view = q.get('view'); store.set('view', settings.view); }
     if (['on', 'off'].includes(q.get('sound'))) { settings.mode = q.get('sound') === 'on' ? 'app' : 'me'; store.set('mode', settings.mode); player.setSound(settings.mode === 'app'); }
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
+    if (['on', 'off'].includes(q.get('chords'))) { settings.chords = q.get('chords') === 'on'; store.set('chords', settings.chords); }
     // (An older link's labels=…: fingers, or a naming.)
     const old = q.get('labels');
     const fingers = q.get('fingers') ?? (old ? (old === 'fingers' ? 'on' : 'off') : null);
     const names = q.get('names') ?? (old ? (old === 'fingers' ? 'none' : old) : null);
     if (['on', 'off'].includes(fingers)) { settings.fingers = fingers === 'on'; store.set('fingers', settings.fingers); }
     if (names === 'none' || NAMINGS.includes(names)) { settings.names = names; store.set('names', settings.names); }
-    falling.setLabels(labels()); keyboard.setLabels(labels()); sheetLabels(); persianFont(); showHands();
+    falling.setLabels(labels()); keyboard.setLabels(labels()); sheetLabels(); persianFont(); showHands(); applyChords();
   } else {
     if (q.has('style') && [...$('#style').options].some(o => o.value === q.get('style'))) { settings.style = q.get('style'); store.set('style', settings.style); $('#style').value = settings.style; }
     if (['level', 'newest'].includes(q.get('order'))) { settings.order = q.get('order'); store.set('order', settings.order); }
@@ -665,7 +718,7 @@ function syncUrl() {
   if (!$('#play').hidden && song) {
     hash = `#/play/${song.id}?` + new URLSearchParams({
       tempo: bpm(), view: settings.view, sound: settings.mode === 'app' ? 'on' : 'off',
-      cats: settings.cats ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
+      cats: settings.cats ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
     });
   } else if (!$('#home').hidden) {
     const q = new URLSearchParams();

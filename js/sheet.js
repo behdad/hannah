@@ -6,6 +6,7 @@
 // Noto Music font; note heads, stems, beams and flags are drawn.
 
 import { labelFor } from './music.js';
+import { chordName } from './chords.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const S = 10;                  // one staff space, px (the SVG is scaled to fit)
@@ -58,6 +59,14 @@ export class Sheet {
   setLyrics(on) {
     if (on === this.lyrics) return;
     this.lyrics = on;
+    if (this.song && this.container.offsetParent) this.render();
+  }
+
+  // The chords' names above the music, in a naming (music.js NAMINGS), or
+  // not (null).
+  setChords(naming) {
+    if (naming === this.chords) return;
+    this.chords = naming;
     if (this.song && this.container.offsetParent) this.render();
   }
 
@@ -165,8 +174,15 @@ export class Sheet {
   stack() {
     let bottom = 0;
     for (const sys of this.systems) {
-      const box = sys.g.getBBox();
+      let box = sys.g.getBBox();
       if (!box.height) return;   // (not laid out: hidden)
+      // The chords, above all the line holds (once: a second stack() keeps them).
+      if (sys.chords?.length && !sys.chordsDrawn) {
+        const y = Math.min(box.y, sys.trebleTop - 2 * S) - 0.8 * S;
+        for (const c of sys.chords) this.text(sys.g, c.name, c.x, y, this.chords === 'persian' ? 'chord fa' : 'chord');
+        sys.chordsDrawn = true;
+        box = sys.g.getBBox();
+      }
       const dy = (bottom ? bottom + LINE_GAP : S) - box.y;
       sys.g.setAttribute('transform', `translate(0 ${dy})`);
       sys.top = box.y + dy;   // (its real top: where scrolling brings it)
@@ -239,8 +255,19 @@ export class Sheet {
       if (m.more && next) this.text(g, '-', (m.x + next.x) / 2, trebleTop + 4 * S + LYRIC_Y, 'lyric hyphen');
     });
     const end = sys.bars[sys.bars.length - 1].bar;
+    // The chords, as they change, above everything on the line (as a lead
+    // sheet prints them), each at its first note.
+    // (Placed once the line is laid out, by stack(): above what it holds.)
+    const chords = [];
+    if (this.chords && song.chords?.length) {
+      for (const c of song.chords) {
+        if (c.none || c.t < sys.bars[0].bar.start - 1e-6 || c.t >= end.start + end.len - 1e-6) continue;
+        const at = anchors.filter(a => a.t >= c.t - 1e-6).reduce((m, a) => (!m || a.t < m.t ? a : m), null);
+        if (at) chords.push({ name: chordName(c, this.chords), x: at.x - 0.4 * S });
+      }
+    }
     anchors.push({ t: end.start + end.len, x: bx - 0.5 * S });
-    return { g, top, trebleTop, anchors, start: sys.bars[0].bar.start, end: end.start + end.len };
+    return { g, top, trebleTop, anchors, chords, start: sys.bars[0].bar.start, end: end.start + end.len };
   }
 
   drawHand(g, bar, items, hand, staff) {

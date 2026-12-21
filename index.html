@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 00:47Z">
+  <meta name="hannah-built" content="2026-12-21 00:52Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -47,7 +47,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=ed61a36202">
+  <link rel="stylesheet" href="css/app.css?v=b42475b722">
 </head>
 <body>
   <main>
@@ -138,6 +138,14 @@
         </div>
       </div>
       <div class="card setting">
+        <h3>Chords</h3>
+        <div class="choices two">
+          <button type="button" data-chords="true"><b>C Am G</b><span>Their names, as they change</span></button>
+          <button type="button" data-chords="false"><b class="music">♩ ♪ ♩</b><span>No chords</span></button>
+        </div>
+        <p class="note">Worked out from the notes both hands play; where they don't make a clear chord, none is named.</p>
+      </div>
+      <div class="card setting">
         <h3>Light or dark</h3>
         <div class="choices">
           <button type="button" data-theme="light"><b class="ic"><svg viewBox="0 0 24 24"><circle class="fill" cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" /></svg></b><span>Light</span></button>
@@ -192,7 +200,7 @@
       </header>
 
       <div class="stage">
-        <div class="view falling-view"><canvas id="falling"></canvas><div class="overhead"><div id="hands"><div id="hand-left" class="hand"></div><div id="hand-right" class="hand"></div></div><p id="lyric-line" hidden></p></div></div>
+        <div class="view falling-view"><canvas id="falling"></canvas><div class="overhead"><div id="hands"><div id="hand-left" class="hand"></div><div id="hand-right" class="hand"></div></div><div class="lines"><p id="chord-line" hidden></p><p id="lyric-line" hidden></p></div></div></div>
         <div class="view sheet-view" hidden><div id="sheet"></div></div>
         <div id="countdown" class="countdown" hidden></div>
       </div>
@@ -208,27 +216,29 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=85319f52eb",
+      "./js/chords.js": "./js/chords.js?v=0ad482f749",
       "./js/falling.js": "./js/falling.js?v=a1ae5adbb4",
       "./js/hands.js": "./js/hands.js?v=a7c00c8281",
       "./js/keyboard.js": "./js/keyboard.js?v=e5a5a9f764",
       "./js/music.js": "./js/music.js?v=1eee0787ec",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
-      "./js/sheet.js": "./js/sheet.js?v=3bd48da4b5",
+      "./js/sheet.js": "./js/sheet.js?v=68cc927de7",
       "./js/songs.js": "./js/songs.js?v=ccb3f54bd0",
       "./js/sound.js": "./js/sound.js?v=c603a3572b"
     }
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=85319f52eb">
+  <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
   <link rel="modulepreload" href="js/falling.js?v=a1ae5adbb4">
   <link rel="modulepreload" href="js/hands.js?v=a7c00c8281">
   <link rel="modulepreload" href="js/keyboard.js?v=e5a5a9f764">
   <link rel="modulepreload" href="js/music.js?v=1eee0787ec">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
-  <link rel="modulepreload" href="js/sheet.js?v=3bd48da4b5">
+  <link rel="modulepreload" href="js/sheet.js?v=68cc927de7">
   <link rel="modulepreload" href="js/songs.js?v=ccb3f54bd0">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=2fc46e25dc"></script>
+  <script type="module" src="js/app.js?v=b4068e1550"></script>
 </body>
 </html>

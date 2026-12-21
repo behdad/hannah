@@ -227,6 +227,29 @@ that's how children sing it); Iranian songs in Persian, as sung.
 - Settings, "Song words", turns them off. The setting shows only once a
   song has words.
 
+## Chords
+
+Each chord's name, as the harmony changes: above each line of the sheet
+music (above everything on it, as lead sheets print them, at the chord's
+first note), and in the play-along view beside the words, the next one
+smaller after it. Named as the notes are: Am in letters (and with no
+names chosen), La m in solfège, لا مینور in Persian. On by default; a
+setting hides them; the address says `chords=on|off`.
+
+They're worked out from the notes (`js/chords.js`), not written into the
+songs: a bar at a time, split in halves (and in a rag, down to a beat)
+where the halves are clearly different chords. Both hands count, the
+left more. A chord needs its root and its third sounding (its fifth may
+be left out with the root in the bass); a seventh is named only when
+the left hand plays it, or it's a real part of the bar, not a tune's
+passing note. Where only a bass note sounds under a tune that doesn't
+touch the third, only the key's three main chords are named (I, IV, V;
+in a minor key i, iv, V), on their root. No chord is named where the
+left hand doesn't play, where both hands play one tune in octaves, or
+where nothing fits well: there a dash, so no old chord stays up. The
+roots are spelled as the key signature writes black keys (C♯ E♭ F♯ G♯
+B♭ with none). A song with no left hand has no chords.
+
 ## The keyboard's Cs
 
 Each C on the player's keyboard is named, to find your place, in the
