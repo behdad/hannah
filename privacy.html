@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Light or dark, as chosen in the app, before the page draws. -->
+  <script>try { const m = JSON.parse(localStorage.getItem('hannah.theme')) || 'light'; if (m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch {}</script>
+  <title>Hannah's Piano · Privacy</title>
+  <meta name="description" content="Hannah's Piano has no accounts, no ads and no tracking: what you choose stays on your device.">
+  <meta name="author" content="Behdad Esfahbod">
+  <meta name="theme-color" content="#c84e4e">
+  <link rel="canonical" href="https://behdad.org/hannah/privacy.html">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <div class="page">
+    <a class="brand" href="./">HANNAH</a>
+    <main class="card policy">
+      <h1>Privacy</h1>
+      <p>Hannah's Piano is a free website for practicing the piano, made by Behdad Esfahbod for family and friends. It has no accounts, no ads and no tracking; visits are only counted (see Third parties).</p>
+      <h2 id="stored"><a href="#stored" class="anchor">∞</a>What is stored, and where</h2>
+      <ul>
+        <li><b>On your device:</b> your settings (sound, view, tempo, cats, note names, light or dark), the songs you opened last (for Keep playing) and the songs you've played to the end are saved in your browser's local storage. They never leave your device. Your browser also keeps a copy of the app itself, so it works offline.</li>
+        <li><b>Nothing else:</b> the app doesn't use the microphone or the camera, and asks for no names, ages or email addresses.</li>
+        <li><b>Sharing:</b> a song's address can be copied and sent (it says only which song, and how it's set up: tempo, view and the like).</li>
+      </ul>
+      <h2 id="third-parties"><a href="#third-parties" class="anchor">∞</a>Third parties</h2>
+      <p>Fonts are loaded from Google Fonts, under Google's own privacy policy.</p>
+      <p>behdad.org counts page views with Cloudflare Web Analytics: no cookies and nothing personal, only which page, the site you came from, and your country and type of device, as totals.</p>
+      <h2 id="contact"><a href="#contact" class="anchor">∞</a>Contact</h2>
+      <p>Questions: <a href="mailto:hannah@behdad.org">hannah@behdad.org</a>.</p>
+      <p class="hint-line">Last updated 21 December 2026.</p>
+      <p class="hint-line">See also <a href="about.html">About</a> and <a href="terms.html">Terms</a>.</p>
+      <p><a class="back" href="./">← Back to the songs</a></p>
+    </main>
+    <footer class="foot"><a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="about.html#feedback">Feedback</a> · <a class="gh-link" href="https://github.com/behdad/hannah" target="_blank" rel="noopener" title="Hannah's Piano on GitHub"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></footer>
+  </div>
+  <script>
+    // A heading's ∞: goes to the section and copies its link.
+    for (const a of document.querySelectorAll('a.anchor')) a.addEventListener('click', () => {
+      navigator.clipboard?.writeText(a.href).then(() => { a.classList.add('is-copied'); setTimeout(() => a.classList.remove('is-copied'), 1500); }, () => {});
+    });
+  </script>
+</body>
+</html>

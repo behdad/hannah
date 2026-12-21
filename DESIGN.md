@@ -8,9 +8,11 @@ AGENTS.md.)
 - **Songs** (`#/`): the built-in songs, a row for each level (★ to
   ★★★★★), easy to hard along it (by `difficulty()`: notes a second in
   each hand, the left counting more, leaps, black keys, chords, length).
-  A row scrolls sideways, the next card peeking out at the edge, so all
-  five levels fit on a screen or two, and she stays in her own; a row
-  keeps its place when she comes back from a song. Above them, *Keep
+  A row scrolls sideways, so all five levels fit on a screen or two, and
+  she stays in her own; a row keeps its place when she comes back from a
+  song. It says there's more: its heading counts the songs, the cards are
+  sized so one is cut in half at a tablet's edge, and round arrows at its
+  ends (each only while there's more that way) scroll it a screenful. Above them, *Keep
   playing*: the songs opened last (ten, the last first; kept on the
   device only), as most visits start with a song she knows; it follows
   the menu, and isn't there while searching. A card is light: the title,
@@ -29,6 +31,16 @@ AGENTS.md.)
   (any word of the title, the Persian title, the meaning or the
   composer, ignoring case, accents and punctuation). No newest-first
   order: songs come seldom.
+  Under the songs, a footer: About · Privacy · Terms · Feedback · GitHub's
+  mark, as in Eneri.
+- **About, Privacy, Terms** (`about.html`, `privacy.html`, `terms.html`):
+  pages of their own, as in Eneri, with `css/page.css` (the tokens from
+  `app.css`; these pages scroll, where the app's is fixed to the screen).
+  About says what it is and how it works, who it's for (Hannah, ten and
+  learning the piano, and anyone learning), how it was made, thanks, and
+  where to send feedback: GitHub issues, or hannah@behdad.org. Not
+  cache-busted: they change seldom, and the service worker fetches an
+  unversioned file from the network first.
 - **Player** (`#/play/<id>`): one bar on top, in three parts: back and
   the song's title; play (from the start, play/pause, where the song is)
   in the middle, centred when the sides leave room; the switches (sound,

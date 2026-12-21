@@ -1,0 +1,35 @@
+/* About, Privacy and Terms (about.html, privacy.html, terms.html): the
+   name on top, then a card with the text in a readable column, as in
+   Eneri's.  The tokens, fonts and footer come from app.css. */
+
+/* (app.css fixes the app's page to the screen; these pages scroll.) */
+html, body { height: auto; overflow: visible; }
+body { overscroll-behavior: auto; }
+body { min-height: 100vh; background: linear-gradient(var(--wash-from), var(--wash-to)) fixed var(--page); }
+.page { max-width: 780px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
+.page .brand { display: block; width: max-content; margin: 8px auto 18px; font: 56px/1 var(--title); letter-spacing: 6px; color: var(--accent); text-decoration: none; }
+
+.policy { height: auto; padding: 24px clamp(18px, 5vw, 44px) 28px; line-height: 1.6; }
+.policy h1 { font: 700 32px/1.2 var(--heading); color: var(--accent-dark); margin: 0 0 12px; }
+.policy h2 { position: relative; font: 700 22px/1.25 var(--heading); color: var(--accent-dark); margin: 28px 0 6px; }
+.policy .lead { font-size: 19px; }
+.policy a { color: var(--accent-link); }
+.policy li { margin: 5px 0; }
+.policy .hint-line { color: var(--muted); font-size: 15px; }
+.policy .back {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* A heading's ∞ (as on behdad.org and in Eneri): to the section, and a
+   tap copies its link. */
+.policy a.anchor { position: absolute; left: -1.6rem; width: 1.6rem; text-align: center; opacity: 0; color: inherit; text-decoration: none; font-weight: 400; transition: opacity .15s; }
+.policy h2:hover a.anchor, .policy a.anchor.is-copied { opacity: 1; }
+.policy a.anchor.is-copied { color: transparent; }
+.policy a.anchor.is-copied::after { content: "✓"; position: absolute; inset: 0; color: var(--accent); }

@@ -138,18 +138,40 @@ function songCard(s, played) {
 
 // A row of cards under its heading, scrolling sideways (each level's own,
 // so all five fit on a screen or two, and a row stays where it was).
+// A row says there's more: the heading counts its songs, a card is cut
+// in half at the edge, and round arrows at either end (each only while
+// there's more that way) scroll it by a screenful.
+const ARROW = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 function songRow(box, key, head, songs, played, at) {
   const sec = document.createElement('section');
   sec.className = 'level';
-  sec.innerHTML = `<h3>${head}</h3>`;
+  const count = key === 'recent' ? '' : `<span class="count">${songs.length} ${songs.length === 1 ? 'song' : 'songs'}</span>`;
+  sec.innerHTML = `<h3>${head}${count}</h3><div class="row-wrap"></div>`;
   const row = document.createElement('div');
   row.className = 'row';
   row.dataset.row = key;
   for (const s of songs) row.append(songCard(s, played));
-  sec.append(row);
+  const wrap = sec.querySelector('.row-wrap');
+  wrap.append(row);
+  for (const [cls, d, dir] of [['prev', 'M15 5 8 12l7 7', -1], ['next', 'M9 5l7 7-7 7', 1]]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `more ${cls}`;
+    b.title = dir > 0 ? 'More songs' : 'Back';
+    b.innerHTML = ARROW(d);
+    b.addEventListener('click', () => row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: 'smooth' }));
+    wrap.append(b);
+  }
+  const sync = () => {
+    wrap.classList.toggle('at-start', row.scrollLeft < 4);
+    wrap.classList.toggle('at-end', row.scrollLeft + row.clientWidth > row.scrollWidth - 4);
+  };
+  row.addEventListener('scroll', sync, { passive: true });
   box.append(sec);
   if (at[key]) row.scrollLeft = at[key];
+  sync();
 }
+addEventListener('resize', () => { for (const r of document.querySelectorAll('#home .row')) r.dispatchEvent(new Event('scroll')); });
 
 const RECENT = 10;   // songs in the Keep playing row
 function renderSongs() {

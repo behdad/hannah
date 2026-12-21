@@ -278,6 +278,12 @@ h1 .mirror-keys { touch-action: manipulation; }
   width: 200px;
 }
 .search input::placeholder { color: var(--muted); }
+/* About · Privacy · Terms · Feedback · GitHub's mark: under the songs,
+   and the about pages (page.css). */
+.foot { max-width: 1100px; margin: 28px auto 8px; text-align: center; color: var(--muted); font-size: 15px; }
+.foot a { color: var(--accent-link); }
+.foot .gh-link { color: var(--muted); }
+.foot .gh-link svg { vertical-align: -.15em; }
 .none { text-align: center; color: var(--muted); margin: 30px 0; }
 /* An Iranian song's Persian title, under its own. */
 .song .fa { display: block; font: 400 17px/1.5 'Vazirmatn', var(--sans); color: var(--accent-dark); text-align: left; }
@@ -306,7 +312,7 @@ h1 .mirror-keys { touch-action: manipulation; }
 .row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 212px;
+  grid-auto-columns: 232px;   /* (on a tablet: four and a half, the half saying there's more) */
   gap: 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -318,6 +324,28 @@ h1 .mirror-keys { touch-action: manipulation; }
   margin: -4px -4px -10px;
 }
 .row > .song { scroll-snap-align: start; }
+.level h3 .count { margin-left: 12px; font: 400 15px var(--sans); color: var(--muted); }
+.row-wrap { position: relative; }
+/* The arrows: round, over the row's ends, each gone where there's no more. */
+.more {
+  position: absolute;
+  top: calc(50% - 26px);
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--accent-border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent-dark);
+  box-shadow: var(--shadow);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.more svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.more.prev { left: -14px; }
+.more.next { right: -14px; }
+.at-start .more.prev, .at-end .more.next { opacity: 0; pointer-events: none; }
 .card {
   background: var(--surface);
   border-radius: var(--radius);

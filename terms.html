@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Light or dark, as chosen in the app, before the page draws. -->
+  <script>try { const m = JSON.parse(localStorage.getItem('hannah.theme')) || 'light'; if (m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch {}</script>
+  <title>Hannah's Piano · Terms</title>
+  <meta name="description" content="The terms of Hannah's Piano, a free website for practicing the piano.">
+  <meta name="author" content="Behdad Esfahbod">
+  <meta name="theme-color" content="#c84e4e">
+  <link rel="canonical" href="https://behdad.org/hannah/terms.html">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <div class="page">
+    <a class="brand" href="./">HANNAH</a>
+    <main class="card policy">
+      <h1>Terms of Service</h1>
+      <p>Hannah's Piano (<a href="https://behdad.org/hannah/">behdad.org/hannah</a>) is a free website for practicing the piano, made by <a href="https://behdad.org/">Behdad Esfahbod</a>.</p>
+      <h2 id="using"><a href="#using" class="anchor">∞</a>Using Hannah's Piano</h2>
+      <ul>
+        <li>It is free to use for personal learning. No account is needed.</li>
+        <li>It is provided “as is”, without warranties of any kind. It may change, or stop being available, at any time.</li>
+        <li>The songs are written down with care, but may contain mistakes.</li>
+      </ul>
+      <h2 id="the-music"><a href="#the-music" class="anchor">∞</a>The music</h2>
+      <p>The songs are traditional, by composers long gone, or Persian songs written and first published in Iran, and free to use in North America, where the site is hosted. The app's code is open source, under the <a href="https://github.com/behdad/hannah/blob/main/LICENSE">MIT license</a>.</p>
+      <h2 id="your-data"><a href="#your-data" class="anchor">∞</a>Your data</h2>
+      <p>Your settings and the songs you've played stay on your device. See the <a href="privacy.html">Privacy policy</a>.</p>
+      <h2 id="children"><a href="#children" class="anchor">∞</a>Children</h2>
+      <p>Hannah's Piano is made for children. It has no ads, chat or contact with other users.</p>
+      <h2 id="liability"><a href="#liability" class="anchor">∞</a>Liability</h2>
+      <p>To the extent permitted by law, the author is not liable for any loss arising from the use of Hannah's Piano.</p>
+      <h2 id="contact"><a href="#contact" class="anchor">∞</a>Contact</h2>
+      <p>Questions: <a href="mailto:hannah@behdad.org">hannah@behdad.org</a>.</p>
+      <p class="hint-line">Last updated 21 December 2026.</p>
+      <p class="hint-line">See also <a href="about.html">About</a> and <a href="privacy.html">Privacy</a>.</p>
+      <p><a class="back" href="./">← Back to the songs</a></p>
+    </main>
+    <footer class="foot"><a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="about.html#feedback">Feedback</a> · <a class="gh-link" href="https://github.com/behdad/hannah" target="_blank" rel="noopener" title="Hannah's Piano on GitHub"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></footer>
+  </div>
+  <script>
+    // A heading's ∞: goes to the section and copies its link.
+    for (const a of document.querySelectorAll('a.anchor')) a.addEventListener('click', () => {
+      navigator.clipboard?.writeText(a.href).then(() => { a.classList.add('is-copied'); setTimeout(() => a.classList.remove('is-copied'), 1500); }, () => {});
+    });
+  </script>
+</body>
+</html>
