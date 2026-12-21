@@ -1034,6 +1034,7 @@ a.icon { color: inherit; }
   .title h2 { font-size: 17px; }
   #song-sub { font-size: 12px; }
   #play .keys-wrap { height: clamp(96px, 25vh, 200px); }
+  .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
   .title h2 .stars { display: none; }
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }
