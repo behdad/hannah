@@ -446,6 +446,39 @@ try {
     : fail(`addresses went wrong: ${JSON.stringify(url)}`);
   checkErrors('addresses');
 
+  // One hand practised: the right, with the speaker off (she plays): the
+  // app sounds the left hand alone; only the right hand's keys light (and
+  // no left-hand note is on the keys); the left is faded on the sheet.
+  // Speaker on: the right hand alone sounds.  In the address; Both again.
+  const practice = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const h = window.__hannah, p = h.player;
+    location.hash = '#/play/minuet-in-g?hands=right&sound=off&view=sheet'; await wait(900);
+    const r = { chosen: [...document.querySelectorAll('[data-hands].on')].map(b => b.dataset.hands) };
+    const notes = h.song.notes;
+    r.silentSounds = [...new Set(notes.filter(n => p.soundFor(n)).map(n => n.hand))];
+    p.seek(0); p.play(); let left = 0, right = 0;
+    for (let i = 0; i < 25; i++) { await wait(80);
+      left = Math.max(left, document.querySelectorAll('.key[data-hand=left]').length);
+      right = Math.max(right, document.querySelectorAll('.key[data-hand=right]').length); }
+    p.pause();
+    r.left = left; r.right = right;
+    r.faded = getComputedStyle(document.querySelector('#sheet .note.left')).opacity;
+    document.querySelector('#sound').click(); await wait(100);
+    r.onSounds = [...new Set(notes.filter(n => p.soundFor(n)).map(n => n.hand))];
+    r.hash = location.hash;
+    document.querySelector('#sound').click();
+    document.querySelector('[data-hands=both]').click(); await wait(100);
+    r.both = [...new Set(notes.filter(n => p.soundFor(n)).map(n => n.hand))].length;   // silent: none
+    r.bothFaded = getComputedStyle(document.querySelector('#sheet .note.left')).opacity;
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  practice.chosen.join() === 'right' && practice.silentSounds.join() === 'left' && practice.left === 0 && practice.right > 0
+    && +practice.faded < 0.5 && practice.onSounds.join() === 'right' && /hands=right/.test(practice.hash) && practice.both === 0 && practice.bothFaded === '1'
+    ? ok(`one hand: the right practised, silent, the app sounds the left alone, only right-hand keys light (up to ${practice.right}), the left faded on the sheet; speaker on, the right alone; in the address; both again`)
+    : fail(`one hand went wrong: ${JSON.stringify(practice)}`);
+  checkErrors('one hand');
+
   // Search: a word finds its songs (ignoring accents), Persian too; nothing
   // found says so; cleared, every song is back.
   const found = await b.js(`

@@ -59,6 +59,16 @@ AGENTS.md.)
   out, it's silent and Hannah plays along on her real piano. Everything else
   (keys, falling notes, sheet music, cats) is the same in both, so she
   can listen first and then play the same picture.
+- **The hands** to practise: both (as written), or one, chosen by the
+  mittens in the bar. With one, the other hand is the app's: with the
+  speaker off she plays her hand and the app plays the other for her;
+  with it on, the app plays her hand alone, for her to hear it. One rule
+  says it: a note sounds when it's hers and the speaker's on, or it's
+  not hers and the speaker's off. The other hand stays in sight, faded
+  (its falling notes, its notes on the staff, its hand overhead), so she
+  keeps her place in the music, but it lights no keys and brings no cats.
+  A song for one hand has nothing to choose: the mittens aren't there.
+  The choice carries over to the next song, and is in the address.
 - **Two views.** *Play along*: notes fall toward the keys and land on
   them as they're due, about three seconds ahead whatever the tempo, so
   she can read ahead; bar lines cross the view, numbered. *Notes*: the
@@ -358,8 +368,9 @@ The address always says what's on screen, so it can be copied and sent
 
 - `#/?style=folk&q=gol`: the song list, as chosen (only what differs
   from all songs and no search).
-- `#/play/fur-elise?tempo=60&view=sheet&sound=off&cats=on&fingers=on&names=letters`:
-  a song, at that tempo, in that view, the app playing or silent, cats
+- `#/play/fur-elise?tempo=60&view=sheet&sound=off&hands=right&cats=on&fingers=on&names=letters`:
+  a song, at that tempo, in that view, the app playing or silent, both
+  hands or the one practised (`both`, `right`, `left`), cats
   on or off, fingers on or off, its notes named so (or `none`). An
   older link's `labels=` (fingers, or one naming) still opens as it
   meant. All of them, always, so a link means the same

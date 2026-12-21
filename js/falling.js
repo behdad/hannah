@@ -14,6 +14,8 @@ export class Falling {
 
   // What's written on the notes: 'fingers' or a way of naming them (music.js).
   setLabels(labels) { this.labels = labels; }
+  // One hand practised ('left' or 'right'), the other faded; or null.
+  setOnly(hand) { this.only = hand; }
 
   setSong(song, geometry) {
     this.song = song;
@@ -78,8 +80,9 @@ export class Falling {
       const hh = Math.max(4, bottom - top - 2);
       const sounding = beat >= n.t && beat < n.t + n.dur;
       g.fillStyle = k.black ? dark[n.hand] : color[n.hand];
-      g.globalAlpha = beat >= n.t + n.dur ? 0.35 : 1;
-      if (sounding) { g.shadowColor = color[n.hand]; g.shadowBlur = 14; }
+      const other = this.only && n.hand !== this.only;   // the hand the app plays for her: faded
+      g.globalAlpha = other ? 0.25 : beat >= n.t + n.dur ? 0.35 : 1;
+      if (sounding && !other) { g.shadowColor = color[n.hand]; g.shadowBlur = 14; }
       roundRect(g, x, top + 1, ww, hh, Math.min(6, ww / 3));
       g.fill();
       g.shadowBlur = 0;

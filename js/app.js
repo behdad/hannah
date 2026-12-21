@@ -35,7 +35,9 @@ const settings = {
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
   lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
   chords: store.get('chords', true),    // the chords' names: above the notes, and by the words
+  hands: store.get('hands', 'both'),    // the hand(s) she practises: 'both', 'right' or 'left'
 };
+if (!['both', 'right', 'left'].includes(settings.hands)) settings.hands = 'both';
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
 const labels = () => ({ fingers: settings.fingers, names: settings.names });
 // What's on a lit key: its name and its finger, as chosen.
@@ -416,8 +418,10 @@ const player = new Player({
     countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
-  onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n); },
-  onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
+  // (The hand the app plays for her, when she practises the other: not
+  // on the keys, no cats, faded where it's drawn.)
+  onNoteOn: n => { if (practised(n)) { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n); } },
+  onNoteOff: n => { if (practised(n)) { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); } },
   // (Played to the end away from it: put away, and the bar goes.)
   onEnd: () => {
     if (song) {
@@ -435,6 +439,10 @@ const player = new Player({
 });
 player.speed = settings.speed;
 player.sound = settings.mode === 'app';
+// A note sounds when the app plays her part (the speaker on) and it's her
+// part, or when it isn't her part and she plays (so she plays the right
+// hand, say, and the app the left).  With both hands: as the speaker says.
+player.soundFor = n => (settings.mode === 'app') === practised(n);
 
 // Tapping a key plays it (whatever the mode), and its cat jumps; it
 // sounds until let go.  Several at once, as on a piano.
@@ -561,16 +569,39 @@ function countdown(beat) {
   el.classList.add('tick');
 }
 
+// The hand she practises, in this song: null for both (or a song for one
+// hand, whichever she chose).
+function onlyHand() {
+  if (!song || settings.hands === 'both') return null;
+  song.twoHands ??= song.notes.some(n => n.hand === 'left') && song.notes.some(n => n.hand === 'right');
+  return song.twoHands ? settings.hands : null;
+}
+const practised = n => { const o = onlyHand(); return !o || n.hand === o; };
+// The choice shown: the other hand faded, its keys and cats gone (what
+// sounds now lit again by the new choice), what's ahead sounded anew.
+function applyHands() {
+  const o = onlyHand();
+  falling.setOnly(o);
+  $('#sheet').classList.toggle('only-right', o === 'right');
+  $('#sheet').classList.toggle('only-left', o === 'left');
+  $('#hand-left').classList.toggle('other', o === 'right');
+  $('#hand-right').classList.toggle('other', o === 'left');
+  if (!song) return;
+  keyboard.clear(); clearCats(); hands.clear();
+  for (const n of player.on) if (practised(n)) { keyboard.light(n.midi, n.hand, parts(n)); if (settings.cats) catOn(n.midi, n.finger); hands.on(n); }
+  player.setSound(settings.mode === 'app');
+  player.onBeat(player.beat);
+}
+
 function layoutPlayer() {
   if (!song || $('#play').hidden) return;   // (playing on away from it: laid out on coming back)
   clearCats();
   keyboard.build(song.range);
   falling.setSong(song, keyboard.geometry);
   hands.setSong(song);
-  for (const n of player.on) hands.on(n);
+  for (const n of player.on) if (practised(n)) hands.on(n);
   if (settings.view === 'sheet') sheet.setSong(song);
-  player.onBeat(player.beat);
-  for (const n of player.on) { keyboard.light(n.midi, n.hand, parts(n)); if (settings.cats) catOn(n.midi, n.finger); }
+  applyHands();
 }
 
 function syncPlaying() {
@@ -620,6 +651,16 @@ $('#sound').addEventListener('click', () => {
   player.setSound(settings.mode === 'app');
   syncButtons();
 });
+// The hands: both, or one to practise (the app playing the other as she
+// plays, with the speaker off).
+for (const b of document.querySelectorAll('[data-hands]')) {
+  b.addEventListener('click', () => {
+    settings.hands = b.dataset.hands;
+    store.set('hands', settings.hands);
+    applyHands();
+    syncButtons();
+  });
+}
 for (const b of document.querySelectorAll('[data-view]')) {
   b.addEventListener('click', () => {
     settings.view = b.dataset.view;
@@ -693,7 +734,13 @@ drum.addEventListener('click', e => {
 function syncButtons() {
   syncUrl();
   $('#sound').classList.toggle('on', settings.mode === 'app');
-  $('#sound').title = settings.mode === 'app' ? 'The app plays the notes (tap: you play, it stays silent)' : 'Silent: you play (tap: the app plays the notes)';
+  const o = onlyHand(), other = o === 'right' ? 'left' : 'right';
+  $('#sound').title = o
+    ? (settings.mode === 'app' ? `The app plays the ${o} hand (tap: you play it, the app plays the ${other})` : `You play the ${o} hand, the app the ${other} (tap: the app plays the ${o} hand alone)`)
+    : settings.mode === 'app' ? 'The app plays the notes (tap: you play, it stays silent)' : 'Silent: you play (tap: the app plays the notes)';
+  for (const b of document.querySelectorAll('[data-hands]')) b.classList.toggle('on', b.dataset.hands === (o || 'both'));
+  // (A song for one hand: nothing to choose.)
+  $('#hands-seg').hidden = !!song && !(song.twoHands ??= song.notes.some(n => n.hand === 'left') && song.notes.some(n => n.hand === 'right'));
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
   for (const b of document.querySelectorAll('[data-fingers]')) b.classList.toggle('on', b.dataset.fingers === String(settings.fingers));
   for (const b of document.querySelectorAll('[data-names]')) b.classList.toggle('on', b.dataset.names === settings.names);
@@ -844,6 +891,7 @@ function fromUrl(s) {
     if (['on', 'off'].includes(q.get('sound'))) { settings.mode = q.get('sound') === 'on' ? 'app' : 'me'; store.set('mode', settings.mode); player.setSound(settings.mode === 'app'); }
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
     if (['on', 'off'].includes(q.get('chords'))) { settings.chords = q.get('chords') === 'on'; store.set('chords', settings.chords); }
+    if (['both', 'right', 'left'].includes(q.get('hands'))) { settings.hands = q.get('hands'); store.set('hands', settings.hands); }
     // (An older link's labels=…: fingers, or a naming.)
     const old = q.get('labels');
     const fingers = q.get('fingers') ?? (old ? (old === 'fingers' ? 'on' : 'off') : null);
@@ -862,7 +910,7 @@ function syncUrl() {
   let hash;
   if (!$('#play').hidden && song) {
     hash = `#/play/${song.id}?` + new URLSearchParams({
-      tempo: bpm(), view: settings.view, sound: settings.mode === 'app' ? 'on' : 'off',
+      tempo: bpm(), view: settings.view, sound: settings.mode === 'app' ? 'on' : 'off', hands: settings.hands,
       cats: settings.cats ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
     });
   } else if (!$('#home').hidden) {
