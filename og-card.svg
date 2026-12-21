@@ -2,7 +2,7 @@
   <title>Hannah</title>
   <desc>Practice the piano, song by song: Persian songs and more, easy to hard, both hands lit on the keys, notes falling onto them, sheet music, and cats.</desc>
   <defs>
-    <style>@import url('https://fonts.googleapis.com/css2?family=Anton&amp;family=PT+Sans:wght@400;700&amp;family=Vazirmatn:wght@400&amp;display=block');</style>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Anton&amp;family=PT+Sans:wght@400;700&amp;family=Noto+Naskh+Arabic:wght@400&amp;display=block');</style>
     <filter id="card-shadow" x="-10%" y="-15%" width="120%" height="135%">
       <feDropShadow dx="0" dy="7" stdDeviation="14" flood-color="#553b3b" flood-opacity=".10"/>
     </filter>
@@ -67,8 +67,8 @@
     <g fill="#843542"><rect x="7" y="0.5" width="6" height="8.5" rx="0.8"/><rect x="27" y="0.5" width="6" height="8.5" rx="0.8"/><rect x="37" y="0.5" width="6" height="8.5" rx="0.8"/><rect x="57" y="0.5" width="6" height="8.5" rx="0.8"/></g>
   </g>
   <text x="110" y="412" fill="#333" font-family="PT Sans" font-size="25">Persian songs and more, easy to hard,</text>
-  <!-- Persian songs' titles, in the Iranian songs' turquoise -->
-  <g fill="#1a645e" font-family="Vazirmatn" font-size="22"><rect x="110" y="432" width="108" height="40" rx="20" fill="#dff3f1"/><text x="164" y="460" text-anchor="middle" direction="rtl">مرغ سحر</text><rect x="228" y="432" width="100" height="40" rx="20" fill="#dff3f1"/><text x="278" y="460" text-anchor="middle" direction="rtl">گل گندم</text><rect x="338" y="432" width="125" height="40" rx="20" fill="#dff3f1"/><text x="400.5" y="460" text-anchor="middle" direction="rtl">بارون بارونه</text><rect x="473" y="432" width="104" height="40" rx="20" fill="#dff3f1"/><text x="525" y="460" text-anchor="middle" direction="rtl">جان مریم</text></g>
+  <!-- Persian songs' titles, as the app's tags -->
+  <g fill="#843542" font-family="Noto Naskh Arabic" font-size="24"><rect x="110" y="432" width="109" height="40" rx="20" fill="#f9f2f2" stroke="#ead3d3" stroke-width="1.5"/><text x="164.5" y="458" text-anchor="middle" direction="rtl">مرغ سحر</text><rect x="229" y="432" width="96" height="40" rx="20" fill="#f9f2f2" stroke="#ead3d3" stroke-width="1.5"/><text x="277" y="458" text-anchor="middle" direction="rtl">گل گندم</text><rect x="335" y="432" width="130" height="40" rx="20" fill="#f9f2f2" stroke="#ead3d3" stroke-width="1.5"/><text x="400" y="458" text-anchor="middle" direction="rtl">بارون بارونه</text><rect x="475" y="432" width="109" height="40" rx="20" fill="#f9f2f2" stroke="#ead3d3" stroke-width="1.5"/><text x="529.5" y="458" text-anchor="middle" direction="rtl">جان مریم</text></g>
   <text x="110" y="508" fill="#333" font-family="PT Sans" font-size="25">with both hands on the keys, and cats.</text>
   <text x="110" y="554" fill="#843542" font-family="PT Sans" font-size="24">behdad.org/hannah</text>
 </svg>
