@@ -1051,7 +1051,6 @@ for (const type of ['keydown', 'keyup']) {
     if (type === 'keydown' && !e.repeat) playPause();
   }, true);
 }
-$('#restart').addEventListener('click', () => player.seek(player.leadIn()));
 $('#back').addEventListener('click', () => { location.hash = '#/'; });
 
 let seeking = false;

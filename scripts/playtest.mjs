@@ -170,7 +170,7 @@ try {
     document.querySelector('#playpause').click(); await wait(4000);   // (past the count-in)
     r.line = !document.querySelector('#lyric-line').hidden && !!document.querySelector('#lyric-line .now, #lyric-line .sung');
     document.querySelector('#playpause').click();
-    document.querySelector('#restart').click();
+    window.__hannah.player.seek(window.__hannah.player.leadIn());
     location.hash = '#/settings'; await wait(300);
     document.querySelector('[data-lyrics=false]').click();
     location.hash = '#/play/twinkle-twinkle?view=sheet&sound=on&cats=on&labels=fingers'; await wait(900);
@@ -210,7 +210,7 @@ try {
     mo.observe(k, { attributes: true, attributeFilter: ['class'] });
     document.querySelector('#playpause').click();
     await new Promise(r => setTimeout(r, 5500));
-    document.querySelector('#playpause').click(); document.querySelector('#restart').click();
+    document.querySelector('#playpause').click(); window.__hannah.player.seek(window.__hannah.player.leadIn());
     mo.disconnect();
     return seen;`);
   again ? ok('the same note twice: the key shows the second strike') : fail("the same note twice: the key just stayed lit");

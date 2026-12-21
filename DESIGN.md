@@ -54,7 +54,8 @@ for the mouse.
   unversioned file from the network first.
 - **Player** (`#/play/<id>`): one bar on top, in three parts: back and
   the song's title (under it, who wrote it: a tap searches the songs for
-  them, when there are others); play (from the start, play/pause, where the song is)
+  them, when there are others); play (play/pause, and where the song is: dragged back to
+  the start to start over; played to the end, Play starts over)
   in the middle, centred when the sides leave room; the switches (sound,
   wait and listen, view, cats, beat, tempo), icons only, each with its title: she learns them.
   Below it the view, then the keyboard; nothing floats over the music.
