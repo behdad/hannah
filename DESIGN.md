@@ -10,9 +10,13 @@ AGENTS.md.)
   each hand, the left counting more, leaps, black keys, chords, length).
   A row scrolls sideways, so all five levels fit on a screen or two, and
   she stays in her own; a row keeps its place when she comes back from a
-  song. It says there's more: its heading counts the songs, the cards are
-  sized so one is cut in half at a tablet's edge, and round arrows at its
-  ends (each only while there's more that way) scroll it a screenful. Above them, *Keep
+  song. It says there's more: the cards are sized so one is cut in half
+  at a tablet's edge, and round arrows at its ends (each only while
+  there's more that way) scroll it a screenful. Its heading's *See all
+  N →* opens the level as a grid of all its songs, and *Show less* folds
+  it back; which levels are open is kept (a player working through one
+  can leave it open). While searching, or showing one kind, every level
+  is a grid (few songs to each), its heading counting them. Above them, *Keep
   playing*: the songs opened last (ten, the last first; kept on the
   device only), as most visits start with a song she knows; it follows
   the menu, and isn't there while searching. A card is light: the title,

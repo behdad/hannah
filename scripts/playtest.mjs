@@ -400,6 +400,25 @@ try {
     : fail(`keep playing went wrong: ${JSON.stringify(recent)}`);
   checkErrors('keep playing');
 
+  // A level's See all opens it as a grid (kept), Show less folds it back;
+  // searching shows grids, with no See all.
+  const seeAll = await b.js(`
+    const lvl = () => document.querySelectorAll('#songs .level')[1];
+    const r = { before: lvl().querySelector('.row').classList.contains('grid') };
+    lvl().querySelector('.see-all').click();
+    r.open = lvl().querySelector('.row').classList.contains('grid') && lvl().querySelector('.see-all').textContent === 'Show less';
+    r.kept = JSON.parse(localStorage.getItem('hannah.open')).length === 1;
+    lvl().querySelector('.see-all').click();
+    r.closed = !lvl().querySelector('.row').classList.contains('grid');
+    const s = document.querySelector('#search'); s.value = 'minuet'; s.dispatchEvent(new Event('input'));
+    r.search = [...document.querySelectorAll('#songs .row')].every(x => x.classList.contains('grid')) && !document.querySelector('#songs .see-all');
+    s.value = ''; s.dispatchEvent(new Event('input'));
+    return r;`);
+  !seeAll.before && seeAll.open && seeAll.kept && seeAll.closed && seeAll.search
+    ? ok('see all: a level opens as a grid, kept, and folds back; a search shows grids')
+    : fail(`see all went wrong: ${JSON.stringify(seeAll)}`);
+  checkErrors('see all');
+
   // Copyable addresses: one opens a song as it says, and the address
   // follows changes; the song list's says its choices.
   const url = await b.js(`

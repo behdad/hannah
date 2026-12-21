@@ -324,6 +324,21 @@ h1 .mirror-keys { touch-action: manipulation; }
   margin: -4px -4px -10px;
 }
 .row > .song { scroll-snap-align: start; }
+/* A level opened ("See all"), or while searching or showing one kind:
+   a grid, every song in view; no arrows. */
+.row.grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; }
+.row.grid ~ .more { display: none; }
+.level h3 { display: flex; align-items: baseline; flex-wrap: wrap; }
+.level h3 .see-all {
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-link);
+  font: 700 15px var(--sans);
+  cursor: pointer;
+}
 .level h3 .count { margin-left: 12px; font: 400 15px var(--sans); color: var(--muted); }
 .row-wrap { position: relative; }
 /* The arrows: round, over the row's ends, each gone where there's no more. */

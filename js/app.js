@@ -138,17 +138,35 @@ function songCard(s, played) {
 
 // A row of cards under its heading, scrolling sideways (each level's own,
 // so all five fit on a screen or two, and a row stays where it was).
-// A row says there's more: the heading counts its songs, a card is cut
-// in half at the edge, and round arrows at either end (each only while
-// there's more that way) scroll it by a screenful.
+// A row says there's more: a card is cut in half at the edge, and round
+// arrows at either end (each only while there's more that way) scroll it
+// by a screenful.  Its heading's "See all" opens it as a grid of all its
+// songs (and "Show less" folds it back; which are open is kept).  `grid`:
+// a grid anyway, with no such button (searching, or one kind of song: few
+// to a level).
 const ARROW = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-function songRow(box, key, head, songs, played, at) {
+const opened = () => new Set(store.get('open', []));
+function songRow(box, key, head, songs, played, at, grid = false) {
   const sec = document.createElement('section');
   sec.className = 'level';
-  const count = key === 'recent' ? '' : `<span class="count">${songs.length} ${songs.length === 1 ? 'song' : 'songs'}</span>`;
-  sec.innerHTML = `<h3>${head}${count}</h3><div class="row-wrap"></div>`;
+  const n = `${songs.length} ${songs.length === 1 ? 'song' : 'songs'}`;
+  const open = !grid && key !== 'recent' && opened().has(String(key));
+  sec.innerHTML = `<h3>${head}${key === 'recent' ? '' : grid || songs.length < 5 ? `<span class="count">${n}</span>` : ''}</h3><div class="row-wrap"></div>`;
+  if (key !== 'recent' && !grid && songs.length >= 5) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'see-all';
+    b.textContent = open ? 'Show less' : `See all ${songs.length} →`;
+    b.addEventListener('click', () => {
+      const o = opened();
+      if (o.has(String(key))) o.delete(String(key)); else o.add(String(key));
+      store.set('open', [...o]);
+      renderSongs();
+    });
+    sec.querySelector('h3').append(b);
+  }
   const row = document.createElement('div');
-  row.className = 'row';
+  row.className = grid || open ? 'row grid' : 'row';
   row.dataset.row = key;
   for (const s of songs) row.append(songCard(s, played));
   const wrap = sec.querySelector('.row-wrap');
@@ -191,10 +209,12 @@ function renderSongs() {
   const last = q.trim() ? [] : store.get('recent', []).map(id => SONGS.find(s => s.id === id)).filter(s => s && inStyle(s, settings.style));
   recent.hidden = !last.length;
   if (last.length) songRow(recent, 'recent', 'Keep playing', last, played, at);
-  // Each level, easy to hard.
+  // Each level, easy to hard: rows, or grids while searching or showing
+  // one kind (few songs to a level).
+  const grid = !!q.trim() || settings.style !== 'all';
   for (let level = 1; level <= 5; level++) {
     const songs = list.filter(s => s.level === level).sort((a, b) => hardness(a) - hardness(b));
-    if (songs.length) songRow(box, level, `<span class="stars">${stars(level)}</span> ${LEVELS[level]}`, songs, played, at);
+    if (songs.length) songRow(box, level, `<span class="stars">${stars(level)}</span> ${LEVELS[level]}`, songs, played, at, grid);
   }
 }
 
