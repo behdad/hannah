@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 08:09Z">
+  <meta name="hannah-built" content="2026-12-21 08:12Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=8d83c40cd7">
+  <link rel="stylesheet" href="css/app.css?v=89cb7fe792">
 </head>
 <body>
   <main>
@@ -140,7 +140,8 @@
           <button type="button" id="octave-down" class="icon" title="An octave lower">
             <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
           </button>
-          <span id="octave-name"></span>
+          <!-- Where the keys on screen are, on a whole piano (app.js). -->
+          <svg id="octave-map" viewBox="0 0 52 10" preserveAspectRatio="none"></svg>
           <button type="button" id="octave-up" class="icon" title="An octave higher">
             <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
           </button>
@@ -287,7 +288,7 @@
       "./js/cats.js": "./js/cats.js?v=4499d65a2f",
       "./js/celebrate.js": "./js/celebrate.js?v=1b59026a4c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
-      "./js/falling.js": "./js/falling.js?v=a1ae5adbb4",
+      "./js/falling.js": "./js/falling.js?v=77d8911de9",
       "./js/feasts.js": "./js/feasts.js?v=7a7cc648cf",
       "./js/hands.js": "./js/hands.js?v=ee258e1401",
       "./js/keyboard.js": "./js/keyboard.js?v=5f46699ae9",
@@ -302,7 +303,7 @@
   <link rel="modulepreload" href="js/cats.js?v=4499d65a2f">
   <link rel="modulepreload" href="js/celebrate.js?v=1b59026a4c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
-  <link rel="modulepreload" href="js/falling.js?v=a1ae5adbb4">
+  <link rel="modulepreload" href="js/falling.js?v=77d8911de9">
   <link rel="modulepreload" href="js/feasts.js?v=7a7cc648cf">
   <link rel="modulepreload" href="js/hands.js?v=ee258e1401">
   <link rel="modulepreload" href="js/keyboard.js?v=5f46699ae9">
@@ -312,6 +313,6 @@
   <link rel="modulepreload" href="js/songs.js?v=b42dc1df58">
   <link rel="modulepreload" href="js/sound.js?v=f185122675">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=013a6b07e7"></script>
+  <script type="module" src="js/app.js?v=69dd6b969d"></script>
 </body>
 </html>

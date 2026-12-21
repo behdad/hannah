@@ -711,13 +711,19 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 .piano-keys { height: clamp(220px, 62vh, 560px); }
 .piano-stage { flex: 1; display: grid; place-items: center; min-height: 0; }
 #piano-note { margin: 0; font: 700 clamp(56px, 14vh, 120px)/1 var(--sans); color: var(--accent); }
-#piano-note[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
+#piano-note[lang=fa] { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
 #piano-note.black { color: var(--accent-dark); }
 #piano-note.struck { animation: struck .35s ease-out; }
 @keyframes struck { from { transform: scale(1.25); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { #piano-note.struck { animation: none; } }
 .octaves { display: flex; align-items: center; gap: 10px; }
-#octave-name { min-width: 72px; text-align: center; font: 700 17px var(--sans); color: var(--ink); }
+#octave-map { width: 150px; height: 22px; overflow: visible; }
+#octave-map * { vector-effect: non-scaling-stroke; }
+#octave-map .all { fill: var(--white-key); stroke: var(--accent-border); stroke-width: 1; }
+#octave-map line { stroke: var(--accent-border); stroke-width: 1; }
+#octave-map .win { fill: var(--accent); fill-opacity: .85; stroke: var(--accent-dark); stroke-width: 1; }
+#octave-map .mid { fill: var(--ink); }
+#octave-map .win ~ .mid { fill: var(--ink); }
 .octaves .icon:disabled { opacity: .35; cursor: default; }
 a.icon { color: inherit; }
 .toggle.piano-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--accent-dark); font: 700 17px var(--sans); padding: 10px 18px; box-shadow: var(--shadow); }

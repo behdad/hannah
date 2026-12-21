@@ -105,7 +105,10 @@ export class Falling {
       }
       if (name && (finger ? hh > 40 : hh > 16)) {
         fit(name, 14);
+        // (A Persian name reads right to left: its flat on the left, ♭ر.)
+        g.direction = names === 'persian' ? 'rtl' : 'ltr';
         g.fillText(name, x + ww / 2, ly);
+        g.direction = 'ltr';
       }
       g.globalAlpha = 1;
     }

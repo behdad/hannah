@@ -3,7 +3,7 @@
 // #/play/<id>.
 
 import { SONGS } from './songs.js';
-import { prepare, labelFor, NAMINGS, difficulty, cName, isBlack } from './music.js';
+import { prepare, labelFor, NAMINGS, difficulty, isBlack } from './music.js';
 import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
@@ -480,6 +480,19 @@ const pianoOctaves = () => Math.max(1, Math.min(3, Math.round($('#piano-keyboard
 // A key's name, as the notes are named (letters if none is chosen).
 const STEP = ['C', 'C', 'D', 'E', 'E', 'F', 'F', 'G', 'A', 'A', 'B', 'B'], ALTER = [0, 1, 0, -1, 0, 0, 1, 0, -1, 0, -1, 0];
 const keyName = midi => labelFor({ pitch: { step: STEP[midi % 12], alter: ALTER[midi % 12] } }, settings.names === 'none' ? 'letters' : settings.names);
+// Where the keys on screen are, on a whole piano (its 52 white keys, A0
+// to C8): that part red, a line at each C, a dot on middle C.  The same
+// in every naming (Do and دو have no octave numbers).
+const whiteIndex = m => { let i = 0; for (let k = 21; k < m; k++) if (!isBlack(k)) i++; return i; };
+function drawOctaveMap(lo, hi) {
+  const a = whiteIndex(lo), b = whiteIndex(hi) + 1;
+  let cs = '';
+  for (let m = 24; m <= 108; m += 12) cs += `<line x1="${whiteIndex(m)}" x2="${whiteIndex(m)}" y1="0" y2="10" />`;
+  $('#octave-map').innerHTML = `<rect class="all" x="0" y="0" width="52" height="10" />${cs}`
+    + `<rect class="win" x="${a}" y="0" width="${b - a}" height="10" />`
+    + `<circle class="mid" cx="${whiteIndex(60) + 0.5}" cy="5" r="1.6" />`;
+  $('#octave-map').dataset.from = lo;
+}
 function layoutPiano() {
   if ($('#piano').hidden) return;
   const n = pianoOctaves();
@@ -487,7 +500,7 @@ function layoutPiano() {
   pianoKb.build([pianoLow, pianoLow + 12 * n], { exact: true });
   pianoKb.setLabels(labels());
   pianoCats.clear();
-  $('#octave-name').textContent = `${cName(pianoLow, 'letters')}–${cName(pianoLow + 12 * n, 'letters')}`;
+  drawOctaveMap(pianoLow, pianoLow + 12 * n);
   $('#octave-down').disabled = pianoLow <= 24;
   $('#octave-up').disabled = pianoLow + 12 * n >= 108;
   $('#piano-cats').classList.toggle('on', settings.cats);
