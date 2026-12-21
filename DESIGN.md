@@ -185,7 +185,8 @@ A Piano button by the song menu, or a key of the title's keyboard
 (played, then opened), opens a piano with no song (`#/piano`),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
-80px), and in the bar a little keyboard of the whole piano with the
+80px; two on a phone held sideways too, narrower, the keys most of the
+screen and the note's name smaller), and in the bar a little keyboard of the whole piano with the
 keys on screen framed in red: drag the frame, or tap, to move them
 there, an octave at a time (the lowest C kept); no arrows, the map is
 enough and big enough to touch and a dot on middle C (the same in every naming: Do and دو have no octave
@@ -212,7 +213,9 @@ says where things are:
   long, how many notes and when it was made; *● New* to record another;
   the songbook, with how many; send (a link holding all of it, below); a bin to delete it, which asks first
   (the bin turns red and *Delete?* shows in a bubble under it; a second tap deletes). What can't be used just now (play while recording, the bin while playing) keeps its place unseen, so the card never moves under her finger.
-- Playing it back: *■* to stop, a bar filling, the time of the whole.
+- Playing it back: *■* to stop, a bar filling, the time of the whole;
+  dragged, it goes there (silent while the finger moves, playing on
+  from where it's let go).
   It plays as she played, the keys lit, the cats on them, each note
   named; if it's not all on screen, the keys move to where it is.
 

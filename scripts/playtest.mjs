@@ -676,6 +676,14 @@ try {
     search('');
     document.querySelector('#mine .song.mine').click(); await wait(400);
     r.plays = location.hash === '#/piano' && document.querySelector('#take').dataset.state === 'playing';
+    // Its bar dragged back to the start while it plays: it plays on from there.
+    await wait(300);
+    const bar = document.querySelector('#take .take-bar'), bb = bar.getBoundingClientRect();
+    const ptr = (type, x) => bar.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: bb.y + bb.height / 2, pointerId: 1, bubbles: true, cancelable: true }));
+    ptr('pointerdown', bb.x + bb.width / 2); ptr('pointermove', bb.x + 1);
+    const held = document.querySelector('#take .take-more').textContent;
+    ptr('pointerup', bb.x + 1);
+    r.scrub = held.startsWith('0:00 /') && document.querySelector('#take').dataset.state === 'playing';
     await wait(600);
     let url = null;
     const had = navigator.share;
@@ -695,8 +703,8 @@ try {
     for (const k of ['book', 'bookAt']) localStorage.removeItem('hannah.' + k);
     location.hash = '#/'; await wait(300);
     return r;`);
-  mine.row && mine.found && mine.notFound && mine.plays && mine.link && mine.deleted && mine.received && mine.once
-    ? ok(`your songs: a recording on the list, found by name; its card plays it; sent as a link of ${mine.link} characters, opened elsewhere it's in the songbook (once)`)
+  mine.row && mine.found && mine.notFound && mine.plays && mine.scrub && mine.link && mine.deleted && mine.received && mine.once
+    ? ok(`your songs: a recording on the list, found by name; its card plays it, its bar dragged back, on from there; sent as a link of ${mine.link} characters, opened elsewhere it's in the songbook (once)`)
     : fail(`your songs: ${JSON.stringify(mine)}`);
   checkErrors('your songs');
 

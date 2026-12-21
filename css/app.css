@@ -765,8 +765,16 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 .take-more { overflow: hidden; text-overflow: ellipsis; }
 .take-what { font: 700 16px var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 .take-more { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.take-bar { display: none; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px; border-radius: 2px; background: var(--accent-border); overflow: hidden; }   /* (over the edge: no room taken, nothing moves) */
-.take-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+/* Where it's playing: a thin bar, over the card's edge (no room taken,
+   nothing moves); dragged (a taller strip than it looks, for a finger),
+   it goes there.  A dot at its end says it can be. */
+.take-bar {
+  display: none; position: absolute; left: 0; right: 0; bottom: -14px; height: 22px;
+  touch-action: none; cursor: pointer;
+  background: linear-gradient(var(--accent-border), var(--accent-border)) left bottom 9px / 100% 4px no-repeat;
+}
+.take-bar i { position: absolute; left: 0; bottom: 9px; height: 4px; width: 0; border-radius: 2px; background: var(--accent); }
+.take-bar i::after { content: ''; position: absolute; right: -5px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .take[data-state=playing] .take-bar { display: block; }
 /* Its name, to change in place (a pencil says so). */
 .take-name { display: none; align-items: center; gap: 4px; cursor: text; }
@@ -1025,10 +1033,17 @@ a.icon { color: inherit; }
   .drum span.mid { font-size: 15px; }
   .title h2 { font-size: 17px; }
   #song-sub { font-size: 12px; }
-  .keys-wrap { height: clamp(96px, 25vh, 200px); }
+  #play .keys-wrap { height: clamp(96px, 25vh, 200px); }
   .title h2 .stars { display: none; }
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }
+/* Just a piano, on a phone held sideways: the keys most of it, the note
+   played named under the recorder, smaller. */
+@media (max-height: 500px) {
+  .piano-keys { height: 50vh; }
+  .piano-stage { padding-top: 60px; }
+  #piano-note { font-size: 40px; }
+}
 
 /* The two hands, side by side as they sit at the piano (the left hand
    left), their fingers lit as they play. */
