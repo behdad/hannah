@@ -531,22 +531,115 @@ function layoutPiano() {
 // take turns, a different one at each tap.
 let lastCat = 0;
 const nextCat = () => (lastCat = 1 + (lastCat + Math.floor(Math.random() * 4)) % 5);
-pianoKb.onPress = midi => {
-  if (pianoHeld.has(midi)) return;
-  unlock();
-  pianoHeld.set(midi, playNote(midi, 0, 4));
+// A key struck, by her or played back: its cat, its name, big.
+function pianoStruck(midi) {
   pianoCats.on(midi, nextCat());
   const p = $('#piano-note');
   p.textContent = keyName(midi);
   p.lang = settings.names === 'persian' ? 'fa' : 'en';
   p.classList.toggle('black', isBlack(midi));
   p.classList.remove('struck'); void p.offsetWidth; p.classList.add('struck');
+}
+pianoKb.onPress = midi => {
+  if (pianoHeld.has(midi)) return;
+  unlock();
+  pianoHeld.set(midi, playNote(midi, 0, 4));
+  pianoStruck(midi);
+  recorder.press(midi);
 };
 pianoKb.onRelease = midi => {
   pianoHeld.get(midi)?.();
   pianoHeld.delete(midi);
   pianoCats.off(midi);
+  recorder.release(midi);
 };
+
+// Record: what she plays, kept (each note's key, when, how long; its
+// clock starts at the first note), and played back, the keys lit and
+// the cats on them as when she played.  One recording, the last, kept on
+// this device only; a new one takes its place.
+const recorder = (() => {
+  const MAX = 3000, MAX_S = 600;   // (notes, seconds: then it stops)
+  let take = store.get('take', null), notes = null, t0 = 0, down = new Map(), clock = 0;
+  let timers = [], stops = [];
+  const now = () => performance.now() / 1000;
+  const sub = t => { $('#piano-sub').textContent = t; };
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const sync = () => {
+    $('#rec').classList.toggle('on', !!notes);
+    $('#rec').title = notes ? 'Stop recording' : 'Record what you play';
+    $('#replay').classList.toggle('on', timers.length > 0);
+    $('#replay').title = timers.length ? 'Stop' : 'Play it back';
+    $('#replay').disabled = !!notes || !take?.length;
+  };
+  const tick = () => {
+    if (!notes) return;
+    sub(notes.length ? `Recording · ${mmss(now() - t0)}` : 'Recording: play!');
+    if (notes.length >= MAX || (notes.length && now() - t0 > MAX_S)) stopRec();
+  };
+  function startRec() {
+    stopPlay();
+    notes = []; down = new Map();
+    clock = setInterval(tick, 250);
+    tick(); sync();
+  }
+  function stopRec() {
+    if (!notes) return;
+    clearInterval(clock);
+    for (const m of [...down.keys()]) release(m);
+    if (notes.length) { take = notes; store.set('take', take); }
+    notes = null;
+    sub('Play anything'); sync();
+  }
+  function press(midi) {
+    if (!notes) return;
+    if (!notes.length) t0 = now();
+    const n = { m: midi, t: +(now() - t0).toFixed(3), d: 0 };
+    notes.push(n);
+    down.set(midi, n);
+  }
+  function release(midi) {
+    const n = down.get(midi);
+    if (!n) return;
+    down.delete(midi);
+    n.d = +Math.max(0.05, now() - t0 - n.t).toFixed(3);
+  }
+  function play() {
+    if (!take?.length) return;
+    unlock();
+    // The keys on screen moved to where the recording is, if it's not all there.
+    const lo = Math.min(...take.map(n => n.m)), hi = Math.max(...take.map(n => n.m));
+    const span = 12 * pianoOctaves();
+    if (lo < pianoLow || hi > pianoLow + span) {
+      pianoLow = 12 * Math.floor((lo + hi - span) / 24 + 0.5);
+      layoutPiano();
+    }
+    const start = now() + 0.15, end = take.reduce((e, n) => Math.max(e, n.t + n.d), 0);
+    for (const n of take) {
+      const lit = () => pianoKb.keys[n.m];
+      timers.push(setTimeout(() => {
+        stops.push(playNote(n.m, 0, n.d));
+        lit()?.classList.add('pressed');
+        pianoStruck(n.m);
+      }, (start - now() + n.t) * 1000));
+      timers.push(setTimeout(() => { lit()?.classList.remove('pressed'); pianoCats.off(n.m); }, (start - now() + n.t + n.d) * 1000));
+    }
+    timers.push(setTimeout(stopPlay, (start - now() + end) * 1000 + 300));
+    sub('Playing it back'); sync();
+  }
+  function stopPlay() {
+    if (!timers.length) return;
+    timers.forEach(clearTimeout); timers = [];
+    stops.forEach(s => s()); stops = [];
+    for (const k of Object.values(pianoKb.keys)) k.classList.remove('pressed');
+    pianoCats.clear();
+    sub('Play anything'); sync();
+  }
+  $('#rec').addEventListener('click', () => (notes ? stopRec() : startRec()));
+  $('#replay').addEventListener('click', () => (timers.length ? stopPlay() : play()));
+  sync();
+  return { press, release, stop() { stopRec(); stopPlay(); } };
+})();
 for (const [id, d] of [['#octave-down', -12], ['#octave-up', 12]]) {
   $(id).addEventListener('click', () => { pianoLow += d; store.set('pianoLow', pianoLow); layoutPiano(); });
 }
@@ -1101,6 +1194,8 @@ $('#np-play').addEventListener('click', playPause);
 
 function route() {
   routed = true;
+  // (Off the piano: its recording stopped and kept, its playing back stopped.)
+  if (!location.hash.startsWith('#/piano')) recorder.stop();
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
   if (m) openSong(m[1]);
   else if (location.hash.startsWith('#/piano')) {

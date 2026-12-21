@@ -729,6 +729,16 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 #octave-map .win { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 html.dark #octave-map .w.in { fill: #5a3036; }
 .octaves .icon:disabled { opacity: .35; cursor: default; }
+/* Record and play back: a red dot and a triangle; while on, red with a
+   square to stop (recording, a ring that beats). */
+.icon.rec { color: var(--accent); }
+.icon.rec .when-on, .icon.rec.on .when-idle { display: none; }
+.icon.rec.on .when-on { display: block; }
+.icon.rec.on { background: var(--accent); color: var(--on-accent); }
+#rec.on { animation: rec 1.2s ease-in-out infinite; }
+@keyframes rec { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) { #rec.on { animation: none; } }
+.icon.rec:disabled { opacity: .35; cursor: default; }
 a.icon { color: inherit; }
 .toggle.piano-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--accent-dark); font: 700 17px var(--sans); padding: 10px 18px; box-shadow: var(--shadow); }
 .toggle.piano-link:hover { border-color: var(--accent); }

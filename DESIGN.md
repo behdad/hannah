@@ -138,6 +138,16 @@ five flowered ones take turns, a different one at each tap. A song
 playing on is paused, so the piano is heard alone; the computer's keys
 play it too.
 
+*Record* (a red dot beside the cats) keeps what she plays: each note's
+key, when it was struck and how long it was held, the clock starting at
+her first note. While recording, the dot becomes a square that beats,
+and the bar under *Piano* counts the time; a tap stops it (as does
+leaving the piano, or ten minutes or 3,000 notes). *Play it back* (the
+triangle) plays it as she played it, the keys lit and the cats on them,
+the note named; if it's not all on screen, the keys move to where it is.
+One recording is kept, the last, on this device only; a new one takes
+its place. No metronome and no rounding: it's her playing, not a score.
+
 ## Settings
 
 `#/settings`, from the gear beside the title (the sun or moon next to it

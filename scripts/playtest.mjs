@@ -485,6 +485,37 @@ try {
     : fail(`just a piano: ${JSON.stringify(piano)}`);
   checkErrors('piano');
 
+  // Record on the piano: two notes kept (from the first, how long each
+  // held), played back with the keys lit and named; leaving stops it.
+  const rec = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+    localStorage.removeItem('hannah.take');
+    location.hash = '#/piano'; await wait(400);
+    const r = { noTake: document.querySelector('#replay').disabled };
+    document.querySelector('#rec').click();
+    r.recording = document.querySelector('#rec').classList.contains('on');
+    key('keydown', 'KeyA'); await wait(300); key('keyup', 'KeyA'); await wait(100);
+    key('keydown', 'KeyG'); await wait(300); key('keyup', 'KeyG');
+    document.querySelector('#rec').click();
+    const take = JSON.parse(localStorage.getItem('hannah.take') || '[]');
+    r.take = take.map(n => n.m).join();
+    r.timing = take.length === 2 && take[0].t === 0 && take[1].t > 0.3 && take[0].d > 0.2;
+    document.querySelector('#replay').click(); await wait(300);
+    r.lit = !!document.querySelector('#piano-keyboard .key.pressed[data-midi="60"]');
+    r.note = document.querySelector('#piano-note').textContent;
+    await wait(1100);
+    r.done = !document.querySelector('#replay').classList.contains('on');
+    document.querySelector('#replay').click(); await wait(100);
+    location.hash = '#/'; await wait(300);
+    r.left = !document.querySelector('#replay').classList.contains('on');
+    localStorage.removeItem('hannah.take');
+    return r;`);
+  rec.noTake && rec.recording && rec.take === '60,67' && rec.timing && rec.lit && rec.note === 'C' && rec.done && rec.left
+    ? ok(`record on the piano: C and G kept, timed; played back, middle C lit and named; over by itself; stopped on leaving`)
+    : fail(`record on the piano: ${JSON.stringify(rec)}`);
+  checkErrors('record');
+
   // Share: with no share sheet (as here), the link copied, or a word on
   // why not; either way, a word that comes and goes.
   const shared = await b.js(`
