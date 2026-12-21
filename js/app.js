@@ -1195,6 +1195,12 @@ async function hear() {
     return new Set((right.length ? right : notes).map(n => n.midi));
   };
   listener.onHear = midi => { if (player.strike(midi, true)) syncAwait(); };
+  // (A voice gone on ahead: the song follows it, to the note it's at.)
+  listener.ahead = () => {
+    const notes = player.ahead(2), right = notes.filter(n => n.hand === 'right');
+    return (right.length ? right : notes).map(n => n.midi);
+  };
+  listener.onLeap = midi => { const ok = player.leap(midi, 2); if (ok) syncAwait(); return ok; };
   listener.onSound = midi => {
     const k = keyboard.keys[midi];
     k?.classList.remove('heard'); void k?.offsetWidth; k?.classList.add('heard');

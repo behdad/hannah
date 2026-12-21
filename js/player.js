@@ -85,6 +85,34 @@ export class Player {
     return true;
   }
 
+  // The notes of the `n` gates after the one it waits at (a voice that
+  // has gone on ahead: see leap).
+  ahead(n = 2) {
+    if (!this.playing) return [];
+    return (this.gates || []).slice(this.gate + 1, this.gate + 1 + n).flatMap(g => g.notes);
+  }
+  // A note of one of those, heard: the song goes on from there, the
+  // gates before it let go (the notes she went past).  True if it did.
+  leap(midi, n = 2) {
+    if (!this.playing || this.t0 === undefined) return false;
+    for (let j = this.gate + 1; j <= this.gate + n && j < this.gates.length; j++) {
+      const g = this.gates[j];
+      if (!g.notes.some(x => x.midi === midi)) continue;
+      for (let k = this.gate; k <= j; k++) this.gates[k].need.clear();
+      this.gate = j + 1;
+      this.stopSound();
+      this.allOff();
+      this.beat = g.t;
+      this.anchor();
+      this.scheduled = this.song.notes.findIndex(x => x.t >= g.t - 1e-6);
+      if (this.scheduled < 0) this.scheduled = this.song.notes.length;
+      this.clicked = this.firstClick(g.t - 1e-6);
+      this.onBeat?.(g.t);
+      return true;
+    }
+    return false;
+  }
+
   get bpm() { return this.song.tempo * this.speed; }
   // The clock: the audio clock if it was running when the beat was last
   // anchored, else performance.now() (kept till the next anchor, so the

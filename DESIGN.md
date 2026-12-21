@@ -143,17 +143,36 @@ for the mouse.
   the beat is a click of noise, no pitch, so it can't be taken for one.
   Or her voice: sung, hummed, or sung to do re mi (the syllables aren't
   understood, only the pitch: words would need speech recognition, which
-  in a browser is sent away). Its pitch (YIN, on the short window made
-  coarser, 75 to 1100 Hz), held steady 0.18 s, is that note in any
-  octave (a child's voice, a man's); the same note again needs a break
-  first (a breath, or a consonant's dip, "do, do"), and once judged,
-  gliding into another note (legato) is another. A piano's note isn't
-  taken for a voice's: one the piano's test saw struck, as steady as a
-  machine and dying away, is held to its octave; a note that follows
-  another without a break counts only if about as loud as of late (two
-  piano notes dying away can seem to move between them). While a voice
-  holds a note, the piano's test takes no other (a vibrato can look like
-  a neighbour's strike).
+  in a browser is sent away). A voice that hasn't learned to sing in
+  tune doesn't sing in the song's key, and drifts as it goes (a recording
+  of Twinkle from Commons, by someone who says they're no singer: it
+  starts a step above the song, and is a semitone lower by its second
+  line). So a voice is judged by its steps, in its own key: its first
+  note (any) sets her key; each next note is the one the song waits for
+  if it's that far from it, within 0.6 of a semitone, in any octave; the
+  key follows her as she drifts. A first note out of the song's key has
+  to be held 0.3 s and not be dying away (a piano's isn't taken for
+  it); the same note sung twice, both times not the one it waits for, is
+  her key now (a first note judged wrong); a while (6 s) without
+  singing, she starts again. Sung ahead, one of the next two notes it
+  waits for, the song goes on from there (the notes she went past let
+  go): she isn't stuck at a note she missed. Its pitch: YIN, on the
+  short window made coarser (75 to 1100 Hz); held 0.18 s, judged on all
+  of it but its first tenth of a second (where a voice slides into the
+  note) and its vibrato's swings. The same note again needs a break
+  first (a breath, or a consonant's dip, "do, do"); once judged, gliding
+  into another (legato) is another, once it's stayed there a moment (not
+  a vibrato's swing). A piano's note isn't taken for a voice's: one as
+  steady as a machine and dying away is held to its own pitch (not her
+  key), and the piano's test seeing it struck makes it the piano's; a
+  note that follows another without a break counts only if about as
+  loud as of late (two piano notes dying away can seem to move between
+  them). While a voice holds a note, the piano's test takes no other (a
+  vibrato can look like a neighbour's strike). What it hears while she
+  sings is shown in her key, in the octave of the song's note (a man's
+  voice is an octave or two below). Tried on two recordings from Commons
+  as well as made-up voices: the scale of a trained baritone (its vibrato
+  half a semitone either way) and that Twinkle.
   While the microphone is open a bar under its button shows how loud it
   hears, and each note it hears (hers or not) rings its key for a
   moment: if it hears nothing, or the wrong note, she can see that,

@@ -6,8 +6,9 @@
 // room), and not a semitone neighbour, an octave above or below, a note
 // still ringing, a click, or silence.  And made-up voices (exact
 // harmonics, a soft start, vibrato and a little wobble, held): sung or
-// hummed, in any octave, once each time (again after a break), and not
-// a semitone off.
+// hummed, in any octave, once each time (again after a break); in her
+// own key, a semitone off isn't the next note and the right step is; a
+// note left out, the song goes on to where she is.
 
 import { Listener } from '../js/listen.js';
 
@@ -123,25 +124,10 @@ T('sung 40 cents flat', () => mk(2, b => voice(b, 64, 0.4, { cents: -40 })), [64
 T('sung, sliding up into it', () => mk(2, b => voice(b, 64, 0.4, { slide: 2 })), [64], h => h.length === 1);
 T('sung, held long: once', () => mk(3, b => voice(b, 64, 0.4, { dur: 2.2 })), [64], h => h.length === 1);
 T('sung, quiet (amp .03)', () => mk(2, b => voice(b, 52, 0.4, { amp: 0.03 })), [64], h => h.length === 1);
-T('sung a semitone off (F4 for E4)', () => mk(2, b => voice(b, 65, 0.4)), [64], h => h.length === 0);
-T('sung a semitone off (Eb3 for E4)', () => mk(2, b => voice(b, 51, 0.4)), [64], h => h.length === 0);
+T('sung first, in her own key (F4 for E4)', () => mk(2, b => voice(b, 65, 0.4)), [64], h => h.length === 1);
 T('sung "do, do, do": three', () => mk(3, b => voice(b, 60, 0.4, { dur: 1.6, dips: [[0.5, 0.06], [1.0, 0.06]] })), [60], h => h.length === 3);
 T('sung in a noisy room', () => { const b = mk(2, b => voice(b, 52, 0.4, { amp: 0.08 })); for (let i = 0; i < b.length; i++) b[i] += 0.02 * (Math.random() * 2 - 1); return b; }, [64], h => h.length === 1);
 let bad = 0;
-// Sung, do re mi: a scale (an octave below), legato, each next note
-// expected once the last is heard.
-{
-  const seq = [60, 62, 64, 65, 67, 65, 64, 62, 60];
-  const b = mk(5, b => seq.forEach((m, i) => voice(b, m - 12, 0.4 + i * 0.4, { dur: 0.42 })));
-  let t = 0, i = 0; const got = [];
-  const L = makeListener(() => t, b);
-  L.expect = new Set([seq[0]]);
-  L.onHear = m => { got.push(m + '@' + t.toFixed(2)); i++; L.expect = new Set(i < seq.length ? [seq[i]] : []); };
-  for (t = 0.2; t < 5; t += HOP / SR) L.frame();
-  const ok = got.length === seq.length;
-  if (!ok) bad++;
-  console.log((ok ? '✓' : '✗') + ` sung scale, do re mi (0.4 s a note): ${got.length}/${seq.length} ` + got.join(' '));
-}
 // A scale at speed, each next note expected once the last is heard.
 {
   const seq = [60, 62, 64, 65, 67, 69, 71, 72, 72, 71, 69, 67, 67, 67, 65, 64];
@@ -171,6 +157,52 @@ let bad = 0;
   const ok = got.length === seq.length;
   if (!ok) bad++;
   console.log((ok ? '✓' : '✗') + ` sung tune with repeats (0.35 s a note): ${got.length}/${seq.length} ` + got.join(' '));
+}
+// Sung, one note in tune and then the next: a semitone off isn't it
+// (in tune, or in her own key), the right step is.
+for (const [name, first, next, want] of [['the next a semitone off (F4 for E4, after C4)', 60, 65, 1], ['the next a semitone off (Eb3 for E4, after C3)', 48, 51, 1],
+  ['in her own key, the next a semitone off (Gb for F, after D)', 62, 66, 1], ['in her own key (D for C), the right step (F# for E)', 62, 66, 2]]) {
+  const exp = name.includes('right step') ? [60, 64] : name.includes('own key') ? [60, 65] : [60, 64];
+  const b = mk(3, b => { voice(b, first, 0.4, { dur: 0.7 }); voice(b, next, 1.4, { dur: 0.8 }); });
+  let t = 0, i = 0; const got = [];
+  const L = makeListener(() => t, b);
+  L.expect = new Set([exp[0]]);
+  L.onHear = m => { got.push(m); i++; L.expect = new Set(i < exp.length ? [exp[i]] : []); };
+  for (t = 0.2; t < 3; t += HOP / SR) L.frame();
+  const ok = got.length === want;
+  if (!ok) bad++;
+  console.log((ok ? '✓' : '✗') + ` sung: ${name}: ${got.join(' ')}`);
+}
+// Sung, a note left out (D, of C D E F G): the song goes on to where
+// she is (a leap), not stuck waiting for it.
+{
+  const seq = [60, 62, 64, 65, 67], sung = [60, 64, 65, 67];
+  const b = mk(4, b => sung.forEach((m, i) => voice(b, m, 0.4 + i * 0.5, { dur: 0.45 })));
+  let t = 0, i = 0; const got = [];
+  const L = makeListener(() => t, b);
+  const set = () => { L.expect = new Set(i < seq.length ? [seq[i]] : []); };
+  set();
+  L.ahead = () => seq.slice(i + 1, i + 3);
+  L.onHear = m => { got.push(m); i++; set(); };
+  L.onLeap = m => { const j = seq.indexOf(m, i + 1); if (j < 0 || j > i + 2) return false; got.push('→' + m); i = j + 1; set(); return true; };
+  for (t = 0.2; t < 4; t += HOP / SR) L.frame();
+  const ok = i === seq.length && got.join() === '60,→64,65,67';
+  if (!ok) bad++;
+  console.log((ok ? '✓' : '✗') + ` sung, a note left out: on to where she is: ${got.join(' ')}`);
+}
+// Sung, do re mi: a scale (an octave below), legato, each next note
+// expected once the last is heard.
+{
+  const seq = [60, 62, 64, 65, 67, 65, 64, 62, 60];
+  const b = mk(5, b => seq.forEach((m, i) => voice(b, m - 12, 0.4 + i * 0.4, { dur: 0.42 })));
+  let t = 0, i = 0; const got = [];
+  const L = makeListener(() => t, b);
+  L.expect = new Set([seq[0]]);
+  L.onHear = m => { got.push(m + '@' + t.toFixed(2)); i++; L.expect = new Set(i < seq.length ? [seq[i]] : []); };
+  for (t = 0.2; t < 5; t += HOP / SR) L.frame();
+  const ok = got.length === seq.length;
+  if (!ok) bad++;
+  console.log((ok ? '✓' : '✗') + ` sung scale, do re mi (0.4 s a note): ${got.length}/${seq.length} ` + got.join(' '));
 }
 for (const c of cases) {
   const { heard, shown } = run(c.build(), c.expect);

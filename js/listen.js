@@ -33,7 +33,11 @@ const ATTACK = 0.22;               // the spectrum's rise, of its whole, that's 
 const SHORT = 2048, LONG = 8192;   // the two windows: strikes (43 ms), pitches (170 ms)
 const BACK = 0.25;                 // s: "of late"
 const HOLD = 0.18;                 // s: a voice's note held this long is sung
+const FIRST = 0.3;                 // s: her first, setting her key, held this long
+const SCOOP = 0.1;                 // s: its start, where a voice slides into it, not judged
+const TUNE = 0.6;                  // semitones: how near her note must be to the song's, in her key
 const VOICED = 0.2;                // YIN's threshold: under it, a pitch
+const KEPT = 6;                    // s: a voice's key kept this long without a note sung
 
 // The pitch in a stretch of sound (YIN: de Cheveigné and Kawahara,
 // 2002), for a voice: 75 to 1100 Hz, the sound made coarser first (to
@@ -170,6 +174,7 @@ export class Listener {
     this.shownAt = new Map();  // midi → when last shown
     this.quiet = new Map();  // midi → audio time till which it's the app's own
     this.pianoAt = new Map();  // midi → when last heard, by the piano's test
+    this.key = null;         // her voice's key (see sing)
   }
 
   // The microphone, asked for as it is (no echo cancelling, noise
@@ -285,6 +290,9 @@ export class Listener {
       if (a && a.till < now) this.armed.delete(m);
       else if (a && now > (this.quiet.get(m) ?? -1) && !this.singing(m) && sounds(m, fresh(a.base))) {
         this.armed.delete(m); this.heardAt.set(m, now); this.pianoAt.set(m, now); this.onHear?.(m);
+        // (A voice heard so, in tune: that's her key.)
+        const at = this.voice?.at, d = at === undefined ? 9 : at - m - 12 * Math.round((at - m) / 12);
+        if (Math.abs(d) < 0.5) { this.key = d; this.keyAt = now; }
       }
     }
     // What it hears (any note), for the readout: the strongest newly
@@ -299,7 +307,7 @@ export class Listener {
       if (!a || x.s < 0.5 * top || (best && x.s <= best.s) || this.singing(m)) continue;
       if (sounds(m, fresh(a.base))) best = { m, s: x.s };
     }
-    if (best) { this.showArmed.delete(best.m); this.shownAt.set(best.m, now); this.onSound?.(best.m); }
+    if (best) { this.showArmed.delete(best.m); this.shownAt.set(best.m, now); this.show(best.m, now); }
   }
 
   // Singing another note than m, as a voice: not m, then (a voice's
@@ -310,8 +318,9 @@ export class Listener {
   // on a note (in any octave: a pitch found an octave out is the same
   // note); a note held HOLD is sung, once.
   sing(now, rms) {
-    // (Quiet: the room's own sound, of late, a little raised.)
-    this.room = Math.min(rms, (this.room ?? rms) * 1.003 + 1e-7);
+    // (Quiet: the room's own sound, of late, a little raised; from low,
+    // in case she's singing as it starts.)
+    this.room = Math.min(rms, (this.room ?? 0.0005) * 1.003 + 1e-6);
     // (How loud of late: the last second and a half.)
     this.loud = (this.loud || []).filter(x => x.t > now - 1.5);
     this.loud.push({ t: now, rms });
@@ -322,10 +331,12 @@ export class Listener {
     if (v) m += 12 * Math.round((v.at - m) / 12);
     // (Another note, or a dip and up again — a consonant, a breath — is
     // another; a note dying away isn't.  And once judged, a note moved
-    // from: gliding from one into the next, legato.)
+    // from, for a moment, not a vibrato's swing: gliding from one into
+    // the next, legato.)
     if (v && rms < 0.35 * v.peak) v.low = Math.min(v.low ?? rms, rms);
     const dip = v?.low !== undefined && rms > 2 * v.low;
-    if (!v || dip || Math.abs(m - v.at) > 0.7 || (v.done && Math.abs(m - v.held) > 0.6)) {
+    if (v?.done) v.away = Math.abs(m - v.held) > 0.75 ? (v.away || 0) + 1 : 0;
+    if (!v || dip || Math.abs(m - v.at) > 0.9 || v.away >= 4) {
       // (One that follows another without a break is a voice's only if
       // about as loud as of late: notes dying away, in a piano's ringing,
       // can seem to move from one to another.)
@@ -337,28 +348,97 @@ export class Listener {
     v.peak = Math.max(v.peak, rms);
     v.mids.push(m); v.levels.push(rms);
     if (v.done || now - v.since < HOLD) return;
-    const recent = v.mids.slice(-6), mid = recent.reduce((a, b) => a + b) / recent.length, note = Math.round(mid);
-    if (Math.abs(mid - note) > 0.45) return;           // (between two notes)
+    // (Where it's held: all of it but its start, a vibrato's swings and
+    // all.)
+    const body = v.mids.slice(Math.min(Math.round(SCOOP / 0.015), v.mids.length - 4));
+    const mid = body.reduce((a, b) => a + b) / body.length;
     v.held = mid;
-    const near = map => [...map].some(([x, t]) => pc(x) === pc(note) && t >= v.since - 0.15);
+    this.onJudge?.(mid, now);   // (for tests)
+    // (The same as x: within three quarters of a semitone, in any octave.)
+    const fold = x => x - 12 * Math.round(x / 12), same = x => Math.abs(fold(x - mid)) < 0.75;
+    const near = map => [...map].some(([x, t]) => same(x) && t >= v.since - 0.15);
     // Heard already, as a piano's; or the app's own (in any octave).
-    if (near(this.pianoAt) || [...this.quiet].some(([x, t]) => pc(x) === pc(note) && now < t)) { v.done = true; return; }
+    if (near(this.pianoAt) || [...this.quiet].some(([x, t]) => same(x) && now < t)) { v.done = true; return; }
     if (v.peak < 0.6 * v.was) { v.done = true; return; }
-    // A piano's: seen struck, steady, dying away.
-    const mean = v.mids.reduce((a, b) => a + b) / v.mids.length;
-    const sd = Math.sqrt(v.mids.reduce((a, b) => a + (b - mean) ** 2, 0) / v.mids.length);
+    // Like a piano's: steady, dying away.  Seen struck, it's the piano's
+    // (judged again as it goes on: a voice's vibrato can come late);
+    // else held to its own pitch, not her key.
+    const sd = Math.sqrt(v.mids.reduce((a, b) => a + (b - mid) ** 2, 0) / v.mids.length);
     const last = v.levels.slice(-3).reduce((a, b) => a + b) / Math.min(3, v.levels.length);
-    if (near(this.shownAt) && sd < 0.06 && last < 0.92 * v.peak) { v.done = true; return; }
-    v.done = v.sung = true;
-    for (const e of this.expect) if (pc(e) === pc(note)) {
-      this.heardAt.set(e, now); this.armed.delete(e); this.onHear?.(e); this.onSound?.(e);
+    if (now - (this.keyAt ?? -Infinity) > KEPT) this.key = null;
+    const like = sd < 0.06 && last < 0.92 * v.peak;
+    if (like && near(this.shownAt)) return;
+    // (Her first note, setting her key: in tune, as any; else only a
+    // voice's — held a little longer, not dying away; judged again as it
+    // goes on.)
+    const tuned = [...this.expect].some(e => Math.abs(fold(mid - e)) <= 0.5);
+    if (this.key === null && !like && !tuned && (now - v.since < FIRST || last < 0.9 * v.peak)) {
+      if (now - v.since > 1.5) v.done = true;
       return;
     }
-    // (Not what it waits for: shown, in the octave nearest it.)
-    let shown = note;
+    v.done = true;
+    if (like) {
+      for (const e of this.expect) if (Math.abs(fold(mid - e)) <= 0.5) {
+        this.heardAt.set(e, now); this.armed.delete(e); this.onHear?.(e); this.onSound?.(e);
+        return;
+      }
+      return;
+    }
+    v.sung = true;
+    this.singer = now;
+    // In her own key: how far from the song's notes she sings, set by
+    // her first note (any), then followed as she drifts; a note is the
+    // one it waits for if it's that far from it (TUNE either way), in any
+    // octave.  Not singing for a while, a new start; and the same note
+    // sung twice, both not the one it waits for, is her key now (a first
+    // note judged wrong, or a jump).
+    let got = null, off = Infinity;
+    for (const e of this.expect) {
+      const d = fold(mid - e), o = this.key === null ? 0 : Math.abs(fold(d - this.key));
+      if (o <= TUNE && o < off) { got = { e, d }; off = o; }
+    }
+    // (Gone on ahead: one of the next few notes, in her key, sung — the
+    // song goes on from there.)
+    if (!got && this.key !== null && this.ahead) {
+      let best = null, o0 = Infinity;
+      for (const e of this.ahead()) {
+        const o = Math.abs(fold(fold(mid - e) - this.key));
+        if (o <= TUNE && o < o0) { best = e; o0 = o; }
+      }
+      if (best !== null && this.onLeap?.(best)) {
+        this.key += 0.5 * fold(fold(mid - best) - this.key);
+        this.keyAt = now; this.missed = null;
+        this.heardAt.set(best, now); this.onSound?.(best);
+        return;
+      }
+    }
+    const again = this.missed && this.missed.t > now - KEPT && this.missed.expect === [...this.expect].join() && Math.abs(fold(mid - this.missed.mid)) < 0.4;
+    if (!got && again) {
+      const e = [...this.expect][0];
+      got = { e, d: fold(mid - e) };
+      this.key = null;
+    }
+    this.missed = got ? null : { t: now, mid, expect: [...this.expect].join() };
+    if (got) {
+      this.key = this.key === null ? got.d : this.key + 0.5 * fold(got.d - this.key);
+      this.keyAt = now;
+      this.heardAt.set(got.e, now); this.armed.delete(got.e); this.onHear?.(got.e); this.onSound?.(got.e);
+      return;
+    }
+    // (Not what it waits for: shown.)
+    this.show(mid, now);
+  }
+
+  // A note heard, shown (onSound): while she sings, in her key and in
+  // the octave of what it waits for (a man's voice is an octave or two
+  // below the song); a piano's as it is.
+  show(m, now) {
+    if (now - (this.singer ?? -Infinity) > KEPT) { this.onSound?.(Math.round(m)); return; }
+    let shown = Math.round(m - (this.key ?? 0));
     const ref = [...this.expect][0] ?? 60;
     while (shown - ref > 6) shown -= 12;
     while (ref - shown > 6) shown += 12;
     this.onSound?.(shown);
   }
+
 }
