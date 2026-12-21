@@ -207,10 +207,21 @@ export class Sheet {
     for (const sys of this.systems) {
       let box = sys.g.getBBox();
       if (!box.height) return;   // (not laid out: hidden)
-      // The chords, above all the line holds (once: a second stack() keeps them).
+      // The chords, each just above what's under it (the notes, their
+      // fingers, the staff), so near the staff it belongs to (once: a
+      // second stack() keeps them).
       if (sys.chords?.length && !sys.chordsDrawn) {
-        const y = Math.min(box.y, sys.trebleTop - 2 * S) - 0.8 * S;
-        for (const c of sys.chords) this.text(sys.g, c.name, c.x, y, this.chords === 'persian' ? 'chord fa' : 'chord');
+        const below = [...sys.g.querySelectorAll('text, line, path, circle, rect')].map(e => {
+          const b = e.getBBox();
+          // (A text's box is its line's: its ink, a fifth in from the top.)
+          return { x0: b.x, x1: b.x + b.width, top: e.tagName === 'text' ? b.y + b.height * 0.2 : b.y };
+        });
+        for (const c of sys.chords) {
+          const t = this.text(sys.g, c.name, c.x, 0, this.chords === 'persian' ? 'chord fa' : 'chord');
+          const w = t.getBBox(), x0 = w.x - 0.3 * S, x1 = w.x + w.width + 0.3 * S;
+          const top = Math.min(sys.trebleTop, ...below.filter(b => b.x1 > x0 && b.x0 < x1).map(b => b.top));
+          t.setAttribute('y', top - 0.8 * S);
+        }
         sys.chordsDrawn = true;
         box = sys.g.getBBox();
       }
@@ -330,10 +341,12 @@ export class Sheet {
     for (const grp of groups) if (grp.length > 1) for (const it of grp) beamed.set(it, grp);
 
     // Stem direction: away from the farthest note; one for a whole beam.
+    // (Even, on the middle line or as far both ways: down, as engravers
+    // have it; but up over words right under the staff.)
     const dirOf = list => {
-      let far = 0;
-      for (const it of list) for (const p of it.pitches) if (Math.abs(p.diatonic - middle) > Math.abs(far)) far = p.diatonic - middle;
-      return far > 0 ? 'down' : 'up';
+      let hi = -Infinity, lo = Infinity;
+      for (const it of list) for (const p of it.pitches) { hi = Math.max(hi, p.diatonic - middle); lo = Math.min(lo, p.diatonic - middle); }
+      return hi + lo > 0 ? 'down' : hi + lo < 0 ? 'up' : hand === 'right' && this.words ? 'up' : 'down';
     };
     const stems = new Map();
     const labelled = [];
@@ -349,28 +362,44 @@ export class Sheet {
       const headCh = shape === 'whole' ? G.whole : shape === 'half' ? G.half : G.quarter;
       const hw = WIDTH[headCh] * S / 2;   // half the head's width
 
-      // Heads (a second in a chord goes to the other side of the stem).
-      let prev = null;
+      // Heads.  A second in a chord: one of the two on the other side of
+      // the stem (going up the chord with the stem up, the upper; down it
+      // with the stem down, the lower), unless the note before it moved.
+      const shift = 2 * hw - STEM_W;
+      const offs = new Map();
+      {
+        const order = dir === 'up' ? ps : [...ps].reverse();
+        let prev = null;
+        for (const p of order) {
+          const off = prev && Math.abs(p.diatonic - prev.d) === 1 && !prev.off ? (dir === 'up' ? shift : -shift) : 0;
+          offs.set(p, off);
+          prev = { d: p.diatonic, off };
+        }
+      }
+      const leftmost = x - hw + Math.min(0, ...offs.values()), rightmost = x + hw + Math.max(0, ...offs.values());
+      // Accidentals, left of the leftmost head: from the top down, each in
+      // the first column clear of those already there.
+      const cols = [];
+      for (const p of [...ps].reverse()) {
+        if (alterOf(p) === p.alter) continue;
+        const glyph = p.alter > 0 ? G.sharp : p.alter < 0 ? G.flat : G.natural;
+        let c = 0;
+        while (cols[c]?.some(d => d - p.diatonic < 6)) c++;
+        (cols[c] ||= []).push(p.diatonic);
+        this.accidental(ng, glyph, leftmost - 0.25 * S - c * 1.2 * S - WIDTH[glyph] * S / 2, y(p.diatonic));   // a quarter space from the heads
+        inForce.set(`${p.step}${p.octave}`, p.alter);
+      }
       for (const p of ps) {
-        const hy = y(p.diatonic);
-        const off = prev !== null && p.diatonic - prev.d === 1 && !prev.off ? (dir === 'up' ? 2 * hw : -2 * hw) : 0;
-        prev = { d: p.diatonic, off };
+        const hy = y(p.diatonic), off = offs.get(p);
         const head = this.glyph(ng, headCh, x + off - hw, hy, 'head');
         this.heads.set(p, { head, group: ng });
-        // Ledger lines.
-        for (let d = staff.base - 2; d >= p.diatonic; d -= 2) el('line', { x1: x - hw - 0.4 * S, x2: x + hw + 0.4 * S, y1: y(d), y2: y(d), class: 'ledger' }, ng);
-        for (let d = staff.base + 10; d <= p.diatonic; d += 2) el('line', { x1: x - hw - 0.4 * S, x2: x + hw + 0.4 * S, y1: y(d), y2: y(d), class: 'ledger' }, ng);
-        // Accidental: where it differs from what's in force.
-        const key = `${p.step}${p.octave}`;
-        if (alterOf(p) !== p.alter) {
-          const glyph = p.alter > 0 ? G.sharp : p.alter < 0 ? G.flat : G.natural;
-          this.accidental(ng, glyph, x - hw - 0.25 * S - WIDTH[glyph] * S / 2, hy);   // a quarter space from the head
-          inForce.set(key, p.alter);
-        }
-        // Dots, in a space.
+        // Ledger lines, as wide as the heads.
+        for (let d = staff.base - 2; d >= p.diatonic; d -= 2) el('line', { x1: leftmost - 0.4 * S, x2: rightmost + 0.4 * S, y1: y(d), y2: y(d), class: 'ledger' }, ng);
+        for (let d = staff.base + 10; d <= p.diatonic; d += 2) el('line', { x1: leftmost - 0.4 * S, x2: rightmost + 0.4 * S, y1: y(d), y2: y(d), class: 'ledger' }, ng);
+        // Dots, in a space, past the heads.
         for (let i = 0; i < dots; i++) {
           const dy = p.diatonic % 2 === TREBLE_BOTTOM % 2 ? -S / 2 : 0;  // on a line: up into the space
-          el('circle', { cx: x + hw + 0.55 * S + i * 0.6 * S, cy: hy + dy, r: 0.2 * S, class: 'dot' }, ng);
+          el('circle', { cx: rightmost + 0.55 * S + i * 0.6 * S, cy: hy + dy, r: 0.2 * S, class: 'dot' }, ng);
         }
       }
 

@@ -256,9 +256,15 @@ about F; a note head's and an accidental's on the note's line or space;
 a rest's on the middle line, a whole rest hanging from the fourth; a
 flag's at the stem's end), and its widths and stem anchors come from the
 font's metadata (`Bravura.json`), copied into `sheet.js`. Half and whole
-notes are hollow, so the staff line shows through. Accidentals (where
-they differ from the key signature or an earlier one in the bar) stand a
-quarter space from their head; the time signature's numbers are each two
+notes are hollow, so the staff line shows through. Stems point away
+from the note farthest from the middle line; even (on the middle line,
+or as far both ways), down, as engravers have it, but up over words
+right under the staff. A second in a chord puts one of its two notes on
+the other side of the stem: going up the chord with the stem up, the
+upper one; down it with the stem down, the lower one (ledger lines and
+dots make room). Accidentals (where they differ from the key signature
+or an earlier one in the bar) stand a quarter space left of the
+chord's heads, in columns where they'd overlap, the top one nearest; the time signature's numbers are each two
 spaces tall, centred on the second and fourth lines. Every bar is the
 same width all through a song, so the line following the song moves at a
 steady pace, as the falling notes do: as many to a line as the busiest
@@ -327,8 +333,9 @@ that's how children sing it); Iranian songs in Persian, as sung.
 ## Chords
 
 Each chord's name, as the harmony changes: above each line of the sheet
-music (above everything on it, as lead sheets print them, at the chord's
-first note), and in the play-along view beside the words, the next one
+music (at the chord's first note, just above what's under it there,
+its fingers or notes or the staff, so it sits near the staff it
+belongs to rather than as high as the line's highest note), and in the play-along view beside the words, the next one
 smaller after it. Named as the notes are: Am in letters (and with no
 names chosen), La m in solfège, لا مینور in Persian. On by default; a
 setting hides them; the address says `chords=on|off`.
