@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 17:10Z">
+  <meta name="hannah-built" content="2026-12-21 17:18Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=b3b4b62678">
+  <link rel="stylesheet" href="css/app.css?v=19bd13f6a2">
 </head>
 <body>
   <main>
@@ -263,6 +263,9 @@
             </button>
             <button type="button" data-plays="right" class="on" title="The app plays the right hand (tap: you play it)"><svg viewBox="0 0 24 24" class="hand-icon"><path d="M15 22H9.5Q7.6 22 7.6 20V17L4.2 12.6A1.5 1.5 0 0 1 6.6 10.8L8 12.67V5.5A1.5 1.5 0 0 1 11 5.5V10V3.5A1.5 1.5 0 0 1 14 3.5V10V4.5A1.5 1.5 0 0 1 17 4.5V10V7.5A1.25 1.25 0 0 1 19.5 7.5V16Q19.5 22 15 22Z" /></svg></button>
           </div>
+          <button type="button" id="wait" class="toggle" title="Wait for me: the song waits at each of your notes till you play it on the keys here">
+            <svg viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11" /><path d="M8 3v2.5c0 2.5 4 4 4 6.5s-4 4-4 6.5V21M16 3v2.5c0 2.5-4 4-4 6.5s4 4 4 6.5V21" /><path d="M9.5 19.5 12 17l2.5 2.5z" class="fill" /></svg>
+          </button>
           <div class="seg">
             <button type="button" data-view="falling" class="on" title="Play along: notes falling to the keys">
               <svg viewBox="0 0 24 24"><rect x="5" y="3" width="4" height="8" rx="1.5" class="fill" /><rect x="14" y="8" width="4" height="10" rx="1.5" class="fill" /><path d="M2 21h20" /></svg>
@@ -317,7 +320,7 @@
       "./js/hands.js": "./js/hands.js?v=ee258e1401",
       "./js/keyboard.js": "./js/keyboard.js?v=5f46699ae9",
       "./js/music.js": "./js/music.js?v=7fb7e82d8e",
-      "./js/player.js": "./js/player.js?v=68d68eab93",
+      "./js/player.js": "./js/player.js?v=de6d63675e",
       "./js/sheet.js": "./js/sheet.js?v=6252bbeda6",
       "./js/songs.js": "./js/songs.js?v=15cb7c34c4",
       "./js/sound.js": "./js/sound.js?v=f1fb21e57d"
@@ -332,11 +335,11 @@
   <link rel="modulepreload" href="js/hands.js?v=ee258e1401">
   <link rel="modulepreload" href="js/keyboard.js?v=5f46699ae9">
   <link rel="modulepreload" href="js/music.js?v=7fb7e82d8e">
-  <link rel="modulepreload" href="js/player.js?v=68d68eab93">
+  <link rel="modulepreload" href="js/player.js?v=de6d63675e">
   <link rel="modulepreload" href="js/sheet.js?v=6252bbeda6">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=f1fb21e57d">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=401515c278"></script>
+  <script type="module" src="js/app.js?v=cc81500020"></script>
 </body>
 </html>

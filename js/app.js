@@ -26,7 +26,10 @@ const settings = {
   plays: store.get('plays', store.get('mode', 'app') === 'me' ? 'none' : 'both'),
   view: store.get('view', 'falling'),   // 'falling' | 'sheet'
   cats: store.get('cats', true),
-  beat: store.get('beat', true),   // the practice beat: a click on each beat (on unless turned off)
+  beat: store.get('beat', true),
+  // Wait for me: the song waits at each of her notes (the hands the app
+  // doesn't play) till she strikes it on the keys here.
+  wait: store.get('wait', false),   // the practice beat: a click on each beat (on unless turned off)
   speed: store.get('speed', 1),
   // (Which songs: all, Iranian, or one style. Was "origin": Iranian carries over.)
   style: store.get('style', store.get('origin', 'all') === 'iranian' ? 'iranian' : 'all'),
@@ -43,6 +46,8 @@ const PLAYS = ['both', 'left', 'right', 'none'];
 if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
 // Does the app play this hand?
 const appPlays = hand => settings.plays === 'both' || settings.plays === hand;
+// (Waiting with no hand of hers, the app playing both, waits for nothing: off.)
+if (settings.wait && settings.plays === 'both') settings.wait = false;
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
 const labels = () => ({ fingers: settings.fingers, names: settings.names });
 // What's on a lit key: its name and its finger, as chosen.
@@ -445,6 +450,7 @@ const player = new Player({
     if (settings.view === 'falling') { falling.draw(beat, player.bpm); lyricLine.update(beat); chordLine.update(beat); }
     else sheet.update(beat);
     countdown(beat);
+    syncAwait();
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
   onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n); },
@@ -467,6 +473,19 @@ const player = new Player({
 player.speed = settings.speed;
 // A note sounds when the app plays its hand.
 player.soundFor = n => appPlays(n.hand);
+// Wait for me: the song waits for her notes, those of the hands the app
+// doesn't play.  (Again whenever the hands change.)
+const applyWait = () => player.setWait(settings.wait ? n => !appPlays(n.hand) : null);
+applyWait();
+// While it waits, the keys to strike beat (her finger's colour, as lit);
+// each struck one of a chord stops.
+let awaiting = '', awaitKeys = null;
+function syncAwait() {
+  const need = player.pending(), now = need ? [...need].join() : '';
+  if (now === awaiting && awaitKeys === keyboard.keys) return;   // (the keys drawn again: again)
+  awaiting = now; awaitKeys = keyboard.keys;
+  for (const k of Object.values(keyboard.keys)) k.classList.toggle('await', !!need?.has(+k.dataset.midi));
+}
 
 // Tapping a key plays it (whatever the mode), and its cat jumps; it
 // sounds until let go.  Several at once, as on a piano.
@@ -475,6 +494,16 @@ function press(midi) {
   if (held.has(midi)) return;
   unlock();
   held.set(midi, playNote(midi, 0, 4));
+  // Waiting for her: the right key lets the song go on (its finger's cat
+  // is already on it); a wrong one, while it waits, flashes, and the song
+  // waits on.
+  if (settings.wait && player.playing) {
+    if (player.strike(midi)) { syncAwait(); return; }
+    if (player.pending()) {
+      const k = keyboard.keys[midi];
+      k?.classList.remove('wrong'); void k?.offsetWidth; k?.classList.add('wrong');
+    }
+  }
   catOn(midi);
 }
 function release(midi) {
@@ -1007,6 +1036,24 @@ $('#sheet').addEventListener('click', e => {
   player.seek(t > 0 ? t : player.leadIn());
 });
 
+// The hands changed: what sounds, and what the song waits for (the app
+// playing both, nothing: waiting goes off).
+function handsChanged() {
+  if (settings.plays === 'both' && settings.wait) { settings.wait = false; store.set('wait', false); }
+  player.resound();
+  applyWait();
+  syncButtons();
+}
+// Wait for me, on: the song waits for her hands (the app playing both,
+// she takes them both).
+$('#wait').addEventListener('click', () => {
+  unlock();
+  settings.wait = !settings.wait;
+  store.set('wait', settings.wait);
+  if (settings.wait && settings.plays === 'both') { settings.plays = 'none'; store.set('plays', 'none'); player.resound(); }
+  applyWait();
+  syncButtons();
+});
 // The hands: each played by the app, or by her (silent here).  Both:
 // the app plays the song; neither: she does; one: she practises the
 // other with the app.
@@ -1015,8 +1062,7 @@ $('#sheet').addEventListener('click', e => {
 $('#sound').addEventListener('click', () => {
   settings.plays = settings.plays === 'none' ? 'both' : 'none';
   store.set('plays', settings.plays);
-  player.resound();
-  syncButtons();
+  handsChanged();
 });
 for (const b of document.querySelectorAll('[data-plays]')) {
   b.addEventListener('click', () => {
@@ -1024,8 +1070,7 @@ for (const b of document.querySelectorAll('[data-plays]')) {
     const on = !appPlays(h), keep = appPlays(other);
     settings.plays = on && keep ? 'both' : on ? h : keep ? other : 'none';
     store.set('plays', settings.plays);
-    player.resound();
-    syncButtons();
+    handsChanged();
   });
 }
 for (const b of document.querySelectorAll('[data-view]')) {
@@ -1138,6 +1183,7 @@ function syncButtons() {
   $('#sheet-with-sample').className = chosen.className;
   $('#cats').classList.toggle('on', settings.cats);
   $('#beat').classList.toggle('on', settings.beat);
+  $('#wait').classList.toggle('on', settings.wait);
   $('#piano-cats').classList.toggle('on', settings.cats);
   $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
@@ -1273,6 +1319,8 @@ function fromUrl(s) {
     // (An older link's sound=on or off: both hands, or neither.)
     const plays = q.get('plays') ?? { on: 'both', off: 'none' }[q.get('sound')];
     if (PLAYS.includes(plays)) { settings.plays = plays; store.set('plays', plays); player.resound(); }
+    if (['on', 'off'].includes(q.get('wait'))) { settings.wait = q.get('wait') === 'on' && settings.plays !== 'both'; store.set('wait', settings.wait); }
+    applyWait();
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
     if (['on', 'off'].includes(q.get('beat'))) { settings.beat = q.get('beat') === 'on'; store.set('beat', settings.beat); player.setBeat(settings.beat); }
     if (['on', 'off'].includes(q.get('chords'))) { settings.chords = q.get('chords') === 'on'; store.set('chords', settings.chords); }
@@ -1295,7 +1343,7 @@ function syncUrl() {
   if (!$('#play').hidden && song) {
     hash = `#/play/${song.id}?` + new URLSearchParams({
       tempo: bpm(), view: settings.view, plays: settings.plays,
-      cats: settings.cats ? 'on' : 'off', beat: settings.beat ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
+      cats: settings.cats ? 'on' : 'off', beat: settings.beat ? 'on' : 'off', wait: settings.wait ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
     });
   } else if (!$('#home').hidden) {
     const q = new URLSearchParams();

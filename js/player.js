@@ -10,6 +10,7 @@ const STALL = 0.6;  // s with neither frames nor the timer: the song waits inste
 const PUMP = 0.1e3; // ms between the timer's turns (for a hidden page)
 const AHEAD = 0.3;  // s of sound scheduled ahead: more than the timer's turn
 const LATE = 0.06;  // s: a note this late isn't sounded
+const EARLY = 1;    // beats: a note of hers struck this early counts (not before)
 
 export class Player {
   constructor({ onBeat, onNoteOn, onNoteOff, onEnd }) {
@@ -29,7 +30,51 @@ export class Player {
     this.pause();
     this.song = song;
     this.clicks = beatsOf(song);
+    this.setWait(this.waitFor);
     this.reset();
+  }
+
+  // Wait mode: `waitFor(note)` says which notes are hers; the song waits
+  // at each (a chord: all its keys) till she has struck them, then plays
+  // on at the tempo.  Null: no waiting.  Its gates: her notes by their
+  // beat, each with the keys still needed.
+  setWait(waitFor) {
+    this.waitFor = waitFor;
+    this.gates = [];
+    if (waitFor && this.song) {
+      for (const n of this.song.notes) {
+        if (!waitFor(n)) continue;
+        const g = this.gates[this.gates.length - 1];
+        if (g && Math.abs(g.t - n.t) < 1e-6) g.notes.push(n); else this.gates.push({ t: n.t, notes: [n] });
+      }
+    }
+    this.regate(this.beat);
+  }
+  // From `beat` on, every gate waiting again.
+  regate(beat) {
+    for (const g of this.gates) g.need = new Set(g.notes.map(n => n.midi));
+    this.gate = this.gates.findIndex(g => g.t >= beat - 1e-6);
+    if (this.gate < 0) this.gate = this.gates.length;
+  }
+  // The beat the song waits at next (Infinity: none).
+  get stop() { return this.gates?.[this.gate]?.t ?? Infinity; }
+  // Waiting now: the keys she has still to strike (else null).
+  pending() {
+    const g = this.gates?.[this.gate];
+    return this.playing && g && this.beat >= g.t - 1e-6 ? g.need : null;
+  }
+  // She struck a key: true if the song was waiting for it (or soon would
+  // be).  Her last key of a gate lets the song go on, from now.
+  strike(midi) {
+    const g = this.gates?.[this.gate];
+    if (!this.playing || !g || !g.need.has(midi) || this.beat < g.t - EARLY) return false;
+    g.need.delete(midi);
+    if (!g.need.size) {
+      const held = this.beat >= g.t - 1e-6;
+      this.gate++;
+      if (held && this.t0 !== undefined) { this.t0 = this.lastT = this.now(); this.b0 = this.beat = g.t; }
+    }
+    return true;
   }
 
   get bpm() { return this.song.tempo * this.speed; }
@@ -44,6 +89,7 @@ export class Player {
   reset() {
     this.allOff();
     this.beat = this.leadIn();
+    this.regate?.(this.beat);
     this.scheduled = 0;          // notes before this index are scheduled
     this.clicked = 0;            // clicks, the same
     this.onBeat?.(this.beat);
@@ -71,7 +117,7 @@ export class Player {
 
   pause() {
     if (!this.playing) return;
-    if (this.t0 !== undefined) this.beat = this.beatAt(this.now());
+    if (this.t0 !== undefined) this.beat = Math.min(this.beatAt(this.now()), this.stop);
     this.playing = false;
     this.t0 = undefined;
     cancelAnimationFrame(this.raf);
@@ -117,7 +163,7 @@ export class Player {
   timeOf(beat) { return this.t0 + (beat - this.b0) * 60 / this.bpm; }
 
   setSpeed(speed) {
-    if (this.playing && this.t0 !== undefined) { this.beat = this.beatAt(this.now()); this.speed = speed; this.anchor(); this.reschedule(); }
+    if (this.playing && this.t0 !== undefined) { this.beat = Math.min(this.beatAt(this.now()), this.stop); this.speed = speed; this.anchor(); this.reschedule(); }
     else this.speed = speed;
   }
 
@@ -134,6 +180,7 @@ export class Player {
     const was = this.playing;
     this.pause();
     this.beat = beat;
+    this.regate(beat);
     this.hold();
     this.onBeat?.(beat);
     if (was) this.play();
@@ -142,10 +189,12 @@ export class Player {
   reschedule() {
     // Sounds scheduled at the old tempo: stopped, and scheduled again.
     for (const [n, stop] of this.stops) if (n.t > this.beat) { stop(); this.stops.delete(n); }
-    this.scheduled = this.song.notes.findIndex(n => n.t > this.beat);
+    // (At a note she's to play, what's there hasn't sounded yet: it's ahead too.)
+    const stop = this.stop;
+    this.scheduled = this.song.notes.findIndex(n => n.t > this.beat || n.t >= stop);
     if (this.scheduled < 0) this.scheduled = this.song.notes.length;
     for (const [c, stop] of this.clickStops) if (c.t > this.beat) { stop(); this.clickStops.delete(c); }
-    this.clicked = this.firstClick(this.beat);
+    this.clicked = this.firstClick(Math.min(this.beat, stop - 1e-6));
   }
 
   allOff() {
@@ -165,9 +214,15 @@ export class Player {
     // which would sound every note in between at once.
     if (t - this.lastT > STALL) { this.t0 = t; this.b0 = this.beat; }
     this.lastT = t;
-    const beat = this.beat = this.beatAt(t);
+    // (Waiting at a note of hers: the clock held there.  Nothing at or
+    // after it is scheduled yet: the app's notes with hers sound when
+    // she strikes it.)
+    const stop = this.stop;
+    let beat = this.beatAt(t);
+    if (beat > stop) { beat = stop; this.t0 = t; this.b0 = stop; }
+    this.beat = beat;
     const notes = this.song.notes;
-    const ahead = beat + AHEAD * this.bpm / 60;
+    const ahead = Math.min(beat + AHEAD * this.bpm / 60, stop);
     while (this.scheduled < notes.length && notes[this.scheduled].t < ahead) {
       const n = notes[this.scheduled++];
       // (A note already late is left out, never sounded all at once with others.)

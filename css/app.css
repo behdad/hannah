@@ -851,6 +851,21 @@ a.icon { color: inherit; }
 .key.white[data-hand=left] { background: linear-gradient(var(--left-bg), var(--left) 85%); }
 .key.black[data-hand=right] { background: linear-gradient(var(--right), var(--right-dark)); }
 .key.black[data-hand=left] { background: linear-gradient(var(--left), var(--left-dark)); }
+/* Wait for me: the keys the song waits for beat; a wrong key, struck
+   while it waits, darkens for a moment. */
+.key.await { animation: await 1s ease-in-out infinite; }
+@keyframes await { 50% { filter: brightness(1.25) saturate(.8); } }
+.key.await::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 3px #fff; animation: await-ring 1s ease-in-out infinite;
+}
+@keyframes await-ring { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .key.await, .key.await::before { animation: none; } }
+.key.wrong::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: rgba(60, 40, 45, .35); animation: wrong .35s ease-out forwards;
+}
+@keyframes wrong { to { opacity: 0; } }
 /* A note struck again: the key goes back to unlit for a moment. */
 .key.again::after {
   content: '';

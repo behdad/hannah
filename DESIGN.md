@@ -55,7 +55,7 @@ for the mouse.
   the song's title (under it, who wrote it: a tap searches the songs for
   them, when there are others); play (from the start, play/pause, where the song is)
   in the middle, centred when the sides leave room; the switches (sound,
-  view, cats, beat, tempo), icons only, each with its title: she learns them.
+  wait, view, cats, beat, tempo), icons only, each with its title: she learns them.
   Below it the view, then the keyboard; nothing floats over the music.
   Made for a tablet in landscape.
 
@@ -104,6 +104,21 @@ for the mouse.
   falling on the same beats. It clicks whether the app plays the notes
   or not: with the sound off, playing on her own piano, is when she most
   needs it to keep time.
+- **Wait for me** (an hourglass, by the hands; off until she turns it
+  on, and kept): the song waits at each of her notes, those of the
+  hands the app doesn't play, till she strikes it on the keys here, then
+  plays on at the tempo to the next. The app's own notes wait with
+  hers and sound as she strikes it; the beat waits too. While it waits
+  the keys to strike beat, in their hand's colour, ringed; a chord's
+  keys count one by one, together or not (several at once on glass is
+  hard for small hands), and the song goes on when all are struck. A
+  key struck up to a beat early counts, so she can play at speed. A
+  wrong key, struck while it waits, sounds (it's a piano) and darkens
+  for a moment: no buzzer, no score. Struck is enough, not held for its
+  length. Turned on with the app playing both hands, she takes both;
+  the app then given both hands back, waiting goes off (there's nothing
+  of hers to wait for). It can't hear her real piano: only these keys,
+  and the computer's.
 - **Tapping the sheet music** takes the song to the note (or rest)
   nearest the tap, on the line tapped: playing on from there, or paused
   there with its notes lit, as the slider would.
@@ -446,11 +461,11 @@ The address always says what's on screen, so it can be copied and sent
 
 - `#/?style=folk&q=gol`: the song list, as chosen (only what differs
   from all songs and no search).
-- `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&beat=on&fingers=on&names=letters`:
+- `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&beat=on&wait=on&fingers=on&names=letters`:
   a song, at that tempo, in that view, the hands the app plays (`both`,
   `left`, `right` or `none`; an older link's `sound=on` or `off` is both
   or none), cats
-  on or off, the beat on or off, fingers on or off, its notes named so (or `none`). An
+  on or off, the beat on or off, waiting for her on or off, fingers on or off, its notes named so (or `none`). An
   older link's `labels=` (fingers, or one naming) still opens as it
   meant. All of them, always, so a link means the same
   on another tablet.

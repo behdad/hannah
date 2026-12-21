@@ -508,6 +508,42 @@ try {
     : fail(`the beat: ${JSON.stringify(beat)}`);
   checkErrors('the beat');
 
+  // Wait for me: turned on with the app playing both, she takes both;
+  // the song waits at her first note, its key beating; a wrong key
+  // doesn't move it, the right one does; striking each in turn plays it
+  // to the end; the app given both hands back, waiting goes off.
+  const wait = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const h = window.__hannah, p = h.player;
+    location.hash = '#/play/hot-cross-buns?plays=both&wait=off&tempo=240'; await wait(500);
+    document.querySelector('#wait').click();
+    const r = { took: h.settings.plays === 'none' && h.settings.wait && /wait=on/.test(location.hash) };
+    document.querySelector('#playpause').click();
+    for (let i = 0; i < 40 && !p.pending(); i++) await wait(100);
+    const first = p.pending() && [...p.pending()][0];
+    r.held = first === p.song.notes[0].midi && Math.abs(p.beat - p.song.notes[0].t) < 1e-6;
+    await wait(300);
+    r.still = Math.abs(p.beat - p.song.notes[0].t) < 1e-6 && document.querySelectorAll('#keyboard .key.await').length === 1;
+    h.keyboard.onPress(first + 1); h.keyboard.onRelease(first + 1);
+    r.wrong = !!p.pending() && document.querySelectorAll('#keyboard .key.wrong').length === 1;
+    let steps = 0;
+    for (let i = 0; i < 400 && p.playing; i++) {
+      const n = p.pending();
+      if (n) { for (const m of [...n]) { h.keyboard.onPress(m); h.keyboard.onRelease(m); } steps++; }
+      await wait(40);
+    }
+    r.ended = !p.playing && p.beat >= p.song.length - 1e-6;
+    r.steps = steps;
+    document.querySelector('#sound').click();   // (from silence: the app plays both)
+    r.off = h.settings.plays === 'both' && !h.settings.wait && !document.querySelector('#wait').classList.contains('on');
+    localStorage.removeItem('hannah.finished');
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  wait.took && wait.held && wait.still && wait.wrong && wait.ended && wait.off
+    ? ok(`wait for me: she takes both hands; it waits at the first note, a wrong key doesn't move it; ${wait.steps} notes struck to the end; the app given both hands back, it goes off`)
+    : fail(`wait for me: ${JSON.stringify(wait)}`);
+  checkErrors('wait');
+
   // Record on the piano: two notes kept (from the first, how long each
   // held), in the songbook as "My song 1"; played back with the keys lit
   // and named; a second recording is "My song 2", first in the songbook,
