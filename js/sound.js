@@ -88,3 +88,21 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
     for (const o of oscs) { try { o.stop(now + release * 3); } catch {} }
   };
 }
+
+// A beat's click, like a wood block: short and dry, higher on a bar's
+// first beat.  From `when` (audio clock).  Returns a function that stops it.
+export function playClick(when = 0, accent = false) {
+  if (!ctx) return () => {};
+  const t0 = Math.max(when, ctx.currentTime);
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle';
+  o.frequency.value = accent ? 1760 : 1175;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.32, t0 + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+  o.connect(g).connect(master);
+  o.start(t0);
+  o.stop(t0 + 0.08);
+  o.onended = () => g.disconnect();
+  return () => { try { o.stop(); } catch {} };
+}

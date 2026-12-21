@@ -3,7 +3,7 @@
 // on the audio clock when there is one, so the sound and the pictures
 // agree; else on performance.now().
 
-import { unlock, audioContext, playNote } from './sound.js';
+import { unlock, audioContext, playNote, playClick } from './sound.js';
 
 const LEAD_IN = 3; // beats before the first note, counted down 3 2 1 (app.js)
 const STALL = 0.6;  // s with neither frames nor the timer: the song waits instead of jumping ahead
@@ -18,6 +18,8 @@ export class Player {
     this.sound = true;
     this.speed = 1;
     this.beat = 0;
+    this.beatOn = false;        // the practice beat: a click on each beat, sound or no sound
+    this.clickStops = new Map(); // click → stop it
     this.stops = new Map();     // note → stop its sound
     this.on = new Set();        // notes sounding (for the keys and cats)
     this.tick = this.tick.bind(this);
@@ -26,6 +28,7 @@ export class Player {
   setSong(song) {
     this.pause();
     this.song = song;
+    this.clicks = beatsOf(song);
     this.reset();
   }
 
@@ -42,6 +45,7 @@ export class Player {
     this.allOff();
     this.beat = this.leadIn();
     this.scheduled = 0;          // notes before this index are scheduled
+    this.clicked = 0;            // clicks, the same
     this.onBeat?.(this.beat);
   }
 
@@ -56,6 +60,7 @@ export class Player {
     this.anchor();
     this.scheduled = this.song.notes.findIndex(n => n.t >= this.beat);
     if (this.scheduled < 0) this.scheduled = this.song.notes.length;
+    this.clicked = this.firstClick(this.beat - 1e-6);
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(this.tick);
     // Frames stop while the page is hidden; a timer keeps the sound going
@@ -89,6 +94,17 @@ export class Player {
   stopSound() {
     for (const stop of this.stops.values()) stop();
     this.stops.clear();
+    for (const stop of this.clickStops.values()) stop();
+    this.clickStops.clear();
+  }
+  firstClick(beat) {
+    const i = this.clicks.findIndex(c => c.t > beat);
+    return i < 0 ? this.clicks.length : i;
+  }
+
+  setBeat(on) {
+    this.beatOn = on;
+    if (this.playing) this.reschedule();
   }
 
   // From now, the beat moves at the tempo from where it is.
@@ -128,6 +144,8 @@ export class Player {
     for (const [n, stop] of this.stops) if (n.t > this.beat) { stop(); this.stops.delete(n); }
     this.scheduled = this.song.notes.findIndex(n => n.t > this.beat);
     if (this.scheduled < 0) this.scheduled = this.song.notes.length;
+    for (const [c, stop] of this.clickStops) if (c.t > this.beat) { stop(); this.clickStops.delete(c); }
+    this.clicked = this.firstClick(this.beat);
   }
 
   allOff() {
@@ -158,6 +176,14 @@ export class Player {
         this.stops.set(n, playNote(n.midi, this.audioTimeOf(n.t), dur));
       }
     }
+    const clicks = this.clicks;
+    while (this.clicked < clicks.length && clicks[this.clicked].t < ahead) {
+      const c = clicks[this.clicked++];
+      if (this.beatOn && audioContext() && this.audioTimeOf(c.t) > audioContext().currentTime - LATE) {
+        this.clickStops.set(c, playClick(this.audioTimeOf(c.t), c.accent));
+      }
+    }
+    for (const c of this.clickStops.keys()) if (beat > c.t + 0.5) this.clickStops.delete(c);
     for (const [n, stop] of this.stops) if (beat >= n.t + n.dur) this.stops.delete(n);
     if (beat >= this.song.length + 0.5) {
       this.playing = false;
@@ -195,4 +221,22 @@ export class Player {
     while (lo < hi) { const mid = (lo + hi) >> 1; if (notes[mid].t < from) lo = mid + 1; else hi = mid; }
     return lo;
   }
+}
+
+// The practice beat's clicks, in beats (quarter notes): on each beat of
+// each bar, the first louder; the beat as it's felt, a dotted quarter in
+// 6/8, 12/8 and 3/8, a half in 2/2.  A short first bar (a pickup) clicks
+// as the end of a bar.  The count-in (LEAD_IN) clicks too.
+export function beatsOf(song) {
+  const [n, d] = song.time, full = n * 4 / d;
+  const pulse = d === 8 && n % 3 === 0 ? 1.5 : d === 2 ? 2 : 4 / d;
+  // Before the first whole bar (the count-in, and a pickup), back from it.
+  const pickup = song.bars[0]?.len < full - 1e-9, from = pickup ? song.bars[0].len : 0;
+  const clicks = [];
+  for (let t = from - pulse; t >= -LEAD_IN - 1e-9; t -= pulse) clicks.unshift({ t, accent: false });
+  song.bars.forEach((bar, i) => {
+    if (i === 0 && pickup) return;
+    for (let k = 0; k * pulse < bar.len - 1e-9; k++) clicks.push({ t: bar.start + k * pulse, accent: k === 0 });
+  });
+  return clicks;
 }

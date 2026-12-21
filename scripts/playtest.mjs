@@ -485,6 +485,26 @@ try {
     : fail(`just a piano: ${JSON.stringify(piano)}`);
   checkErrors('piano');
 
+  // The beat: on by default, clicks on each beat (in 6/8 the dotted
+  // quarter, a pickup's count-in on its beats), off with a tap and kept.
+  const beat = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const { beatsOf } = await import('./js/player.js'), { prepare } = await import('./js/music.js'), { SONGS } = await import('./js/songs.js');
+    const at = id => beatsOf(prepare(SONGS.find(s => s.id === id))).slice(0, 5).map(c => c.t + (c.accent ? '!' : '')).join(' ');
+    location.hash = '#/play/happy-farmer'; await wait(400);
+    const r = { on: window.__hannah.player.beatOn && document.querySelector('#beat').classList.contains('on'),
+      pickup: at('happy-farmer'), six: at('row-row-row-your-boat') };
+    document.querySelector('#beat').click();
+    r.off = !window.__hannah.player.beatOn && JSON.parse(localStorage.getItem('hannah.beat')) === false;
+    document.querySelector('#beat').click();
+    localStorage.removeItem('hannah.beat');
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  beat.on && beat.off && beat.pickup === '-2.5 -1.5 -0.5 0.5! 1.5' && beat.six === '-3 -1.5 0! 1.5 3!'
+    ? ok(`the beat: on, clicking ${beat.pickup} for a pickup of an eighth, ${beat.six} in 6/8; off with a tap, and kept`)
+    : fail(`the beat: ${JSON.stringify(beat)}`);
+  checkErrors('the beat');
+
   // Record on the piano: two notes kept (from the first, how long each
   // held), played back with the keys lit and named; leaving stops it.
   const rec = await b.js(`

@@ -55,7 +55,7 @@ for the mouse.
   the song's title (under it, who wrote it: a tap searches the songs for
   them, when there are others); play (from the start, play/pause, where the song is)
   in the middle, centred when the sides leave room; the switches (sound,
-  view, cats, tempo), icons only, each with its title: she learns them.
+  view, cats, beat, tempo), icons only, each with its title: she learns them.
   Below it the view, then the keyboard; nothing floats over the music.
   Made for a tablet in landscape.
 
@@ -96,6 +96,14 @@ for the mouse.
   screen in time, 3 2 1, so she knows when to start and how fast. The
   screen is kept awake while a song plays, and it plays on when the app
   goes to the background.
+- **The beat** (a metronome, by the tempo; on until she turns it off,
+  and kept): a click on each beat, a wood block's, the first of a bar
+  higher, at the tempo chosen; the count-in clicks too. A beat as it's
+  felt: a dotted quarter in 6/8, 12/8 and 3/8, a half in 2/2. A song
+  that starts with a pickup clicks it as the end of a bar, the count-in
+  falling on the same beats. It clicks whether the app plays the notes
+  or not: with the sound off, playing on her own piano, is when she most
+  needs it to keep time.
 - **Tapping the sheet music** takes the song to the note (or rest)
   nearest the tap, on the line tapped: playing on from there, or paused
   there with its notes lit, as the slider would.

@@ -26,6 +26,7 @@ const settings = {
   plays: store.get('plays', store.get('mode', 'app') === 'me' ? 'none' : 'both'),
   view: store.get('view', 'falling'),   // 'falling' | 'sheet'
   cats: store.get('cats', true),
+  beat: store.get('beat', true),   // the practice beat: a click on each beat (on unless turned off)
   speed: store.get('speed', 1),
   // (Which songs: all, Iranian, or one style. Was "origin": Iranian carries over.)
   style: store.get('style', store.get('origin', 'all') === 'iranian' ? 'iranian' : 'all'),
@@ -910,6 +911,16 @@ for (const b of document.querySelectorAll('[data-view]')) {
     syncView();
   });
 }
+// The practice beat: a click on each beat (the first of a bar louder),
+// the count-in too, whether the app plays the notes or she does.
+player.setBeat(settings.beat);
+$('#beat').addEventListener('click', () => {
+  unlock();
+  settings.beat = !settings.beat;
+  store.set('beat', settings.beat);
+  player.setBeat(settings.beat);
+  syncButtons();
+});
 $('#cats').addEventListener('click', () => {
   settings.cats = !settings.cats;
   store.set('cats', settings.cats);
@@ -1001,6 +1012,7 @@ function syncButtons() {
   $('#sheet-with-sample').textContent = chosen.textContent;
   $('#sheet-with-sample').className = chosen.className;
   $('#cats').classList.toggle('on', settings.cats);
+  $('#beat').classList.toggle('on', settings.beat);
   $('#piano-cats').classList.toggle('on', settings.cats);
   $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
