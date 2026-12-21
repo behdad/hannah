@@ -848,6 +848,13 @@ try {
     : fail(`space: ${JSON.stringify(space)}`);
   checkErrors('space');
 
+  // Tab goes nowhere.
+  const tab = await b.js(`
+    const e = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    document.querySelector('#cats').dispatchEvent(e);
+    return e.defaultPrevented;`);
+  tab ? ok('tab goes nowhere') : fail('tab: not stopped');
+
   // Tapping a key: it plays, and its cat jumps on.
   const tap = await b.js(`
     const k = document.querySelector('#keyboard .key.white:nth-child(3)');

@@ -277,6 +277,10 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
 
 $('#search').addEventListener('input', renderSongs);
 $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
+// Tab goes nowhere: a visual app, played by touch (and the piano's
+// keys), with nothing to step through.
+document.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); }, true);
+
 // "/" on the song list: to the search.  (Not on a song or the piano:
 // there it's beside the keys that play.)
 document.addEventListener('keydown', e => {

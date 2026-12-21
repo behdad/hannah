@@ -5,7 +5,8 @@ AGENTS.md.)
 
 A visual app: it's seen and played, music on a staff and keys that light
 up. So no accessibility markup: no `aria-*` or `role` attributes, no
-hidden text for screen readers. An icon button has a `title`, a hint
+hidden text for screen readers, and nothing to Tab to: Tab does nothing
+and there are no focus rings (a field being typed in still shows it). An icon button has a `title`, a hint
 for the mouse.
 
 ## Screens
