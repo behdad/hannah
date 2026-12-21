@@ -89,5 +89,12 @@ for (const song of SONGS) {
 const sorted = [...SONGS].sort(order);
 const misplaced = SONGS.findIndex((s, i) => s !== sorted[i]);
 if (misplaced >= 0) fail(SONGS[misplaced], `out of order in songs.js (by level, then Iranian before Western, then title): node scripts/add-songs.mjs puts the songs in order`);
+// A Persian word split over notes keeps its letters joined: a joiner on
+// each side of each split, both on a syllable in the middle (تَ‍ ‍وَل‍ ‍لُد).
+{
+  const song = SONGS.find(s => s.id === 'tavalodet-mobarak');
+  const shown = prepare(song).bars.flatMap(b => b.right).filter(it => it.lyric).slice(0, 3).map(it => it.lyric.shown);
+  if (shown.join(' ') !== 'تَ\u200D \u200Dوَل\u200D \u200Dلُد') fail(song, `a split word's joiners: ${JSON.stringify(shown)}`);
+}
 if (fails) { console.error(`${fails} problem(s)`); process.exit(1); }
 console.log(`✓ songs ok (${SONGS.length})`);

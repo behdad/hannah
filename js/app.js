@@ -283,7 +283,9 @@ const lyricLine = {
       if (!it.lyric) continue;
       const s = document.createElement('span');
       // (Two words sung on one note, joined by ‿ on the sheet: here a space.)
-      s.textContent = it.lyric.text.replaceAll('‿', ' ') + (it.lyric.more ? '' : ' ');
+      // (Its own span, styled as it's sung: the joiners keep a split
+      // Persian word's letters joined, as on the sheet.)
+      s.textContent = (it.lyric.shown || it.lyric.text).replaceAll('‿', ' ') + (it.lyric.more ? '' : ' ');
       this.items.push({ t: it.t, end: it.t + it.dur, bar: bar.index, el: s });
     }
     this.shown = -1;

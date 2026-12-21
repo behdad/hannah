@@ -100,8 +100,9 @@ export function prepare(song) {
         it.lyric = { text: w.replace(/-$/, ''), more: w.endsWith('-') };
         // Persian: a word split over notes keeps its letters joined across
         // the split (عـ ـرو), as songbooks write it: a joiner after a
-        // syllable whose last letter joins on, and before the next.
-        if (last?.more && joinsOn(last.text)) { last.shown = last.text + '\u200D'; it.lyric.shown = '\u200D' + it.lyric.text; }
+        // syllable whose last letter joins on, and before the next (both,
+        // on a syllable in the middle of a word: وَ‍ـلـ‍ـلُد).
+        if (last?.more && joinsOn(last.text)) { last.shown = (last.shown || last.text) + '\u200D'; it.lyric.shown = '\u200D' + it.lyric.text; }
         last = it.lyric;
       });
     });
