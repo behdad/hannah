@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Hannah's Piano",
   "short_name": "HANNAH",
-  "description": "Play along with songs, Western and Iranian: both hands on the keys, the sheet music, and cats.",
+  "description": "Practice the piano, song by song: Persian songs and more, easy to hard, with both hands on the keys, the sheet music, and cats.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
