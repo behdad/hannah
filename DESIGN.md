@@ -98,10 +98,10 @@ flips light and dark).
 - *The hands:* with the fingers on, the play-along view shows both hands
   at the top in the middle, side by side as they sit at the piano (the
   words line just under them), seen from above as they rest on
-  the keys, the thumbs inward, each fingertip with its cat's flower (see The cats). As a note
-  sounds, its finger lights up in its hand's colour, with its number, as
-  on the note falling to it: "4" becomes a finger to
-  move, not a number to count. A hand the song doesn't use isn't shown.
+  the keys, the thumbs inward, each fingertip with its number, as on
+  the notes falling to it: "4" becomes a finger to move, not a number to
+  count. As a note sounds, its finger lights up in its hand's colour
+  with its cat's flower (see The cats), as the cat jumps on the key. A hand the song doesn't use isn't shown.
   Not on the sheet music, which shows the fingers by the notes and
   needs its room.
 - *Light or dark*: light (the default), dark, or automatic (as the
@@ -133,14 +133,7 @@ flips light and dark).
   and a goldfish. The winter
   holidays (December 24 to January 1): a tree, a snowflake, snow falling
   on the list. Persian dates by the browser's Persian calendar.
-  `?feast=yalda` (nowruz, winter, birthday) before the `#` shows one on
-  any day.
-- **A birthday** (Settings: month, day and a name, kept on the device):
-  from the day before to the day after (a birthday kept by the Persian
-  calendar moves a day between years), "Happy birthday, <name>!" with a
-  cake and a balloon, ahead of any other feast. Happy Birthday to You
-  sings the name, or "friend" with none: its words have `{name}` where
-  the sources leave a blank.
+  `?feast=yalda` (nowruz, winter) before the `#` shows one on any day.
 
 ## The cats
 

@@ -36,8 +36,6 @@ const settings = {
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
   lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
   chords: store.get('chords', true),    // the chords' names: above the notes, and by the words
-  birthday: store.get('birthday', ''),  // "MM-DD": a birthday surprise around then (feasts.js)
-  name: store.get('name', ''),          // the player's name: in a birthday's greeting and in Happy Birthday
 };
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
 const labels = () => ({ fingers: settings.fingers, names: settings.names });
@@ -90,7 +88,9 @@ const hardness = s => HARD.get(s);
 // A feast day (feasts.js): its card at the top of the song list, its
 // things (a tap and they hop), songs for the day; snow at the winter
 // holidays.
-const feast = feastNow(new Date(), settings.birthday);
+const feast = feastNow();
+// (A birthday and a name were kept here for an hour, once: not any more.)
+try { localStorage.removeItem('hannah.birthday'); localStorage.removeItem('hannah.name'); } catch {}
 function renderFeast() {
   const f = FEASTS[feast], box = $('#feast');
   box.hidden = !f;
@@ -98,7 +98,7 @@ function renderFeast() {
   box.dataset.feast = feast;
   box.innerHTML = `<div class="things">${f.things.map(t => thingSvg(t, 'thing')).join('')}</div>`
     + '<div class="words"><h2></h2><p></p><div class="feast-songs"></div></div>';
-  box.querySelector('h2').textContent = feast === 'birthday' && settings.name ? `Happy birthday, ${settings.name}!` : f.title;
+  box.querySelector('h2').textContent = f.title;
   box.querySelector('p').textContent = f.line;
   for (const id of f.songs) {
     const s = SONGS.find(x => x.id === id);
@@ -449,8 +449,7 @@ function openSong(id) {
     return;
   }
   away = false;
-  // (Happy Birthday sings the player's name, or "friend".)
-  song = prepare(s.lyrics?.includes('{name}') ? { ...s, lyrics: s.lyrics.replace('{name}', `${(settings.name || 'friend').replace(/\s+/g, '‿')},`) } : s);
+  song = prepare(s);
   song.chords = chordsOf(song);
   fromUrl(s);
   $('#song-title').textContent = s.title;
@@ -707,22 +706,6 @@ function applyChords() {
   sheet.setChords(chordNaming());
   chordLine.build();
   if (song && player.song) player.onBeat(player.beat);   // (not while a song's still opening)
-}
-// The birthday and the name (Settings): kept as typed, the card shown
-// from the next visit to the list.
-{
-  const month = $('#bd-month'), day = $('#bd-day'), name = $('#bd-name');
-  for (let m = 1; m <= 12; m++) month.append(new Option(new Date(2000, m - 1, 1).toLocaleString('en', { month: 'long' }), String(m).padStart(2, '0')));
-  for (let d = 1; d <= 31; d++) day.append(new Option(d, String(d).padStart(2, '0')));
-  const [bm, bd] = settings.birthday ? settings.birthday.split('-') : ['', ''];
-  month.value = bm; day.value = bd; name.value = settings.name;
-  const save = () => {
-    settings.birthday = month.value && day.value ? `${month.value}-${day.value}` : '';
-    settings.name = name.value.trim();
-    store.set('birthday', settings.birthday);
-    store.set('name', settings.name);
-  };
-  month.addEventListener('change', save); day.addEventListener('change', save); name.addEventListener('input', save);
 }
 for (const b of document.querySelectorAll('[data-chords]')) {
   b.addEventListener('click', () => {

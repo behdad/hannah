@@ -30,19 +30,7 @@ const TREE = '<g transform="translate(0 2)"><path d="M0-12 7-2H3.5L9 6H-9L-3.5-2
   + '<rect x="-1.6" y="6" width="3.2" height="4" fill="#7a4a22"/><path d="M0-14.5l1 2.2 2.3.2-1.8 1.5.6 2.3-2.1-1.3-2.1 1.3.6-2.3-1.8-1.5 2.3-.2Z" fill="#f3c63c"/>'
   + '<circle cx="-3" cy="0" r="1" fill="#e5484d"/><circle cx="2.5" cy="3" r="1" fill="#4a7fc1"/><circle cx="1" cy="-5" r="1" fill="#f3c63c"/></g>';
 
-const CAKE = '<g transform="translate(0 3)"><rect x="-10" y="-3" width="20" height="10" rx="2" fill="#f7d6e0" stroke="#c84e4e" stroke-width=".7"/>'
-  + '<path d="M-10 0q2.5 2 5 0t5 0 5 0 5 0" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="-11.5" y="6.5" width="23" height="2" rx="1" fill="#c9a27e"/>'
-  + [-5, 0, 5].map(x => `<rect x="${x - 0.8}" y="-9" width="1.6" height="6" fill="#4a7fc1"/><path d="M${x}-12.6q1.6 1.8 0 3-1.6-1.2 0-3Z" fill="#f3c63c"/>`).join('') + '</g>';
-const BALLOON = '<g><ellipse cy="-4" rx="7.5" ry="9" fill="#e5484d" stroke="#a8323a" stroke-width=".6"/><ellipse cx="-2.6" cy="-7.4" rx="1.8" ry="2.8" fill="#fff" opacity=".35"/>'
-  + '<path d="M-1.2 5h2.4L0 6.6Z" fill="#a8323a"/><path d="M0 6.6q-2 3 0 6t0 6" fill="none" stroke="#999" stroke-width=".6"/></g>';
-
 export const FEASTS = {
-  birthday: {
-    title: 'Happy birthday!',
-    line: 'A song for your day, and a party at the end of every song.',
-    things: [CAKE, BALLOON],
-    songs: ['happy-birthday', 'tavalodet-mobarak'],
-  },
   yalda: {
     title: 'Happy Yalda!',
     line: 'The longest night of the year: stay up late with family, pomegranates and watermelon, and play a song.',
@@ -64,19 +52,10 @@ export const FEASTS = {
   },
 };
 
-// Today's feast, or null.  A birthday ("MM-DD", set in Settings) counts
-// from the day before to the day after (one kept by the Persian calendar
-// moves a day from year to year), and comes first.
-export function feastNow(date = new Date(), birthday = '') {
+// Today's feast, or null.
+export function feastNow(date = new Date()) {
   const asked = new URLSearchParams(location.search).get('feast');
   if (asked) return FEASTS[asked] ? asked : null;
-  const bd = /^(\d\d)-(\d\d)$/.exec(birthday);
-  if (bd) {
-    for (const y of [date.getFullYear() - 1, date.getFullYear(), date.getFullYear() + 1]) {
-      const day = new Date(y, +bd[1] - 1, +bd[2], 12);
-      if (Math.abs(day - new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)) <= 864e5 + 36e5) return 'birthday';
-    }
-  }
   let m, d;
   try {
     const parts = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { month: 'numeric', day: 'numeric' }).formatToParts(date);

@@ -191,8 +191,6 @@ notes (`parseLyrics` in `js/music.js`):
 - `_`: a note with no new word (a held syllable, or a note between
   lines; an introduction is all `_`).
 - `‿` joins two words sung on one note: `on‿the` (Camptown Races).
-- `{name}`: the player's name (Settings), or "friend": only where the
-  sources leave a blank for it (Happy Birthday to You).
 - English songs in English, or in the original where it's in Latin
   letters and that's how children sing it (Frère Jacques, La Cucaracha).
   Iranian songs in Persian, as sung, spoken forms included (`یه روز`),

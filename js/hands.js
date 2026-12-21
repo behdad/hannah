@@ -1,8 +1,8 @@
 // Two hands, seen from above as they rest on the keys (fingers away from
 // her, the thumbs inward): as a note sounds, its finger lights up in its
 // hand's colour, so "3" is a finger, not a number to count.  Resting, each
-// fingertip has its cat's flower (cats.js); lit, its number, as on the
-// note falling to it.
+// fingertip has its number; playing, its cat's flower (cats.js), as its
+// cat jumps on the key.
 
 import { flowerSvg } from './cats.js';
 
@@ -24,7 +24,7 @@ function handSvg(hand) {
     return `<g class="digit" data-f="${f}" transform="rotate(${s * tilt} ${cx} ${base})">`
       + `<rect x="${cx - w / 2}" y="${top}" width="${w}" height="${h}" rx="${w / 2}"/>`
       + `<text x="${cx}" y="${top + w / 2 + 1}">${f}</text>`
-      + `<g class="flower" transform="translate(${cx} ${top + w / 2 + 1}) scale(.5)">${flowerSvg(f)}</g></g>`;
+      + `<g class="flower" transform="translate(${cx} ${top + w / 2 + 1}) scale(.5)"><circle class="disc" r="13"/>${flowerSvg(f)}</g></g>`;
   }).join('');
   const palm = `<rect class="palm" x="${Math.min(m(25), m(92))}" y="60" width="67" height="48" rx="16"/>`;
   return `<svg viewBox="0 0 100 112">${fingers}${palm}</svg>`;
