@@ -90,6 +90,9 @@ AGENTS.md.)
   screen in time, 3 2 1, so she knows when to start and how fast. The
   screen is kept awake while a song plays, and it plays on when the app
   goes to the background.
+- **Tapping the sheet music** takes the song to the note (or rest)
+  nearest the tap, on the line tapped: playing on from there, or paused
+  there with its notes lit, as the slider would.
 - **Space** plays and pauses, wherever the focus is in the player.
 - **A computer's keyboard** plays the piano, laid out as one: the middle
   row (A S D F G H J K L ; ') is the white keys from middle C, the row

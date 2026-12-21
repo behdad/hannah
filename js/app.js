@@ -620,6 +620,14 @@ $('#seek').addEventListener('input', e => {
   player.seek(v > 0 ? v : player.leadIn());   // the very start: with the lead-in
 });
 $('#seek').addEventListener('change', () => { seeking = false; });
+// Tapping the sheet music: the song goes there (playing on, or paused,
+// the notes there lit), as the slider would take it.  (A tap, not a
+// scroll: a click.)
+$('#sheet').addEventListener('click', e => {
+  const t = sheet.beatAt(e.clientX, e.clientY);
+  if (t === null || !song) return;
+  player.seek(t > 0 ? t : player.leadIn());
+});
 
 // The hands: each played by the app, or by her (silent here).  Both:
 // the app plays the song; neither: she does; one: she practises the

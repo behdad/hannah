@@ -795,7 +795,7 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 }
 
 /* The sheet music. */
-.score { display: block; margin: 0 auto; overflow: visible; }
+.score { display: block; margin: 0 auto; overflow: visible; cursor: pointer; }   /* tapped: the song goes there */
 .score .staff { stroke: color-mix(in srgb, var(--ink) 85%, var(--surface)); stroke-width: 1; }
 .score .ledger { stroke: var(--ink); stroke-width: 1.6; }   /* Bravura's: 0.16 of a space */
 .score .bar { stroke: color-mix(in srgb, var(--ink) 92%, var(--surface)); stroke-width: 1.2; }

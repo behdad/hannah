@@ -423,6 +423,28 @@ try {
     : fail(`see all went wrong: ${JSON.stringify(seeAll)}`);
   checkErrors('see all');
 
+  // Tapping the sheet music: the song goes to the note tapped (paused,
+  // it stays paused there).
+  const onSheet = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const h = window.__hannah, p = h.player;
+    location.hash = '#/play/minuet-in-g?view=sheet'; await wait(900);
+    const r = [];
+    for (const k of [20, 45, 3]) {
+      const n = h.song.notes.filter(n => n.hand === 'right')[k];
+      h.sheet.heads.get(n.pitch).head.scrollIntoView({ block: 'center' }); await wait(300);
+      const b2 = h.sheet.heads.get(n.pitch).head.getBoundingClientRect();
+      document.querySelector('#sheet').dispatchEvent(new MouseEvent('click', { clientX: b2.x + b2.width / 2, clientY: b2.y + b2.height / 2, bubbles: true }));
+      await wait(100);
+      r.push([n.t, +p.beat.toFixed(3), p.playing]);
+    }
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  onSheet.every(([t, beat, playing]) => Math.abs(t - beat) < 1e-6 && !playing)
+    ? ok(`tapping the sheet music: the song goes to the note tapped (beats ${onSheet.map(x => x[0]).join(', ')}), paused`)
+    : fail(`tapping the sheet music: ${JSON.stringify(onSheet)}`);
+  checkErrors('tapping the sheet');
+
   // Copyable addresses: one opens a song as it says, and the address
   // follows changes; the song list's says its choices.
   const url = await b.js(`

@@ -229,7 +229,7 @@ export class Sheet {
       sys.g.setAttribute('transform', `translate(0 ${dy})`);
       sys.top = box.y + dy;   // (its real top: where scrolling brings it)
       sys.trebleTop += dy;
-      bottom = box.y + dy + box.height;
+      bottom = sys.bottom = box.y + dy + box.height;
     }
     const h = bottom + 2 * S;
     this.svg.setAttribute('height', h);
@@ -557,6 +557,22 @@ export class Sheet {
     const t = el('text', { x, y, class: cls }, g);
     t.textContent = s;
     return t;
+  }
+
+  // The beat tapped at (a point on the screen): the note (or rest) nearest
+  // it across, on the line it's on (or nearest); null off the music.
+  beatAt(clientX, clientY) {
+    if (!this.svg || !this.systems.length) return null;
+    const m = this.svg.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
+    const sys = this.systems.reduce((best, s) => {
+      const d = p.y < s.top ? s.top - p.y : p.y > s.bottom ? p.y - s.bottom : 0;
+      return !best || d < best.d ? { s, d } : best;
+    }, null).s;
+    // (Not the line's end: that's the next line's start.)
+    const notes = sys.anchors.slice(0, -1);
+    return notes.reduce((a, b) => Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a).t;
   }
 
   // The song is at `beat`: light what sounds, gray what's done, move the line.
