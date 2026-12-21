@@ -1548,8 +1548,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }).catch(() => {});
 
   // Updating itself.  Installed, the app is rarely opened afresh (it comes
-  // back as it was): so, coming back to it (and every half hour while it's
-  // open), it asks whether there's a newer build (index.html's
+  // back as it was): so, opened and coming back to it, it asks whether
+  // there's a newer build (index.html's
   // hannah-built), and, if there is, loads it at a quiet moment: nothing
   // playing or recording, no word being typed, no song part-way through
   // (the address keeps the rest: the song, its settings): coming back,
@@ -1558,7 +1558,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const BUILT = $('meta[name=hannah-built]')?.content;
   let newer = false, asked = 0;
   const check = async () => {
-    if (newer || !navigator.onLine || Date.now() - asked < 5 * 60e3) return;
+    if (newer || !navigator.onLine || Date.now() - asked < 60e3) return;
     asked = Date.now();
     try {
       const page = await (await fetch('index.html', { cache: 'no-store' })).text();
@@ -1576,7 +1576,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     location.reload();
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); update(); } });
-  setInterval(check, 30 * 60e3);
+  setTimeout(check, 2000);   // (opened: the page may have come from the copy, on a slow connection)
   addEventListener('hashchange', () => update());
   try { if (sessionStorage.getItem('hannah.updated')) { sessionStorage.removeItem('hannah.updated'); setTimeout(() => toast('Updated'), 600); } } catch {}
 }

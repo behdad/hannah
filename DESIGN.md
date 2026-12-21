@@ -421,8 +421,7 @@ and Persian files, About, Privacy, Terms), so a song first opened
 offline, in either view, is all there.
 
 It updates itself. Installed, it's rarely opened afresh (it comes back
-as it was), so on coming back to it, and every half hour while it's
-open, it asks whether there's a newer build (index.html's
+as it was), so each time it's opened or come back to, it asks whether there's a newer build (index.html's
 `hannah-built`) and loads it at a quiet moment: nothing playing or
 recording, no word being typed, no song part-way through (the address
 keeps the song and its settings). Then it says *Updated*. Chrome on Android
