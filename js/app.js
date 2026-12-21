@@ -753,7 +753,11 @@ const recorder = (() => {
   $('#rec').addEventListener('click', () => (notes ? stopRec() : startRec()));
   $('#replay').addEventListener('click', () => (timers.length ? stopPlay() : play()));
   render();
-  return { press, release, stop() { stopRec(); stopPlay(); list.hidden = true; } };
+  return {
+    press, release,
+    stop() { stopRec(); stopPlay(); list.hidden = true; },
+    space() { if (notes) stopRec(); else if (timers.length) stopPlay(); else play(); },
+  };
 })();
 // Dragging the red frame along the map (or tapping where to go) moves
 // the keys there, an octave at a time.
@@ -928,11 +932,21 @@ function playPause() {
 }
 $('#playpause').addEventListener('click', playPause);
 
-// Space: play / pause, wherever the focus is in the player (not also
-// pressing a focused button, which space would: on keyup, hence both).
+// Space: play / pause, wherever the focus is in the player or on the
+// piano (not also pressing a focused button, which space would: on
+// keyup, hence both).
 for (const type of ['keydown', 'keyup']) {
   document.addEventListener(type, e => {
     if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+    // On the piano: the recording played, or stopped (a recording being
+    // made, stopped too); not while naming one.
+    if (!$('#piano').hidden) {
+      if (e.target.closest?.('input, textarea, select')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (type === 'keydown' && !e.repeat) recorder.space();
+      return;
+    }
     // (Away from the song, with it playing on: space still plays and
     // pauses it, but not while typing a search.)
     if ($('#play').hidden && (!away || e.target.closest?.('input, textarea, select'))) return;

@@ -170,7 +170,8 @@ says where things are:
 The songbook opens under the card, over the keys if it needs the room: a
 row for each recording (its name, how long, how many notes, when), the
 chosen one marked; a tap on a row chooses it, on its ▶ plays it too; a
-tap anywhere else closes it. A hundred are kept at most; if the device's
+tap anywhere else closes it. Space plays the chosen one and stops it,
+and ends a recording, whatever has the focus (not while naming one). A hundred are kept at most; if the device's
 storage is full, the oldest go to make room (and if even then it won't
 fit, the card says it wasn't kept). On this device only. No metronome
 and no rounding to beats: it's her playing, heard back, not a score.

@@ -534,6 +534,15 @@ try {
     r.note = document.querySelector('#piano-note').textContent;
     await wait(1100);
     r.done = state() === 'ready';
+    // Space: plays it, stops it; ends a recording (whatever has the focus).
+    const space = () => document.querySelector('#rec').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    document.querySelector('#rec').focus();
+    space(); r.space = state() === 'playing';
+    space(); r.space = r.space && state() === 'ready';
+    document.querySelector('#rec').click(); key('keydown', 'KeyE'); await wait(100); key('keyup', 'KeyE');
+    space(); r.space = r.space && state() === 'ready';
+    document.querySelector('#take-del').click(); document.querySelector('#take-del').click();   // (that one, gone)
+    r.space = r.space && JSON.parse(localStorage.getItem('hannah.book')).length === 1;
     // A second: My song 2, first; the songbook lists both, a row chooses.
     document.querySelector('#rec').click();
     key('keydown', 'KeyD'); await wait(200); key('keyup', 'KeyD');
@@ -558,9 +567,9 @@ try {
     document.querySelector('#take-del').click(); r.deleted = book().map(x => x.name).join() === 'My song 2' && document.querySelector('#take-name').value === 'My song 2';
     for (const k of ['take', 'book', 'bookAt']) localStorage.removeItem('hannah.' + k);
     return r;`);
-  rec.noTake && rec.recording && rec.ready && rec.take === '60,67' && rec.timing && rec.lit && rec.note === 'C' && rec.done
+  rec.noTake && rec.recording && rec.ready && rec.take === '60,67' && rec.timing && rec.lit && rec.note === 'C' && rec.done && rec.space
     && rec.second && rec.rows === 2 && rec.chose && rec.renamed && rec.left && rec.asked && rec.deleted
-    ? ok(`record on the piano: C and G kept, timed, as My song 1; played back, middle C lit and named; My song 2 first in the songbook, a row chooses; renamed; stopped on leaving; deleted on a second tap`)
+    ? ok(`record on the piano: C and G kept, timed, as My song 1; played back, middle C lit and named; space plays, stops, ends a recording; My song 2 first in the songbook, a row chooses; renamed; stopped on leaving; deleted on a second tap`)
     : fail(`record on the piano: ${JSON.stringify(rec)}`);
   checkErrors('record');
 
