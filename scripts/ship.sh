@@ -25,6 +25,10 @@ branch=$(git symbolic-ref --short HEAD)
 patch=$(mktemp "${TMPDIR:-/tmp}/hannah-ship.XXXXXX.patch")
 git diff --cached --binary > "$patch"
 start=$(git write-tree)
+# Every song played through only when what's staged changes how songs
+# are read, played or drawn; else a few that cover the hard cases
+# (scripts/playtest.mjs).
+if git diff --cached --name-only | grep -qE '^js/(songs|music|player|sheet|falling|keyboard|chords|hands)\.js$'; then all=1; else all=; fi
 
 # One at a time: a second waits for the first (each moves the branch).
 lock="$(git rev-parse --path-format=absolute --git-common-dir)/ship.lock" # (absolute: a ship that fails in its scratch folder still frees it)
@@ -44,7 +48,7 @@ cd "$wt"
 npm test
 npm run bust >/dev/null
 echo "Playtest… (log: $log)"
-timeout 900 node scripts/playtest.mjs > "$log" 2>&1 || true
+ALL_SONGS=$all timeout 900 node scripts/playtest.mjs > "$log" 2>&1 || true
 grep -n '✗\|problem' "$log" || true
 tail -1 "$log"
 if ! grep -q '^All good' "$log" || grep -q problem "$log"; then
