@@ -7,11 +7,14 @@ import { isBlack, cName } from './music.js';
 const A0 = 21, C8 = 108;
 const WHITE_MAX = 64; // px: wider white keys look like a toy
 
-// The keys to show for a song: its notes, widened to whole octaves (C to B)
-// and then, both ways, till white keys are at most WHITE_MAX wide.
+// The keys to show for a song: its notes and a white key more each side
+// (as few as can be, so each is as wide as can be: she plays on them),
+// then, both ways, more till white keys are at most WHITE_MAX wide.
 export function keyRange([lo, hi], width) {
-  let a = lo - ((lo % 12) + 12) % 12;          // down to a C
-  let b = hi + (11 - ((hi % 12) + 12) % 12);   // up to a B
+  let a = lo - 1, b = hi + 1;
+  while (isBlack(a)) a--;
+  while (isBlack(b)) b++;
+  a = Math.max(A0, a); b = Math.min(C8, b);
   const whites = (x, y) => { let n = 0; for (let m = x; m <= y; m++) if (!isBlack(m)) n++; return n; };
   const want = Math.ceil(width / WHITE_MAX);
   let down = true;

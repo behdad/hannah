@@ -105,8 +105,10 @@ AGENTS.md.)
   the title's keys) have no context menu: right-click and a long press
   are for playing.
 - **Keys** can be tapped: they sound (whatever the mode) and bring their
-  cat. The keyboard shows the song's range widened to whole octaves, and
-  more, till white keys are at most 64px wide.
+  cat. The keyboard shows the song's notes and a white key more
+  each side, as few keys as can be, so each is as wide as can be (she
+  plays on them, on the tablet), and more only till white keys are at
+  most 64px wide.
 
 Leaving a song while it plays, it plays on: the song list and Settings
 show a bar at the bottom with its play / pause and its title, which goes
