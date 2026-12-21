@@ -235,25 +235,23 @@ from a tap (iPad Safari requires it).
 
 ## Sheet music
 
-Drawn as SVG by `js/sheet.js`: note heads, stems, beams (within a beat),
-flags, dots, ledger lines and accidentals (where they differ from the
-key signature or an earlier one in the bar) are drawn; clefs, rests and
-accidental signs are glyphs from the Noto Music font, at the size the
-font is drawn for (a staff space is 244/1000 of it; its accidentals at 90%
-of that, as big as engravers draw them) and placed by its own
-measures: a clef on the baseline at the staff's bottom line, as the
-font's own staff sits, so the treble clef curls around G; the bass clef
-a little higher, since Noto Music's F clef has its dots about 644, not
-its F line (744): raised by the difference, the dots sit evenly about
-the F line; a sharp or natural by its middle, a flat by its bowl. The
-time signature isn't in Noto Music: its digits are Bravura's (the SMuFL
-reference font; U+E080…), subset to those twelve glyphs and renamed
-"Hannah Time Signatures", as the OFL asks of a modified version
-(`fonts/`, with the license); each digit two staff spaces tall, the
-top number centred on the second line from the top, the bottom on the
-fourth. Half and whole notes are hollow, the hole cut out of the head, so
-the staff line shows through; a half note's hole is long and thin, as
-engravers draw it. Every bar is the
+Drawn as SVG by `js/sheet.js`. Its music glyphs (clefs, note heads,
+flags, rests, accidentals, the time signature's digits) are Bravura's,
+the SMuFL reference font: the 34 glyphs the app uses (Settings' ♩ ♪
+too), subset into `fonts/music.woff2` (9 KB) and renamed "Hannah
+Music", as the OFL asks of a modified version (the license beside it).
+Stems, beams, ledger lines and dots are drawn, at Bravura's thicknesses.
+Being SMuFL, Bravura needs no corrections: at four staff spaces to the
+em (40px), each glyph's origin is where it belongs (a clef's on its
+line, so the treble clef curls around G and the bass clef's dots sit
+about F; a note head's and an accidental's on the note's line or space;
+a rest's on the middle line, a whole rest hanging from the fourth; a
+flag's at the stem's end), and its widths and stem anchors come from the
+font's metadata (`Bravura.json`), copied into `sheet.js`. Half and whole
+notes are hollow, so the staff line shows through. Accidentals (where
+they differ from the key signature or an earlier one in the bar) stand a
+quarter space from their head; the time signature's numbers are each two
+spaces tall, centred on the second and fourth lines. Every bar is the
 same width all through a song, so the line following the song moves at a
 steady pace, as the falling notes do: as many to a line as the busiest
 bar leaves room for, the lines flush to the width (each keeps the first
@@ -370,8 +368,8 @@ for Back. In the hash, so the static site needs nothing for it.
 ## Look
 
 behdad.org's: its tokens copied into `css/app.css`; PT Sans for text,
-Playfair Display for headings, Anton for the title, Noto Music for the
-sheet music's symbols, from Google Fonts with
+Playfair Display for headings, Anton for the title (the music's
+glyphs are Bravura's, in the repo: see Sheet music), from Google Fonts with
 `display=block` (as behdad.org and Eneri: text waits for its font rather
 than flashing another). Each weight, style and script of a font is a
 file of its own, fetched when first needed, so the page itself waits

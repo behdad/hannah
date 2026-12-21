@@ -2,8 +2,9 @@
 // staff, left hand on the bass), as SVG, with finger numbers (or the
 // notes' names, as Settings says), the notes
 // lighting up in their hand's color as they sound, and a line that
-// follows the beat.  Clefs, rests and accidentals are glyphs from the
-// Noto Music font; note heads, stems, beams and flags are drawn.
+// follows the beat.  Clefs, note heads, flags, rests, accidentals and
+// the time signature are glyphs from Bravura; stems, beams and ledger
+// lines are drawn, as engravers' programs draw them.
 
 import { labelFor } from './music.js';
 import { chordName } from './chords.js';
@@ -20,29 +21,39 @@ const LYRIC_Y = 3.5 * S;       // the words' baseline, under the treble staff
 const MARGIN = 1.5 * S;
 const LINE_GAP = 3.5 * S;      // between one line of music and the next
 
-// Noto Music draws its glyphs for a staff whose bottom line is on the
-// baseline and whose spaces are 244 units (of 1000): at this size a space
-// is S.  A clef sits on the baseline at the bottom line; an accidental's
-// middle (the flat's: its bowl) is this far above its baseline, in units.
-const MUSIC_PX = S * 1000 / 244;
-const UNIT = MUSIC_PX / 1000;   // one of Noto Music's units, in px
-// (Its staff's bottom line is 12 units above the baseline; its F clef's
-// dots straddle 644.5, not its F line, 744: so the bass clef goes up by
-// the difference, the dots even about the F line, as engraved.)
-const CLEF_BASE = 12 * UNIT, BASS_CLEF_UP = (744 - 644.5) * UNIT;
-// The time signature: Bravura's digits (SMuFL U+E080…, as the font
-// "Hannah Time Signatures", fonts/), each two spaces tall, centred on the
-// baseline: the top number on the second line from the top, the bottom
-// on the fourth.
-const timeDigits = n => [...String(n)].map(d => String.fromCodePoint(0xE080 + +d)).join('');
-const ACC_PX = MUSIC_PX * 0.9;   // its accidentals a little smaller: a sharp 2.8 spaces tall, as engravers have it
-const ACC_MIDDLE = { '\u266F': 134, '\u266D': 117, '\u266E': 134 };
-
-const GLYPH = {
-  treble: '\u{1D11E}', bass: '\u{1D122}',
-  sharp: '\u266F', flat: '\u266D', natural: '\u266E',
-  rest1: '\u{1D13D}', rest05: '\u{1D13E}', rest025: '\u{1D13F}', rest0125: '\u{1D140}',
+// The music's glyphs are Bravura's, the SMuFL reference font (subset as
+// "Hannah Music": fonts/), placed as SMuFL has it: four staff spaces to
+// the em (so 40px, S being 10), and each glyph's origin where it
+// belongs: a clef's on its line (the G clef's on G, the F clef's on F);
+// a note head's and an accidental's at its left edge, on the note's line
+// or space; a rest's on the middle line (a whole rest's: the line it
+// hangs from); a flag's at the end of its stem.  Widths and anchors, in
+// spaces, are from the font's metadata (Bravura.json).
+const G = {
+  gClef: '\uE050', fClef: '\uE062',
+  sharp: '\uE262', flat: '\uE260', natural: '\uE261',
+  whole: '\uE0A2', half: '\uE0A3', quarter: '\uE0A4',
+  restWhole: '\uE4E3', restHalf: '\uE4E4', rest4: '\uE4E5', rest8: '\uE4E6', rest16: '\uE4E7', rest32: '\uE4E8',
 };
+const WIDTH = {
+  [G.gClef]: 2.684, [G.fClef]: 2.736, [G.sharp]: 0.996, [G.flat]: 0.904, [G.natural]: 0.672,
+  [G.whole]: 1.688, [G.half]: 1.18, [G.quarter]: 1.18,
+  [G.restWhole]: 1.128, [G.restHalf]: 1.128, [G.rest4]: 1.08, [G.rest8]: 0.988, [G.rest16]: 1.28, [G.rest32]: 1.452,
+};
+// Flags, by how many: up and down, and where the stem meets each (its
+// anchor: so far above the flag's origin, in spaces).
+const FLAG = {
+  1: { up: ['\uE240', -0.04], down: ['\uE241', 0.132] },
+  2: { up: ['\uE242', -0.088], down: ['\uE243', 0.128] },
+  3: { up: ['\uE244', 0.376], down: ['\uE245', -0.448] },
+};
+const STEM_W = 0.12 * S;          // Bravura's stem thickness
+const STEM_AT = 0.168 * S;        // a stem meets its head this far from the head's middle
+const BEAM_STEP = 0.75 * S;       // from one beam to the next (0.5 thick, 0.25 apart)
+// The time signature: digits made for it (U+E080…), each two spaces
+// tall, centred on its baseline: the top number on the second line from
+// the top, the bottom on the fourth.
+const timeDigits = n => [...String(n)].map(d => String.fromCodePoint(0xE080 + +d)).join('');
 
 // Sharps and flats of the key signature, in order, as diatonic places on
 // the treble staff (the bass staff: two octaves, 14 places, lower).
@@ -50,7 +61,7 @@ const SHARP_PLACES = [38, 35, 39, 36, 33, 37, 34];   // F5 C5 G5 D5 A4 E5 B4
 const FLAT_PLACES = [34, 37, 33, 36, 32, 35, 31];    // B4 E5 A4 D5 G4 C5 F4
 const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF';
 const KEY_STEP = 1.15 * S;     // from one sharp or flat of the key to the next
-const CLEF_W = 4.3 * S;       // the clef's room, to the first sharp or flat's middle (the bass clef is 3.5 S wide)
+const CLEF_W = 4.3 * S;       // the clef's room, to the first sharp or flat's middle (a clef is 2.7 S wide)
 
 const SHAPES = {
   6: ['whole', 1], 4: ['whole', 0], 3: ['half', 1], 2: ['half', 0],
@@ -227,15 +238,15 @@ export class Sheet {
       for (let i = 0; i < 5; i++) el('line', { x1: x0, x2: x1, y1: st + i * S, y2: st + i * S, class: 'staff' }, g);
     }
     el('line', { x1: x0, x2: x0, y1: trebleTop, y2: bassTop + 4 * S, class: 'bar' }, g);
-    this.glyph(g, GLYPH.treble, x0 + 0.5 * S, trebleTop + 4 * S + CLEF_BASE, 'clef');
-    this.glyph(g, GLYPH.bass, x0 + 0.5 * S, bassTop + 4 * S + CLEF_BASE - BASS_CLEF_UP, 'clef');
+    this.glyph(g, G.gClef, x0 + 0.6 * S, trebleTop + 3 * S, 'clef');   // on the G line
+    this.glyph(g, G.fClef, x0 + 0.6 * S, bassTop + S, 'clef');         // on the F line
     let x = x0 + CLEF_W;
     const places = song.key > 0 ? SHARP_PLACES : FLAT_PLACES;
     for (let i = 0; i < Math.abs(song.key); i++) {
       for (const [st, shift] of [[trebleTop, 0], [bassTop, 14]]) {
         const bottom = st + 4 * S, base = st === trebleTop ? TREBLE_BOTTOM : BASS_BOTTOM;
         const d = places[i] - shift;
-        this.accidental(g, song.key > 0 ? GLYPH.sharp : GLYPH.flat, x, bottom - (d - base) * S / 2);
+        this.accidental(g, song.key > 0 ? G.sharp : G.flat, x, bottom - (d - base) * S / 2);
       }
       x += KEY_STEP;
     }
@@ -335,7 +346,8 @@ export class Sheet {
       const dir = grp ? (grp.dir ||= dirOf(grp)) : dirOf([it]);
       const ng = el('g', { class: `note ${hand}` }, g);
       const ps = [...it.pitches].sort((a, b) => a.diatonic - b.diatonic);
-      const hw = shape === 'whole' ? 0.8 * S : 0.62 * S;  // half the head's width
+      const headCh = shape === 'whole' ? G.whole : shape === 'half' ? G.half : G.quarter;
+      const hw = WIDTH[headCh] * S / 2;   // half the head's width
 
       // Heads (a second in a chord goes to the other side of the stem).
       let prev = null;
@@ -343,7 +355,7 @@ export class Sheet {
         const hy = y(p.diatonic);
         const off = prev !== null && p.diatonic - prev.d === 1 && !prev.off ? (dir === 'up' ? 2 * hw : -2 * hw) : 0;
         prev = { d: p.diatonic, off };
-        const head = this.head(ng, x + off, hy, shape);
+        const head = this.glyph(ng, headCh, x + off - hw, hy, 'head');
         this.heads.set(p, { head, group: ng });
         // Ledger lines.
         for (let d = staff.base - 2; d >= p.diatonic; d -= 2) el('line', { x1: x - hw - 0.4 * S, x2: x + hw + 0.4 * S, y1: y(d), y2: y(d), class: 'ledger' }, ng);
@@ -351,14 +363,14 @@ export class Sheet {
         // Accidental: where it differs from what's in force.
         const key = `${p.step}${p.octave}`;
         if (alterOf(p) !== p.alter) {
-          const glyph = p.alter > 0 ? GLYPH.sharp : p.alter < 0 ? GLYPH.flat : GLYPH.natural;
-          this.accidental(ng, glyph, x - hw - 0.95 * S, hy);
+          const glyph = p.alter > 0 ? G.sharp : p.alter < 0 ? G.flat : G.natural;
+          this.accidental(ng, glyph, x - hw - 0.25 * S - WIDTH[glyph] * S / 2, hy);   // a quarter space from the head
           inForce.set(key, p.alter);
         }
         // Dots, in a space.
         for (let i = 0; i < dots; i++) {
           const dy = p.diatonic % 2 === TREBLE_BOTTOM % 2 ? -S / 2 : 0;  // on a line: up into the space
-          el('circle', { cx: x + hw + 0.55 * S + i * 0.6 * S, cy: hy + dy, r: 0.17 * S, class: 'dot' }, ng);
+          el('circle', { cx: x + hw + 0.55 * S + i * 0.6 * S, cy: hy + dy, r: 0.2 * S, class: 'dot' }, ng);
         }
       }
 
@@ -373,15 +385,15 @@ export class Sheet {
       }
 
       if (shape === 'whole') continue;
-      const sx = dir === 'up' ? x + hw - 0.6 : x - hw + 0.6;
+      const sx = dir === 'up' ? x + hw - STEM_W / 2 : x - hw + STEM_W / 2;   // flush with the head's side
       const near = y(dir === 'up' ? ps[0].diatonic : ps[ps.length - 1].diatonic);
       const far = y(dir === 'up' ? ps[ps.length - 1].diatonic : ps[0].diatonic);
-      const len = 3.4 * S;
+      const len = 3.5 * S + (grp ? 0 : Math.max(0, (FLAGS[shape] || 0) - 1) * 0.5 * S);   // more for more flags
       stems.set(it, { x: sx, near, far, end: dir === 'up' ? far - len : far + len, dir, group: ng });
       if (!grp) {
         const s = stems.get(it);
-        this.stem(ng, s, s.end);
         if (FLAGS[shape]) this.flag(ng, s, FLAGS[shape]);
+        else this.stem(ng, s, s.end);
         s.tip = s.end;
       }
     }
@@ -405,12 +417,12 @@ export class Sheet {
         this.stem(s.group, s, yAt(s.x));
         // (Where its beams end: past the stem by any second or third beam.)
         const more = grp[i].dur <= 0.1875 ? 2 : grp[i].dur <= 0.375 ? 1 : 0;
-        s.tip = yAt(s.x) + (up ? -1 : 1) * (more * 0.8 * S + 0.5 * S);
+        s.tip = yAt(s.x) + (up ? -1 : 1) * (more * BEAM_STEP + 0.5 * S);
       });
       const bg = ss[ss.length - 1].group;
       const th = 0.5 * S, dy = up ? 0 : -th;
       const beam = (xa, xb, level) => {
-        const o = (up ? 1 : -1) * level * 0.8 * S;
+        const o = (up ? 1 : -1) * level * BEAM_STEP;
         el('path', { d: `M${xa} ${yAt(xa) + o + dy} L${xb} ${yAt(xb) + o + dy} L${xb} ${yAt(xb) + o + dy + th} L${xa} ${yAt(xa) + o + dy + th} Z`, class: 'beam' }, bg);
       };
       beam(xA, xB, 0);
@@ -475,61 +487,35 @@ export class Sheet {
     }
   }
 
-  // A note head: one shape, its hole cut out (even-odd), so the staff
-  // line it sits on shows through a half or whole note.  The half note's
-  // hole is long and thin, steeper than the head, as engravers draw it
-  // (LilyPond's Emmentaler): thick at the top left and bottom right.
-  head(g, x, y, shape) {
-    const oval = (rx, ry, deg) => {
-      const a = deg * Math.PI / 180, dx = rx * S * Math.cos(a), dy = rx * S * Math.sin(a);
-      const arc = `A${rx * S} ${ry * S} ${deg} 0 1`;
-      return `M${x + dx} ${y + dy}${arc} ${x - dx} ${y - dy}${arc} ${x + dx} ${y + dy}Z`;
-    };
-    const d = shape === 'whole' ? oval(0.8, 0.5, 0) + oval(0.42, 0.32, 40)
-      : shape === 'half' ? oval(0.64, 0.44, -22) + oval(0.5, 0.17, -35)
-      : oval(0.64, 0.44, -22);
-    return el('path', { d, 'fill-rule': 'evenodd', class: 'head' }, g);
-  }
-
+  // A stem, from where it meets the head to its end.
   stem(g, s, end) {
-    el('line', { x1: s.x, x2: s.x, y1: s.near, y2: end, class: 'stem' }, g);
+    el('line', { x1: s.x, x2: s.x, y1: s.near + (s.dir === 'up' ? -STEM_AT : STEM_AT), y2: end, class: 'stem' }, g);
   }
 
+  // A flag at the stem's end, the stem reaching into it to its anchor.
   flag(g, s, count) {
-    for (let i = 0; i < count; i++) {
-      const up = s.dir === 'up', y0 = s.end + (up ? 1 : -1) * i * 0.8 * S, k = up ? 1 : -1;
-      el('path', {
-        d: `M${s.x} ${y0} C${s.x + 0.3 * S} ${y0 + k * 1.2 * S} ${s.x + 1.6 * S} ${y0 + k * 1.6 * S} ${s.x + 1.1 * S} ${y0 + k * 3.2 * S}`
-          + ` C${s.x + 1.3 * S} ${y0 + k * 2 * S} ${s.x + 0.6 * S} ${y0 + k * 1.6 * S} ${s.x} ${y0 + k * 1.3 * S} Z`,
-        class: 'flag',
-      }, g);
-    }
+    const [ch, anchor] = FLAG[count][s.dir];
+    this.stem(g, s, s.end - anchor * S);
+    this.glyph(g, ch, s.x - STEM_W / 2, s.end, 'flag');
   }
 
   drawRest(g, it, x, staff, bar) {
     const mid = staff.top + 2 * S;
+    const rest = (ch, cx, y) => this.glyph(g, ch, cx - WIDTH[ch] * S / 2, y, 'rest');
+    const dot = (cx, ch) => el('circle', { cx: cx + WIDTH[ch] * S / 2 + 0.45 * S, cy: mid - 0.5 * S, r: 0.2 * S, class: 'dot' }, g);
     if (it.dur === bar.len && it.dur >= 2) {          // a whole bar's rest: centred, hanging from the 4th line
-      const cx = staff.barX + staff.barW / 2;
-      el('rect', { x: cx - 0.6 * S, y: staff.top + S, width: 1.2 * S, height: 0.5 * S, class: 'rest' }, g);
+      rest(G.restWhole, staff.barX + staff.barW / 2, staff.top + S);
       return;
     }
-    if (it.dur === 2 || it.dur === 3) {
-      el('rect', { x: x - 0.6 * S, y: mid - 0.5 * S, width: 1.2 * S, height: 0.5 * S, class: 'rest' }, g);
-      if (it.dur === 3) el('circle', { cx: x + S, cy: mid - 0.75 * S, r: 0.17 * S, class: 'dot' }, g);
-      return;
-    }
-    if (it.dur === 4) {
-      el('rect', { x: x - 0.6 * S, y: staff.top + S, width: 1.2 * S, height: 0.5 * S, class: 'rest' }, g);
-      return;
-    }
-    const glyph = it.dur >= 1 ? GLYPH.rest1 : it.dur >= 0.5 ? GLYPH.rest05 : it.dur >= 0.25 ? GLYPH.rest025 : GLYPH.rest0125;
-    this.glyph(g, glyph, x - 0.5 * S, mid, 'restglyph');
-    if (it.dur === 1.5 || it.dur === 0.75) el('circle', { cx: x + 0.9 * S, cy: mid - 0.5 * S, r: 0.17 * S, class: 'dot' }, g);
+    if (it.dur === 4) { rest(G.restWhole, x, staff.top + S); return; }
+    const ch = it.dur >= 2 ? G.restHalf : it.dur >= 1 ? G.rest4 : it.dur >= 0.5 ? G.rest8 : it.dur >= 0.25 ? G.rest16 : G.rest32;
+    rest(ch, x, mid);
+    if ([3, 1.5, 0.75, 0.375].includes(it.dur)) dot(x, ch);
   }
 
-  // A sharp, flat or natural, its middle on the line or space at y.
+  // A sharp, flat or natural, centred on x, on the line or space at y.
   accidental(g, ch, x, y) {
-    return this.glyph(g, ch, x, y + ACC_MIDDLE[ch] * ACC_PX / 1000, 'acc');
+    return this.glyph(g, ch, x - WIDTH[ch] * S / 2, y, 'acc');
   }
 
   glyph(g, ch, x, y, cls) {

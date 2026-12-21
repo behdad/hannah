@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 06:50Z">
+  <meta name="hannah-built" content="2026-12-21 07:01Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -34,7 +34,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=6893fc5cb5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Music&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=block">
   <!-- Light, dark, or as the device is (Settings): set before the first
        paint, so a dark page never flashes light. -->
   <script>
@@ -54,7 +54,7 @@
       const latin = 'AaZz09 ÁáČčŘřŽžÉéÜüẞß’“', faces = [
         ['16px "PT Sans"', latin], ['bold 16px "PT Sans"', latin], ['italic 16px "PT Sans"', latin],
         ['16px Anton', 'HANNAH Hap'], ['600 16px "Playfair Display"', latin], ['bold 16px "Playfair Display"', latin],
-        ['16px "Noto Music"', '\u{1D11E}\u{1D122}\u266F\u266D\u266E\u{1D15F}'],
+        ['16px "Hannah Music"', '\uE050\uE062\uE0A4\u2669\u266A'],
         ['16px Vazirmatn', 'آبپچژکگی۰۹'], ['bold 16px Vazirmatn', 'آبپچژکگی۰۹'],
       ];
       Promise.all(faces.map(([f, t]) => document.fonts.load(f, t).catch(() => {}))).then(show);
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=f82d7c2389">
+  <link rel="stylesheet" href="css/app.css?v=5c821ef605">
 </head>
 <body>
   <main>
@@ -251,7 +251,7 @@
       "./js/keyboard.js": "./js/keyboard.js?v=e5a5a9f764",
       "./js/music.js": "./js/music.js?v=7fb7e82d8e",
       "./js/player.js": "./js/player.js?v=932c786352",
-      "./js/sheet.js": "./js/sheet.js?v=dafdaa898c",
+      "./js/sheet.js": "./js/sheet.js?v=c23ccf4445",
       "./js/songs.js": "./js/songs.js?v=1beb0f14c9",
       "./js/sound.js": "./js/sound.js?v=f185122675"
     }
@@ -266,7 +266,7 @@
   <link rel="modulepreload" href="js/keyboard.js?v=e5a5a9f764">
   <link rel="modulepreload" href="js/music.js?v=7fb7e82d8e">
   <link rel="modulepreload" href="js/player.js?v=932c786352">
-  <link rel="modulepreload" href="js/sheet.js?v=dafdaa898c">
+  <link rel="modulepreload" href="js/sheet.js?v=c23ccf4445">
   <link rel="modulepreload" href="js/songs.js?v=1beb0f14c9">
   <link rel="modulepreload" href="js/sound.js?v=f185122675">
   <!-- /modules -->

@@ -45,7 +45,7 @@
   --sans: 'PT Sans', system-ui, sans-serif;
   --title: 'Anton', 'Impact', sans-serif;
   --heading: 'Playfair Display', Georgia, serif;
-  --music: 'Noto Music', serif;
+  --music: 'Hannah Music', serif;
   color-scheme: light;
 }
 
@@ -777,21 +777,18 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 /* The sheet music. */
 .score { display: block; margin: 0 auto; overflow: visible; }
 .score .staff { stroke: color-mix(in srgb, var(--ink) 85%, var(--surface)); stroke-width: 1; }
-.score .ledger { stroke: var(--ink); stroke-width: 1.3; }
+.score .ledger { stroke: var(--ink); stroke-width: 1.6; }   /* Bravura's: 0.16 of a space */
 .score .bar { stroke: color-mix(in srgb, var(--ink) 92%, var(--surface)); stroke-width: 1.2; }
 .score .bar.end { stroke-width: 3.5; }
-.score .stem { stroke: var(--ink); stroke-width: 1.3; }
+.score .stem { stroke: var(--ink); stroke-width: 1.2; }   /* Bravura's: 0.12 of a space */
 .score .head, .score .dot, .score .flag, .score .beam, .score .rest, .score .glyph { fill: var(--ink); }
-.score .glyph { font-family: var(--music); }
-/* The size Noto Music is drawn for: a staff space (S, 10px) is 244/1000 of it. */
-.score .clef { font-size: 41px; }
-.score .acc { font-size: 36.9px; text-anchor: middle; }   /* 90%: ACC_PX in sheet.js */
-.score .restglyph { font-size: 40px; dominant-baseline: central; }
-/* The time signature's digits: Bravura's (SMuFL), subset and renamed (as
-   its license asks of a modified version: fonts/OFL-Bravura.txt).  At 4
-   staff spaces to the em, as SMuFL fonts are drawn: a digit two spaces tall. */
-@font-face { font-family: 'Hannah Time Signatures'; src: url(../fonts/time-signatures.woff2) format('woff2'); font-display: block; }
-.score .timesig { font: 40px/1 'Hannah Time Signatures'; text-anchor: middle; fill: var(--ink); }
+/* The music's glyphs: Bravura's (SMuFL), the ones the score uses, subset
+   and renamed "Hannah Music" (as its license asks of a modified version:
+   fonts/OFL-Bravura.txt).  At 4 staff spaces to the em, as SMuFL fonts
+   are drawn: S is 10px, so 40px. */
+@font-face { font-family: 'Hannah Music'; src: url(../fonts/music.woff2) format('woff2'); font-display: block; }
+.score .glyph { font: 40px/1 var(--music); }
+.score .timesig { font: 40px/1 var(--music); text-anchor: middle; fill: var(--ink); }
 .score .barnum { font: italic 11px var(--sans); fill: var(--muted); }
 .score .finger { font: 700 12px var(--sans), 'Vazirmatn'; text-anchor: middle; dominant-baseline: central; }
 .score .finger.name { font-weight: 400; font-size: 12.5px; }
