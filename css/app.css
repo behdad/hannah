@@ -400,6 +400,7 @@ h1 .mirror-keys { touch-action: manipulation; }
 .cat-holiday { --cat: #c0392b; --cat-ink: #a33a3a; --cat-bg: #fbe3e3; }
 .cat-rag { --cat: #7a52b0; --cat-ink: #5d3a8a; --cat-bg: #eee6f6; }
 .cat-romani { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fbe7d9; }
+.song .c { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song .hands { margin-top: auto; padding-top: 8px; display: flex; gap: 3px; }
 /* Which hands play it: a mitten each, in the hands' colours (the left's
    mirrored, its thumb on the right). */

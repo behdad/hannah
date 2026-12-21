@@ -20,9 +20,10 @@ AGENTS.md.)
   playing*: the songs opened last (ten, the last first; kept on the
   device only), as most visits start with a song she knows; it follows
   the menu, and isn't there while searching. A card is light: the title,
-  an Iranian song's Persian title, the meaning, and a mitten for each
-  hand it's played with, in the hands' colours (who wrote it and where
-  it's from: on the song's own page). A menu of which songs (filled in
+  an Iranian song's Persian title, the meaning (one line), who wrote it,
+  short ("Traditional · Fars", "Hassan Radmard": the whole credit is on
+  the song's own page), and a mitten for each hand it's played with, in
+  the hands' colours. A menu of which songs (filled in
   the kind's colour when not all songs; the name HANNAH clears it and
   the search): all, Iranian, or a style: children's, folk and popular,
   classical, holidays, rags and blues, Romani; a style is listed once a

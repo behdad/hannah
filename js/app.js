@@ -116,11 +116,18 @@ function renderFeast() {
 }
 renderFeast();
 
-// A song's card: its title, its Persian title and its meaning, a mitten
-// for each hand it plays with (in the hands' colours), its kind's colour
-// on its edge, a green check once played to the end here.  (Who wrote it
-// and where it's from: on its own page.)
+// A song's card: its title, its Persian title and its meaning, who wrote
+// it (short: the whole credit is on its own page), a mitten for each hand
+// it plays with (in the hands' colours), its kind's colour on its edge, a
+// green check once played to the end here.
 const MITTEN = '<path d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z"/>';
+// "Traditional (Fars, Iran)" → "Traditional · Fars"; "Hassan Radmard
+// (music), …" → "Hassan Radmard": the name, and a traditional tune's place.
+function composerShort(c) {
+  const name = c.split(/[(;]/)[0].trim(), p = /\(([^)]*)\)/.exec(c);
+  const where = p && /^Traditional$/i.test(name) ? p[1].split(/[,;]/)[0].trim() : '';
+  return where ? `${name} · ${where}` : name;
+}
 function songCard(s, played) {
   const a = document.createElement('a');
   a.className = `song card cat-${s.origin === 'iranian' ? 'iranian' : s.style}`;
@@ -128,11 +135,12 @@ function songCard(s, played) {
   a.dataset.origin = s.origin;
   if (played.has(s.id)) a.classList.add('played');
   const hands = s.left ? ['left', 'right'] : ['right'];
-  a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}`
+  a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
     + `<span class="hands" title="${s.left ? 'Both hands' : 'Right hand only'}">${hands.map(h => `<svg class="${h}" viewBox="0 0 14 20">${MITTEN}</svg>`).join('')}</span>`;
   a.querySelector('.t').textContent = s.title;
   if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
   if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
+  a.querySelector('.c').textContent = composerShort(s.composer);
   return a;
 }
 
