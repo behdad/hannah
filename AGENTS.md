@@ -30,6 +30,8 @@ What she asked for:
   no copyright relations with the US or Canada). Not songs first
   published outside Iran, such as diaspora releases. Transcribe them
   from a source, not from memory: she plays and will hear a wrong note.
+  How to add one, step by step (what may go in, sources, the format,
+  the tools and checks): SONGS.md.
 - **Later, optional:** listening to her play through the microphone and
   scoring it. If it's built, what the microphone hears is processed on
   the device only: never recorded, stored or sent anywhere.
