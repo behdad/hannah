@@ -305,7 +305,7 @@ export class Sheet {
 
       // The word sung on it, under the treble staff (lit with the note).
       if (hand === 'right' && it.lyric && this.words) {
-        const w = this.text(ng, it.lyric.text, x, staff.bottom + LYRIC_Y, 'lyric');
+        const w = this.text(ng, it.lyric.shown || it.lyric.text, x, staff.bottom + LYRIC_Y, 'lyric');
         if (/[\u0600-\u06FF]/.test(it.lyric.text)) { w.classList.add('fa'); w.setAttribute('direction', 'rtl'); }
         this.marks.push({ x, more: it.lyric.more });
       }

@@ -191,7 +191,8 @@ the picture inside Android's safe circle).
 A song may have its words (`lyrics`), as sung: one token for each
 right-hand note, bars split by "|" as in the notes, "-" ending a syllable
 whose word goes on, "_" for a note with no new word (music.js,
-`parseLyrics`). They're transcribed from sources, like the notes, and
+`parseLyrics`; "‿" joins two words sung on one note, as songbooks
+print it). They're transcribed from sources, like the notes, and
 `lyricsSource` says where the words and their fit came from. English
 songs in English (or the original, where it's in Latin letters and
 that's how children sing it); Iranian songs in Persian, as sung.
@@ -199,6 +200,9 @@ that's how children sing it); Iranian songs in Persian, as sung.
 - On the sheet music, under the treble staff, each syllable under its
   note (a hyphen between a word's syllables), lit with the note. The
   staves part to make room, and a note is at least as wide as its word.
+- Persian words split over notes keep their letters joined across the
+  split (عـ ـرو), with joiners, as Persian songbooks write them.
+- Happy Birthday sings "dear Hannah", where its sources leave a blank.
 - In the play-along view, the line being sung (this bar and the next)
   across the top, where the notes are still far from the keys: the
   syllable being sung in the accent, those sung dimmed.

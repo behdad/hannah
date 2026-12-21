@@ -27,6 +27,8 @@ export const SONGS = [
       { name: "Wikipedia (Persian): Arusak-e Ghashang-e Man", url: "https://fa.wikipedia.org/?curid=5631329" },
     ],
     transcription: "One of the first Iranian children's songs: music by Hassan Radmard (Tehran 1906 - 1978), words by Shokat Malek Jahanbani, written for kindergartens in dastgah Mahur; Radmard said its original name was \"Arusak-e Khoshgel\" (Haft Honar magazine, Aban 1353 / 1974, as cited by Persian Wikipedia). Recorded in Iran by Hengameh Mofid on \"Taraneh-haye Kuchak baraye Bidari\" (1980). Written and first published in Iran by authors living there: free to use in North America under the Iran rule. Notes: Ezati's keyboard sheet (C major, 4/4, quarter = 180, 24 bars with lyrics) and Hassanpour's piano preview agree note for note on the melody, the 8-bar introduction and the verse (three lines). Quarter-tones: none (Mahur is the major mode; both sources plain C major). Left hand is ours: one whole-note triad a bar on Ezati's chord symbols (G, Em, Dm, F in the introduction; C, G, F in the verse), voiced near C3 so the hand barely moves. Confidence: high.",
+    lyrics: "_ _ | _ _ | _ _ | _ _ | _ _ | _ _ | _ _ _ | _ _ _ _ | عَ- رو- سَ- کِ | قَ- شن- گِ من | قر- مز پو- شی- | ده | رو تخ- تِ- خوا- | بِ مخ- مَ- لِ | آ- بی خوا- بی- | ده | یه روز ما- مان | رف- ته با- زار | او- نو خَ- ری- | ده | قَ- شنگ- تر از | عَ- رو- سَ- کم | هیچ کس نَ- دی- | ده",
+    lyricsSource: "Words by Shokat Malek Jahanbani (Iran, kindergarten song; music Hassan Radmard), as printed in Persian Wikipedia's 'Arusak-e Ghashang-e Man' (https://fa.wikipedia.org/?curid=5631329); the app has the first two couplets. Fit: Taranom Ezati's keyboard sheet (Notdoni 36754, the app's own source) prints the syllables under exactly these notes, bars 9-24, with the 8-bar introduction wordless. One difference: Ezati sings 'tu takhte-khab' where Wikipedia has 'ru takhte-khab'; we follow Wikipedia's text (same syllable count). Confidence: high.",
   },
   {
     id: "hot-cross-buns",
@@ -46,6 +48,8 @@ export const SONGS = [
       { name: "Wikipedia: Hot Cross Buns, \"Alternative\" version (score)", url: "https://en.wikipedia.org/wiki/Hot_Cross_Buns_(song)" },
     ],
     transcription: "The familiar three-note tune, the 'Alternative' version in the Wikipedia article's score (there in G as B A G; here in C as E D C). That version is only 4 bars, so it is played twice (8 bars), as the song is sung with its second verse. The article's main score is a different, older street-cry tune. Right hand only, C position (thumb on middle C). The eighth notes are only repeated notes, so it stays level 1. Confidence: high.",
+    lyrics: "Hot cross buns! | Hot cross buns! | One a pen- ny, two a pen- ny, | Hot cross buns! | Hot cross buns! | Hot cross buns! | One a pen- ny, two a pen- ny, | Hot cross buns!",
+    lyricsSource: "Words and fit: the 'Alternative' tune in the Wikipedia score of Hot Cross Buns (LilyPond \\addlyrics: \"Hot cross buns! Hot cross buns! One a pen-ny, two a pen-ny, Hot cross buns!\"). The app plays that 4-bar tune twice; the score gives one set of words for it, so they are sung twice (the article's other verse, \"If you have no daughters\", belongs to the older tune and doesn't fit). Traditional English street cry: public domain.",
   },
   {
     id: "lightly-row",
@@ -66,6 +70,8 @@ export const SONGS = [
       { name: "Wikipedia (de): Hänschen klein (score)", url: "https://de.wikipedia.org/wiki/H%C3%A4nschen_klein" },
     ],
     transcription: "'Lightly Row' is the English song on the German folk tune 'Hänschen klein'. Transcribed from the Wikipedia score (F major, 2/4, with repeat and two endings; en and de Wikipedia carry the same score, so this is really one source), repeat written out, transposed to C and written in 4/4 with doubled note values (quarters and halves), as English method books print it. Five-finger C position throughout, right hand only. It matches the standard English 'Lightly Row' (G E E, F D D, C D E F, G G G). Confidence: high.",
+    lyrics: "Light- ly row! | Light- ly row! | O'er the glass- y | waves we go; | Smooth- ly glide, | smooth- ly glide, | On the si- lent | tide. | Let the winds and | wa- ters be | min- gled with our | mel- o- dy; | Sing and float, | sing and float | In our lit- tle | boat.",
+    lyricsSource: "Words and fit: The Everyday Song Book (1916/1927), no. 97 'Lightly Row', verse 1, ABC with w: lines by John Chambers (trillian.mit.edu/~jc/music/book/EverydaySongBook/097_Lightly_Row.abc). One syllable per note throughout; the book's notes match the app's (the app ends phrases on C where the book has E; same count). English words anonymous, 19th century; printed in the US before 1929: public domain.",
   },
   {
     id: "london-bridge",
@@ -86,6 +92,8 @@ export const SONGS = [
       { name: "abcnotation: London Bridge, The Everyday Song Book (John Chambers)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/book/EverydaySongBook/018_London_Bridge/0000" },
     ],
     transcription: "Traditional English nursery rhyme, public domain. From the Wikipedia score (F major, 2/4, repeat written out), transposed to C and written in 4/4 with doubled values (dotted quarter and eighth for 'Lon-don'), as method books print it. The Everyday Song Book version agrees on every pitch; it ends with a half note and a rest where Wikipedia has a dotted half, and I kept Wikipedia's. Right hand only, with the hand set on D (thumb on D, 5 on A) and the thumb sliding to C for the last note. Confidence: high.",
+    lyrics: "Lon- don Bridge is | fall- ing down, | fall- ing down, | fall- ing down, | Lon- don Bridge is | fall- ing down, | my fair | la- dy.",
+    lyricsSource: "Words and fit: the Wikipedia score of London Bridge Is Falling Down (LilyPond: \"Lon-don Bridge is fall-ing down, fall-ing down, fall-ing down, my fair la-dy\", with the repeat), agreeing with The Everyday Song Book (1916/1927) no. 18 (ABC w: lines, John Chambers). One syllable per note. Traditional English nursery rhyme: public domain.",
   },
   {
     id: "mary-had-a-little-lamb",
@@ -106,6 +114,8 @@ export const SONGS = [
       { name: "abcnotation.com: Mary had a little lamb (musicaviva, Frank Nordberg)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/musicaviva.com/england/mary-had-a-little-lamb-f/0000" },
     ],
     transcription: "Pitches from The Everyday Song Book (1916; transposed from F to C), which agree with the musicaviva and abcnotation demo transcriptions, except that musicaviva has E E E in bar 4 where the book and the demo have E G G ('lit-tle lamb'); we follow the book. The book dots the first beat of bars 1 and 5 and pairs 'white as' as dotted-quarter-eighth; we use the even quarter notes of the other two transcriptions, as the song is usually played. Right hand only, C position. Confidence: high.",
+    lyrics: "Ma- ry had a | lit- tle lamb, | lit- tle lamb, | lit- tle lamb, | Ma- ry had a | lit- tle lamb, its | fleece was white as | snow.",
+    lyricsSource: "Words and fit: The Everyday Song Book (1916/1927) no. 77, verse 1, ABC w: lines by John Chambers (077_Mary_Had_a_Little_Lamb.abc). One syllable per note. Words by Sarah Josepha Hale, 1830: public domain.",
   },
   {
     id: "skakal-pes",
@@ -146,6 +156,8 @@ export const SONGS = [
       { name: "abcnotation: Ah! vous dirai-je, maman (musicaviva, Frank Nordberg)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/demo/Tunes/AhVousDiraiJeMaman/0000" },
     ],
     transcription: "Melody 'Ah! vous dirai-je, maman' (French, 1761). Both sources agree note for note (C major, 12 bars). Right hand only. Fingering: thumb on middle C; in bars 1-2 the hand opens so 4 takes G and 5 takes A, then 4 moves back to F in bar 3 (plain C position from there). Confidence: high.",
+    lyrics: "Twin- kle, twin- kle, | lit- tle star, | How I won- der | what you are! | Up a- bove the | world so high, | Like a dia- mond | in the sky. | Twin- kle, twin- kle, | lit- tle star, | How I won- der | what you are!",
+    lyricsSource: "Words and fit: the Wikipedia score of Twinkle, Twinkle, Little Star (LilyPond \\addlyrics), one syllable per note. Words by Jane Taylor, 'The Star' (1806): public domain.",
   },
   {
     id: "when-the-saints",
@@ -166,6 +178,8 @@ export const SONGS = [
       { name: "abcnotation.com: When the Saints Go Marching In (Lester Bailey, G)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/LesterBailey/When_the_Saints_Go_Marching_In/0000" },
     ],
     transcription: "Two transcriptions (musicaviva in C; Lester Bailey in G, transposed) agree note for note. A traditional spiritual; no single early printed source was at hand, so confidence rests on the two agreeing transcriptions. Right hand only, all in C position (whole, half, dotted-half and quarter notes). Confidence: high.",
+    lyrics: "Oh when the | saints | go march- ing | in, | oh when the | saints go | march- ing | in. | I want to | be | in that | num- ber | when the | saints go | march- ing | in.",
+    lyricsSource: "Words and fit: the musicaviva ABC (Frank Nordberg) on abcnotation.com, w: lines aligned note for note with the same notes as the app. Traditional African-American spiritual: public domain.",
   },
   {
     id: "gol-e-pamchal",
@@ -214,6 +228,8 @@ export const SONGS = [
       { name: "Wikipedia (Persian): Bahram Dehghanyar", url: "https://fa.wikipedia.org/?curid=366504" },
     ],
     transcription: "Title song of the IRIB Channel 2 puppet series \"Khune-ye Madarbozorge\" (1987 / 1366 SH, directed by Marzieh Boroomand). Music by Bahram Dehghanyar (born Tehran 1965), who lives and works in Iran; the lyricist is not named in the sources we found. Made and first broadcast in Iran: free to use in North America under the Iran rule. Notes: the chorus (\"khune-ye madarbozorge...\") from Yazdani's guitar sheet (A minor, 2/4, as written), Yousefi's piano score (same notes in longer values, which we halve) and Akbari's piano score (4/4), which agree on the pitches: A A E E | A. A E E | D E F D | E E. E | A A E E | A. A E E | E D C B | A A. A, played twice. Octave: Yazdani and Akbari start on the A above the staff (A5) and fall to the A in the staff (A4) at the cadence, which is what we use; Yousefi starts an octave lower, on A4, and leaps up for the cadence. Akbari has a plainer rhythm at the phrase ends (E E, rest, E). Only this 8-bar chorus is included: the second section appears in one source only and is partly hidden by a watermark. Quarter-tones: none (all three sources in plain A minor; the E major chord with G sharp is the arrangers'). Left hand after Yousefi and Akbari: bass note then a two-note chord each bar (Am, Dm, E), with a held chord at the end. Confidence: high.",
+    lyrics: "خو- نه- ی ما- | در- بُ- زر- گه | هِ- زار تا قص- | صه دا- ره | خو- نه- ی ما- | در- بُ- زر- گه | شا- دی و غص- | صه دا- ره | خو- نه- ی ما- | در- بُ- زر- گه | حر- فا- ی تا- | زه دا- ره | خو- نه- ی ما- | در- بُ- زر- گه | گی- یاه و سب- | زه دا- ره",
+    lyricsSource: "Title song of the IRIB series (Iran, 1987; music Bahram Dehghanyar; lyricist not named in any source found). Words: the 'matn-e ahang' on Notkade's listings (e.g. https://notkade.com/?p=42194, ?p=31205), the chorus's four lines. Fit: Setareh Farshbaf Hasani's santur sheet (Notdoni 11259) prints 'khu-ne-ye mä-dar-bo-zor-ge he-zär tä qe-se dä-re' (and the 'harfa-ye taze', 'shadi o ghesse', 'giyah o sabze' lines) under the same melody and rhythm as the app's, one syllable per note; the app plays the chorus twice, so the second time gets the second pair of lines. Confidence: high.",
   },
   {
     id: "soltan-e-ghalbha",
@@ -280,6 +296,8 @@ export const SONGS = [
       { name: "Wikipedia (de): Amazing Grace (score)", url: "https://de.wikipedia.org/wiki/Amazing_Grace" },
     ],
     transcription: "The tune 'New Britain', first printed in 1829 (Colin Hume's ABC credits Carrell and Clayton's Virginia Harmony, 1831); words by John Newton (1779): public domain. Three sources: Colin Hume's ABC and the English and German Wikipedia scores (all G major, 3/4, a one-beat pickup); bar by bar, I took the majority. 'That saved a wretch like me': 'like' is A in Hume and the English score (the German one has B then D), and 'me' is a half note followed by 'I' on B in both Wikipedia scores; Hume holds 'me' for five beats with a tie, a longer hymnal form, which isn't used here. 'I once was lost, but now am found': Hume and the German score agree (D, B, G, B, A, G, E, D); the English score decorates it differently. The last note is a dotted half (English score; the German has a half note, Hume a tied note). Right hand: a D-E-G-A-B hand (thumb on D) and a G position for the high middle phrase. Left hand: open fifths on Hume's chords (G, C, D, E minor). Confidence: high.",
+    lyrics: "A- | ma- zing _ | grace! How | sweet the | sound, That | saved a _ | wretch like | me! I | once was _ | lost, but | now am | found, Was | blind, but _ | now I | see.",
+    lyricsSource: "Words and fit: the Wikipedia scores of Amazing Grace (German score: \"A-ma-zing _ grace\", with \"_\" where a syllable is held over the two eighths; the English score, whose 'that saved a wretch like me' bars the app follows, likewise slurs each eighth pair onto one syllable). Words by John Newton (1779): public domain.",
   },
   {
     id: "arirang",
@@ -322,6 +340,8 @@ export const SONGS = [
       { name: "abcnotation: Au Clair de la Lune, Edinburgh Repository of Music v.2 (John Chambers)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/book/ERM/20782_Au_Clair_de_la_Lune/0000" },
     ],
     transcription: "From the Forgeot ABC (C major, AABA, written out). The source notates it in half/whole notes; written here in the usual quarter/half/whole notes (same rhythm). The 19th-century Edinburgh Repository version (in G) agrees on the first phrase but ornaments the middle; I followed the plain children's version. Right hand only, one position shift: middle phrase in G position (G3 = thumb), back to C position for the last phrase (shifts happen on the whole notes). Confidence: high.",
+    lyrics: "Au clair de la | lu- ne, | mon a- mi Pier- | rot, | Prê- te- moi ta | plu- me | pour é- crire un | mot. | Ma chan- delle est | mor- te, | je n'ai plus de | feu. | Ou- vre- moi ta | por- te, | pour l'a- mour de | Dieu.",
+    lyricsSource: "Words and fit: the Eric Forgeot ABC on abcnotation.com (anamnese.online.fr, the app's own source), verse 1, w: lines aligned to the same notes. Kept in French: it has no English version children commonly sing, and its French words are as well known as its tune. Traditional French (18th century): public domain.",
   },
   {
     id: "cizecku-cizecku",
@@ -363,6 +383,8 @@ export const SONGS = [
       { name: "Wikipedia: Frère Jacques (score, in F)", url: "https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques" },
     ],
     transcription: "Melody from the BBC 'Singing Together' ABC in G; the Wikipedia score (F major) agrees on the 'Sonnez les matines' bars. The left hand holds an open fifth G-D through every bar: a drone, which suits a round. Right hand: G position, hand moves up one step for the eighth-note bars and down to D position for 'din, dan, don'. Confidence: high.",
+    lyrics: "Are you sleep- ing, | are you sleep- ing, | Bro- ther John, | Bro- ther John? | Morn- ing bells are ring- ing, | morn- ing bells are ring- ing; | Ding, ding, dong, | ding, ding, dong.",
+    lyricsSource: "Words and fit: The Everyday Song Book (1916/1927) no. 104, 'Round: Are You Sleeping?', ABC w: lines by John Chambers (104_Round_Are_You_Sleeping.abc), which prints the English with the French under it; same notes as the app, one syllable per note. The book has 'Ding, ding, dong' (not 'ding, dang, dong'). The English words, printed in the US before 1929, and the traditional French tune: public domain.",
   },
   {
     id: "happy-birthday",
@@ -383,6 +405,8 @@ export const SONGS = [
       { name: "The Everyday Song Book (1916/1927), ABC by John Chambers", url: "https://trillian.mit.edu/~jc/music/book/EverydaySongBook/016_Good_Morning_and_Birthday_Song.abc" },
     ],
     transcription: "The melody of 'Good Morning to All' (Mildred and Patty Hill, 1893), public domain. Notes from the Wikipedia score (in G, transposed to C), which matches The Everyday Song Book's 'Good Morning and Birthday Song' (1916, in A flat) note for note. The book sings 'Hap-py' to two even eighths; we keep the Wikipedia score's dotted eighth and sixteenth, as it is sung today. The fermata on 'dear [name]' is left out. Right hand only, thumb on G; the jump to high G is the one shift (then 5 4 3 down, 2 1 crossing back). Confidence: high.",
+    lyrics: "Hap- py | birth- day to | you, Hap- py | birth- day to | you, Hap- py | birth- day dear | Han- nah, Hap- py | birth- day to | you.",
+    lyricsSource: "Words and fit: the Wikipedia score of Happy Birthday to You (LilyPond: \"Hap-py birth-day dear [NAME], __\", the name held over the two notes of the slur), agreeing with The Everyday Song Book's 'Optional' line (1916/1927, no. 16). Public domain: in the US since the 2016 settlement of Marya v. Warner/Chappell (the court found no valid copyright in the words); in Canada the authors died in 1916 (Mildred Hill) and 1946 (Patty Hill). The name is left as '[name]' as in the sources. The sources print a blank for the name (\"dear ___\"); here it is Hannah, which fits its two notes.",
   },
   {
     id: "kalinka",
@@ -463,6 +487,8 @@ export const SONGS = [
       { name: "abcnotation.com: Old MacDonald Had A Farm (Paul Hardy's Songs Tunebook)", url: "https://abcnotation.com/tunePage?a=pghardy.net/tunebooks/pgh_songs_tunebook/0026" },
     ],
     transcription: "From Paul Hardy's transcription (G), one verse with the 'moo-moo here' section. Only one transcription found, but the tune is simple and matches the song as commonly sung. Right hand only; the hand sits on D E _ G A B with 1 2 3 4 5 (a small gap between 2 and 3; there is no F sharp in the tune). Eighth notes in the middle section make it level 2. Confidence: medium (single source).",
+    lyrics: "Old Mac- Don- ald | had a farm, | E- I- E- I- | O! And | on his farm he | had a cow, | E- I- E- I- | O! With a | moo- moo here and a | moo- moo there, | Here a moo, there a moo, | Ev- 'ry- where a moo- moo, | Old Mac- Don- ald | had a farm, | E- I- E- I- | O!",
+    lyricsSource: "Words: Paul Hardy's Songs Tunebook ABC on abcnotation.com (the app's source; its W: lines, verse 1 with the cow). Fit: syllabic, one syllable per note, done here (the ABC's words aren't aligned); every bar fits with no change. Traditional (the tune and words were in print in the US by 1917): public domain.",
   },
   {
     id: "row-row-row-your-boat",
@@ -483,6 +509,8 @@ export const SONGS = [
       { name: "The Everyday Song Book (1916/1927), ABC by John Chambers", url: "https://trillian.mit.edu/~jc/music/book/EverydaySongBook/075_Round_Row_Row_Row_Your_Boat.abc" },
     ],
     transcription: "From the Wikipedia score (6/8, C). The Everyday Song Book (1916) has the same notes in 2/4 with triplets for 'merrily'. Right hand only. One shift: for 'merrily, merrily' the hand moves up so the thumb is on G (4 on high C), then back to C position. Confidence: high.",
+    lyrics: "Row, row, | row your boat, | Gent- ly down the | stream; | Mer- ri- ly, mer- ri- ly, | mer- ri- ly, mer- ri- ly, | Life is but a | dream.",
+    lyricsSource: "Words and fit: the Wikipedia score of Row, Row, Row Your Boat (LilyPond \\addlyrics), agreeing with The Everyday Song Book (1916/1927) no. 75. One syllable per note. Traditional (printed 1852/1881): public domain.",
   },
   {
     id: "sakura-sakura",
@@ -526,6 +554,8 @@ export const SONGS = [
       { name: "Wikipedia: Sur le Pont d'Avignon (Weckerlin's 1870 setting)", url: "https://en.wikipedia.org/wiki/Sur_le_Pont_d%27Avignon" },
     ],
     transcription: "Traditional French song, public domain. The refrain only (8 bars), from the musicaviva ABC (C major, 2/4, with its first and second endings written out), in 4/4 with doubled values. The second ABC (in F) agrees note for note; Weckerlin's 1870 arrangement on Wikipedia (in G) has the same pitches with dotted rhythms on 'd'A-vi-gnon', where both ABCs are even, and I kept them even. The verse ('Les beaux messieurs font comme ça') differs between the sources and is left out. Right hand: C position, moving down to G position for bar 4 and the thumb onto B for the last bar. Left hand: an open fifth C-G and B-G for the two chords. Confidence: high.",
+    lyrics: "Sur le pont | d'A- vi- gnon, | L'on y dan- se, | l'on y dan- se, | Sur le pont | d'A- vi- gnon, | L'on y dan- se | tous en rond.",
+    lyricsSource: "Words and fit: the Wikipedia score of Sur le Pont d'Avignon (Weckerlin's 1870 setting, LilyPond, refrain), one syllable per note; the musicaviva ABC's w: line agrees (it has 'tout en rond'; Weckerlin 'tous en rond'). Kept in French, the original. Traditional French: public domain.",
   },
   {
     id: "surprise-symphony",
@@ -568,6 +598,8 @@ export const SONGS = [
       { name: "Wikipedia (Persian): Kolah Ghermezi (TV series), theme music by Mohammad-Reza Aligholi", url: "https://fa.wikipedia.org/?curid=1777846" },
     ],
     transcription: "Sung by Kolah Ghermezi, the red-hatted puppet of Iranian children's television (IRIB): \"Aghaye ranande, yala bezan tu dande, boro be samt-e Tehroon, mikham beram televizioon\" (\"Mister driver, step on it, head for Tehran, I want to go on TV\"). Notdoni credits the music to Mohammad-Reza Aligholi (born Tehran 1960), composer of the Kolah Ghermezi series' music (Persian Wikipedia); the sheets themselves leave the composer blank and we could not establish the year. Whoever wrote it, it was made and first broadcast in Iran (IRIB) by people living there: free to use in North America under the Iran rule. Notes: F.B120's keyboard sheet (F minor, 6/8, 26 bars visible, with lyrics and chords) and the same arranger's piano score (12 bars visible) agree note for note where both are visible. One arranger, so medium-high confidence. Form: introduction (4 bars) and interlude (4 bars), each once instead of repeated, then the verse (14 bars), and the introduction again to close on F. The song goes on with more verses that the previews don't show. Changes: the held chord tied across bars 9-10 and 11-12 in the piano score's left hand is struck again in each bar (no ties). Quarter-tones: none (plain F minor; the E natural in bars 18 and 22 is printed in the source). Left hand: F.B120's for the introduction (broken F minor chord, then bass and chord); ours elsewhere: held chords on the keyboard sheet's symbols (F minor, B flat minor). Tempo: dotted quarter 110 = quarter 165; level 3 for the dotted 16th rhythms at that speed.",
+    lyrics: "_ _ | _ _ _ _ _ | _ _ | _ _ _ _ _ | _ _ _ _ _ _ | _ _ _ _ _ _ | _ _ _ _ _ _ | _ _ _ _ _ | آ- قا- ی | را- نن- ده | آ- قا- ی | را- نن- ده | یا- لا بِ- زن | تو دن- ده | بُ- رو بِ- سم- | تِ ته- رون | می- خوام بِ- رم | تل- وی- زی- یون | بُ- رو بِ- سم- | تِ ته- رون | می- خوام بِ- رم | تل- وی- زی- یون | _ _ | _ _ _ _ _ | _ _ | _ _ _ _ _",
+    lyricsSource: "Kolah Ghermezi's song from IRIB children's television (Iran; music credited to Mohammad-Reza Aligholi; lyricist not named in any source found). Words: the 'matn-e ahang' on Notkade's Notdoni listings for the song (e.g. https://notkade.com/?p=44070). Fit: F.B120's keyboard sheet (Notdoni 35138, the app's own source) prints the syllables under exactly these notes (bars 9-22); the introduction and interlude are wordless. Confidence: high.",
   },
   {
     id: "barun-barune",
@@ -592,6 +624,8 @@ export const SONGS = [
       { name: "Persian Wikipedia: Vigen discography (album \"Barun Barune\", Taraneh label: words Arianpour, music Khorram)", url: "https://fa.wikipedia.org/wiki/%D8%AA%D8%B1%D8%A7%D9%86%D9%87%E2%80%8C%D8%B4%D9%86%D8%A7%D8%B3%DB%8C_%D9%88%DB%8C%DA%AF%D9%86" },
     ],
     transcription: "Melody from the Notkade melody-and-chords sheet (G major, 2/4): verse (8 bars), the two repeated strains (each written out twice) and the closing strain; we stop at the final tonic instead of taking the D.S. The Notkade beginner piano sample (C major, 4/4, first 4 bars) has the same notes for the verse, with a plainer rhythm (a rest where the sheet holds G). Quarter-tones: none; plain G major in both sources, with G, D7 and Am chords. Left hand ours: one bass note per half bar, following the sheet's chords. Confidence: high for the verse, medium-high for the later strains (one source, clearly printed).",
+    lyrics: "_ _ _ _ | _ _ _ _ _ | _ _ _ _ | _ _ | _ _ _ _ | _ _ _ _ _ | _ _ _ _ | _ _ | با- رون با- | رو- نه | زَ- می- نا تر | می- شه | گل- نِ- سا | جو- نم | کا- را به- تر | می- شه | گل- نِ- سا | جو- نم | تو شا- لی- | زا- ره _ | بِ- رنج می- | کا- ره | می- تر- سم | بِ- چاد _ | طا- قت نَ- | دا- ره _ | طا- قت نَ- | دا- ره",
+    lyricsSource: "Sung by Vigen; words credited to Cyrus Arianpour (Persian Wikipedia), music Ataollah Khorram; recorded in Iran. Words: the 'matn-e ahang' on Notkade's listings of Rasul Yousefi's sheets (e.g. https://notkade.com/?p=49543). Fit: Yousefi's keyboard and setar sheets (Notdoni 38396, 38398) print 'ba-run ba-ru-ne za-mi-na tar mi-she / gol-ne-sa ju-nom ka-ra beh-tar mi-she / gol-ne-sa ju-nom tu sha-li-...' under the same tune: the app's bars 1-8 are the wordless introduction there, and its bars 9-19 take the printed syllables note for note (the app's 16th notes split 'za-mi' and 'ka-ra', which Yousefi puts on one note). Bars 20-28 are past the preview: 'zare', 'berenj mikare mitarsam bechad' and 'taghat nadare' (twice) are fitted by their syllable count to the same melodic phrase; the third note of bars 20, 24 and 26 (an eighth before a rest in the app's Notkade sheet, not in Yousefi's) gets '_'. Confidence: high for bars 9-19, medium for 20-28.",
   },
   {
     id: "gol-e-gandom",
@@ -640,6 +674,8 @@ export const SONGS = [
       { name: "Wikipedia (Persian): Mohammad-Reza Aligholi", url: "https://fa.wikipedia.org/?curid=240079" },
     ],
     transcription: "Title song of the IRIB Channel 1 puppet series \"Madreseh-ye Mooshha\" (directed by Marzieh Boroomand, written mostly by Ahmad Behbahani), first broadcast in Iran in 1981 (1360 SH); the second series ran until 1984. Music by Mohammad-Reza Aligholi (born Tehran 1960); the words of the title song (\"Ke mesle kopol...\") are by Seyyed Abolghasem Hosseini Zharfa (Persian Wikipedia). Made and first broadcast in Iran by authors living there, so free to use in North America under the Iran rule. Notes from Taranom Ezati's arrangements: the piano score (C minor, 2/4, quarter = 120, 12 bars visible) and her melodica, harmonica and santur sheets (15 bars visible) agree note for note, and her kalimba sheet is the same tune a minor third lower. These are one arranger's work; F.B.120's independent advanced piano version confirms bars 3-4 (G G | F. Eb G) under its ornaments. The free previews stop at bar 15, in the middle of the second line (\"ge mesle gerdoo, bengar be har su...\"), so this is only the opening: the two bars of introduction and the first line, ending on the tonic at bar 10. The rest of the song needs the paid PDF (Notdoni, 100,000 toman). Quarter-tones: none (the santur sheet is labelled C harmonic minor; no koron sign anywhere). Left hand is Ezati's own (broken C minor and F minor chords in eighths), with a closing chord in the last bar added by us. Confidence: high for these 10 bars; the song is incomplete.",
+    lyrics: "_ _ _ _ | _ _ _ _ | ک مث- | لِ کُ- پل | _ _ _ _ _ _ _ _ | _ _ _ _ _ | صح- را شُ- ده | پر ز گل | _ _ _ _ _ _ _ _ | _ _ _ _ _",
+    lyricsSource: "Words by Seyyed Abolghasem Hosseini Zharfa (Iran, IRIB title song, 1981; music Mohammad-Reza Aligholi): first line 'ک مثل کپل، صحرا شده پر ز گل' from the 'matn-e ahang' on Notkade's listing of Taranom Ezati's sheets (https://notkade.com/?p=50961). Fit: Ezati's piano, santur, setar, violin and melodica sheets (Notdoni 39222-39227) print 'ke mes-le ko-pol' and 'sah-ra sho-de por ze gol' under these notes; the 16th-note runs (bars 5-6, 9-10) and the two-bar introduction are wordless. Only the app's first 10 bars. Confidence: high.",
   },
   {
     id: "shekar-e-ahoo",
@@ -663,6 +699,8 @@ export const SONGS = [
       { name: "Simple melodies sheet incl. \"Mikham beram kuh, shekar-e ahoo\" (Notkade)", url: "https://notkade.com/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%da%86%d9%86%d8%af-%d9%86%d8%aa-%d8%b3%d8%a7%d8%af%d9%87/" },
     ],
     transcription: "Three sources, all in natural/harmonic minor: the ABC (E minor), Jowkar's melody sheet and a simple-melodies sheet (both A minor). All agree on the first strain (A A E E D | E | F F E D C | D) and on the second strain (D D D C B | C C B A | B. D C B A G# | A), except the simple sheet, which has D D E C in bar 5 and no G#; we follow the two that agree. In the third strain (E E A A G | A | G G A x y | E) the sources differ in bar 11 (ABC: A G F; Jowkar: A F D; simple sheet: A G D); we take the majority note at each place: A G D. Quarter-tones: none in any source; the tune is played in harmonic minor on Western instruments. Simplified: Jowkar's 16th-note run in bar 2 and 10 is a held note here (as in the simple sheet and the ABC); strains are played once each, the second strain repeated at the end. Left hand ours, single bass notes following the ABC's chords, in a D-A five-finger position. Confidence: high (bar 11: medium). Left-hand bar 11 is G then D (the ABC's chords for that bar, transposed).",
+    lyrics: "می- خوام بِ- رم _ | کوه | شِ- کا- رِ آ- _ | هو | تُ- فن- گِ من _ | کو لی- لی جان | تُ- فن- _ گِ من _ | کو | رو- یِ چو ما- _ | هت | تی- رِ نِ- گا- _ | هت | بُر- ده دل از _ | من لی- لی جان | چش- مِ _ سی- یا- _ | هت",
+    lyricsSource: "Traditional Shirazi folk song ('mikham beram kuh, shekar-e ahu'). Words: the 'matn-e ahang' on Notkade's listings of the song (e.g. https://notkade.com/?p=51953, ?p=40698): 'mikham beram kuh shekar-e ahu / tofang-e man ku, Leyli jan, tofang-e man ku / ru-ye cho mahat, tir-e negahat / borde del az man, Leyli jan, cheshm-e siyahat'. Fit: Rasul Yousefi's keyboard and setar sheets (Notdoni 39760, 39762) print 'mi kham be ram_ kooh / she ka re a__ hoo' and 'to fan ge man_ koo, a zi zam (2nd time: ley li jan), to fan_ ge man_ koo' under these notes (in 3/4; same notes in the same order as the app's 6/8 bars 1-8), held syllables as '_'. The third strain and the closing second strain (bars 9-16) are past his preview: their words are laid out like the first two strains (a syllable held over the fifth note, the last syllable on the long note). Confidence: high for bars 1-8, medium for bars 9-16.",
   },
   {
     id: "tavalodet-mobarak",
@@ -687,6 +725,8 @@ export const SONGS = [
       { name: "Wikipedia: Anoushiravan Rohani", url: "https://en.wikipedia.org/wiki/Anoushiravan_Rohani" },
     ],
     transcription: "Music by Anoushiravan Rohani (born 1939 in Rasht, living), written in 1970 (1349 SH) for a film commissioned by Iran National, the Paykan car maker; first line of words by Parviz Khatibi (d. 1994), second by Nozar Parang (d. 2006). Per Persian Wikipedia it is in dastgah Mahur, i.e. major, so no quarter-tones; it is played on Western instruments, Rohani himself on organ and piano. Written and first published in Iran by authors living there, so free to use in North America, where the app is hosted: Iran has no copyright relations with the US or Canada. Melody: the sung part (\"tavalod, tavalod, tavalodet mobarak ... mobarak, mobarak, tavalodet mobarak\"), bars 8-23 of Yousefi's piano arrangement, C major 3/4; the simple sheet agrees except in bar 14, where it has A (half) G (quarter) instead of A (quarter) G (half); we follow Yousefi, which matches the parallel phrase in bar 7. Then the second section (\"labet shad o delet khosh ... cho gol por-khandeh bashi\": E F | G F | E D | D | C D | E D | F E | C), from the simple sheet only (Yousefi's sample page stops before it). Yousefi's 7-bar instrumental intro is left out. Left hand ours (single notes; Yousefi uses C and G chords in the same places). Confidence: high for the first section, medium for the second.",
+    lyrics: "تَ- وَل- | لُد | تَ- وَل- | لُد | تَ- وَل- | لُ- دت | مُ- با- | رک | مُ- با- | رک | مُ- با- | رک | تَ- وَل- | لُ- دت | مُ- با- | رک | لَ- بت | شاد و | دِ- لت | خوش | چو گل | پر- خن- | ده با- | شی",
+    lyricsSource: "Words by Parviz Khatibi ('labet shad o delet khosh, cho gol por-khande bashi') and Nozar Parang, music Anoushiravan Rohani (Iran, 1970), as printed in Persian Wikipedia's 'Tavalodet Mobarak' (https://fa.wikipedia.org/wiki/تولدت_مبارک). Fit: no sheet we found prints the words under these notes; but every line has exactly as many syllables as its notes (13, 13, 7, 7), one syllable per note with no choice left (ta-val | lod, ...; the doubled l of tavallod written on both syllables, as songbooks do). Confidence: high for the first section, medium-high for 'labet shad' (whose notes come from one source).",
   },
   {
     id: "yek-gol",
@@ -710,6 +750,8 @@ export const SONGS = [
       { name: "Lyrics with the \"Mastom mastom\" refrain, piano version credited \"Shirazi folk\" (Notkade)", url: "https://notkade.com/?p=17082" },
     ],
     transcription: "This is the Shirazi song also known by its refrain \"Mastom Mastom\". Verse: the simple sheet and Yazdani's violin sheet agree note for note (A minor, 4/4: r E E E | G G F D | G G F D | r E D C | D E | r E D C | A A). Refrain (\"mastom mastom...\"): from the simple sheet only (C B C B | r C D | C B C D | C B A); its syllables fit the refrain words. Both sources and the piano posting credit it as Shirazi folk; Kourosh Yaghmaei's discography on Persian Wikipedia also lists \"Mastom Mastom\" as folk. Quarter-tones: none (plain A minor in both sources). Form verse-verse-refrain-refrain as in the sources' repeats. Left hand ours (single notes). Confidence: high for the verse, medium for the refrain (one source).",
+    lyrics: "یک گُ- لِ | سا- یه چَ- من | سا- یه چَ- من | تا- زه شُ- | کف- ته | تا- زه شُ- | کف- ته | نه دس- تم | بش می- رِ- سه | بش می- رِ- سه | نه خوش می- | یف- ته | نه خوش می- | یف- ته | مس- تم مس- تم | مس- تم | تی- غت بُ- ری- | ده شس- تم | مس- تم مس- تم | مس- تم | تی- غت بُ- ری- | ده شس- تم",
+    lyricsSource: "Traditional Shirazi folk song. Words: Notkade's posting of Nima Akbari's piano arrangement, which prints the song's text (https://notkade.com/?p=17082): 'yek gol saye chaman ... taze shokofte / na dastam besh mirese ... na khosh miyofte / mastom mastom mastom, tighet boride shastom'. Fit: no sheet we found prints the words under the notes, but each line has exactly as many syllables as its notes when sung as written there ('yek go-le saa-ye che-man saa-ye che-man taa-ze sho-kof-te taa-ze sho-kof-te': 21 for 21; 'na das-tam besh mi-re-se ...': 21; the refrain: 13 for 13), so there is one fit. Confidence: medium-high.",
   },
   {
     id: "arkansas-traveler",
@@ -750,6 +792,8 @@ export const SONGS = [
       { name: "The Everyday Song Book (1916/1927), ABC by John Chambers", url: "https://trillian.mit.edu/~jc/music/book/EverydaySongBook/197_Auld_Lang_Syne.abc" },
     ],
     transcription: "Verse and chorus from the Wikipedia score (F, 4/4). The Everyday Song Book (1916) has the same notes in 2/4 at half the note values. Right hand: thumb on middle C, then on F; 'my dear' and 'kind-ness' use 3 crossing over the thumb (F D D C). Left hand: one bass note per bar (F, B flat, C) with the hand on F2 to C3. Confidence: high.",
+    lyrics: "Should | auld ac- quain- tance | be for- got, and | ne- ver brought to | mind? Should | auld ac- quain- tance | be for- got, and | auld _ lang _ | syne? For | auld _ lang _ | syne, my jo, for | auld _ lang _ | syne, We'll | tak' a cup o' | kind- ness yet, for | auld _ lang _ | syne.",
+    lyricsSource: "Words and fit: the Wikipedia score of Auld Lang Syne (LilyPond \\addlyrics; 'auld' and 'lang' each slurred over two notes, here '_'), verse 1 and chorus, same notes as the app. Burns's words (1788) in Scots, as the song is sung: public domain.",
   },
   {
     id: "camptown-races",
@@ -771,6 +815,8 @@ export const SONGS = [
       { name: "abcnotation.com: The Camptown Races (Digital Tradition)", url: "https://abcnotation.com/tunePage?a=sniff.numachi.com/~rickheit/dtrad/abc_dtrad.tar.gz/abc_dtrad/CAMPTWN/0000" },
     ],
     transcription: "Stephen Foster, 1850 (public domain). Three transcriptions (Colin Hume and Paul Hardy in D, Digital Tradition in C) agree on the pitches; they differ in small rhythms, and we take the majority each time: 'Doo-dah' in bar 4 as E D(half) G (Hardy, DT), even quarters in bar 5 (Hume, DT), D(half) E D in bar 7 (Hume, Hardy), and 'night!' as a dotted half and rest (Hardy, DT). Written in 4/4 (the sources are in cut time). Verse and chorus once each. Left hand: one bass note per bar (C, F, G). Confidence: medium-high.",
+    lyrics: "The | Camp- town la- dies | sing this song, | Doo- dah! | Doo- dah! The | Camp- town race- track | five miles long, | Oh, doo- dah | day! | Gon- na run all | night! | Gon- na run all | day! I'll | bet my money on‿the | bob- tail nag, | Some- bo- dy bet on the | bay.",
+    lyricsSource: "Words: Stephen Foster (1850), verse 1 and chorus, in the standard spelling of the 'adapted modern lyrics' Wikipedia quotes beside Foster's minstrel-dialect original (Foster's 'De' kept as 'The' on the pickup notes). Fit: syllabic, done here. The app's notes (Hume/Hardy) give 'bet my money on the' only four notes, where the Digital Tradition ABC splits two of them; so 'money' and 'on‿the' are each sung on one note (‿ joins two words on a note, as songbooks print it). Foster died in 1864: public domain.",
   },
   {
     id: "burgmuller-candour",
@@ -852,6 +898,8 @@ export const SONGS = [
       { name: "abcnotation: Funiculi Funicula (1)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/homepages.inf.ed.ac.uk/s0570628/Funiculi_Funicula_1/0000" },
     ],
     transcription: "Composed by Luigi Denza in 1880 (he died in 1922): public domain. The famous chorus only ('Jammo, jammo, 'ncoppa, jammo ja'), 16 bars in 6/8, from the score on Italian Wikipedia (E flat major), transposed to C. The verse is left out: it's long held notes over many ties. The ABC (in F) has the same chorus, with small differences: at bar 4 it repeats the note where Wikipedia holds it; it fills Wikipedia's eighth rest in bars 8 and 14; in bar 14 it starts a step higher; and it ends with an extra high note. I followed Wikipedia. One change: Wikipedia's bar 4 is a note tied over 2.5 beats then an eighth rest, written here as a dotted half (no ties). Right hand: G position (thumb on G) for the call, thumb on E for 'funiculì, funiculà', and C position at the end. Left hand: bass note and chord on each beat: G7, C and F. Confidence: medium-high.",
+    lyrics: "Jam- me, | jam- me | 'ncop- pa, jam- me | jà, | Jam- me, | jam- me | 'ncop- pa, jam- me | jà, fu- ni- cu- | lì, fu- ni- cu- | là! fu- ni- cu- | lì, fu- ni- cu- | là! | 'ncop- pa, jam- me | jà, fu- ni- cu- | lì, fu- ni- cu- | là!",
+    lyricsSource: "Words and fit: the Italian Wikipedia score of Funiculì funiculà (LilyPond, the 'ripresa' or chorus, testoRipresa), the app's own source; one syllable per note. In the original Neapolitan. Words by Peppino Turco (1880; he died in 1903): public domain.",
   },
   {
     id: "greensleeves",
@@ -873,6 +921,8 @@ export const SONGS = [
       { name: "Wikipedia (fr): Greensleeves (score)", url: "https://fr.wikipedia.org/wiki/Greensleeves" },
     ],
     transcription: "English tune of the 16th century: public domain. Melody from the Mutopia accordion edition (A minor, 3/4, verse and refrain, 16 bars each, public domain), which is the usual modern form. The Mutopia hymn setting ('What Child Is This', E minor, 6/8) and the French Wikipedia ABC (G minor, 6/8) have the same rhythm at half the length. They differ in two places. At the end of the verse's first half, the hymn has B held where the accordion and Wikipedia have B then G sharp: majority kept. At the last line of the refrain, Wikipedia has C then A where the accordion and the hymn have C, B, A: majority kept. The accordion edition plays the last A twice, in two bars, at the end of the verse and the refrain, and so does this. Left hand: open fifths on the accordion edition's bass chords (A minor, G, F, E, C). Confidence: high.",
+    lyrics: "A- | las, my | love, _ you | do me | wrong, _ To | cast me | off _ dis- | cour- teous- | ly, And | I have | lov- _ ed | you so | long, _ De- | light- _ ing | in _ your | com- | pa-ny. | Green- | sleeves _ was | all my | joy, _ _ | Green- _ | sleeves _ was | my de- | light, | Green- | sleeves was my | heart of | gold, _ And | who _ but | La- _ dy | Green- | sleeves.",
+    lyricsSource: "Words and fit: the ABC score in the French Wikipedia article (w: lines; its ' - ' and '*' are held notes, here '_'), transposed: the same notes as the app at half the length. Two places differ: at 'your company' the app has two notes where the ABC has three, so 'pa-ny' share the last note; at 'who but Lady' the app has one more note, held on 'who'. 16th-century English words: public domain.",
   },
   {
     id: "home-on-the-range",
@@ -892,6 +942,8 @@ export const SONGS = [
       { name: "abcnotation.com: Home on the range (musicaviva, Frank Nordberg)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/musicaviva.com/tunes/usa/home-on-the-range/0000" },
     ],
     transcription: "Kelley and Higley, 1870s (public domain). From Frank Nordberg's musicaviva transcription (G), verse and chorus; the chords for the left hand are his too. Only one independent transcription was found (another copy on abcnotation is the same file). The source holds 'play' and 'day' over the bar line (a tie); without ties the long note is shortened to a dotted half and the next bar starts with a rest. Confidence: medium (single source).",
+    lyrics: "Oh, | give me a | home where the | buf- fa- lo | roam, where the | deer and the | an- te- lope | play, | Where _ | sel- dom is | heard a dis- | cour- ag- ing | word, and the | skies are not | cloud- y all | day. | | Home, | home on the | range, | where the | deer and the | an- te- lope | play, | Where _ | sel- dom is | heard a dis- | cour- ag- ing | word, and the | skies are not | cloud- y all | day.",
+    lyricsSource: "Words and fit: the musicaviva ABC (Frank Nordberg) on abcnotation.com, the app's source, verse 1 and chorus, w: lines note for note (it too leaves the second eighth of 'Where' without a new syllable). Words by Brewster Higley (1872): public domain.",
   },
   {
     id: "hungarian-rhapsody-2",
@@ -951,6 +1003,8 @@ export const SONGS = [
       { name: "abcnotation: Jingle Bells (Paul Hardy's Xmas Tunebook, in G)", url: "https://abcnotation.com/tunePage?a=pghardy.net/tunebooks/pgh_xmas_tunebook/0034" },
     ],
     transcription: "Chorus only (16 bars), from the Digital Tradition ABC in C, moved down an octave so it sits in a five-finger C position. Paul Hardy's version (in G) agrees, except it holds bar 4 as a whole note. This is the familiar tune; Pierpont's 1857 original had a different, more ornate chorus, not used here. Both are public domain. Left hand: my own single whole notes on the chord roots (C, F, D, G), C position. Confidence: high.",
+    lyrics: "Jin- gle bells! | Jin- gle bells! | Jin- gle all the | way! | Oh, what fun it | is to ride in a | one- horse o- pen | sleigh! _ | Jin- gle bells! | Jin- gle bells! | Jin- gle all the | way! | Oh, what fun it | is to ride in a | one- horse o- pen | sleigh!",
+    lyricsSource: "Words and fit: The Everyday Song Book (1916/1927) no. 62, chorus, ABC w: lines by John Chambers (062_Jingle_Bells.abc): one syllable per note, 'sleigh' held over the two notes of the first ending (the book's slur). The chorus is played twice and sung twice with the same words. James Lord Pierpont (1857): public domain.",
   },
   {
     id: "korobeiniki",
@@ -995,6 +1049,8 @@ export const SONGS = [
       { name: "abcnotation: La cucaracha (musicaviva)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/musicaviva.com/anon/la-cucaracha/la-cucaracha-1/0000" },
     ],
     transcription: "Traditional Mexican song (19th century): public domain. From the Wikipedia score (F major, 3/4, a 1.5-beat pickup): chorus, verse, chorus, as its D.S. al Fine asks. Campin's ABC (F major, in 4/4 with syncopated ties) has the same pitches for both parts, and so does the musicaviva ABC (in D); I used Wikipedia's 3/4, which needs no ties. The one change: the verse ends on a half-note F, and the chorus begins with three pickup notes; to fit them into the bar, the verse's last F is an eighth, followed by the pickup. Right hand: C position stretched to A (thumb on C, 3 on F, 5 on A), G position for the high runs. Left hand: oom-pah-pah, F with A-C and C7 as E with B flat-C. Confidence: high.",
+    lyrics: "La cu- ca- | ra- cha, la cu- ca- | ra- cha, | ya no pue- de ca- mi- | nar, por- que no | tie- ne, por- que le | fal- ta | las dos pa- ti- tas de‿a- | trás. | Di- cen que la cu- ca- | ra- cha | es un a- ni- mal pe- | que- ño, | y cuan- do‿en- tr'en u- na | ca- sa, | se tie- ne que que- dar | due- ño. La cu- ca- | ra- cha, la cu- ca- | ra- cha, | ya no pue- de ca- mi- | nar, por- que no | tie- ne, por- que le | fal- ta | las dos pa- ti- tas de‿a- | trás.",
+    lyricsSource: "Words and fit: the Wikipedia score of La Cucaracha (LilyPond), chorus and verse, sung chorus-verse-chorus as the app plays it; one syllable per note, with the score's two elisions ('de a', 'do en') on one note each, joined by ‿. In Spanish, the original. This is the clean children's chorus ('las dos patitas de atrás'), not the revolution-era one. Traditional Mexican: public domain.",
   },
   {
     id: "new-world-largo",
@@ -1034,6 +1090,8 @@ export const SONGS = [
       { name: "abcnotation.com: Michael row the boat ashore (musicaviva, G)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/musicaviva.com/tunes/usa/michael-row-g/0000" },
     ],
     transcription: "From the Wikipedia score (C). The musicaviva transcription (G) has the same notes except a rest in bar 4 where Wikipedia holds 'shore' (we follow Wikipedia). Right hand opens to C E _ G A (1 2 4 5) for the first line, then C position (1 to 5) for the second. Left hand: one bass note per bar (C, F, G) in C position. Confidence: high.",
+    lyrics: "Mi- chael, | row the boat a- | shore, Hal- le- | lu- | jah! Mi- chael, | row the boat a- | shore, Hal- le- | lu- _ | jah!",
+    lyricsSource: "Words and fit: the Wikipedia score of Michael, Row the Boat Ashore (LilyPond \\addlyrics, the line sung twice; 'lu' slurred over two notes at the end). Traditional spiritual (printed in Slave Songs of the United States, 1867): public domain.",
   },
   {
     id: "bach-minuet-in-c-minor",
@@ -1152,6 +1210,8 @@ export const SONGS = [
       { name: "abcnotation.com: Oh Susanna! (Digital Tradition)", url: "https://abcnotation.com/tunePage?a=sniff.numachi.com/~rickheit/dtrad/abc_dtrad.tar.gz/abc_dtrad/OSUSANNA/0000" },
     ],
     transcription: "Stephen Foster, 1848 (public domain). Two transcriptions (Paul Hardy, Digital Tradition; both in G, here in C) agree on the verse and the chorus. Played once through verse and chorus (the verse is usually sung twice). Bar 8 leads into the chorus with one C as in Hardy; Digital Tradition has C C D E there. Right hand: C D E _ G A with 1 2 3 4 5 for the verse; the chorus shifts so F is 3 and A is 5. Left hand: one bass note per bar (C, F, G). Not checked against Foster's 1848 sheet music. Confidence: medium.",
+    lyrics: "I _ | came from Al- a- | ba- ma with my | ban- jo on my | knee, I'm go- | ing to Lou- i- | si- a- na, my | true love for to | see. _ | Oh! Su- | san- na, oh, | don't you cry for | me; I've _ | come from Al- a- | ba- ma with my | ban- jo on my | knee.",
+    lyricsSource: "Words and fit: Foster's first edition (1848), transcribed with its music on Wikisource (Oh! Susanna (1848), LilyPond with \\lyricsto): verse 1 (its first two lines, which the app plays) and chorus. 'I' and 'I've' are slurred over two notes there, here '_'; the chorus starts on the bar, so the app's pickup before it gets '_'. Spelling made standard: Foster's dialect 'wid' is 'with' and 'gwyne' is 'going', which adds a syllable, so 'I'm go-ing to Lou-i-si-a-na' takes the two notes the original gives 'I'm' and 'Loui'. Only verse 1: a later verse has a slur. Foster died in 1864: public domain.",
   },
   {
     id: "tchaikovsky-old-french-song",
@@ -1191,6 +1251,8 @@ export const SONGS = [
       { name: "abcnotation.com: Polly Wolly Doodle (Chris Myers, CFD vol. 1)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/ChrisMyers/CFD_Vol1/0083" },
     ],
     transcription: "From the Digital Tradition transcription (E, here in C; the same tune is on tunearch.org), verse and chorus. Chris Myers' fiddle version (D, 2/4) has the same pitches with fiddle rhythms (rests instead of held notes in the chorus). Right hand: C position, with the thumb reaching down to B for 'sing Polly' (B C D) and back. Left hand: C and G, hand on G2 to D3. Confidence: medium.",
+    lyrics: "Oh, I | went down south for to | see my Sal, Sing | Pol- ly- wol- ly- doo- dle all the | day; My _ | Sal- ly am a | spun- ky gal, Sing | Pol- ly- wol- ly- doo- dle all the | day. Fare thee | well, fare thee | well, fare thee | well, my fair- y | fay, For I'm | going to Lou'- si- a- na, for to | see my Su- sy- an- na, Sing _ | Pol- ly- wol- ly- doo- dle all the | day.",
+    lyricsSource: "Words: 'Songs of Service' (1918), no. 137, verse 1 and chorus (page scans on hymnary.org). Fit: from the same page, adapted to the app's notes, which split some of the book's slurred eighth pairs: one syllable per note, 'My' held over its two pickup notes as in the book, 'going' one syllable as printed, and 'Sing' held over two eighths where the app repeats the note. Only verse 1: a later verse in that book has a slur. Traditional (printed 1880s): public domain.",
   },
   {
     id: "bach-polonaise-in-g-minor",
@@ -1230,6 +1292,8 @@ export const SONGS = [
       { name: "abcnotation.com: Pop Goes the Weasel (Digital Tradition)", url: "https://abcnotation.com/tunePage?a=sniff.numachi.com/~rickheit/dtrad/abc_dtrad.tar.gz/abc_dtrad/WEASLPOP/0000" },
     ],
     transcription: "From the Wikipedia score (C, 6/8), the English words 'Half a pound of tuppenny rice'. The American version ('All around the mulberry bush', Digital Tradition) differs: it starts with a G pickup and bar 3 ends D F instead of D D ('the monkey chased the weasel'). If Hannah knows the American version, bar 3 will sound different. Right hand C position; on 'Pop!' the fifth finger reaches up to A. Left hand: one bass note per bar. Confidence: medium (versions vary).",
+    lyrics: "Half a pound of | tup- pen- ny rice, | Half a pound of | trea- cle, | That's the way the | mon- _ ey goes, | Pop! goes the | wea- sel.",
+    lyricsSource: "Words and fit: the Wikipedia score of Pop Goes the Weasel (LilyPond; its lyrics carry note lengths, removed here; 'mon' is slurred over two notes). These are the English words; the American 'All around the mulberry bush' is sung to a version of the tune with extra pickup notes that the app doesn't have, so it doesn't fit. Traditional English (1850s): public domain.",
   },
   {
     id: "chopin-prelude-in-a",
@@ -1270,6 +1334,8 @@ export const SONGS = [
       { name: "abcnotation: Santa Lucia, in A (John Chambers)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/Italy/SantaLucia/0006" },
     ],
     transcription: "Neapolitan song published by Teodoro Cottrau in 1849 (he died in 1879): public domain. From The Everyday Song Book (1927 edition, C major, 3/8), written in 3/4 with doubled values; form A A B B, with the B part's two endings written out. The second ABC (in A, 3/4, from John Chambers' Italian collection) agrees on every pitch once transposed. One place where the Everyday Song Book differs from itself: in the second A it has F, F sharp, F where the first A and the other ABC have G, F sharp, F; I took G both times. Left hand: a waltz bass, root then chord, on the chords the second ABC names (C, G7, F, A7, D minor). Confidence: high.",
+    lyrics: "Sul ma- re | luc- ci- ca | l'a- stro d'ar- | gen- _ to; | pla- ci- da | è l'on- da, | pro- spe- ro‿il | ven- to. | Sul ma- re | luc- ci- ca | l'a- stro d'ar- | gen- _ to; | pla- ci- da | è l'on- da, | pro- spe- ro‿il | ven- to. | Ve- ni- te‿al- | l'a- gi- le | bar- chet- ta | mi- _ a! | San- _ ta _ Lu- _ | ci- _ a, | San- ta Lu- | ci- a! | Ve- ni- te‿al- | l'a- gi- le | bar- chet- ta | mi- _ a! | San- _ ta _ Lu- _ | ci- _ a, | San- ta Lu- | ci- a!",
+    lyricsSource: "Words and fit: the Italian Wikipedia score of Santa Lucia (brano musicale), LilyPond with the Italian text (testoUno), the same tune as the app's: syllables slurred over two notes get '_', and the score's elisions ('ro il', 'te al') share a note, joined by ‿. The repeats are sung to the same words, as the English Wikipedia's text has them. In Italian, the original in Latin letters. Italian words by Enrico Cossovich (1822-1911), music Teodoro Cottrau (1849): public domain.",
   },
   {
     id: "scarborough-fair",
@@ -1290,6 +1356,8 @@ export const SONGS = [
       { name: "abcnotation.com: Scarborough Fair (Paul Hardy's Songs Tunebook)", url: "https://abcnotation.com/tunePage?a=pghardy.net/tunebooks/pgh_songs_tunebook/0032" },
     ],
     transcription: "The tune as commonly sung today (D Dorian), from the Wikipedia score; chords for the left hand from the same score (D minor, A minor, G). Paul Hardy's transcription has the same pitches with small rhythm differences ('Scar-bor-ough' as half + quarter, and longer held notes). This tune is traditional, but it was collected late (from the singer Mark Anderson by Ewan MacColl, around 1947) rather than from an old printed book; the 19th-century printed tunes (Kidson 1891) are different melodies. Right hand moves between three positions at the long notes. Confidence: medium.",
+    lyrics: "Are you | go- ing to | Scar- bor- ough | Fair? | Pars- ley, | sage, rose- | ma- ry, and | thyme. Re- | mem- ber | me to | one who lives | there, | she once | was a | true love of | mine.",
+    lyricsSource: "Words and fit: the Wikipedia score of Scarborough Fair, 'Version commonly used today' (LilyPond \\addlyrics), the app's source; one syllable per note. Traditional English ballad, verse 1. Rights: the ballad is traditional (printed by Kidson, 1891, and Sharp, 1916, with nearly these lines: 'Remember me to a lass that lives there, for once she was a true love of mine'); this wording is the modern folk-revival one, not a credited lyric, but less certain than the others.",
   },
   {
     id: "schumann-soldiers-march",
@@ -1466,6 +1534,8 @@ export const SONGS = [
       { name: "abcnotation: Waltzing Matilda, Colin Hume", url: "https://abcnotation.com/tunePage?a=colinhume.com/ABC.txt/1481" },
     ],
     transcription: "Marie Cowan's 1903 arrangement for Inglis's Billy Tea, of Christina Macpherson's tune, with Banjo Paterson's words: public domain (Cowan died in 1919, Macpherson in 1936, Paterson in 1941; published 1903). Not the 1941 Carl Fischer arrangement. Melody (verse and chorus, F major, 4/4, 16 bars) from the Wikipedia score, which is transcribed from the National Library of Australia's copy of Cowan's sheet; I couldn't open the library's scan myself, as it's behind a bot check. Two ABCs for comparison, diffed note by note against it. Colin Hume's instrumental version (in G) has Cowan's pitches in 14 of 16 bars, only with fewer repeated notes (one note where the words have two). The Digital Tradition (in D, even eighths) agrees on 10 of 16 bars. Where they differ, I kept Cowan. In bar 2, 'camped by a billabong', Cowan has F, A, F, D, E, F; both ABCs have F, G, A, F, D, E, F. In bar 10, the second 'waltzing Matilda', Cowan has F, F, E, D, C; both ABCs have F, F, F, E, D. In the Digital Tradition alone: an A for Cowan's fourth C in bar 4; 'C, C, C | C, B flat, G, F' in bars 7 and 8, where Cowan and Hume have 'C, B flat, A | G, G, G, F'; and an extra G in bar 13. Right hand: a D position for the verse lines, a thumb jump to F for the leap up to C, and a C position for 'waltzing Matilda'. Left hand: my own, close-position chords that barely move: F (F-A-C), B flat (F-B flat-D) and C7 (E-B flat-C). Confidence: medium-high (Cowan via Wikipedia's transcription; the scan not checked directly).",
+    lyrics: "Once a jol- ly swag- man | camped by a bill- a- bong | Un- der the shade of a | coo- li- bah tree, And he | sang as he watched and | wai- ted till his Bil- ly boiled, | You'll come a- waltz- ing Ma- | til- da with me. | Waltz- ing Ma- til- da, | waltz- ing Ma- til- da, | You'll come a- waltz- ing Ma- | til- da with me, And he | sang as he watched and | wai- ted till his Bil- ly boiled, | You'll come a- waltz- ing Ma- | til- da with me.",
+    lyricsSource: "Words and fit: the Wikipedia score of Waltzing Matilda (Marie Cowan's 1903 arrangement, LilyPond \\addlyrics), verse 1 and chorus, one syllable per note on the same notes as the app. Cowan's 1903 text (after A. B. Paterson, 1895; Paterson died in 1941): public domain in the US (published 1903) and Canada.",
   },
   {
     id: "we-wish-you-a-merry-christmas",
@@ -1487,6 +1557,8 @@ export const SONGS = [
       { name: "abcnotation.com: We Wish You A Merry Christmas (abcnotation demo, D)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/demo/Tunes/WeWishYouAMerryChristmas/0000" },
     ],
     transcription: "The first part (the four 'we wish you' lines), from four transcriptions (Ted Neil, Colin Hume, Paul Hardy, abcnotation demo), majority each time: E E E in bar 2 (Hardy has E C E) and D D for 'and a' in bar 6 (Ted Neil has E E). The 'Good tidings' refrain is left out: the transcriptions disagree on it. Left hand: one bass note per bar from Colin Hume's chords (G C A D B Em C D G). Confidence: high for these 8 bars.",
+    lyrics: "We | wish you a mer- ry | Christ- mas, we | wish you a mer- ry | Christ- mas, we | wish you a mer- ry | Christ- mas, and a | hap- py New | Year.",
+    lyricsSource: "Words and fit: Colin Hume's ABC on abcnotation.com (the app's source, w: lines, melody voice), one syllable per note. Traditional English carol: public domain.",
   },
   {
     id: "dokhtar-e-boyer-ahmadi",
@@ -1557,6 +1629,8 @@ export const SONGS = [
       { name: "Wikipedia (Persian): Morgh-e Sahar", url: "https://fa.wikipedia.org/?curid=8841" },
     ],
     transcription: "Tasnif by Morteza Neydavud (1900-1990) on a poem by Mohammad-Taqi Bahar (Malek-osh-Sho'ara, 1886-1951), first performed in Tehran on 7 Tir 1306 (June 1927) and soon recorded there by Moluk Zarrabi on a Polyphon disc. First published in Iran, so free to use in North America under the Iran rule (Neydavud died in San Francisco, but the work was published in Iran in 1927; a 1927 publication is also past the US 95-year term). The poem is a political one (a call for freedom); it is a classic every Iranian knows, but it is a grown-up song, not a children's one. Notes: Ezati's keyboard sheet, bars 1-42, which is the opening Mahur section (introduction, \"Morgh-e sahar nale sar kon\", \"bar shekan ey...\" and \"bolbol-e par baste...\", \"vaz nafasi arse-ye in...\"), ending on C. Her piano version (B major) agrees on the bars we could see; both are by the same arranger, so medium-high confidence. The song goes on into sections that Ezati marks as needing koron (quarter-flat) A and E (her bars 45-52 and 67-95), so we stop at bar 42, before any quarter-tone: this section has none. Changes: ties inside a bar are merged into one note (bars 1, 3, 5, 26). The 16th-note run in bars 9 and 14 is kept as printed (B5 down to C5), fingered as a scale with the thumb under at F. Tempo: dotted quarter 65 = quarter 98. Left hand is ours: a held triad a bar following the melody (mostly C and G, with F and D minor in the third line). Confidence: high for these 42 bars.",
+    lyrics: "_ _ _ | _ | _ _ _ | _ | _ _ | _ | مر- غِ سَ- حر | نا- _ لِ سر | کن _ _ _ _ _ _ _ | _ _ _ _ | _ | دا- غِ مَ- را | تا- _ زه تر | کن _ _ _ _ _ _ _ | _ _ _ _ | _ | ز آهِ شَ- رر- | بار | این _ قَ- فس | را | بر- شِ- کن و | زیر | و _ زِ- بر | کن | بل- بُ- لِ پر- | بس- _ ته ز کن- | جِ _ قَ- فس _ در- | آ | نغ- مه- یِ آ- | زا- _ دی- یِ نو- _ | عِ _ بَ- شر _ سَ- | را | وز نَ- فَ- سی | عر- _ صه- ی این _ | خا- _ کِ تو- _ ده | را | پر- _ شَ- رر | کن | پر- _ شَ- رر | کن | _ _ _ _ | _",
+    lyricsSource: "Poem by Mohammad-Taqi Bahar (Malek-osh-Sho'ara, d. 1951), music Morteza Neydavud, first performed and published in Tehran in 1927; text as printed in Persian Wikipedia's 'Morgh-e Sahar' (https://fa.wikipedia.org/?curid=8841), first stanza. Fit: Taranom Ezati's keyboard sheet with lyrics (Notdoni 39812, the app's own source) prints the syllables under bars 7-34 ('mor-ghe sa-har', 'na__ le sar | kon', ...), with the introduction and the runs wordless; her held syllables ('na___', 'bas_ te_') are '_' here. Her preview stops at bar 34, so bars 35-42 ('khak-e tude ra, por-sharar kon, por-sharar kon') are fitted by us to the same pattern as 'in ghafas ra' and 'zir o zebar kon', and the third closing phrase (bars 41-42) is left wordless, as in the poem's two 'por-sharar kon'. Confidence: high for bars 1-34, medium for 35-42.",
   },
   {
     id: "sari-gelin",
@@ -1602,6 +1676,8 @@ export const SONGS = [
       { name: "abcnotation.com: Alouette (Digital Tradition)", url: "https://abcnotation.com/tunePage?a=sniff.numachi.com/~rickheit/dtrad/abc_dtrad.tar.gz/abc_dtrad/ALOETTE/0000" },
     ],
     transcription: "Chorus, one verse ('Je te plumerai la tête... et la tête, et la tête'), chorus. Chorus and the last bar of the verse ('Ah', D C B A) from the Wikipedia score (G). In the first verse bar Wikipedia repeats G; musicaviva and Digital Tradition both rise G A B C D, as it is usually sung, and we follow them. Right hand: octave jumps on 'et la tête' and a 3-over-thumb crossing in bar 6. Left hand: G and D (open fifth on G) from Wikipedia's chords. Confidence: medium-high.",
+    lyrics: "A- lou- et- te, | gen- tille a- lou- et- te, | a- lou- et- te, | je te plu- me- rai. | Je te plu- me- rai la tête, | je te plu- me- rai la tête, | et la tête, et la tête! | A- lou- ette, a- lou- ette. | Ah! _ _ _ | A- lou- et- te, | gen- tille a- lou- et- te, | a- lou- et- te, | je te plu- me- rai.",
+    lyricsSource: "Words and fit: the Wikipedia score of Alouette (LilyPond \\addlyrics: chorus, the verse 'Je te plumerai la tête', 'Ah' slurred over four notes, then the chorus again as the app plays it). One syllable per note; the app's verse notes come from musicaviva but have the same count. In French, the original. Traditional French-Canadian: public domain.",
   },
   {
     id: "burgmuller-arabesque",
@@ -1663,6 +1739,8 @@ export const SONGS = [
       { name: "abcnotation.com: Deck the Halls (Colin Hume)", url: "https://abcnotation.com/tunePage?a=colinhume.com/ABC.txt/0339" },
     ],
     transcription: "Welsh air 'Nos Galan'. From The Everyday Song Book (1916, in F, here in C), which agrees note for note with the Digital Tradition transcription. Both have F sharp in the rising 'Fa la la, la la la' (bar 11); Colin Hume, Paul Hardy and thesession.org have F natural there, so some readers will know it that way. The book's last bar has a typo (one beat short), corrected from the other sources (E D C). Left hand: open fifths following Colin Hume's chords. Confidence: high (medium for the F sharp).",
+    lyrics: "Deck the halls with | boughs of hol- ly, | Fa la la la la, la | la la la. | 'Tis the sea- son | to be jol- ly, | Fa la la la la, la | la la la. | Don we now our | gay ap- par- el, | Fa _ la la _ la, | la la la. | Troll the an- cient | Yule- tide car- ol, | Fa la la la la, la | la la la.",
+    lyricsSource: "Words and fit: The Everyday Song Book (1916/1927) no. 105 'Deck the Hall', verse 1, ABC w: lines by John Chambers (105_Deck_the_Hall.abc); one syllable per note, with the book's two held notes in 'Fa, la, la, la' (here '_'). Commas between the fa-las dropped. Words by Thomas Oliphant (1862): public domain.",
   },
   {
     id: "eine-kleine-nachtmusik",
@@ -1820,6 +1898,8 @@ export const SONGS = [
       { name: "abcnotation: Danny Boy, in F (John Chambers)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/air/Danny_Boy_F/0000" },
     ],
     transcription: "Traditional Irish air, first printed by George Petrie in 1855: public domain (titled here by the tune's own name; the 'Danny Boy' words are Weatherly's, 1913). Three sources (an ABC in C, the Wikipedia score in E flat, an ABC in F), compared bar by bar in C; 14 of 16 bars agree on pitch. Where they differ, I took the majority. Bar 6: Wikipedia runs 'D C A G sharp A B C D' in eighths, where both ABCs have 'D C A' then 'B C D' (kept). Bar 9 ends on A in both ABCs, on E in Wikipedia (kept A). After the phrase-ending notes in bars 2 and 6, I followed Wikipedia and the C ABC (a quarter note and a rest), not the F ABC's dotted quarter. The last note is a half note and an eighth rest, to complete the bar after the 1.5-beat pickup (Wikipedia ties a half to an eighth). Right hand: a C-D-E-G-A hand, with the thumb passing under from B to C in the pickups; the low A is taken with the thumb. Left hand: my own, close triads on the C ABC's chords. Confidence: high.",
+    lyrics: "Oh, Dan- ny | boy, the pipes, the pipes are | call- _ ing From glen to | glen, and down the moun- tain | side. The sum- mer's | gone, and all the ro- ses | fall- _ ing, It's you, it's | you must go and I must | bide. But come ye | back when sum- mer's in the | mea- _ dow, Or when the | val- ley's hushed and white with | snow, It's I'll be | here in sun- shine or in | sha- _ dow, Oh, Dan- ny | boy, oh, Dan- ny boy, I love you | so!",
+    lyricsSource: "Words: 'Danny Boy', Frederic Weatherly, verse 1 as published in 1913 (text as quoted by Wikipedia). Fit: John Chambers's ABC 'Danny Boy, (London)Derry Air [C]' on abcnotation.com (trillian.mit.edu/~jc/music/abc/program/20190907/), w: lines on the same notes as the app (its words differ slightly from Weatherly's, e.g. 'flowers are dying' for 'roses falling'; same syllables). Public domain: published 1913 (US); Weatherly died in 1929 (Canada, life + 50).",
   },
   {
     id: "brahms-lullaby",
@@ -1955,6 +2035,8 @@ export const SONGS = [
       { name: "The Everyday Song Book (1916/1927), ABC by John Chambers", url: "https://trillian.mit.edu/~jc/music/book/EverydaySongBook/057_Holy_Night.abc" },
     ],
     transcription: "Franz Xaver Gruber, 1818. From the Wikipedia 'Contemporary' score (there transposed to D; here in C, as written). The Everyday Song Book (1916, C) and the Digital Tradition (3/4) have the same melody; the book keeps the first edition's dotted rhythm on 'calm' and 'bright'. The last note is held 3 beats (the score has 2.5 and a rest, which this format can't write). Right hand: E G A B C position for most of it, moving up for 'Sleep in heavenly peace'. Left hand: open fifths on C, F and G. Confidence: high.",
+    lyrics: "Si- _ lent night! | Ho- _ ly night! | All is calm, | all is bright, | Round yon vir- _ gin | moth- er and Child! | Ho- ly In- fant, so | ten- der and mild, | Sleep in heav- en- ly | peace, _ | Sleep _ in heav- en- ly | peace.",
+    lyricsSource: "Words and fit: The Everyday Song Book (1916/1927) no. 57 'Holy Night', verse 1, ABC w: lines by John Chambers (057_Holy_Night.abc), with its held notes ('_'); in 'All is calm' the app (Wikipedia's contemporary version) has three notes where the book has four, one syllable each. English words by John Freeman Young (1859): public domain.",
   },
   {
     id: "beethoven-sonata-op49-2-menuetto",
@@ -2052,6 +2134,8 @@ export const SONGS = [
       { name: "abcnotation.com: Yankee Doodle (Elias Howe, The Musician's Companion, 1842)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/book/EliasHowe/MusiciansCompanionP1-1842-V1/0039" },
     ],
     transcription: "From The Everyday Song Book (1916, in A, here in C), verse and chorus. The book's pitches are the tune as sung today (verse 'C C D E C E D G'; chorus 'A B A G A B C'), but it dots the first pair in several chorus bars ('Yan-kee', 'Doo-dle') and in bar 6, where many modern versions have even eighths. Elias Howe's 1842 fiddle version is an older instrumental form (different chorus), used only to confirm the verse. Right hand moves between positions (thumb on G, then B, then G); left hand one bass note per bar (C, F, G). Confidence: medium.",
+    lyrics: "Fath'r | and I went down | to camp, A- long | with Cap- tain _ | Good- ing, And | there we saw the | men and boys As | thick as has- ty | pud- din'. | Yan- kee Doo- dle, | keep it up, | Yan- kee Doo- dle | dan- _ dy, | Mind the mu- sic | and the step, And | with the girls be | han- dy.",
+    lyricsSource: "Words and fit: The Everyday Song Book (1916/1927) no. 3, verse 1 and chorus, ABC w: lines by John Chambers (003_Yankee_Doodle.abc), the app's source. The book's verse-1 line drops a held note in 'Cap-tain' that its verse 2 has ('Squire* Da-vid'); fitted as verse 2. The book's 'God-'in' is written 'Good-ing' (Captain Gooding, as Wikipedia gives the name). Not 'Yankee Doodle went to town': that verse doesn't fit this version's pickup notes. 18th-century words: public domain.",
   },
   {
     id: "fur-elise",
@@ -2093,6 +2177,8 @@ export const SONGS = [
       { name: "abcnotation.com: Joy to the World (Lester Bailey, G)", url: "https://abcnotation.com/tunePage?a=trillian.mit.edu/~jc/music/abc/mirror/LesterBailey/Joy_to_the_World/0000" },
     ],
     transcription: "Lowell Mason's tune 'Antioch' (1839), from the Wikipedia score of the 1839 edition (D, 2/4); the left hand follows Mason's own bass line, simplified to open fifths and single notes. One change: on 'and heav'n and nature sing' (bar 17) Mason's 1839 score starts on F sharp; both modern transcriptions (Hardy, Lester Bailey) start on low D with the octave leap, as it is sung today, and we follow them. 'King' is tied over the bar line in the score; here it is held 2 beats and followed by a rest. Right hand: the descending scale uses 3 over the thumb; a few thumb moves in the refrain. Confidence: high.",
+    lyrics: "Joy to the | world! the | Lord is | come; Let | earth re- | ceive her | King; | Let | ev'- _ ry _ | heart _ _ pre- | pare _ Him _ | room, _ _ And | heav'n and na- ture _ | sing, And _ | heav'n and na- ture _ | sing, and _ | hea- ven, and | hea- _ ven and | na- ture | sing.",
+    lyricsSource: "Words and fit: the Wikipedia score of Joy to the World (Lowell Mason, The Modern Psalmist, 1839, LilyPond with \\lyricsto; beamed notes are held syllables there, here '_'), same notes as the app. Words by Isaac Watts (1719): public domain.",
   },
   {
     id: "maple-leaf-rag",

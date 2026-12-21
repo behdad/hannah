@@ -187,7 +187,8 @@ const lyricLine = {
     for (const bar of song.bars) for (const it of bar.right) {
       if (!it.lyric) continue;
       const s = document.createElement('span');
-      s.textContent = it.lyric.text + (it.lyric.more ? '' : ' ');
+      // (Two words sung on one note, joined by ‿ on the sheet: here a space.)
+      s.textContent = it.lyric.text.replaceAll('‿', ' ') + (it.lyric.more ? '' : ' ');
       this.items.push({ t: it.t, end: it.t + it.dur, bar: bar.index, el: s });
     }
     this.shown = -1;

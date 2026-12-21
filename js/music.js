@@ -57,6 +57,10 @@ export function parseLyrics(text) {
   return text.split('|').map(bar => bar.trim().split(/\s+/).filter(Boolean));
 }
 
+// Persian letters that join to the next one (all but ا آ د ذ ر ز ژ و ء ة).
+const JOINING = /[\u0626\u0628\u062A-\u062C\u062D-\u062E\u0633-\u063A\u0641-\u0647\u064A\u067E\u0686\u06A9\u06AF\u06CC\u0640]$/;
+const joinsOn = text => JOINING.test(text.replace(/[\u064B-\u065F\u0670]+$/, ''));
+
 export function prepare(song) {
   const right = parseHand(song.right, 'right');
   const left = song.left ? parseHand(song.left, 'left') : [];
@@ -87,12 +91,18 @@ export function prepare(song) {
   // goes on in the next syllable).
   if (song.lyrics) {
     const words = parseLyrics(song.lyrics);
+    let last = null;
     bars.forEach((bar, i) => {
       const notes = bar.right.filter(it => it.pitches.length);
       notes.forEach((it, j) => {
         const w = words[i]?.[j];
         if (!w || w === '_') return;
         it.lyric = { text: w.replace(/-$/, ''), more: w.endsWith('-') };
+        // Persian: a word split over notes keeps its letters joined across
+        // the split (عـ ـرو), as songbooks write it: a joiner after a
+        // syllable whose last letter joins on, and before the next.
+        if (last?.more && joinsOn(last.text)) { last.shown = last.text + '\u200D'; it.lyric.shown = '\u200D' + it.lyric.text; }
+        last = it.lyric;
       });
     });
   }
