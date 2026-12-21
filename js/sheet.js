@@ -25,6 +25,7 @@ const LINE_GAP = 3.5 * S;      // between one line of music and the next
 // is S.  A clef sits on the baseline at the bottom line; an accidental's
 // middle (the flat's: its bowl) is this far above its baseline, in units.
 const MUSIC_PX = S * 1000 / 244;
+const ACC_PX = MUSIC_PX * 0.9;   // its accidentals a little smaller: a sharp 2.8 spaces tall, as engravers have it
 const ACC_MIDDLE = { '\u266F': 134, '\u266D': 117, '\u266E': 134 };
 
 const GLYPH = {
@@ -518,7 +519,7 @@ export class Sheet {
 
   // A sharp, flat or natural, its middle on the line or space at y.
   accidental(g, ch, x, y) {
-    return this.glyph(g, ch, x, y + ACC_MIDDLE[ch] * MUSIC_PX / 1000, 'acc');
+    return this.glyph(g, ch, x, y + ACC_MIDDLE[ch] * ACC_PX / 1000, 'acc');
   }
 
   glyph(g, ch, x, y, cls) {

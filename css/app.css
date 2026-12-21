@@ -734,8 +734,8 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .score .head, .score .dot, .score .flag, .score .beam, .score .rest, .score .glyph { fill: var(--ink); }
 .score .glyph { font-family: var(--music); }
 /* The size Noto Music is drawn for: a staff space (S, 10px) is 244/1000 of it. */
-.score .clef, .score .acc { font-size: 41px; }
-.score .acc { text-anchor: middle; }
+.score .clef { font-size: 41px; }
+.score .acc { font-size: 36.9px; text-anchor: middle; }   /* 90%: ACC_PX in sheet.js */
 .score .restglyph { font-size: 40px; dominant-baseline: central; }
 .score .timesig { font: 700 22px/1 Georgia, 'Times New Roman', serif; text-anchor: middle; fill: var(--ink); }
 .score .barnum { font: italic 11px var(--sans); fill: var(--muted); }

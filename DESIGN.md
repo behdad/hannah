@@ -214,7 +214,8 @@ Drawn as SVG by `js/sheet.js`: note heads, stems, beams (within a beat),
 flags, dots, ledger lines and accidentals (where they differ from the
 key signature or an earlier one in the bar) are drawn; clefs, rests and
 accidental signs are glyphs from the Noto Music font, at the size the
-font is drawn for (a staff space is 244/1000 of it) and placed by its own
+font is drawn for (a staff space is 244/1000 of it; its accidentals at 90%
+of that, as big as engravers draw them) and placed by its own
 measures: a clef on the baseline at the staff's bottom line, as the
 font's own staff sits, so the treble clef curls around G and the bass
 clef's dots straddle F; a sharp or natural by its middle, a flat by its
