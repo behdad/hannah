@@ -405,7 +405,11 @@ try {
   const seeAll = await b.js(`
     const lvl = () => document.querySelectorAll('#songs .level')[1];
     const r = { before: lvl().querySelector('.row').classList.contains('grid') };
+    // (Pressed further down the page, the heading stays where it was.)
+    document.querySelector('#home').scrollTop = 600;
+    const y = lvl().querySelector('h3').getBoundingClientRect().top;
     lvl().querySelector('.see-all').click();
+    r.stays = Math.abs(lvl().querySelector('h3').getBoundingClientRect().top - y) < 2;
     r.open = lvl().querySelector('.row').classList.contains('grid') && lvl().querySelector('.see-all').textContent === 'Show less';
     r.kept = JSON.parse(localStorage.getItem('hannah.open')).length === 1;
     lvl().querySelector('.see-all').click();
@@ -414,8 +418,8 @@ try {
     r.search = [...document.querySelectorAll('#songs .row')].every(x => x.classList.contains('grid')) && !document.querySelector('#songs .see-all');
     s.value = ''; s.dispatchEvent(new Event('input'));
     return r;`);
-  !seeAll.before && seeAll.open && seeAll.kept && seeAll.closed && seeAll.search
-    ? ok('see all: a level opens as a grid, kept, and folds back; a search shows grids')
+  !seeAll.before && seeAll.stays && seeAll.open && seeAll.kept && seeAll.closed && seeAll.search
+    ? ok('see all: a level opens as a grid where it is on the page, kept, and folds back; a search shows grids')
     : fail(`see all went wrong: ${JSON.stringify(seeAll)}`);
   checkErrors('see all');
 

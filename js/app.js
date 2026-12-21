@@ -161,7 +161,15 @@ function songRow(box, key, head, songs, played, at, grid = false) {
       const o = opened();
       if (o.has(String(key))) o.delete(String(key)); else o.add(String(key));
       store.set('open', [...o]);
+      // Drawn again, the heading where it was on the screen (the list,
+      // emptied for a moment, would otherwise jump to the top).
+      const home = $('#home'), top = home.scrollTop, was = b.closest('h3').getBoundingClientRect().top;
       renderSongs();
+      home.scrollTop = top;
+      const now = home.querySelector(`.row[data-row="${key}"]`)?.closest('.level').querySelector('h3');
+      if (now) home.scrollTop += now.getBoundingClientRect().top - was;
+      // Opened: a halo around the songs that came, fading.
+      if (o.has(String(key))) now?.closest('.level').querySelector('.row-wrap').classList.add('halo');
     });
     sec.querySelector('h3').append(b);
   }
