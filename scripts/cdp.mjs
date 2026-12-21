@@ -30,12 +30,17 @@ export async function open({ width = 1180, height = 820, scale = 2, flags = [] }
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/`;
 
-  const port = 9300 + Math.floor(Math.random() * 600);
-  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`,
-    `--user-data-dir=${await mkdtemp(join(tmpdir(), 'hannah-'))}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', ...flags, 'about:blank'], { stdio: 'ignore' });
+  // (Port 0: Chrome picks a free one and writes it in its profile, so
+  // several can run at once.)
+  const profile = await mkdtemp(join(tmpdir(), 'hannah-'));
+  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', ...flags, 'about:blank'], { stdio: 'ignore' });
   let targets;
   for (let i = 0; i < 100 && !targets; i++) {
-    try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); }
+    try {
+      const port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0];
+      targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    } catch { await sleep(100); }
   }
   if (!targets) { chrome.kill(); server.close(); throw new Error(`no Chrome at ${CHROME}`); }
   const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
@@ -63,7 +68,7 @@ export async function open({ width = 1180, height = 820, scale = 2, flags = [] }
     },
     async go(hash = '') {
       await send('Page.navigate', { url: base + hash });
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 300; i++) {
         await sleep(100);
         if (await b.js(`return document.readyState === 'complete' && !!window.__hannah && document.fonts.status === 'loaded';`).catch(() => false)) return;
       }

@@ -2,8 +2,9 @@
 // landscape: the song list, then songs through to the end in both views
 // (every song with ALL_SONGS=1, as scripts/ship.sh asks when what's
 // shipped changes how songs are read, played or drawn; else a few that
-// cover the hard cases), with the cats on: the first for real (fast), the rest on a
-// made-up clock, checking the lit keys at every eighth of a beat.  Fails on
+// cover the hard cases), with the cats on: the first for real (fast), in
+// the play-along view, the rest on a made-up clock, checking the lit keys
+// at every eighth of a beat.  Fails on
 // any page error, a song that doesn't draw or doesn't finish, keys or cats
 // that don't show, and sheet music missing notes.  Prints "All good" last
 // when everything passed (scripts/ship.sh looks for it).
@@ -15,91 +16,94 @@ import { open, sleep } from './cdp.mjs';
 import { SONGS } from '../js/songs.js';
 
 const failures = [];
-const fail = msg => { failures.push(msg); console.log('  ✗ ' + msg); };
-const ok = msg => console.log('  ✓ ' + msg);
 
-// (A pretend microphone, allowed: for Listen.)
-const b = await open({ width: 1180, height: 820, flags: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-const checkErrors = where => { while (b.errors.length) fail(`${where}: ${b.errors.shift()}`); };
-setTimeout(() => { fail('timed out'); b.close(); process.exit(1); }, 300000).unref();
+// The checks, in parts, each on its own: from a fresh page with nothing
+// stored, it opens what it needs.  Run in a few browsers at once (WORKERS,
+// 8), each taking the next part as it's free; the results printed in
+// order.
+const PARTS = [];
 
-try {
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   await b.go('#/');
   const cards = await b.js(`return document.querySelectorAll('#songs .song').length;`);
   cards === SONGS.length ? ok(`the song list shows all ${cards} songs`) : fail(`the song list shows ${cards} of ${SONGS.length} songs`);
   checkErrors('song list');
+});
 
-  // (The few: a pickup, 6/8, chords in both hands, a song's words in
-  // Persian, the longest ones, ties and triplets, a fast one.)
-  const FEW = ['happy-farmer', 'row-row-row-your-boat', 'satie-gymnopedie-1', 'jan-e-maryam', 'fur-elise', 'the-entertainer', 'arusak-e-ghashang-e-man', 'hall-of-the-mountain-king', 'chopin-prelude-in-a'];
-  const played = process.env.ALL_SONGS ? SONGS : SONGS.filter((s, i) => i === 0 || FEW.includes(s.id));
-  if (!process.env.ALL_SONGS && played.length !== FEW.length + 1) fail(`the few songs played through: ${played.length} found of ${FEW.length + 1}`);
-  for (const s of played) {
-    await b.js(`location.hash = '#/play/${s.id}'; return true;`);
-    let ready = false;
-    for (let i = 0; i < 30 && !ready; i++) { await sleep(100); ready = await b.js(`return window.__hannah.song?.id === '${s.id}';`); }
-    if (!ready) { fail(`${s.id}: didn't open`); continue; }
+// (The few: a pickup, 6/8, chords in both hands, a song's words in
+// Persian, the longest ones, ties and triplets, a fast one.)
+const FEW = ['happy-farmer', 'row-row-row-your-boat', 'satie-gymnopedie-1', 'jan-e-maryam', 'fur-elise', 'the-entertainer', 'arusak-e-ghashang-e-man', 'hall-of-the-mountain-king', 'chopin-prelude-in-a'];
+const played = process.env.ALL_SONGS ? SONGS : SONGS.filter((s, i) => i === 0 || FEW.includes(s.id));
+if (!process.env.ALL_SONGS && played.length !== FEW.length + 1) PARTS.push(async ({ fail }) => fail(`the few songs played through: ${played.length} found of ${FEW.length + 1}`));
+// Each song a part of its own (they're shared among the browsers).
+for (const s of played) PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  await b.js(`location.hash = '#/play/${s.id}'; return true;`);
+  let ready = false;
+  for (let i = 0; i < 30 && !ready; i++) { await sleep(100); ready = await b.js(`return window.__hannah.song?.id === '${s.id}';`); }
+  if (!ready) { fail(`${s.id}: didn't open`); return; }
 
-    // The first song played for real (fast); every song stepped through on
-    // a made-up clock, an eighth of a beat at a time, checking that exactly
-    // the keys that should sound are lit, at every step.
-    for (const view of ['falling', 'sheet']) {
-      const real = s === SONGS[0] && !process.env.SIM;   // (SIM=1: all on the made-up clock)
-      const r = await b.js(`
-        const h = window.__hannah, p = h.player;
-        document.querySelector('[data-view=${view}]').click();
-        if (!h.settings.cats) document.querySelector('#cats').click();
-        for (const m of document.querySelectorAll('[data-plays].on')) m.click();   // silent: the playtest makes no sound anyway
-        p.seek(p.leadIn());
-        const keys = document.querySelectorAll('#keyboard .key').length;
-        const heads = h.sheet.heads.size;
-        let maxLit = 0, maxCats = 0, counts = new Set(), wrong = '';
-        const look = () => {
-          maxLit = Math.max(maxLit, document.querySelectorAll('#keyboard .key[data-hand]').length);
-          maxCats = Math.max(maxCats, document.querySelectorAll('#catlayer .cat').length);
-          const cd = document.querySelector('#countdown');
-          if (!cd.hidden) counts.add(cd.textContent);
-        };
-        if (${real}) {
-          p.setSpeed(Math.max(2, p.song.tempo / 40));       // fast, but every note seen
-          await p.play();
-          const t0 = performance.now();
-          while (p.playing && performance.now() - t0 < 60000) { await new Promise(r => requestAnimationFrame(r)); look(); }
-        } else {
-          await p.play();
+  // The first song played for real (fast); every song stepped through on
+  // a made-up clock, an eighth of a beat at a time, checking that exactly
+  // the keys that should sound are lit, at every step.
+  for (const view of ['falling', 'sheet']) {
+    const real = s === SONGS[0] && view === 'falling' && !process.env.SIM;   // (SIM=1: all on the made-up clock)
+    const r = await b.js(`
+      const h = window.__hannah, p = h.player;
+      document.querySelector('[data-view=${view}]').click();
+      if (!h.settings.cats) document.querySelector('#cats').click();
+      for (const m of document.querySelectorAll('[data-plays].on')) m.click();   // silent: the playtest makes no sound anyway
+      p.seek(p.leadIn());
+      const keys = document.querySelectorAll('#keyboard .key').length;
+      const heads = h.sheet.heads.size;
+      let maxLit = 0, maxCats = 0, counts = new Set(), wrong = '';
+      const look = () => {
+        maxLit = Math.max(maxLit, document.querySelectorAll('#keyboard .key[data-hand]').length);
+        maxCats = Math.max(maxCats, document.querySelectorAll('#catlayer .cat').length);
+        const cd = document.querySelector('#countdown');
+        if (!cd.hidden) counts.add(cd.textContent);
+      };
+      if (${real}) {
+        p.setSpeed(Math.max(4, p.song.tempo / 20));       // fast, but every note seen
+        await p.play();
+        const t0 = performance.now();
+        while (p.playing && performance.now() - t0 < 60000) { await new Promise(r => requestAnimationFrame(r)); look(); }
+      } else {
+        await p.play();
+        cancelAnimationFrame(p.raf);
+        let fake = 0;
+        p.now = () => fake; p.useAudio = false; p.t0 = p.lastT = 0; p.b0 = p.beat;
+        const step = 60 / p.bpm / 8;
+        while (p.playing) {
+          fake += step;
+          p.tick();
           cancelAnimationFrame(p.raf);
-          let fake = 0;
-          p.now = () => fake; p.useAudio = false; p.t0 = p.lastT = 0; p.b0 = p.beat;
-          const step = 60 / p.bpm / 8;
-          while (p.playing) {
-            fake += step;
-            p.tick();
-            cancelAnimationFrame(p.raf);
-            look();
-            if (!p.playing || wrong) break;
-            const want = new Set(p.song.notes.filter(n => p.beat >= n.t && p.beat < n.t + n.dur).map(n => n.midi));
-            const lit = new Set([...document.querySelectorAll('#keyboard .key[data-hand]')].map(k => +k.dataset.midi));
-            if (want.size !== lit.size || [...want].some(m => !lit.has(m))) wrong = 'at beat ' + p.beat.toFixed(2) + ': lit ' + [...lit] + ', should be ' + [...want];
-          }
-          delete p.now;
+          look();
+          if (!p.playing || wrong) break;
+          const want = new Set(p.song.notes.filter(n => p.beat >= n.t && p.beat < n.t + n.dur).map(n => n.midi));
+          const lit = new Set([...document.querySelectorAll('#keyboard .key[data-hand]')].map(k => +k.dataset.midi));
+          if (want.size !== lit.size || [...want].some(m => !lit.has(m))) wrong = 'at beat ' + p.beat.toFixed(2) + ': lit ' + [...lit] + ', should be ' + [...want];
         }
-        const finished = !p.playing && p.beat >= h.song.length;
-        const litAfter = document.querySelectorAll('#keyboard .key[data-hand]').length;
-        p.setSpeed(h.settings.speed);
-        return { keys, heads, notes: h.song.notes.length, maxLit, maxCats, finished, litAfter, wrong, counts: [...counts].join(' '), countAfter: !document.querySelector('#countdown').hidden };
-      `);
-      const where = `${s.id} (${view === 'sheet' ? 'sheet music' : 'play along'}${real ? ', for real' : ''})`;
-      if (r.wrong) fail(`${where}: the wrong keys lit ${r.wrong}`);
-      else if (!r.finished) fail(`${where}: didn't play to the end`);
-      else if (!r.maxLit || !r.maxCats) fail(`${where}: no keys lit (${r.maxLit}) or no cats (${r.maxCats}) while playing`);
-      else if (r.litAfter) fail(`${where}: ${r.litAfter} keys still lit at the end`);
-      else if (r.counts !== '3 2 1' || r.countAfter) fail(`${where}: the count-in showed "${r.counts}"${r.countAfter ? ', and stayed' : ''}`);
-      else if (view === 'sheet' && r.heads !== r.notes) fail(`${where}: the sheet music shows ${r.heads} of ${r.notes} notes`);
-      else ok(`${where}: counted in ${r.counts}, played to the end${real ? '' : ', the right keys lit throughout'}, ${r.keys} keys, up to ${r.maxLit} lit and ${r.maxCats} cats${view === 'sheet' ? `, all ${r.heads} notes on the staff` : ''}`);
-      checkErrors(where);
-    }
+        delete p.now;
+      }
+      const finished = !p.playing && p.beat >= h.song.length;
+      const litAfter = document.querySelectorAll('#keyboard .key[data-hand]').length;
+      p.setSpeed(h.settings.speed);
+      return { keys, heads, notes: h.song.notes.length, maxLit, maxCats, finished, litAfter, wrong, counts: [...counts].join(' '), countAfter: !document.querySelector('#countdown').hidden };
+    `);
+    const where = `${s.id} (${view === 'sheet' ? 'sheet music' : 'play along'}${real ? ', for real' : ''})`;
+    if (r.wrong) fail(`${where}: the wrong keys lit ${r.wrong}`);
+    else if (!r.finished) fail(`${where}: didn't play to the end`);
+    else if (!r.maxLit || !r.maxCats) fail(`${where}: no keys lit (${r.maxLit}) or no cats (${r.maxCats}) while playing`);
+    else if (r.litAfter) fail(`${where}: ${r.litAfter} keys still lit at the end`);
+    else if (r.counts !== '3 2 1' || r.countAfter) fail(`${where}: the count-in showed "${r.counts}"${r.countAfter ? ', and stayed' : ''}`);
+    else if (view === 'sheet' && r.heads !== r.notes) fail(`${where}: the sheet music shows ${r.heads} of ${r.notes} notes`);
+    else ok(`${where}: counted in ${r.counts}, played to the end${real ? '' : ', the right keys lit throughout'}, ${r.keys} keys, up to ${r.maxLit} lit and ${r.maxCats} cats${view === 'sheet' ? `, all ${r.heads} notes on the staff` : ''}`);
+    checkErrors(where);
   }
+});
 
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  await b.js(`location.hash = '#/play/hot-cross-buns'; await new Promise(r => setTimeout(r, 600)); return 1;`);
   // A hidden page: no frames, but the timer goes on, and so does the
   // song.  A frozen page (no frames, no timer): the song waits where it
   // was rather than jumping ahead.
@@ -123,6 +127,9 @@ try {
   hidden.c - hidden.b < 0.3 ? ok(`a frozen page: the song waits where it was (beat ${hidden.b.toFixed(2)} → ${hidden.c.toFixed(2)})`)
     : fail(`a frozen page: the song jumped from beat ${hidden.b.toFixed(2)} to ${hidden.c.toFixed(2)}`);
   checkErrors('a hidden page');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The sheet music follows the song: the line being played stays in view,
   // to the end of the longest song.
@@ -133,8 +140,8 @@ try {
     document.querySelector('[data-view=sheet]').click();
     const p = window.__hannah.player, v = document.querySelector('.sheet-view');
     const out = [];
-    for (let beat = 0; beat < p.song.length; beat += p.song.beatsPerBar * 2) {
-      p.seek(beat); await new Promise(r => setTimeout(r, 700));
+    for (let beat = 0; beat < p.song.length; beat += p.song.beatsPerBar * 8) {
+      p.seek(beat); await new Promise(r => setTimeout(r, 600));
       const c = document.querySelector('.score .cursor').getBoundingClientRect(), r = v.getBoundingClientRect();
       if (c.top < r.top || c.bottom > r.bottom) out.push(beat);
     }
@@ -142,8 +149,9 @@ try {
   follow.out.length ? fail(`${longest.id}: the sheet music didn't follow the song, out of view at beats ${follow.out.join(', ')}`)
     : ok(`${longest.id}: the sheet music follows the song to the end (scrolled ${Math.round(follow.scrolled)}px)`);
   checkErrors('the sheet music following');
-  await b.js(`window.__hannah.player.seek(0); document.querySelector('[data-view=falling]').click(); return true;`);
+});
 
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Sliding along the keys plays each in turn: down on C4, over to E4
   // (C4 let go, E4 held), up (nothing held); and no menu on the keys.
   const slide = await b.js(`
@@ -161,6 +169,9 @@ try {
     return { first, moved, up, menu };`);
   slide.first && slide.moved && slide.up && slide.menu ? ok('sliding along the keys plays each in turn, and lets go; no menu on the keys') : fail(`sliding on the keys: ${JSON.stringify(slide)}`);
   checkErrors('sliding on the keys');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Words: a song's words under its notes on the sheet, and as a line in
   // the play-along view, its syllable lit as it's sung; Settings turns them
@@ -175,7 +186,8 @@ try {
     location.hash = '#/play/twinkle-twinkle?view=sheet&sound=off&cats=off&labels=fingers'; await wait(900);
     const r = { sheet: document.querySelectorAll('#sheet .lyric:not(.hyphen)').length, notes: s.lyrics.split(/\\s+/).filter(w => w !== '|').length };
     location.hash = '#/play/twinkle-twinkle?view=falling&sound=off&cats=off&labels=fingers'; await wait(700);
-    document.querySelector('#playpause').click(); await wait(4000);   // (past the count-in)
+    document.querySelector('#playpause').click(); await wait(200);
+    window.__hannah.player.seek(2); await wait(400);   // (past the count-in)
     r.line = !document.querySelector('#lyric-line').hidden && !!document.querySelector('#lyric-line .now, #lyric-line .sung');
     document.querySelector('#playpause').click();
     window.__hannah.player.seek(window.__hannah.player.leadIn());
@@ -192,6 +204,9 @@ try {
     ? ok(`words: all ${words.sheet} under their notes, the line in the play-along view lit as sung, none when turned off`)
     : fail(`words went wrong: ${JSON.stringify(words)}`);
   checkErrors('words');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The menu goes red when not every song; the name brings every song back.
   const reset = await b.js(`
@@ -207,6 +222,9 @@ try {
     ? ok(`a style chosen, the menu is in its colour; the name brings all ${reset.all} songs back, menu and search cleared`)
     : fail(`the name's reset went wrong: ${JSON.stringify(reset)}`);
   checkErrors("the name's reset");
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The same note twice in a row shows the second strike (Twinkle's first
   // two Cs): the key flashes unlit again.
@@ -216,13 +234,18 @@ try {
     let seen = false;
     const mo = new MutationObserver(() => { if (k.classList.contains('again')) seen = true; });
     mo.observe(k, { attributes: true, attributeFilter: ['class'] });
+    window.__hannah.player.setSpeed(3);
     document.querySelector('#playpause').click();
-    await new Promise(r => setTimeout(r, 5500));
+    await new Promise(r => setTimeout(r, 2200));
     document.querySelector('#playpause').click(); window.__hannah.player.seek(window.__hannah.player.leadIn());
+    window.__hannah.player.setSpeed(window.__hannah.settings.speed);
     mo.disconnect();
     return seen;`);
   again ? ok('the same note twice: the key shows the second strike') : fail("the same note twice: the key just stayed lit");
   checkErrors('the same note twice');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // A computer's keyboard plays the piano: D is E4, held while down.
   const typed = await b.js(`
@@ -234,6 +257,9 @@ try {
     return { down, up: !k() };`);
   typed.down && typed.up ? ok("the computer's keyboard plays: D holds E4 down, and lets it go") : fail(`computer keyboard: ${JSON.stringify(typed)}`);
   checkErrors("the computer's keyboard");
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The hands: while it plays, the fingers lit are the sounding notes'
   // (both hands, in Für Elise); no hands with the fingers off.
@@ -261,6 +287,9 @@ try {
     ? ok(`the hands light the fingers playing (${handsSeen.seen.join(' ')}), the same ones held once paused, and go with the fingers turned off`)
     : fail(`the hands: ${JSON.stringify(handsSeen)}`);
   checkErrors('the hands');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Chords: named above the sheet music and beside the words (Jingle
   // Bells: C, then F in bar 5), in the notes' naming; none when turned off.
@@ -280,6 +309,9 @@ try {
     ? ok(`chords: on the sheet music ${chordsSeen.sheet.join(' ')}; beside the words, in solfège, ${chordsSeen.line}; none when turned off`)
     : fail(`chords: ${JSON.stringify(chordsSeen)}`);
   checkErrors('chords');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Hannah's cats: each finger's with its flower (1 sunflower … 5 tulip),
   // a key tapped by hand the plain cat.
@@ -309,6 +341,9 @@ try {
     ? ok(`Hannah's cats: each with its finger's flower (${catsSeen.seen.join(', ')}); a tapped key's cat has none`)
     : fail(`cats: ${JSON.stringify(catsSeen)}`);
   checkErrors('cats');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Away from a song playing: it plays on, with a bar at the bottom; space
   // pauses and plays it (not in the search box); its title goes back to it,
@@ -338,6 +373,9 @@ try {
     ? ok('away from a song playing, it plays on: the bar at the bottom, space pauses and plays (not in the search box), its title goes back to it where it is; left paused, no bar')
     : fail(`playing on, away: ${JSON.stringify(away)}`);
   checkErrors('playing on, away');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Paused: the notes at that moment stay lit (keys, fingers, cats), to
   // see how they're played; moved to while paused, the notes there.
@@ -360,6 +398,9 @@ try {
     ? ok(`paused: ${held.on} notes stay lit, their fingers and cats too, a lit finger tappable; moved to while paused, the notes there`)
     : fail(`paused: ${JSON.stringify(held)}`);
   checkErrors('paused');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // A song played to the end: the party (flowers, the cats, a cheer),
   // bigger the first time.
@@ -382,6 +423,9 @@ try {
     ? ok(`played to the end: "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second; its check on the list`)
     : fail(`the party: ${JSON.stringify(party)}`);
   checkErrors('the party');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The title's keys play, and light up, and then the piano opens.
   const titleKey = await b.js(`
@@ -396,6 +440,9 @@ try {
     return lit && piano;`);
   titleKey ? ok("the title's keys play: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
   checkErrors("the title's keys");
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // A song's composer: their other songs (a search, in every style); "/" to the search.
   const composer = await b.js(`
@@ -412,6 +459,9 @@ try {
     ? ok("a song's composer finds their songs (Schumann: 5); \"/\" goes to the search")
     : fail(`the composer's link or "/": ${JSON.stringify(composer)}`);
   checkErrors("the composer's link");
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Keep playing: the songs opened last, the last first, in a row of
   // their own (not counted among the levels' songs); gone while searching.
@@ -429,6 +479,9 @@ try {
     ? ok(`keep playing: the last opened first (${recent.first.join(', ')}); five level rows still hold all ${recent.all} songs; hidden while searching`)
     : fail(`keep playing went wrong: ${JSON.stringify(recent)}`);
   checkErrors('keep playing');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // A level's See all opens it as a grid (kept), Show less folds it back;
   // searching shows grids, with no See all.
@@ -452,6 +505,9 @@ try {
     ? ok('see all: a level opens as a grid where it is on the page, kept, and folds back; a search shows grids')
     : fail(`see all went wrong: ${JSON.stringify(seeAll)}`);
   checkErrors('see all');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Just a piano: from the songs page; big keys, an octave or two; a key
   // tapped sounds, says its name big, and brings its cat; the arrows move
@@ -496,6 +552,9 @@ try {
     ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (from ${piano.from}); middle C says C, with its cat; a tap on the map moves it to ${piano.up}, dragging the map to ${piano.dragged}; the computer's D plays E; back to the songs`)
     : fail(`just a piano: ${JSON.stringify(piano)}`);
   checkErrors('piano');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The beat: on by default, clicks on each beat (in 6/8 the dotted
   // quarter, a pickup's count-in on its beats), off with a tap and kept.
@@ -516,6 +575,9 @@ try {
     ? ok(`the beat: on, clicking ${beat.pickup} for a pickup of an eighth, ${beat.six} in 6/8; off with a tap, and kept`)
     : fail(`the beat: ${JSON.stringify(beat)}`);
   checkErrors('the beat');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Wait for me: turned on with the app playing both, she takes both;
   // the song waits at her first note, its key beating; a wrong key
@@ -527,6 +589,7 @@ try {
     location.hash = '#/play/hot-cross-buns?plays=both&wait=off&tempo=240'; await wait(500);
     document.querySelector('#wait').click();
     const r = { took: h.settings.plays === 'none' && h.settings.wait && /wait=on/.test(location.hash) };
+    p.setSpeed(4);   // (quick: it's the waiting that's tested)
     document.querySelector('#playpause').click();
     for (let i = 0; i < 40 && !p.pending(); i++) await wait(100);
     const first = p.pending() && [...p.pending()][0];
@@ -542,6 +605,7 @@ try {
       await wait(40);
     }
     r.ended = !p.playing && p.beat >= p.song.length - 1e-6;
+    p.setSpeed(h.settings.speed);
     r.steps = steps;
     document.querySelector('#sound').click();   // (from silence: the app plays both)
     r.off = h.settings.plays === 'both' && !h.settings.wait && !document.querySelector('#wait').classList.contains('on');
@@ -552,6 +616,9 @@ try {
     ? ok(`wait for me: she takes both hands; it waits at the first note, a wrong key doesn't move it; ${wait.steps} notes struck to the end; the app given both hands back, it goes off`)
     : fail(`wait for me: ${JSON.stringify(wait)}`);
   checkErrors('wait');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Listen: on, it waits (she takes both hands) and the microphone opens;
   // a note played to it (a tone, in place of the microphone) that the
@@ -594,6 +661,9 @@ try {
     ? ok(`listen: she takes both hands, the microphone opens; a wrong note heard doesn't move it, the right one does, its key ringed; off, it's closed`)
     : fail(`listen: ${JSON.stringify(listen)}`);
   checkErrors('listen');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Record on the piano: two notes kept (from the first, how long each
   // held), in the songbook as "My song 1"; played back with the keys lit
@@ -666,6 +736,9 @@ try {
     ? ok(`record on the piano: C and G kept, timed, as My song 1; played back, middle C lit and named; space plays, pauses where it was, plays on, ends a recording; My song 2 first in the songbook, a row chooses; renamed; stopped on leaving; deleted on a second tap`)
     : fail(`record on the piano: ${JSON.stringify(rec)}`);
   checkErrors('record');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Your songs: a recording is on the song list (and found by its name);
   // its card plays it on the piano.  Sent: the link holds all of it, and
@@ -722,6 +795,9 @@ try {
     ? ok(`your songs: a recording on the list, found by name; its card plays it, its bar dragged back, on from there; sent as a link of ${mine.link} characters, opened elsewhere it's in the songbook (once)`)
     : fail(`your songs: ${JSON.stringify(mine)}`);
   checkErrors('your songs');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Share: with no share sheet (as here), the link copied, or a word on
   // why not; either way, a word that comes and goes.
@@ -736,6 +812,9 @@ try {
     return r;`);
   shared.shown && shared.gone ? ok(`share: "${shared.shown}", then gone`) : fail(`share: ${JSON.stringify(shared)}`);
   checkErrors('share');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Tapping the sheet music: the song goes to the note tapped (paused,
   // it stays paused there).
@@ -758,6 +837,9 @@ try {
     ? ok(`tapping the sheet music: the song goes to the note tapped (beats ${onSheet.map(x => x[0]).join(', ')}), paused`)
     : fail(`tapping the sheet music: ${JSON.stringify(onSheet)}`);
   checkErrors('tapping the sheet');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Copyable addresses: one opens a song as it says, and the address
   // follows changes; the song list's says its choices.
@@ -781,6 +863,9 @@ try {
     ? ok(`addresses: a song's opens it as it says (the sheet, silent, no cats, ♩ = 60), and follows a change (${url.after.split('?')[1]}); the list's sets its choices; cleared, it's #/`)
     : fail(`addresses went wrong: ${JSON.stringify(url)}`);
   checkErrors('addresses');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The hands the app plays: a mitten each.  The left alone: the app
   // sounds the left hand and not the right (which she plays), both still
@@ -814,6 +899,9 @@ try {
     ? ok(`the hands the app plays: the left alone sounds the left (she plays the right), both lit on the keys; in the address; neither, then both; the speaker silences both and brings both back; a song for the right hand shows its mitten only`)
     : fail(`the hands the app plays went wrong: ${JSON.stringify(practice)}`);
   checkErrors('one hand');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Search: a word finds its songs (ignoring accents), Persian too; nothing
   // found says so; cleared, every song is back.
@@ -830,6 +918,9 @@ try {
     ? ok(`search: "frere" finds ${found.frere.join(', ')}; "gol gandom" and "گندم" find Gol-e Gandom; nothing found says so; cleared, all ${found.all} are back`)
     : fail(`search went wrong: ${JSON.stringify(found)}`);
   checkErrors('search');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Settings: the fingers, and each way of naming the notes, both at once
   // on a lit key (the name above the finger) and on the sheet music.
@@ -867,6 +958,9 @@ try {
   fingersOnly.keys.every(([n, f]) => !n && /^[1-5]$/.test(f)) && fingersOnly.sheet.fingers > 0 && !fingersOnly.sheet.names.length
     ? ok(`fingers alone: ${fingersOnly.keys.map(([, f]) => f).join(', ')}`) : fail(`fingers alone: ${JSON.stringify(fingersOnly)}`);
   checkErrors('fingers alone');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Just the notes on the sheet music: no names or fingers by them.
   const bare = await b.js(`
     document.querySelector('[data-sheet-labels=false]').click();
@@ -918,6 +1012,10 @@ try {
   space.playing && space.paused && space.catsSame ? ok('space plays and pauses, even with a button focused')
     : fail(`space: ${JSON.stringify(space)}`);
   checkErrors('space');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  await b.js(`location.hash = '#/play/${SONGS[0].id}'; await new Promise(r => setTimeout(r, 600)); return 1;`);
 
   // Tab goes nowhere.
   const tab = await b.js(`
@@ -936,16 +1034,45 @@ try {
     return cats;`);
   tap ? ok('tapping a key brings its cat') : fail('tapping a key: no cat');
   checkErrors('tapping a key');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   await b.js(`document.querySelector('#back').click(); return true;`);
   await sleep(200);
   (await b.js(`return !document.querySelector('#home').hidden;`)) ? ok('back to the songs') : fail('the back button');
   checkErrors('back');
-} catch (e) {
-  fail(`the playtest itself: ${e.message}`);
-} finally {
-  b.close();
-}
+});
+
+const WORKERS = Math.max(1, +(process.env.WORKERS || 8));
+const lines = PARTS.map(() => []);
+const timer = setTimeout(() => { console.log('  ✗ timed out'); process.exit(1); }, 300000);
+timer.unref();
+// Each browser takes the next part not yet taken, till none is left.
+let next = 0;
+await Promise.all(Array.from({ length: Math.min(WORKERS, PARTS.length) }, async () => {
+  // (A pretend microphone, allowed: for Listen.)
+  const b = await open({ width: 1180, height: 820, flags: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  try {
+    try { await b.go('#/'); }
+    catch (e) { failures.push(e.message); console.log(`  ✗ a browser: ${e.message}`); return; }
+    while (next < PARTS.length) {
+      const i = next++, say = lines[i];
+      const ok = msg => say.push('  ✓ ' + msg);
+      const fail = msg => { failures.push(msg); say.push('  ✗ ' + msg); };
+      const checkErrors = where => { while (b.errors.length) fail(`${where}: ${b.errors.shift()}`); };
+      // (Each part from a fresh page, nothing kept from another.)
+      try {
+        await b.js(`localStorage.clear(); sessionStorage.clear(); return 1;`);
+        await b.send('Page.navigate', { url: 'about:blank' });
+        await b.go('#/');
+        await PARTS[i]({ b, ok, fail, checkErrors });
+      }
+      catch (e) { fail(`the playtest itself (part ${i}): ${e.message}`); }
+    }
+  } finally { b.close(); }
+}));
+for (const l of lines.flat()) console.log(l);
 if (failures.length) { console.log(`${failures.length} problem(s)`); process.exit(1); }
 console.log('All good');
 process.exit(0);

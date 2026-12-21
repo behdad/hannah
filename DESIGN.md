@@ -573,10 +573,16 @@ is recorded, kept or sent.
   recording's link reads back the same; Listen
   hears made-up piano notes as it should (test/listen.mjs).
 - `npm run playtest`: headless Chrome, muted, at 1180×820: the song
-  list; the first song played for real; every song stepped through on a
+  list; the first song played for real; songs stepped through on a
   made-up clock in both views, checking at each eighth of a beat that
   exactly the right keys are lit, with cats, the count-in and every note
-  on the staff; space, taps, a hidden window; no page errors.
+  on the staff (every song with `ALL_SONGS=1`, else ten that cover the
+  hard cases); space, taps, a hidden window; no page errors.  Its checks
+  are in parts, each from a fresh page with nothing stored, shared among
+  eight browsers at once (`WORKERS=`): about 20 seconds, 40 with every
+  song.
+- `scripts/ship.sh` plays every song through only when what's staged
+  touches how songs are read, played or drawn.
 - `npm run shot -- DIR [song]`: screenshots at the same size.
 - `scripts/ship.sh "message"` runs all of that on exactly what's staged,
   then commits, pushes and deploys.
