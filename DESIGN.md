@@ -413,7 +413,19 @@ drawn as `og-card.svg` and rendered by `node scripts/og-card.mjs`
 
 `sw.js` keeps the app's files on the device, so it opens and plays with
 no connection (the page itself is fetched network-first, so a deploy
-shows at once; versioned files come from the cache). Chrome on Android
+shows at once; versioned files come from the cache). All of it, from
+the first visit: once the service worker has the page, the app fetches
+through it, once, everything it may need (every module, the style, the
+icons, the sheet music's font, the text fonts' Latin, accented Latin
+and Persian files, About, Privacy, Terms), so a song first opened
+offline, in either view, is all there.
+
+It updates itself. Installed, it's rarely opened afresh (it comes back
+as it was), so on coming back to it, and every half hour while it's
+open, it asks whether there's a newer build (index.html's
+`hannah-built`) and loads it at a quiet moment: nothing playing or
+recording, no word being typed, no song part-way through (the address
+keeps the song and its settings). Then it says *Updated*. Chrome on Android
 then offers to install it: the song list shows an *Install app* button
 when the browser allows it. iPad Safari has no such offer, so a one-time
 hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with

@@ -801,6 +801,7 @@ const recorder = (() => {
   return {
     press, release,
     stop() { stopRec(); stopPlay(); list.hidden = true; },
+    get busy() { return !!notes || timers.length > 0; },   // (recording, or playing one back)
     space() { if (notes) stopRec(); else if (timers.length) stopPlay(); else play(); },
   };
 })();
@@ -1512,7 +1513,72 @@ document.fonts?.ready.then(() => { if (song) player.onBeat(player.beat); });
 // Home Screen.  Neither once it's installed.
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=c851a77a92').catch(() => {});
+  // Offline, all of it, from the first visit (as Eneri): once the service
+  // worker has the page, everything the app may need is fetched through
+  // it, once, and kept: every module, the style, the icons, the sheet
+  // music's font, the text fonts (Latin, with the accents of Czech and
+  // French titles, and Persian), About, Privacy, Terms.  (The first
+  // visit's own loads came before the service worker: so again.)
+  const ahead = async () => {
+    const urls = new Set(['fonts/music.woff2', 'about.html', 'privacy.html', 'terms.html', 'css/app.css', 'css/page.css', 'icons/icon.svg']);
+    try { for (const u of Object.values(JSON.parse($('script[type=importmap]').textContent).imports)) urls.add(u); } catch {}
+    for (const el of document.querySelectorAll('link[href], script[src]')) {
+      const u = new URL(el.href || el.src, location.href);
+      if (u.origin === location.origin) urls.add(u.href);
+    }
+    try {
+      const m = await (await fetch($('link[rel=manifest]').href)).json();
+      for (const i of m.icons || []) urls.add(new URL(i.src, $('link[rel=manifest]').href).href);
+    } catch {}
+    for (const u of urls) if (!(await caches.match(u))) await fetch(u).catch(() => {});
+    for (const link of document.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis"]')) {
+      try {
+        const css = await (await fetch(link.href)).text();
+        for (const part of css.split('/* ').slice(1)) {
+          if (!/^(latin|latin-ext|arabic) \*\//.test(part)) continue;
+          const u = part.match(/url\((https:[^)]+\.woff2)\)/)?.[1];
+          if (u && !(await caches.match(u))) await fetch(u).catch(() => {});   // (CORS, as the page's own)
+        }
+      } catch {}   // (offline: the page's own will do)
+    }
+  };
+  navigator.serviceWorker.register('sw.js?v=c851a77a92').then(() => {
+    if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
+    else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
+  }).catch(() => {});
+
+  // Updating itself.  Installed, the app is rarely opened afresh (it comes
+  // back as it was): so, coming back to it (and every half hour while it's
+  // open), it asks whether there's a newer build (index.html's
+  // hannah-built), and, if there is, loads it at a quiet moment: nothing
+  // playing or recording, no word being typed, no song part-way through
+  // (the address keeps the rest: the song, its settings): coming back,
+  // going to another page, or as soon as it's found.  "Updated", once it
+  // has.
+  const BUILT = $('meta[name=hannah-built]')?.content;
+  let newer = false, asked = 0;
+  const check = async () => {
+    if (newer || !navigator.onLine || Date.now() - asked < 5 * 60e3) return;
+    asked = Date.now();
+    try {
+      const page = await (await fetch('index.html', { cache: 'no-store' })).text();
+      const built = /<meta name="hannah-built" content="([^"]*)">/.exec(page)?.[1];
+      if (built && BUILT && built !== BUILT) { newer = true; navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}); }
+    } catch {}
+    update();
+  };
+  const quiet = () => !player.playing && !away && !recorder.busy && !listener?.on
+    && !document.activeElement?.closest?.('input, textarea, select')
+    && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
+  const update = () => {
+    if (!newer || document.hidden || !quiet()) return;
+    try { sessionStorage.setItem('hannah.updated', '1'); } catch {}
+    location.reload();
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); update(); } });
+  setInterval(check, 30 * 60e3);
+  addEventListener('hashchange', () => update());
+  try { if (sessionStorage.getItem('hannah.updated')) { sessionStorage.removeItem('hannah.updated'); setTimeout(() => toast('Updated'), 600); } } catch {}
 }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installEvent = null;
