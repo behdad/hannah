@@ -423,6 +423,20 @@ try {
     : fail(`see all went wrong: ${JSON.stringify(seeAll)}`);
   checkErrors('see all');
 
+  // Share: with no share sheet (as here), the link copied, or a word on
+  // why not; either way, a word that comes and goes.
+  const shared = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/play/gol-e-gandom'; await wait(900);
+    document.querySelector('#share').click(); await wait(300);
+    const t = document.querySelector('#toast'), r = { shown: !t.hidden && t.textContent };
+    await wait(2400);
+    r.gone = t.hidden;
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  shared.shown && shared.gone ? ok(`share: "${shared.shown}", then gone`) : fail(`share: ${JSON.stringify(shared)}`);
+  checkErrors('share');
+
   // Tapping the sheet music: the song goes to the note tapped (paused,
   // it stays paused there).
   const onSheet = await b.js(`

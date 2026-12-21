@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 07:45Z">
+  <meta name="hannah-built" content="2026-12-21 07:49Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=7dc4d706ca">
+  <link rel="stylesheet" href="css/app.css?v=9d94bfa51d">
 </head>
 <body>
   <main>
@@ -184,6 +184,9 @@
             <h2 id="song-title"></h2>
             <span id="song-sub"></span>
           </div>
+          <button type="button" id="share" class="icon share" title="Share this song">
+            <svg viewBox="0 0 24 24"><path d="M12 3.5v11" /><path d="M8 7.5l4-4 4 4" /><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2" /></svg>
+          </button>
         </div>
         <div class="transport">
           <button type="button" id="restart" class="icon" title="From the start">
@@ -226,6 +229,7 @@
         <div class="view falling-view"><canvas id="falling"></canvas><div class="overhead"><div id="hands"><div id="hand-left" class="hand"></div><div id="hand-right" class="hand"></div></div><div class="lines"><p id="chord-line" hidden></p><p id="lyric-line" hidden></p></div></div></div>
         <div class="view sheet-view" hidden><div id="sheet"></div></div>
         <div id="countdown" class="countdown" hidden></div>
+        <div id="toast" class="toast" hidden></div>
       </div>
 
       <div class="keys-wrap">
@@ -274,6 +278,6 @@
   <link rel="modulepreload" href="js/songs.js?v=1beb0f14c9">
   <link rel="modulepreload" href="js/sound.js?v=f185122675">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=a8104007f4"></script>
+  <script type="module" src="js/app.js?v=c798241d8b"></script>
 </body>
 </html>

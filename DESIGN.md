@@ -286,6 +286,13 @@ top, the next in view below.
 
 ## Sharing
 
+A song's share button, by its title: its address (which says the tempo,
+the view, who plays and the rest, so it opens the same) through the
+device's share sheet where there is one (a tablet, a phone), else copied,
+"Link copied" coming and going over the keys. Every link shows the same
+card (below): the address's song is after the `#`, which no link preview
+reads.
+
 A shared link shows `og-card.png` (1200×630, as Eneri's): the title as
 on the song list, a line on what's inside, and a slice of the piano
 with both hands lit, notes falling onto them and two of the cats. It's

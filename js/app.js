@@ -620,6 +620,38 @@ $('#seek').addEventListener('input', e => {
   player.seek(v > 0 ? v : player.leadIn());   // the very start: with the lead-in
 });
 $('#seek').addEventListener('change', () => { seeking = false; });
+// Sharing the song: its address (which says the tempo, the view and the
+// rest, so it opens the same), by the device's share sheet where there is
+// one, else copied, saying so.  (share() straight from the tap: Safari
+// wants it there.)
+let toastTimer;
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.hidden = false;
+  t.classList.remove('gone'); void t.offsetWidth;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('gone'), 1600);
+}
+$('#toast').addEventListener('transitionend', e => { if (e.target.classList.contains('gone')) e.target.hidden = true; });
+$('#share').addEventListener('click', () => {
+  if (!song) return;
+  const url = location.href;
+  // (Copied the old way where the clipboard says no.)
+  const oldCopy = () => {
+    const t = document.createElement('textarea');
+    t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.append(t); t.select();
+    let done = false;
+    try { done = document.execCommand('copy'); } catch {}
+    t.remove();
+    toast(done ? 'Link copied' : "Couldn't copy the link: it's the page's address");
+  };
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(url).then(() => toast('Link copied'), oldCopy) : oldCopy();
+  if (navigator.share) navigator.share({ title: song.title, text: `${song.title}, on the piano`, url }).catch(e => { if (e.name !== 'AbortError') copy(); });
+  else copy();
+});
+
 // Tapping the sheet music: the song goes there (playing on, or paused,
 // the notes there lit), as the slider would take it.  (A tap, not a
 // scroll: a click.)
