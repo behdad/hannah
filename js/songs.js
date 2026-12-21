@@ -730,9 +730,9 @@ export const SONGS = [
   },
   {
     id: "yek-gol",
-    title: "Yek Gol-e Gusheh-ye Chaman",
-    titleFa: "یک گل گوشه چمن",
-    meaning: "A Flower in the Corner of the Meadow",
+    title: "Yek Gol-e Sayeh-ye Chaman",
+    titleFa: "یک گل سایه چمن",
+    meaning: "A Flower in the Shade of the Meadow",
     composer: "Traditional (Shiraz, Fars)",
     origin: "iranian",
     style: "folk",
