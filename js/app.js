@@ -558,39 +558,65 @@ pianoKb.onRelease = midi => {
 // Record: what she plays, kept (each note's key, when, how long; its
 // clock starts at the first note), and played back, the keys lit and
 // the cats on them as when she played.  One recording, the last, kept on
-// this device only; a new one takes its place.
+// this device only; a new one takes its place.  A card over the keys
+// says where things are: none yet, recording, kept (how long, how many
+// notes, when), playing (how far).
 const recorder = (() => {
   const MAX = 3000, MAX_S = 600;   // (notes, seconds: then it stops)
+  const card = $('#take');
   let take = store.get('take', null), notes = null, t0 = 0, down = new Map(), clock = 0;
-  let timers = [], stops = [];
+  if (Array.isArray(take)) take = { notes: take, at: 0 };   // (as first kept)
+  if (!take?.notes?.length) take = null;
+  let timers = [], stops = [], playFrom = 0;
   const now = () => performance.now() / 1000;
-  const sub = t => { $('#piano-sub').textContent = t; };
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const sync = () => {
-    $('#rec').classList.toggle('on', !!notes);
-    $('#rec').title = notes ? 'Stop recording' : 'Record what you play';
-    $('#replay').classList.toggle('on', timers.length > 0);
-    $('#replay').title = timers.length ? 'Stop' : 'Play it back';
-    $('#replay').disabled = !!notes || !take?.length;
+  const length = t => t.notes.reduce((e, n) => Math.max(e, n.t + n.d), 0);
+  const count = k => `${k} ${k === 1 ? 'note' : 'notes'}`;
+  const when = at => {
+    if (!at) return '';
+    const d = new Date(at), today = new Date().toDateString() === d.toDateString();
+    return ' · ' + (today ? 'today ' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ')
+      + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   };
+  const state = () => notes ? 'recording' : timers.length ? 'playing' : take ? 'ready' : 'empty';
+  function render() {
+    const st = card.dataset.state = state();
+    const rec = $('#rec'), what = card.querySelector('.take-what'), more = card.querySelector('.take-more');
+    rec.toggleAttribute('data-on', st === 'recording');
+    rec.querySelector('span').textContent = st === 'recording' ? 'Stop' : take ? 'New' : 'Record';
+    rec.title = st === 'recording' ? 'Stop recording' : take ? 'Record a new one, in place of this one' : 'Record what you play';
+    $('#replay').toggleAttribute('data-on', st === 'playing');
+    $('#replay').title = st === 'playing' ? 'Stop' : 'Play it back';
+    if (st === 'empty') { what.textContent = 'Record what you play'; more.textContent = 'and hear it back'; }
+    if (st === 'recording') {
+      what.textContent = notes.length ? `Recording · ${mmss(now() - t0)}` : 'Recording: play!';
+      more.textContent = notes.length ? count(notes.length) : take ? 'in place of the last one' : 'it starts at your first note';
+    }
+    if (st === 'ready') { what.textContent = 'Your recording'; more.textContent = `${mmss(length(take))} · ${count(take.notes.length)}${when(take.at)}`; }
+    if (st === 'playing') {
+      const t = Math.max(0, Math.min(length(take), now() - playFrom));
+      what.textContent = 'Your recording';
+      more.textContent = `${mmss(t)} / ${mmss(length(take))}`;
+      card.querySelector('.take-bar i').style.width = `${100 * t / Math.max(0.1, length(take))}%`;
+    }
+  }
   const tick = () => {
-    if (!notes) return;
-    sub(notes.length ? `Recording · ${mmss(now() - t0)}` : 'Recording: play!');
-    if (notes.length >= MAX || (notes.length && now() - t0 > MAX_S)) stopRec();
+    if (notes && notes.length && (notes.length >= MAX || now() - t0 > MAX_S)) return stopRec();
+    render();
   };
   function startRec() {
     stopPlay();
     notes = []; down = new Map();
-    clock = setInterval(tick, 250);
-    tick(); sync();
+    clearInterval(clock); clock = setInterval(tick, 200);
+    render();
   }
   function stopRec() {
     if (!notes) return;
     clearInterval(clock);
     for (const m of [...down.keys()]) release(m);
-    if (notes.length) { take = notes; store.set('take', take); }
+    if (notes.length) { take = { notes, at: Date.now() }; store.set('take', take); }
     notes = null;
-    sub('Play anything'); sync();
+    render();
   }
   function press(midi) {
     if (!notes) return;
@@ -598,6 +624,7 @@ const recorder = (() => {
     const n = { m: midi, t: +(now() - t0).toFixed(3), d: 0 };
     notes.push(n);
     down.set(midi, n);
+    render();
   }
   function release(midi) {
     const n = down.get(midi);
@@ -606,39 +633,54 @@ const recorder = (() => {
     n.d = +Math.max(0.05, now() - t0 - n.t).toFixed(3);
   }
   function play() {
-    if (!take?.length) return;
+    if (!take) return;
     unlock();
     // The keys on screen moved to where the recording is, if it's not all there.
-    const lo = Math.min(...take.map(n => n.m)), hi = Math.max(...take.map(n => n.m));
+    const ms = take.notes.map(n => n.m), lo = Math.min(...ms), hi = Math.max(...ms);
     const span = 12 * pianoOctaves();
     if (lo < pianoLow || hi > pianoLow + span) {
-      pianoLow = 12 * Math.floor((lo + hi - span) / 24 + 0.5);
+      pianoLow = 12 * Math.round((lo + hi - span) / 24);
       layoutPiano();
     }
-    const start = now() + 0.15, end = take.reduce((e, n) => Math.max(e, n.t + n.d), 0);
-    for (const n of take) {
-      const lit = () => pianoKb.keys[n.m];
+    playFrom = now() + 0.15;
+    for (const n of take.notes) {
+      const key = () => pianoKb.keys[n.m];
       timers.push(setTimeout(() => {
         stops.push(playNote(n.m, 0, n.d));
-        lit()?.classList.add('pressed');
+        key()?.classList.add('pressed');
         pianoStruck(n.m);
-      }, (start - now() + n.t) * 1000));
-      timers.push(setTimeout(() => { lit()?.classList.remove('pressed'); pianoCats.off(n.m); }, (start - now() + n.t + n.d) * 1000));
+      }, (playFrom - now() + n.t) * 1000));
+      timers.push(setTimeout(() => { key()?.classList.remove('pressed'); pianoCats.off(n.m); }, (playFrom - now() + n.t + n.d) * 1000));
     }
-    timers.push(setTimeout(stopPlay, (start - now() + end) * 1000 + 300));
-    sub('Playing it back'); sync();
+    timers.push(setTimeout(stopPlay, (playFrom - now() + length(take)) * 1000 + 300));
+    clearInterval(clock); clock = setInterval(render, 100);
+    render();
   }
   function stopPlay() {
     if (!timers.length) return;
     timers.forEach(clearTimeout); timers = [];
     stops.forEach(s => s()); stops = [];
+    clearInterval(clock);
     for (const k of Object.values(pianoKb.keys)) k.classList.remove('pressed');
     pianoCats.clear();
-    sub('Play anything'); sync();
+    render();
   }
+  // Delete: a tap asks (Delete?), a second within a few seconds deletes.
+  let sure = 0;
+  const del = $('#take-del');
+  del.addEventListener('click', () => {
+    if (!del.classList.contains('sure')) {
+      del.classList.add('sure');
+      clearTimeout(sure); sure = setTimeout(() => del.classList.remove('sure'), 3000);
+      return;
+    }
+    clearTimeout(sure); del.classList.remove('sure');
+    take = null; store.set('take', null);
+    render();
+  });
   $('#rec').addEventListener('click', () => (notes ? stopRec() : startRec()));
   $('#replay').addEventListener('click', () => (timers.length ? stopPlay() : play()));
-  sync();
+  render();
   return { press, release, stop() { stopRec(); stopPlay(); } };
 })();
 for (const [id, d] of [['#octave-down', -12], ['#octave-up', 12]]) {
@@ -1149,6 +1191,7 @@ function fromUrl(s) {
     const plays = q.get('plays') ?? { on: 'both', off: 'none' }[q.get('sound')];
     if (PLAYS.includes(plays)) { settings.plays = plays; store.set('plays', plays); player.resound(); }
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
+    if (['on', 'off'].includes(q.get('beat'))) { settings.beat = q.get('beat') === 'on'; store.set('beat', settings.beat); player.setBeat(settings.beat); }
     if (['on', 'off'].includes(q.get('chords'))) { settings.chords = q.get('chords') === 'on'; store.set('chords', settings.chords); }
     // (An older link's labels=…: fingers, or a naming.)
     const old = q.get('labels');
@@ -1169,7 +1212,7 @@ function syncUrl() {
   if (!$('#play').hidden && song) {
     hash = `#/play/${song.id}?` + new URLSearchParams({
       tempo: bpm(), view: settings.view, plays: settings.plays,
-      cats: settings.cats ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
+      cats: settings.cats ? 'on' : 'off', beat: settings.beat ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
     });
   } else if (!$('#home').hidden) {
     const q = new URLSearchParams();

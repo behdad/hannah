@@ -146,15 +146,26 @@ five flowered ones take turns, a different one at each tap. A song
 playing on is paused, so the piano is heard alone; the computer's keys
 play it too.
 
-*Record* (a red dot beside the cats) keeps what she plays: each note's
-key, when it was struck and how long it was held, the clock starting at
-her first note. While recording, the dot becomes a square that beats,
-and the bar under *Piano* counts the time; a tap stops it (as does
-leaving the piano, or ten minutes or 3,000 notes). *Play it back* (the
-triangle) plays it as she played it, the keys lit and the cats on them,
-the note named; if it's not all on screen, the keys move to where it is.
-One recording is kept, the last, on this device only; a new one takes
-its place. No metronome and no rounding: it's her playing, not a score.
+A recorder, a card at the top of the space over the keys, keeps what
+she plays: each note's key, when it was struck and how long it was held,
+the clock starting at her first note. The card always says where things
+are:
+
+- No recording: *● Record*, and what it does (record what you play,
+  and hear it back).
+- Recording: *■ Stop*, a red dot that beats, the time and how many
+  notes (before the first: play!, and, if there's one already, that the
+  new one takes its place). Leaving the piano stops it, as do ten
+  minutes or 3,000 notes.
+- A recording kept: *▶* to play it, how long, how many notes and when it
+  was made; *● New* to record another; a bin to delete it, which asks
+  first (*Delete?*, a second tap).
+- Playing it back: *■* to stop, a bar filling, the time of the whole.
+  It plays as she played, the keys lit, the cats on them, each note
+  named; if it's not all on screen, the keys move to where it is.
+
+One recording is kept, the last, on this device only. No metronome and
+no rounding to beats: it's her playing, heard back, not a score.
 
 ## Settings
 
@@ -426,11 +437,11 @@ The address always says what's on screen, so it can be copied and sent
 
 - `#/?style=folk&q=gol`: the song list, as chosen (only what differs
   from all songs and no search).
-- `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&fingers=on&names=letters`:
+- `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&beat=on&fingers=on&names=letters`:
   a song, at that tempo, in that view, the hands the app plays (`both`,
   `left`, `right` or `none`; an older link's `sound=on` or `off` is both
   or none), cats
-  on or off, fingers on or off, its notes named so (or `none`). An
+  on or off, the beat on or off, fingers on or off, its notes named so (or `none`). An
   older link's `labels=` (fingers, or one naming) still opens as it
   meant. All of them, always, so a link means the same
   on another tablet.

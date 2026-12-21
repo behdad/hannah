@@ -729,16 +729,48 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 #octave-map .win { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 html.dark #octave-map .w.in { fill: #5a3036; }
 .octaves .icon:disabled { opacity: .35; cursor: default; }
-/* Record and play back: a red dot and a triangle; while on, red with a
-   square to stop (recording, a ring that beats). */
-.icon.rec { color: var(--accent); }
-.icon.rec .when-on, .icon.rec.on .when-idle { display: none; }
-.icon.rec.on .when-on { display: block; }
-.icon.rec.on { background: var(--accent); color: var(--on-accent); }
-#rec.on { animation: rec 1.2s ease-in-out infinite; }
-@keyframes rec { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); } }
-@media (prefers-reduced-motion: reduce) { #rec.on { animation: none; } }
-.icon.rec:disabled { opacity: .35; cursor: default; }
+/* The recorder, a card at the top of the space over the keys: Record
+   (a red dot; Stop while recording), Play, what's kept, Delete.  Its
+   state says which show: empty, recording, ready, playing. */
+.piano-stage { position: relative; padding-top: 64px; }   /* (the note's name below the card) */
+.take {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--accent-border); border-radius: 999px;
+  box-shadow: var(--shadow); padding: 6px 8px 6px 6px; max-width: calc(100% - 24px);
+  white-space: nowrap;
+}
+.take button { border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: 700 16px var(--sans); }
+.take .when-on, .take [data-on] .when-idle { display: none; }
+.take [data-on] .when-on { display: block; }
+.take-rec { background: var(--accent-surface); color: var(--accent); border-radius: 999px; padding: 9px 16px 9px 12px; }
+.take-rec svg { width: 22px; height: 22px; }
+.take[data-state=recording] .take-rec { background: var(--accent); color: var(--on-accent); }
+.take-play { width: 44px; height: 44px; border-radius: 50%; justify-content: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(200, 78, 78, .35); }
+.take-play svg { width: 24px; height: 24px; }
+.take-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.take-what { font: 700 16px var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.take-more { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.take-bar { display: none; height: 4px; border-radius: 2px; background: var(--accent-border); margin-top: 4px; width: 160px; overflow: hidden; }
+.take-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.take[data-state=playing] .take-bar { display: block; }
+.take-del { background: none; color: var(--muted); border-radius: 999px; padding: 8px; }
+.take-del svg { width: 20px; height: 20px; }
+.take-del span { display: none; }
+.take-del.sure { background: var(--accent); color: var(--on-accent); padding: 8px 12px; }
+.take-del.sure span { display: inline; }
+/* No recording: Record and a word on it.  Recording: Stop, a dot that
+   beats, the time.  Kept: Play too, and Delete. */
+.take[data-state=empty] .take-play, .take[data-state=empty] .take-del,
+.take[data-state=recording] .take-play, .take[data-state=recording] .take-del,
+.take[data-state=playing] .take-del { display: none; }
+.take[data-state=empty] .take-what { font-weight: 400; color: var(--muted); }
+.take[data-state=recording] .take-what::before {
+  content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); margin-right: 7px; vertical-align: 1px; animation: rec 1s ease-in-out infinite;
+}
+@keyframes rec { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .take[data-state=recording] .take-what::before { animation: none; } }
 a.icon { color: inherit; }
 .toggle.piano-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--accent-dark); font: 700 17px var(--sans); padding: 10px 18px; box-shadow: var(--shadow); }
 .toggle.piano-link:hover { border-color: var(--accent); }
