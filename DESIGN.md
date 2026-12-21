@@ -22,7 +22,7 @@ AGENTS.md.)
   the menu, and isn't there while searching. A card is light: the title,
   an Iranian song's Persian title, the meaning (one line), who wrote it,
   short ("Traditional · Fars", "Hassan Radmard": the whole credit is on
-  the song's own page), and a mitten for each hand it's played with, in
+  the song's own page), and a hand for each hand it's played with, in
   the hands' colours. A menu of which songs (filled in
   the kind's colour when not all songs; the name HANNAH clears it and
   the search): all, Iranian, or a style: children's, folk and popular,
@@ -55,14 +55,17 @@ AGENTS.md.)
 
 ## The player
 
-- **Who plays.** A mitten for each hand: filled, the app plays that
-  hand; an outline, it's silent and she plays it on her real piano. Both
+- **Who plays.** A hand for each hand, a speaker between them, in one
+  pill: a hand filled (white on red), the app plays it; an outline, it's
+  silent and she plays it on her real piano. The speaker, crossed out
+  when nothing sounds, turns them all off, or from silence both on: so
+  the hands read as the sound's, and silence is one tap. Both
   filled, the app plays the song (to listen first); neither, she plays
   it all; one, she practises the other hand with the app playing along,
   as teachers have a piece learned a hand at a time. Everything else
   (keys, falling notes, sheet music, cats) is the same whoever plays, so
   she can listen first and then play the same picture. A song for one
-  hand shows its mitten only.
+  hand shows its hand only.
 - **Two views.** *Play along*: notes fall toward the keys and land on
   them as they're due, about three seconds ahead whatever the tempo, so
   she can read ahead; bar lines cross the view, numbered. *Notes*: the

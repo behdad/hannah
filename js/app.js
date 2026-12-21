@@ -123,10 +123,11 @@ function renderFeast() {
 renderFeast();
 
 // A song's card: its title, its Persian title and its meaning, who wrote
-// it (short: the whole credit is on its own page), a mitten for each hand
+// it (short: the whole credit is on its own page), a hand for each hand
 // it plays with (in the hands' colours), its kind's colour on its edge, a
 // green check once played to the end here.
-const MITTEN = '<path d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z"/>';
+// A hand (the right; the left is its mirror), as on the player's switches.
+const HAND = '<path d="M15 22H9.5Q7.6 22 7.6 20V17L4.2 12.6A1.5 1.5 0 0 1 6.6 10.8L8 12.67V5.5A1.5 1.5 0 0 1 11 5.5V10V3.5A1.5 1.5 0 0 1 14 3.5V10V4.5A1.5 1.5 0 0 1 17 4.5V10V7.5A1.25 1.25 0 0 1 19.5 7.5V16Q19.5 22 15 22Z"/>';
 // "Traditional (Fars, Iran)" → "Traditional · Fars"; "Hassan Radmard
 // (music), …" → "Hassan Radmard": the name, and a traditional tune's place.
 function composerShort(c) {
@@ -142,7 +143,7 @@ function songCard(s, played) {
   if (played.has(s.id)) a.classList.add('played');
   const hands = s.left ? ['left', 'right'] : ['right'];
   a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
-    + `<span class="hands" title="${s.left ? 'Both hands' : 'Right hand only'}">${hands.map(h => `<svg class="${h}" viewBox="0 0 14 20">${MITTEN}</svg>`).join('')}</span>`;
+    + `<span class="hands" title="${s.left ? 'Both hands' : 'Right hand only'}">${hands.map(h => `<svg class="${h}" viewBox="2 2 19 21">${HAND}</svg>`).join('')}</span>`;
   a.querySelector('.t').textContent = s.title;
   if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
   if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
@@ -623,6 +624,14 @@ $('#seek').addEventListener('change', () => { seeking = false; });
 // The hands: each played by the app, or by her (silent here).  Both:
 // the app plays the song; neither: she does; one: she practises the
 // other with the app.
+// The speaker, between the hands: all sound off (she plays it all), or,
+// from silence, both hands on.
+$('#sound').addEventListener('click', () => {
+  settings.plays = settings.plays === 'none' ? 'both' : 'none';
+  store.set('plays', settings.plays);
+  player.resound();
+  syncButtons();
+});
 for (const b of document.querySelectorAll('[data-plays]')) {
   b.addEventListener('click', () => {
     const h = b.dataset.plays, other = h === 'left' ? 'right' : 'left';
@@ -705,6 +714,9 @@ drum.addEventListener('click', e => {
 
 function syncButtons() {
   syncUrl();
+  const loud = settings.plays !== 'none';
+  $('#sound').classList.toggle('loud', loud);
+  $('#sound').title = loud ? 'Sound on (tap: silent, you play it all)' : 'Silent: you play (tap: the app plays both hands)';
   for (const b of document.querySelectorAll('[data-plays]')) {
     const h = b.dataset.plays, on = appPlays(h);
     b.classList.toggle('on', on);

@@ -466,12 +466,16 @@ try {
     r.none = hands();
     document.querySelector('[data-plays=right]').click(); document.querySelector('[data-plays=left]').click(); await wait(100);
     r.both = hands();
+    document.querySelector('#sound').click(); await wait(100);
+    r.speakerOff = hands();
+    document.querySelector('#sound').click(); await wait(100);
+    r.speakerOn = hands();
     location.hash = '#/play/twinkle-twinkle'; await wait(700);
     r.oneHand = [...document.querySelectorAll('[data-plays]')].filter(b => !b.hidden).map(b => b.dataset.plays).join();
     location.hash = '#/'; await wait(300);
     return r;`);
-  practice.on === 'left' && practice.sounds === 'left' && practice.lit && /plays=left/.test(practice.hash) && practice.none === 'none' && practice.both === 'left,right' && practice.oneHand === 'right'
-    ? ok(`the hands the app plays: the left alone sounds the left (she plays the right), both lit on the keys; in the address; neither, then both; a song for the right hand shows its mitten only`)
+  practice.on === 'left' && practice.sounds === 'left' && practice.lit && /plays=left/.test(practice.hash) && practice.none === 'none' && practice.both === 'left,right' && practice.speakerOff === 'none' && practice.speakerOn === 'left,right' && practice.oneHand === 'right'
+    ? ok(`the hands the app plays: the left alone sounds the left (she plays the right), both lit on the keys; in the address; neither, then both; the speaker silences both and brings both back; a song for the right hand shows its mitten only`)
     : fail(`the hands the app plays went wrong: ${JSON.stringify(practice)}`);
   checkErrors('one hand');
 

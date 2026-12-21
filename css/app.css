@@ -402,9 +402,10 @@ h1 .mirror-keys { touch-action: manipulation; }
 .cat-romani { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fbe7d9; }
 .song .c { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song .hands { margin-top: auto; padding-top: 8px; display: flex; gap: 3px; }
-/* Which hands play it: a mitten each, in the hands' colours (the left's
-   mirrored, its thumb on the right). */
-.song .hands svg { width: 13px; height: 18px; }
+/* Which hands play it: a hand each, in the hands' colours, the lines
+   between the fingers in the card's white (the left mirrored, its thumb
+   on the right). */
+.song .hands svg { width: 17px; height: 19px; stroke: var(--surface); stroke-width: 1.2; stroke-linejoin: round; }
 .song .hands .right { fill: var(--right); }
 .song .hands .left { fill: var(--left); transform: scaleX(-1); }
 
@@ -485,13 +486,21 @@ h1 .mirror-keys { touch-action: manipulation; }
 .controls .seg button { padding: 7px 12px; }
 /* The switches are icons (each has its title): she learns them. */
 .controls .toggle { padding: 7px 12px; }
-/* The hands the app plays: a mitten each, filled white on red when the
-   app plays it, an outline in the hand's colour when she does. */
-.plays { display: flex; gap: 4px; }
-.plays .mitten { width: 15px; height: 21px; }
-.plays .mitten path { stroke-width: 1.4; }
-.plays [data-plays=left] .mitten { transform: scaleX(-1); }
-.plays button.on .mitten path { fill: currentColor; stroke: none; }
+/* The hands the app plays: a hand each (the right's thumb on the left,
+   as she sees it on the keys), white when the app plays it, the lines
+   between its fingers in the pill's red; an outline in the hand's
+   colour when she does. */
+.plays .hand-icon { width: 22px; height: 22px; stroke-width: 1.6; }
+/* The speaker between them: waves while any hand sounds, crossed out when
+   none does; never red (the hands say which). */
+/* (A hand's pill is straight on the speaker's side.) */
+.plays [data-plays=left] { border-radius: 999px 0 0 999px; }
+.plays [data-plays=right] { border-radius: 0 999px 999px 0; }
+.plays #sound { padding: 7px 6px; color: var(--muted); }
+.plays #sound.loud { color: var(--accent-dark); }
+.plays #sound:not(.loud) .when-on, .plays #sound.loud .when-off { display: none; }
+.plays [data-plays=left] .hand-icon { transform: scaleX(-1); }
+.plays button.on .hand-icon path { fill: currentColor; stroke: var(--accent); stroke-width: 1.2; }
 .plays button:not(.on)[data-plays=left] { color: var(--left); }
 .plays button:not(.on)[data-plays=right] { color: var(--right); }
 button svg, label svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
