@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 01:23Z">
+  <meta name="hannah-built" content="2026-12-21 01:28Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -42,12 +42,30 @@
       const m = JSON.parse(localStorage.getItem('hannah.theme')) || 'light';
       if (m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
     } catch {}
+    // The page shown only once its fonts are in (each weight, style and
+    // script is a file of its own, fetched when first needed, so text
+    // would show in one font and then change): up to 3 seconds.
+    document.documentElement.classList.add('fonts-wait');
+    // (After the load, when all the font stylesheets are in.)
+    const show = () => document.documentElement.classList.remove('fonts-wait');
+    setTimeout(show, 3000);
+    addEventListener('load', () => {
+      if (!document.fonts) return show();
+      const latin = 'AaZz09 ÁáČčŘřŽžÉéÜüẞß’“', faces = [
+        ['16px "PT Sans"', latin], ['bold 16px "PT Sans"', latin], ['italic 16px "PT Sans"', latin],
+        ['16px Anton', 'HANNAH Hap'], ['600 16px "Playfair Display"', latin], ['bold 16px "Playfair Display"', latin],
+        ['16px "Noto Music"', '\u{1D11E}\u{1D122}\u266F\u266D\u266E\u{1D15F}'],
+        ['16px Vazirmatn', 'آبپچژکگی۰۹'], ['bold 16px Vazirmatn', 'آبپچژکگی۰۹'],
+      ];
+      Promise.all(faces.map(([f, t]) => document.fonts.load(f, t).catch(() => {}))).then(show);
+    });
   </script>
+  <style>.fonts-wait body { visibility: hidden; }</style>
   <!-- Persian: the Iranian songs' Persian titles, and the note names if
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=ff5a397df7">
+  <link rel="stylesheet" href="css/app.css?v=247117546c">
 </head>
 <body>
   <main>
@@ -140,6 +158,15 @@
         </div>
       </div>
       <div class="card setting">
+        <h3>Your birthday</h3>
+        <div class="birthday">
+          <select id="bd-month"><option value="">Month</option></select>
+          <select id="bd-day"><option value="">Day</option></select>
+          <input type="text" id="bd-name" placeholder="Your name" autocomplete="off" spellcheck="false" maxlength="24">
+        </div>
+        <p class="note">Around your birthday, a surprise on the song list; Happy Birthday sings your name. Kept on this tablet only.</p>
+      </div>
+      <div class="card setting">
         <h3>Chords</h3>
         <div class="choices two">
           <button type="button" data-chords="true"><b>C Am G</b><span>Their names, as they change</span></button>
@@ -229,13 +256,13 @@
       "./js/celebrate.js": "./js/celebrate.js?v=1b59026a4c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
       "./js/falling.js": "./js/falling.js?v=a1ae5adbb4",
-      "./js/feasts.js": "./js/feasts.js?v=7a7cc648cf",
+      "./js/feasts.js": "./js/feasts.js?v=a4bff1bd71",
       "./js/hands.js": "./js/hands.js?v=5d3a647f73",
       "./js/keyboard.js": "./js/keyboard.js?v=e5a5a9f764",
       "./js/music.js": "./js/music.js?v=1eee0787ec",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
       "./js/sheet.js": "./js/sheet.js?v=68cc927de7",
-      "./js/songs.js": "./js/songs.js?v=e06d943d94",
+      "./js/songs.js": "./js/songs.js?v=f9861cad15",
       "./js/sound.js": "./js/sound.js?v=c603a3572b"
     }
   }
@@ -244,15 +271,15 @@
   <link rel="modulepreload" href="js/celebrate.js?v=1b59026a4c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
   <link rel="modulepreload" href="js/falling.js?v=a1ae5adbb4">
-  <link rel="modulepreload" href="js/feasts.js?v=7a7cc648cf">
+  <link rel="modulepreload" href="js/feasts.js?v=a4bff1bd71">
   <link rel="modulepreload" href="js/hands.js?v=5d3a647f73">
   <link rel="modulepreload" href="js/keyboard.js?v=e5a5a9f764">
   <link rel="modulepreload" href="js/music.js?v=1eee0787ec">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
   <link rel="modulepreload" href="js/sheet.js?v=68cc927de7">
-  <link rel="modulepreload" href="js/songs.js?v=e06d943d94">
+  <link rel="modulepreload" href="js/songs.js?v=f9861cad15">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=97d06fe046"></script>
+  <script type="module" src="js/app.js?v=24f226b640"></script>
 </body>
 </html>

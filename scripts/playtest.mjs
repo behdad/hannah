@@ -342,11 +342,37 @@ try {
     p.seek(p.song.length - 0.2); await p.play(); await wait(900);
     got.again = !document.querySelector('.celebrate')?.classList.contains('first');
     document.querySelector('.celebrate')?.remove();
+    got.check = document.querySelector('#songs a[href="#/play/hot-cross-buns"]')?.classList.contains('played');
+    localStorage.removeItem('hannah.finished');
     return got;`);
-  party.cheer && party.first && party.blooms > 20 && party.cats === 5 && party.again
-    ? ok(`played to the end: "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second`)
+  party.cheer && party.first && party.blooms > 20 && party.cats === 5 && party.again && party.check
+    ? ok(`played to the end: "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second; its check on the list`)
     : fail(`the party: ${JSON.stringify(party)}`);
   checkErrors('the party');
+
+  // A birthday around today: its card, with the name; and Happy Birthday
+  // sings the name (or "friend" with none).
+  const bdNow = await b.js(`
+    const d = new Date(Date.now() + 864e5);
+    localStorage.setItem('hannah.birthday', JSON.stringify(String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')));
+    localStorage.setItem('hannah.name', JSON.stringify('Ada'));
+    return 1;`);
+  await b.go('?bd#/'); await sleep(400);
+  const bd = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const card = document.querySelector('#feast');
+    const got = { feast: card.dataset.feast, title: card.querySelector('h2')?.textContent, month: document.querySelector('#bd-month').value };
+    location.hash = '#/play/happy-birthday?view=sheet&sound=off'; await wait(700);
+    got.sung = [...document.querySelectorAll('#play .score .lyric')].map(t => t.textContent).filter(t => t !== '-').join(' ');
+    localStorage.removeItem('hannah.birthday'); localStorage.removeItem('hannah.name');
+    return got;`);
+  bdNow && bd.feast === 'birthday' && bd.title === 'Happy birthday, Ada!' && bd.month && /dear Ada,/.test(bd.sung)
+    ? ok('a birthday tomorrow: "Happy birthday, Ada!" on the list, and Happy Birthday sings "dear Ada,"')
+    : fail(`the birthday: ${JSON.stringify(bd)}`);
+  await b.go('?nobd#/play/happy-birthday?view=sheet&sound=off'); await sleep(500);
+  const friend = await b.js(`return [...document.querySelectorAll('#play .score .lyric')].map(t => t.textContent).filter(t => t !== '-').join(' ');`);
+  /dear friend,/.test(friend) ? ok('with no name, "dear friend,"') : fail(`no name: ${friend.slice(0, 120)}`);
+  checkErrors('the birthday');
 
   // The title's keys play, and light up.
   const titleKey = await b.js(`

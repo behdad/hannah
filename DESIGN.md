@@ -119,6 +119,11 @@ flips light and dark).
   through!" (the songs played through are kept on the device for just
   that). Nothing is scored or counted. With reduced motion, just the
   cheer.
+- **A green check** on a song's card in the list once it's been played
+  to the end on this device (here or away from it): what's been tried,
+  and what's still new. The app can't tell who played (without the
+  microphone, it only knows the song ran to its end), so it's a check,
+  not a score.
 - **Feast days** (feasts.js, as Eneri's): a card at the top of the song
   list with the day's things (a tap and they hop), a greeting and songs
   for the day, and the things among the flowers when a song's played
@@ -128,7 +133,14 @@ flips light and dark).
   and a goldfish. The winter
   holidays (December 24 to January 1): a tree, a snowflake, snow falling
   on the list. Persian dates by the browser's Persian calendar.
-  `?feast=yalda` (nowruz, winter) before the `#` shows one on any day.
+  `?feast=yalda` (nowruz, winter, birthday) before the `#` shows one on
+  any day.
+- **A birthday** (Settings: month, day and a name, kept on the device):
+  from the day before to the day after (a birthday kept by the Persian
+  calendar moves a day between years), "Happy birthday, <name>!" with a
+  cake and a balloon, ahead of any other feast. Happy Birthday to You
+  sings the name, or "friend" with none: its words have `{name}` where
+  the sources leave a blank.
 
 ## The cats
 
@@ -314,7 +326,10 @@ behdad.org's: its tokens copied into `css/app.css`; PT Sans for text,
 Playfair Display for headings, Anton for the title, Noto Music for the
 sheet music's symbols, from Google Fonts with
 `display=block` (as behdad.org and Eneri: text waits for its font rather
-than flashing another). The title is symmetric, as the name is (a
+than flashing another). Each weight, style and script of a font is a
+file of its own, fetched when first needed, so the page itself waits
+too: hidden until every face it uses (bold, italic, Czech letters,
+Persian, the music symbols) is in, or 3 seconds, whichever is first. The title is symmetric, as the name is (a
 palindrome): HANNAH, centred over a small keyboard from A to G that
 mirrors around D (the keyboard says "piano"; the word isn't needed).
 Its keys play when tapped, A3 to G4, each lit while it sounds. The song
