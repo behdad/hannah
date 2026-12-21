@@ -374,13 +374,18 @@ try {
     : fail(`the party: ${JSON.stringify(party)}`);
   checkErrors('the party');
 
-  // The title's keys play, and light up.
+  // The title's keys play, and light up, and then the piano opens.
   const titleKey = await b.js(`
-    location.hash = '#/'; await new Promise(r => setTimeout(r, 200));
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/'; await wait(200);
     const k = document.querySelector('.mirror-keys [data-midi="62"]');
     k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-    return k.classList.contains('on');`);
-  titleKey ? ok("the title's keys play: D lights up") : fail("the title's D key didn't light up when tapped");
+    const lit = k.classList.contains('on');
+    await wait(500);
+    const piano = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
+    location.hash = '#/'; await wait(300);
+    return lit && piano;`);
+  titleKey ? ok("the title's keys play: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
   checkErrors("the title's keys");
 
   // Keep playing: the songs opened last, the last first, in a row of

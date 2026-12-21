@@ -241,8 +241,9 @@ function renderSongs() {
   }
 }
 
-// The title's keys play: each its note, lit while it sounds.  (No menu
-// on them, nor on the falling notes: right-click or a long press.)
+// The title's keys play: each its note, lit while it sounds, and then
+// the piano opens, to play on.  (No menu on them, nor on the falling
+// notes: right-click or a long press.)
 for (const el of [$('.mirror-keys'), $('.falling-view')]) el.addEventListener('contextmenu', e => e.preventDefault());
 $('.mirror-keys').addEventListener('pointerdown', e => {
   const key = e.target.closest('[data-midi]');
@@ -252,6 +253,7 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
   playNote(+key.dataset.midi, 0, 0.6);
   key.classList.add('on');
   setTimeout(() => key.classList.remove('on'), 350);
+  setTimeout(() => { location.hash = '#/piano'; }, 300);
 });
 
 $('#search').addEventListener('input', renderSongs);

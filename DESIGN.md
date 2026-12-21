@@ -118,7 +118,8 @@ one played to the end away from it.
 
 ## Just a piano
 
-A Piano button by the song menu opens a piano with no song (`#/piano`),
+A Piano button by the song menu, or a key of the title's keyboard
+(played, then opened), opens a piano with no song (`#/piano`),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px), arrows to move them an octave (the lowest C kept), the note
