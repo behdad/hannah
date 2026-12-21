@@ -72,11 +72,16 @@ AGENTS.md.)
 `#/settings`, from the gear beside the title (the sun or moon next to it
 flips light and dark).
 
-- *By the notes*, on the keys, the falling notes and the sheet music: the
-  fingers (1–5, the default: fingering is what she's learning), or the
-  notes' names in letters (C D E), solfège as in French (Do Ré Mi) or
-  Persian (دو ر می), with the song's own sharp or flat (`labelFor` in
-  music.js). The Persian names are the app's only Persian; their font
+- *By the notes*, on the keys, the falling notes and the sheet music,
+  two choices made apart, so both can show: the fingers (1–5, 1 the
+  thumb; on by default: fingering is what she's learning), and the
+  notes' names, none (the default), in letters (C D E), solfège as in
+  French (Do Ré Mi) or Persian (دو ر می), with the song's own sharp or
+  flat (`labelFor` in music.js). With both, the name sits above the
+  finger: on a lit key the finger at the bottom, the name higher; on a
+  falling note the same, the name only where the note is long enough;
+  on the staff the finger next to the note, as printed fingering is,
+  and the name beyond it. The Persian names are the app's only Persian; their font
   (Vazirmatn) is loaded for just those letters. The sheet music shows
   the same, or just the notes (she reads them, and may want to without
   help).
@@ -151,7 +156,7 @@ steady pace, as the falling notes do: as many to a line as the busiest
 bar leaves room for, the lines flush to the width (each keeps the first
 line's room for the clef, key and time, so the bars line up down the
 page). Within a bar, notes are spaced by what they need (longer notes,
-more room). By each note, its finger or its name (Settings). The score is
+more room). By each note, its finger and its name, as chosen (Settings). The score is
 at most 1200px wide, centred: a line of music across a wide screen is
 hard to follow. While it plays, the line being played is kept at the
 top, the next in view below.
@@ -180,9 +185,10 @@ the picture inside Android's safe circle).
 - A pickup is a short bar at the start of the first line (its width for
   its beats, or what its notes need), not a bar of its own; bars are
   numbered from the first full bar, as printed music does.
-- Fingers or note names go above the right hand and below the left,
-  clear of the heads, stems and beams; a beamed group's on one line, a
-  chord's stacked (names spaced wider than finger numbers).
+- Fingers and note names go above the right hand and below the left,
+  clear of the heads, stems and beams, the fingers nearer the note; a
+  beamed group's on one line, a chord's stacked (names spaced wider
+  than finger numbers).
 - The lines are stacked by what each really holds, so labels, notes far
   off the staff and words never run into the next line.
 
@@ -224,9 +230,11 @@ The address always says what's on screen, so it can be copied and sent
 
 - `#/?style=folk&order=newest&q=gol`: the song list, as chosen (only
   what differs from all songs, by level, no search).
-- `#/play/fur-elise?tempo=60&view=sheet&sound=off&cats=on&labels=letters`:
+- `#/play/fur-elise?tempo=60&view=sheet&sound=off&cats=on&fingers=on&names=letters`:
   a song, at that tempo, in that view, the app playing or silent, cats
-  on or off, labelled so. All of them, always, so a link means the same
+  on or off, fingers on or off, its notes named so (or `none`). An
+  older link's `labels=` (fingers, or one naming) still opens as it
+  meant. All of them, always, so a link means the same
   on another tablet.
 
 Opening one sets those as if chosen here (they're kept). After that the

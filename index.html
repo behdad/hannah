@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
-  <meta name="hannah-built" content="2026-12-21 00:21Z">
+  <meta name="hannah-built" content="2026-12-21 00:29Z">
   <meta name="description" content="Hannah's piano: play along with songs, Western and Iranian, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -46,7 +46,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=1af97b5ebf">
+  <link rel="stylesheet" href="css/app.css?v=b097a100e3">
 </head>
 <body>
   <main>
@@ -110,12 +110,18 @@
         <h2>Settings</h2>
       </header>
       <div class="card setting">
-        <h3>By the notes: on the keys and the falling notes</h3>
+        <h3>Fingers: on the keys and the falling notes</h3>
+        <div class="choices two">
+          <button type="button" data-fingers="true"><b>1 2 3</b><span>Fingers</span></button>
+          <button type="button" data-fingers="false"><b>–</b><span>No fingers</span></button>
+        </div>
+        <p class="note">1 is the thumb, 2 the pointer, 3 the middle finger, 4 the ring finger, 5 the little finger: on both hands.</p>
+        <h3 class="then">And the notes' names (higher on the keys)</h3>
         <div class="choices">
-          <button type="button" data-labels="fingers"><b>1 2 3</b><span>Fingers</span></button>
-          <button type="button" data-labels="letters"><b>C D E</b><span>Note letters</span></button>
-          <button type="button" data-labels="solfege"><b>Do Ré Mi</b><span>Solfège (as in French)</span></button>
-          <button type="button" data-labels="persian"><b class="fa">دو ر می</b><span>Persian</span></button>
+          <button type="button" data-names="none"><b>–</b><span>No names</span></button>
+          <button type="button" data-names="letters"><b>C D E</b><span>Note letters</span></button>
+          <button type="button" data-names="solfege"><b>Do Ré Mi</b><span>Solfège (as in French)</span></button>
+          <button type="button" data-names="persian"><b class="fa">دو ر می</b><span>Persian</span></button>
         </div>
         <h3 class="then">And on the sheet music</h3>
         <div class="choices two">
@@ -201,25 +207,25 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=85319f52eb",
-      "./js/falling.js": "./js/falling.js?v=df1c0f779f",
-      "./js/keyboard.js": "./js/keyboard.js?v=59b28b7205",
-      "./js/music.js": "./js/music.js?v=1556f41a22",
+      "./js/falling.js": "./js/falling.js?v=a1ae5adbb4",
+      "./js/keyboard.js": "./js/keyboard.js?v=e5a5a9f764",
+      "./js/music.js": "./js/music.js?v=1eee0787ec",
       "./js/player.js": "./js/player.js?v=737b4cdac9",
-      "./js/sheet.js": "./js/sheet.js?v=92386adccb",
+      "./js/sheet.js": "./js/sheet.js?v=3bd48da4b5",
       "./js/songs.js": "./js/songs.js?v=ccb3f54bd0",
       "./js/sound.js": "./js/sound.js?v=c603a3572b"
     }
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=85319f52eb">
-  <link rel="modulepreload" href="js/falling.js?v=df1c0f779f">
-  <link rel="modulepreload" href="js/keyboard.js?v=59b28b7205">
-  <link rel="modulepreload" href="js/music.js?v=1556f41a22">
+  <link rel="modulepreload" href="js/falling.js?v=a1ae5adbb4">
+  <link rel="modulepreload" href="js/keyboard.js?v=e5a5a9f764">
+  <link rel="modulepreload" href="js/music.js?v=1eee0787ec">
   <link rel="modulepreload" href="js/player.js?v=737b4cdac9">
-  <link rel="modulepreload" href="js/sheet.js?v=92386adccb">
+  <link rel="modulepreload" href="js/sheet.js?v=3bd48da4b5">
   <link rel="modulepreload" href="js/songs.js?v=ccb3f54bd0">
   <link rel="modulepreload" href="js/sound.js?v=c603a3572b">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=487d0c4b21"></script>
+  <script type="module" src="js/app.js?v=d35e49af72"></script>
 </body>
 </html>

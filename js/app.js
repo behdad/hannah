@@ -3,7 +3,7 @@
 // #/play/<id>.
 
 import { SONGS } from './songs.js';
-import { prepare, labelFor, LABELS, difficulty } from './music.js';
+import { prepare, labelFor, NAMINGS, difficulty } from './music.js';
 import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
@@ -24,11 +24,21 @@ const settings = {
   // (Which songs: all, Iranian, or one style. Was "origin": Iranian carries over.)
   style: store.get('style', store.get('origin', 'all') === 'iranian' ? 'iranian' : 'all'),
   order: store.get('order', 'level'),   // 'level' or 'newest'
-  labels: store.get('labels', 'fingers'), // on the keys and falling notes: music.js LABELS
+  // By the notes, on the keys and the falling notes (and the sheet, as
+  // sheetLabels says): their fingers, and their names (music.js NAMINGS, or
+  // 'none'), either or both.  (Was one choice, "labels": a naming carries over.)
+  fingers: store.get('fingers', true),
+  names: store.get('names', NAMINGS.includes(store.get('labels')) ? store.get('labels') : 'none'),
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
   lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
 };
-if (!LABELS.includes(settings.labels)) settings.labels = 'fingers';
+if (!NAMINGS.includes(settings.names)) settings.names = 'none';
+const labels = () => ({ fingers: settings.fingers, names: settings.names });
+// What's on a lit key: its name and its finger, as chosen.
+const parts = n => ({
+  name: settings.names !== 'none' ? labelFor(n, settings.names) : '',
+  finger: settings.fingers ? labelFor(n, 'fingers') : '',
+});
 
 // ---- The song list ----
 
@@ -165,9 +175,9 @@ $('[data-lyrics]').closest('.card').hidden = !SONGS.some(s => s.lyrics);
 
 const keyboard = new Keyboard($('#keyboard'));
 const falling = new Falling($('#falling'));
-falling.setLabels(settings.labels); keyboard.setLabels(settings.labels);
+falling.setLabels(labels()); keyboard.setLabels(labels());
 const sheet = new Sheet($('#sheet'));
-const sheetLabels = () => sheet.setLabels(settings.sheetLabels ? settings.labels : 'none');
+const sheetLabels = () => sheet.setLabels(settings.sheetLabels ? labels() : null);
 sheetLabels();
 sheet.setLyrics(settings.lyrics);
 
@@ -253,7 +263,7 @@ const player = new Player({
     countdown(beat);
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
-  onNoteOn: n => { keyboard.light(n.midi, n.hand, labelFor(n, settings.labels)); catOn(n.midi); },
+  onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi); },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); },
   onEnd: () => syncPlaying(),
 });
@@ -368,7 +378,7 @@ function layoutPlayer() {
   falling.setSong(song, keyboard.geometry);
   if (settings.view === 'sheet') sheet.setSong(song);
   player.onBeat(player.beat);
-  for (const n of player.on) keyboard.light(n.midi, n.hand, labelFor(n, settings.labels));
+  for (const n of player.on) keyboard.light(n.midi, n.hand, parts(n));
 }
 
 function syncPlaying() {
@@ -490,14 +500,16 @@ function syncButtons() {
   $('#sound').title = settings.mode === 'app' ? 'The app plays the notes (tap: you play, it stays silent)' : 'Silent: you play (tap: the app plays the notes)';
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
   for (const b of document.querySelectorAll('[data-order]')) b.classList.toggle('on', b.dataset.order === settings.order);
-  for (const b of document.querySelectorAll('[data-labels]')) b.classList.toggle('on', b.dataset.labels === settings.labels);
+  for (const b of document.querySelectorAll('[data-fingers]')) b.classList.toggle('on', b.dataset.fingers === String(settings.fingers));
+  for (const b of document.querySelectorAll('[data-names]')) b.classList.toggle('on', b.dataset.names === settings.names);
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
   // Not every song: the menu says so, in the accent.
   $('.style').classList.toggle('chosen', settings.style !== 'all');
   // The sheet music's first choice: with what's chosen above.
-  const chosen = document.querySelector(`[data-labels=${settings.labels}] b`);
-  $('#sheet-with').textContent = settings.labels === 'fingers' ? 'With fingers' : 'With note names';
+  const named = settings.names !== 'none';
+  const chosen = document.querySelector(named ? `[data-names=${settings.names}] b` : '[data-fingers=true] b');
+  $('#sheet-with').textContent = settings.fingers && named ? 'With fingers and names' : named ? 'With note names' : settings.fingers ? 'With fingers' : 'As above (nothing)';
   $('#sheet-with-sample').textContent = chosen.textContent;
   $('#sheet-with-sample').className = chosen.className;
   $('#cats').classList.toggle('on', settings.cats);
@@ -530,19 +542,31 @@ document.addEventListener('visibilitychange', () => {
 
 // ---- Settings ----
 
-for (const b of document.querySelectorAll('[data-labels]')) {
+// Fingers on or off; the names, or none: both apply at once, everywhere.
+function applyLabels() {
+  falling.setLabels(labels()); keyboard.setLabels(labels());
+  sheetLabels();
+  persianFont();
+  for (const n of player.on) keyboard.light(n.midi, n.hand, parts(n));
+  syncButtons();
+}
+for (const b of document.querySelectorAll('[data-fingers]')) {
   b.addEventListener('click', () => {
-    settings.labels = b.dataset.labels;
-    store.set('labels', settings.labels);
-    falling.setLabels(settings.labels); keyboard.setLabels(settings.labels);
-    sheetLabels();
-    persianFont();
-    syncButtons();
+    settings.fingers = b.dataset.fingers === 'true';
+    store.set('fingers', settings.fingers);
+    applyLabels();
+  });
+}
+for (const b of document.querySelectorAll('[data-names]')) {
+  b.addEventListener('click', () => {
+    settings.names = b.dataset.names;
+    store.set('names', settings.names);
+    applyLabels();
   });
 }
 // The falling notes are a canvas: with Persian names, draw them again once
 // the Persian font is in.
-const persianFont = () => settings.labels === 'persian'
+const persianFont = () => settings.names === 'persian'
   && document.fonts?.load('700 16px Vazirmatn', 'دو ر می').then(() => { if (song) player.onBeat(player.beat); });
 persianFont();
 for (const b of document.querySelectorAll('[data-lyrics]')) {
@@ -607,10 +631,13 @@ function fromUrl(s) {
     if (VIEWS.includes(q.get('view'))) { settings.view = q.get('view'); store.set('view', settings.view); }
     if (['on', 'off'].includes(q.get('sound'))) { settings.mode = q.get('sound') === 'on' ? 'app' : 'me'; store.set('mode', settings.mode); player.setSound(settings.mode === 'app'); }
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
-    if (LABELS.includes(q.get('labels')) && q.get('labels') !== settings.labels) {
-      settings.labels = q.get('labels'); store.set('labels', settings.labels);
-      falling.setLabels(settings.labels); keyboard.setLabels(settings.labels); sheetLabels(); persianFont();
-    }
+    // (An older link's labels=…: fingers, or a naming.)
+    const old = q.get('labels');
+    const fingers = q.get('fingers') ?? (old ? (old === 'fingers' ? 'on' : 'off') : null);
+    const names = q.get('names') ?? (old ? (old === 'fingers' ? 'none' : old) : null);
+    if (['on', 'off'].includes(fingers)) { settings.fingers = fingers === 'on'; store.set('fingers', settings.fingers); }
+    if (names === 'none' || NAMINGS.includes(names)) { settings.names = names; store.set('names', settings.names); }
+    falling.setLabels(labels()); keyboard.setLabels(labels()); sheetLabels(); persianFont();
   } else {
     if (q.has('style') && [...$('#style').options].some(o => o.value === q.get('style'))) { settings.style = q.get('style'); store.set('style', settings.style); $('#style').value = settings.style; }
     if (['level', 'newest'].includes(q.get('order'))) { settings.order = q.get('order'); store.set('order', settings.order); }
@@ -624,7 +651,7 @@ function syncUrl() {
   if (!$('#play').hidden && song) {
     hash = `#/play/${song.id}?` + new URLSearchParams({
       tempo: bpm(), view: settings.view, sound: settings.mode === 'app' ? 'on' : 'off',
-      cats: settings.cats ? 'on' : 'off', labels: settings.labels,
+      cats: settings.cats ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
     });
   } else if (!$('#home').hidden) {
     const q = new URLSearchParams();

@@ -67,8 +67,9 @@ export class Sheet {
   }
 
   // What's written by the notes: 'fingers' or a way of naming them (music.js).
+  // { fingers, names }, or null for just the notes.
   setLabels(labels) {
-    if (labels === this.labels) return;
+    if (JSON.stringify(labels) === JSON.stringify(this.labels)) return;
     this.labels = labels;
     if (this.song && this.container.offsetParent) this.render();
   }
@@ -82,6 +83,8 @@ export class Sheet {
     const width = Math.max(320, Math.min(1200, this.container.clientWidth));
     const keyCount = Math.abs(song.key);
     const header = first => 3.6 * S + keyCount * 1.05 * S + (first ? 3 * S : 0) + S;
+    const keyAlter = {};
+    for (let i = 0; i < keyCount; i++) keyAlter[(song.key > 0 ? SHARP_ORDER : FLAT_ORDER)[i]] = Math.sign(song.key);
     // With words, the staves part for them, and a note is at least as wide
     // as its syllable.
     this.words = this.lyrics !== false && song.bars.some(b => b.right.some(it => it.lyric));
@@ -93,16 +96,25 @@ export class Sheet {
     // How wide each bar wants to be: a step for each onset, longer for
     // longer notes, more where there's an accidental.
     const bars = song.bars.map(bar => {
+      // (Room for a sharp, flat or natural where one is drawn: where the
+      // note differs from the key, or from what's in force in the bar.)
       const onsets = new Map();
-      for (const h of ['right', 'left']) for (const it of bar[h]) {
-        const o = onsets.get(it.t) || { t: it.t, acc: false };
-        if (it.pitches.some(p => p.alter)) o.acc = true;
-        onsets.set(it.t, o);
+      for (const h of ['right', 'left']) {
+        const inForce = new Map();
+        for (const it of bar[h]) {
+          const o = onsets.get(it.t) || { t: it.t, acc: false };
+          for (const p of it.pitches) {
+            const k = `${p.step}${p.octave}`;
+            const was = inForce.has(k) ? inForce.get(k) : (keyAlter[p.step] || 0);
+            if (was !== p.alter) { o.acc = true; inForce.set(k, p.alter); }
+          }
+          onsets.set(it.t, o);
+        }
       }
       const list = [...onsets.values()].sort((a, b) => a.t - b.t);
       list.forEach((o, i) => {
         const next = i + 1 < list.length ? list[i + 1].t : bar.start + bar.len;
-        o.w = S * (1.6 + 2.4 * Math.sqrt(next - o.t)) + (o.acc ? 1.2 * S : 0);
+        o.w = S * (1.6 + 2.4 * Math.sqrt(next - o.t)) + (o.acc ? 1.6 * S : 0);
         o.w = Math.max(o.w, wordW(bar.right.find(it => it.t === o.t)));
       });
       // (Room after the bar line for the first note's word, half of it
@@ -205,8 +217,8 @@ export class Sheet {
       const xs = new Map();
       let ox = bx + lead * scale;
       for (const o of onsets) {
-        xs.set(o.t, ox + (o.acc ? 1.2 * S : 0));
-        anchors.push({ t: o.t, x: ox + (o.acc ? 1.2 * S : 0) });
+        xs.set(o.t, ox + (o.acc ? 1.6 * S : 0));
+        anchors.push({ t: o.t, x: ox + (o.acc ? 1.6 * S : 0) });
         ox += o.w * scale;
       }
       const bw = w * scale;
@@ -377,7 +389,10 @@ export class Sheet {
   // a beamed group's on one line; a chord's stacked, names spaced wider
   // than finger numbers.
   drawLabels(labelled, hand, staff, stems, y) {
-    const step = this.labels === 'fingers' ? 1.1 * S : 1.5 * S;
+    const { fingers, names } = this.labels || {};
+    const named = names && names !== 'none';
+    if (!fingers && !named) return;
+    const fstep = 1.1 * S, nstep = 1.5 * S;
     const up = hand === 'right';
     const edge = ({ it, ps }) => {
       const s = stems.get(it);
@@ -390,15 +405,26 @@ export class Sheet {
       const e = edge(l);
       line.set(key, line.has(key) ? (up ? Math.min(line.get(key), e) : Math.max(line.get(key), e)) : e);
     }
+    // The fingers next to the notes, the names beyond them (a chord's
+    // stacked, its top note's at the top).
     for (const l of labelled) {
       const base = line.get(l.grp || l);
-      const fs = up ? [...l.ps].reverse() : l.ps;
-      fs.forEach((p, i) => {
-        const label = labelFor({ finger: p.finger, pitch: p }, this.labels);
-        if (!label) return;
-        const fy = up ? base - i * step : base + (l.ps.length - 1 - i) * step;
-        this.text(l.ng, label, l.x, fy, 'finger');
-      });
+      const n = l.ps.length, dir = up ? -1 : 1;
+      const order = up ? [...l.ps].reverse() : l.ps;   // nearest the staff first
+      let at = base;
+      if (fingers) {
+        order.forEach((p, i) => {
+          const k = up ? i : n - 1 - i;
+          if (p.finger) this.text(l.ng, String(p.finger), l.x, base + dir * k * fstep, 'finger');
+        });
+        at = base + dir * (n * fstep + 0.2 * S);
+      }
+      if (named) {
+        order.forEach((p, i) => {
+          const k = up ? i : n - 1 - i;
+          this.text(l.ng, labelFor({ pitch: p }, names), l.x, at + dir * k * nstep, 'finger name');
+        });
+      }
     }
   }
 

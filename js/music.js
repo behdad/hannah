@@ -132,6 +132,8 @@ export function cName(midi, labels) {
 }
 const ALTER_SIGN = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' };
 export const LABELS = ['fingers', 'letters', 'solfege', 'persian'];
+// The ways of naming the notes (or 'none'), shown with the fingers or alone.
+export const NAMINGS = ['letters', 'solfege', 'persian'];
 export function labelFor(note, labels) {
   if (labels === 'none') return '';
   if (labels === 'fingers' || !NAMES_IN[labels]) return note.finger ? String(note.finger) : '';

@@ -83,15 +83,29 @@ export class Falling {
       roundRect(g, x, top + 1, ww, hh, Math.min(6, ww / 3));
       g.fill();
       g.shadowBlur = 0;
-      const label = labelFor(n, this.labels);
-      if (label && hh > 16) {
-        g.fillStyle = '#fff';
+      // Its finger at the bottom, its name above (where the note's long
+      // enough for both; else the finger, or the name alone).
+      const { fingers, names } = this.labels || {};
+      const finger = fingers ? labelFor(n, 'fingers') : '';
+      const name = names && names !== 'none' ? labelFor(n, names) : '';
+      g.fillStyle = '#fff';
+      const fit = (label, max) => {
         // As big as fits the note's width (a name is longer than a finger).
-        let size = Math.round(Math.min(16, ww * 0.6));
+        let size = Math.round(Math.min(max, ww * 0.6));
         g.font = `700 ${size}px "PT Sans", Vazirmatn, sans-serif`;
         const tw = g.measureText(label).width;
         if (tw > ww - 4) { size = Math.max(8, Math.floor(size * (ww - 4) / tw)); g.font = `700 ${size}px "PT Sans", Vazirmatn, sans-serif`; }
-        g.fillText(label, x + ww / 2, bottom - Math.min(11, hh / 2));
+        return size;
+      };
+      let ly = bottom - Math.min(11, hh / 2);
+      if (finger && hh > 16) {
+        const size = fit(finger, 16);
+        g.fillText(finger, x + ww / 2, ly);
+        ly -= size + 5;
+      }
+      if (name && (finger ? hh > 40 : hh > 16)) {
+        fit(name, 14);
+        g.fillText(name, x + ww / 2, ly);
       }
       g.globalAlpha = 1;
     }

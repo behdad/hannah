@@ -77,8 +77,8 @@ export class Keyboard {
   }
 
   // The Cs' names, in the note names chosen (music.js cName).
-  setLabels(labels) {
-    this.labels = labels;
+  setLabels({ names }) {
+    this.labels = names;
     this.nameCs();
   }
   nameCs() {
@@ -109,9 +109,12 @@ export class Keyboard {
         label.className = 'octave' + (m === 60 ? ' middle' : '');
         d.append(label);
       }
+      // (Lit: the note's name higher on the key, its finger at the bottom.)
+      const nm = document.createElement('span');
+      nm.className = 'name';
       const f = document.createElement('span');
       f.className = 'finger';
-      d.append(f);
+      d.append(nm, f);
       this.el.append(d);
       this.keys[m] = d;
     }
@@ -119,7 +122,9 @@ export class Keyboard {
     return this.geometry;
   }
 
-  light(midi, hand, label) {
+  // Lit, in the hand's colour, with the note's name and its finger (either
+  // may be '').
+  light(midi, hand, { name = '', finger = '' } = {}) {
     const d = this.keys[midi];
     if (!d) return;
     // The same note again, right after (or while it still sounds): the
@@ -128,11 +133,12 @@ export class Keyboard {
     this.lit.set(midi, (this.lit.get(midi) || 0) + 1);
     d.dataset.hand = hand;
     if (again) { d.classList.remove('again'); void d.offsetWidth; d.classList.add('again'); }
-    const f = d.querySelector('.finger');
-    f.textContent = label || '';
-    f.classList.toggle('long', (label || '').length > 1);
+    const nm = d.querySelector('.name');
+    nm.textContent = name;
+    nm.classList.toggle('long', name.length > 1);
+    nm.lang = /[\u0600-\u06FF]/.test(name) ? 'fa' : '';
+    d.querySelector('.finger').textContent = finger;
   }
-
   unlight(midi) {
     const d = this.keys[midi];
     if (!d) return;
@@ -142,6 +148,7 @@ export class Keyboard {
     d.offAt = performance.now();
     delete d.dataset.hand;
     d.querySelector('.finger').textContent = '';
+    d.querySelector('.name').textContent = '';
   }
 
   clear() {

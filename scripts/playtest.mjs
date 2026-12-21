@@ -296,30 +296,42 @@ try {
     : fail(`search went wrong: ${JSON.stringify(found)}`);
   checkErrors('search');
 
-  // Settings: each way of labelling the keys, on a lit key.
+  // Settings: the fingers, and each way of naming the notes, both at once
+  // on a lit key (the name above the finger) and on the sheet music.
   await b.js(`location.hash = '#/settings'; return true;`);
   await sleep(200);
-  for (const [labels, want] of [['letters', /^[A-G][♯♭]*$/], ['solfege', /^(Do|Ré|Mi|Fa|Sol|La|Si)[♯♭]*$/], ['persian', /^(دو|ر|می|فا|سل|لا|سی)[♯♭]*$/], ['fingers', /^[1-5]$/]]) {
-    const got = await b.js(`
-      document.querySelector('[data-labels=${labels}]').click();
+  const lit = async (fingers, names) => b.js(`
+      document.querySelector('[data-fingers=${fingers}]').click();
+      document.querySelector('[data-names=${names}]').click();
       location.hash = '#/play/${SONGS[0].id}';
       await new Promise(r => setTimeout(r, 300));
       const p = window.__hannah.player;
       p.seek(0); await p.play(); await new Promise(r => setTimeout(r, 200)); p.pause();
       p.seek(0); await p.play(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const t = [...document.querySelectorAll('#keyboard .key[data-hand] .finger')].map(f => f.textContent);
+      const keys = [...document.querySelectorAll('#keyboard .key[data-hand]')].map(k => [k.querySelector('.name').textContent, k.querySelector('.finger').textContent]);
+      const order = [...document.querySelectorAll('#keyboard .key[data-hand]')].every(k => !k.querySelector('.name').textContent || !k.querySelector('.finger').textContent || k.querySelector('.name').getBoundingClientRect().bottom <= k.querySelector('.finger').getBoundingClientRect().top + 1);
       p.pause();
-      // The sheet music says the same.
       document.querySelector('[data-view=sheet]').click();
       await new Promise(r => setTimeout(r, 200));
-      t.push(document.querySelector('.score .finger').textContent);
+      const sheet = { names: [...document.querySelectorAll('.score .finger.name')].slice(0, 3).map(t => t.textContent), fingers: document.querySelectorAll('.score .finger:not(.name)').length };
       document.querySelector('[data-view=falling]').click();
       location.hash = '#/settings';
       await new Promise(r => setTimeout(r, 200));
-      return t;`);
-    got.length && got.every(t => want.test(t)) ? ok(`labels "${labels}": the lit keys say ${got.slice(0, -1).join(', ')}, the sheet music ${got.at(-1)}`) : fail(`labels "${labels}": the lit keys say "${got.join(', ')}"`);
-    checkErrors(`labels ${labels}`);
+      return { keys, order, sheet };`);
+  for (const [names, want] of [['letters', /^[A-G][♯♭]*$/], ['solfege', /^(Do|Ré|Mi|Fa|Sol|La|Si)[♯♭]*$/], ['persian', /^(دو|ر|می|فا|سل|لا|سی)[♯♭]*$/]]) {
+    const got = await lit(true, names);
+    got.keys.length && got.keys.every(([n, f]) => want.test(n) && /^[1-5]$/.test(f)) && got.order && got.sheet.names.length && got.sheet.names.every(n => want.test(n)) && got.sheet.fingers > 0
+      ? ok(`fingers and ${names}: the lit keys say ${got.keys.map(([n, f]) => `${n} over ${f}`).join(', ')}; the sheet music ${got.sheet.names.join(' ')} with its fingers`)
+      : fail(`fingers and ${names}: ${JSON.stringify(got)}`);
+    checkErrors(`fingers and ${names}`);
   }
+  const none = await lit(false, 'none');
+  none.keys.length && none.keys.every(([n, f]) => !n && !f) && !none.sheet.names.length && !none.sheet.fingers
+    ? ok('no fingers and no names: the lit keys and the sheet music plain') : fail(`no fingers, no names: ${JSON.stringify(none)}`);
+  const fingersOnly = await lit(true, 'none');
+  fingersOnly.keys.every(([n, f]) => !n && /^[1-5]$/.test(f)) && fingersOnly.sheet.fingers > 0 && !fingersOnly.sheet.names.length
+    ? ok(`fingers alone: ${fingersOnly.keys.map(([, f]) => f).join(', ')}`) : fail(`fingers alone: ${JSON.stringify(fingersOnly)}`);
+  checkErrors('fingers alone');
   // Just the notes on the sheet music: no names or fingers by them.
   const bare = await b.js(`
     document.querySelector('[data-sheet-labels=false]').click();
