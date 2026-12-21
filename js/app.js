@@ -3,7 +3,7 @@
 // #/play/<id>.
 
 import { SONGS } from './songs.js';
-import { prepare, labelFor, NAMINGS, difficulty } from './music.js';
+import { prepare, labelFor, NAMINGS, difficulty, cName, isBlack } from './music.js';
 import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
@@ -364,39 +364,44 @@ const lyricLine = {
 };
 let song = null;
 
-const catLayer = $('#catlayer');
-const cats = new Map(); // midi → its cat element, while on the key
-
-// The finger's cat (a key tapped by hand: the plain cat).
-function catOn(midi, finger) {
-  if (!settings.cats || !keyboard.geometry) return;
-  const k = keyboard.geometry.keys[midi];
-  if (!k) return;
-  let c = cats.get(midi);
-  if (c) { c.count++; c.el.classList.remove('leaving'); return; }
-  const el = document.createElement('div');
-  el.className = 'cat' + (k.black ? ' on-black' : '');
-  const size = Math.min(k.black ? keyboard.geometry.whiteWidth * 0.95 : k.w * 0.95, 70);
-  el.style.width = `${size}px`;
-  el.style.left = `${k.x + k.w / 2 - size / 2}px`;
-  el.innerHTML = catSvg(catFor(finger));
-  el.dataset.flower = catFor(finger).flower || '';
-  catLayer.append(el);
-  cats.set(midi, { el, count: 1 });
+// The cats on a keyboard's keys (the song's, or the piano's).
+function catsOn(kb, layer) {
+  const cats = new Map(); // midi → its cat element, while on the key
+  return {
+    // The finger's cat (a key tapped by hand: the plain cat).
+    on(midi, finger) {
+      if (!settings.cats || !kb.geometry) return;
+      const k = kb.geometry.keys[midi];
+      if (!k) return;
+      let c = cats.get(midi);
+      if (c) { c.count++; c.el.classList.remove('leaving'); return; }
+      const el = document.createElement('div');
+      el.className = 'cat' + (k.black ? ' on-black' : '');
+      const size = Math.min(k.black ? kb.geometry.whiteWidth * 0.95 : k.w * 0.95, 70);
+      el.style.width = `${size}px`;
+      el.style.left = `${k.x + k.w / 2 - size / 2}px`;
+      el.innerHTML = catSvg(catFor(finger));
+      el.dataset.flower = catFor(finger).flower || '';
+      layer.append(el);
+      cats.set(midi, { el, count: 1 });
+    },
+    off(midi) {
+      const c = cats.get(midi);
+      if (!c || --c.count > 0) return;
+      cats.delete(midi);
+      c.el.classList.add('leaving');
+      setTimeout(() => { if (c.el.classList.contains('leaving')) c.el.remove(); }, 380);
+    },
+    clear() {
+      for (const c of cats.values()) c.el.remove();
+      cats.clear();
+    },
+  };
 }
-
-function catOff(midi) {
-  const c = cats.get(midi);
-  if (!c || --c.count > 0) return;
-  cats.delete(midi);
-  c.el.classList.add('leaving');
-  setTimeout(() => { if (c.el.classList.contains('leaving')) c.el.remove(); }, 380);
-}
-
-function clearCats() {
-  for (const c of cats.values()) c.el.remove();
-  cats.clear();
-}
+const songCats = catsOn(keyboard, $('#catlayer'));
+const catOn = (midi, finger) => songCats.on(midi, finger);
+const catOff = midi => songCats.off(midi);
+const clearCats = () => songCats.clear();
 
 // The two hands, their fingers lit as they play (with the fingers on).
 const hands = new Hands($('#hand-left'), $('#hand-right'));
@@ -461,6 +466,57 @@ function release(midi) {
 keyboard.onPress = press;
 keyboard.onRelease = release;
 
+// ---- Just a piano ----
+// No song: big keys, an octave or more as the screen has room for (two on
+// a tablet), arrows to move them; the note's name, big, as it's played;
+// the plain cats.  Its lowest C is kept.
+const pianoKb = new Keyboard($('#piano-keyboard'));
+const pianoCats = catsOn(pianoKb, $('#piano-catlayer'));
+const pianoHeld = new Map();
+let pianoLow = store.get('pianoLow', 48);   // C3
+const pianoOctaves = () => Math.max(1, Math.min(3, Math.round($('#piano-keyboard').clientWidth / 560)));
+// A key's name, as the notes are named (letters if none is chosen).
+const STEP = ['C', 'C', 'D', 'E', 'E', 'F', 'F', 'G', 'A', 'A', 'B', 'B'], ALTER = [0, 1, 0, -1, 0, 0, 1, 0, -1, 0, -1, 0];
+const keyName = midi => labelFor({ pitch: { step: STEP[midi % 12], alter: ALTER[midi % 12] } }, settings.names === 'none' ? 'letters' : settings.names);
+function layoutPiano() {
+  if ($('#piano').hidden) return;
+  const n = pianoOctaves();
+  pianoLow = Math.max(24, Math.min(108 - 12 * n, pianoLow));
+  pianoKb.build([pianoLow, pianoLow + 12 * n], { exact: true });
+  pianoKb.setLabels(labels());
+  pianoCats.clear();
+  $('#octave-name').textContent = `${cName(pianoLow, 'letters')}–${cName(pianoLow + 12 * n, 'letters')}`;
+  $('#octave-down').disabled = pianoLow <= 24;
+  $('#octave-up').disabled = pianoLow + 12 * n >= 108;
+  $('#piano-cats').classList.toggle('on', settings.cats);
+}
+pianoKb.onPress = midi => {
+  if (pianoHeld.has(midi)) return;
+  unlock();
+  pianoHeld.set(midi, playNote(midi, 0, 4));
+  pianoCats.on(midi);
+  const p = $('#piano-note');
+  p.textContent = keyName(midi);
+  p.lang = settings.names === 'persian' ? 'fa' : 'en';
+  p.classList.toggle('black', isBlack(midi));
+  p.classList.remove('struck'); void p.offsetWidth; p.classList.add('struck');
+};
+pianoKb.onRelease = midi => {
+  pianoHeld.get(midi)?.();
+  pianoHeld.delete(midi);
+  pianoCats.off(midi);
+};
+for (const [id, d] of [['#octave-down', -12], ['#octave-up', 12]]) {
+  $(id).addEventListener('click', () => { pianoLow += d; store.set('pianoLow', pianoLow); layoutPiano(); });
+}
+$('#piano-cats').addEventListener('click', () => {
+  settings.cats = !settings.cats;
+  store.set('cats', settings.cats);
+  if (!settings.cats) pianoCats.clear();
+  syncButtons();
+  layoutPiano();
+});
+
 // A computer's keyboard plays the piano too, laid out as one: the middle
 // row is the white keys from middle C (A S D F G H J K L ; '), the row
 // above the black keys (W E, T Y U, O P); Z and X move down and up an
@@ -476,28 +532,28 @@ const midiFor = code => {
   const step = w >= 0 ? WHITE_STEPS[w] : BLACK_ROW[code];
   return step === undefined ? null : 60 + 12 * octave + step;
 };
+// (The keyboard on screen: the song's, or the piano's.)
+const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : null;
 document.addEventListener('keydown', e => {
-  if ($('#play').hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const kb = onScreen();
+  if (!kb || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (e.code === 'KeyZ' || e.code === 'KeyX') { octave = Math.max(-3, Math.min(2, octave + (e.code === 'KeyX' ? 1 : -1))); return; }
   const midi = midiFor(e.code);
-  if (midi === null || !keyboard.keys[midi]) return;
+  if (midi === null || !kb.keys[midi]) return;
   e.preventDefault();
-  fromKey.set(e.code, midi);
-  keyboard.keys[midi].classList.add('pressed');
-  press(midi);
+  fromKey.set(e.code, { midi, kb });
+  kb.keys[midi].classList.add('pressed');
+  kb.onPress(midi);
 });
-document.addEventListener('keyup', e => {
-  const midi = fromKey.get(e.code);
-  if (midi === undefined) return;
-  fromKey.delete(e.code);
-  keyboard.keys[midi]?.classList.remove('pressed');
-  release(midi);
-});
+const letGo = code => {
+  const { midi, kb } = fromKey.get(code);
+  fromKey.delete(code);
+  kb.keys[midi]?.classList.remove('pressed');
+  kb.onRelease(midi);
+};
+document.addEventListener('keyup', e => { if (fromKey.has(e.code)) letGo(e.code); });
 // (Switching away mid-note: let every key go.)
-window.addEventListener('blur', () => {
-  for (const [code, midi] of fromKey) { keyboard.keys[midi]?.classList.remove('pressed'); release(midi); }
-  fromKey.clear();
-});
+window.addEventListener('blur', () => { for (const code of [...fromKey.keys()]) letGo(code); });
 
 function openSong(id) {
   const s = SONGS.find(x => x.id === id);
@@ -781,6 +837,7 @@ function syncButtons() {
   $('#sheet-with-sample').textContent = chosen.textContent;
   $('#sheet-with-sample').className = chosen.className;
   $('#cats').classList.toggle('on', settings.cats);
+  $('#piano-cats').classList.toggle('on', settings.cats);
   $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
 }
@@ -975,7 +1032,13 @@ function route() {
   routed = true;
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
   if (m) openSong(m[1]);
-  else if (location.hash.startsWith('#/settings')) {
+  else if (location.hash.startsWith('#/piano')) {
+    // (A song playing on: paused, so the piano is heard alone.)
+    if (player.playing) playPause();
+    leaveSong();
+    show('piano');
+    layoutPiano();
+  } else if (location.hash.startsWith('#/settings')) {
     leaveSong();
     show('settings');
   } else {
@@ -990,7 +1053,7 @@ function route() {
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(layoutPlayer, 120);
+  resizeTimer = setTimeout(() => { layoutPlayer(); layoutPiano(); }, 120);
 });
 window.addEventListener('hashchange', route);
 

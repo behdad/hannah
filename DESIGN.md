@@ -116,6 +116,17 @@ back to it as it is, where it is; space plays and pauses it there too
 (not while typing a search). Left paused, a song is put away, and so is
 one played to the end away from it.
 
+## Just a piano
+
+A Piano button by the song menu opens a piano with no song (`#/piano`),
+for playing anything on the tablet: keys as big as the screen allows,
+an octave or more as it has room for (two on a tablet, white keys about
+80px), arrows to move them an octave (the lowest C kept), the note
+played named big above the keys (as the notes are named, letters if
+none is chosen), and the plain cats, on or off as in a song. A song
+playing on is paused, so the piano is heard alone; the computer's keys
+play it too.
+
 ## Settings
 
 `#/settings`, from the gear beside the title (the sun or moon next to it

@@ -93,9 +93,10 @@ export class Keyboard {
     }
   }
 
-  build(range) {
+  // (exact: just these keys, as the piano shows them; else a song's, keyRange.)
+  build(range, { exact = false } = {}) {
     const width = this.el.clientWidth;
-    this.geometry = layout(keyRange(range, width), width);
+    this.geometry = layout(exact ? range : keyRange(range, width), width);
     const { keys } = this.geometry;
     this.el.textContent = '';
     this.keys = {};

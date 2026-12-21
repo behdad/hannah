@@ -423,6 +423,36 @@ try {
     : fail(`see all went wrong: ${JSON.stringify(seeAll)}`);
   checkErrors('see all');
 
+  // Just a piano: from the songs page; big keys, an octave or two; a key
+  // tapped sounds, says its name big, and brings its cat; the arrows move
+  // an octave; the computer's keys play it too; back to the songs.
+  const piano = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/'; await wait(400);
+    document.querySelector('.piano-link').click(); await wait(600);
+    const kb = document.querySelector('#piano-keyboard');
+    const r = { shown: !document.querySelector('#piano').hidden, whites: kb.querySelectorAll('.key.white').length,
+      width: Math.round(kb.querySelector('.key.white').getBoundingClientRect().width), from: document.querySelector('#octave-name').textContent };
+    const k = kb.querySelector('.key[data-midi="60"]'), box = k.getBoundingClientRect();
+    k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: box.x + box.width / 2, clientY: box.bottom - 20, pointerId: 7 }));
+    await wait(200);
+    r.note = document.querySelector('#piano-note').textContent;
+    r.cat = document.querySelectorAll('#piano-catlayer .cat:not(.leaving)').length;
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7 })); await wait(100);
+    document.querySelector('#octave-up').click(); await wait(100);
+    r.up = document.querySelector('#octave-name').textContent;
+    document.querySelector('#octave-down').click(); await wait(100);
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', bubbles: true })); await wait(100);
+    r.typed = document.querySelector('#piano-note').textContent;
+    document.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD', bubbles: true }));
+    location.hash = '#/'; await wait(400);
+    r.back = !document.querySelector('#home').hidden;
+    return r;`);
+  piano.shown && piano.whites >= 8 && piano.width >= 60 && piano.note === 'C' && piano.cat === 1 && piano.up !== piano.from && piano.typed === 'E' && piano.back
+    ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (${piano.from}); middle C says C, with its cat; the arrows move to ${piano.up}; the computer's D plays E; back to the songs`)
+    : fail(`just a piano: ${JSON.stringify(piano)}`);
+  checkErrors('piano');
+
   // Share: with no share sheet (as here), the link copied, or a word on
   // why not; either way, a word that comes and goes.
   const shared = await b.js(`
