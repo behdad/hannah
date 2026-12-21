@@ -105,7 +105,10 @@ export class Sheet {
         o.w = S * (1.6 + 2.4 * Math.sqrt(next - o.t)) + (o.acc ? 1.2 * S : 0);
         o.w = Math.max(o.w, wordW(bar.right.find(it => it.t === o.t)));
       });
-      return { bar, onsets: list, w: 1.5 * S + list.reduce((a, o) => a + o.w, 0) };
+      // (Room after the bar line for the first note's word, half of it
+      // sticking out left of the note.)
+      const lead = Math.max(1.2 * S, list.length ? wordW(bar.right.find(it => it.t === list[0].t)) / 2 + 0.2 * S : 0);
+      return { bar, onsets: list, lead, w: 0.3 * S + lead + list.reduce((a, o) => a + o.w, 0) };
     });
 
     // Every bar the same width, all through the song (so the line that
@@ -198,9 +201,9 @@ export class Sheet {
     // The bars.
     const anchors = [];
     let bx = x0 + sys.header;
-    for (const { bar, onsets, w, scale } of sys.bars) {
+    for (const { bar, onsets, w, scale, lead } of sys.bars) {
       const xs = new Map();
-      let ox = bx + 1.2 * S * scale;
+      let ox = bx + lead * scale;
       for (const o of onsets) {
         xs.set(o.t, ox + (o.acc ? 1.2 * S : 0));
         anchors.push({ t: o.t, x: ox + (o.acc ? 1.2 * S : 0) });

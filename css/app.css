@@ -674,10 +674,10 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .score .note.right .finger { fill: var(--right-ink); }
 .score .note.left .finger { fill: var(--left-ink); }
 /* The words, under the treble staff: lit with their note. */
-.score .lyric { font: 400 13px var(--sans); text-anchor: middle; fill: var(--ink); }
-.score .lyric.fa { font: 400 14px 'Vazirmatn', var(--sans); }
+.score .lyric { font: 700 14px var(--sans); text-anchor: middle; fill: var(--ink); }
+.score .lyric.fa { font: 700 15px 'Vazirmatn', var(--sans); }
 .score .lyric.hyphen { fill: var(--muted); }
-.score .note.on .lyric { fill: var(--accent); font-weight: 700; }
+.score .note.on .lyric { fill: var(--accent); }
 .score .note.on.right .head, .score .note.on.right .stem, .score .note.on.right .flag, .score .note.on.right .dot { fill: var(--right-ink); }
 .score .note.on.left .head, .score .note.on.left .dot, .score .note.on.left .flag { fill: var(--left-ink); }
 .score .note.on.right .stem { stroke: var(--right); }
