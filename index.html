@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 17:03Z">
+  <meta name="hannah-built" content="2026-12-21 17:07Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=c6e839fc91">
+  <link rel="stylesheet" href="css/app.css?v=a23aada850">
 </head>
 <body>
   <main>
@@ -137,14 +137,8 @@
           </div>
         </div>
         <div class="transport octaves">
-          <button type="button" id="octave-down" class="icon" title="An octave lower">
-            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
-          </button>
           <!-- Where the keys on screen are, on a whole piano (app.js). -->
           <svg id="octave-map" viewBox="-0.5 -0.5 53 8"></svg>
-          <button type="button" id="octave-up" class="icon" title="An octave higher">
-            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
-          </button>
         </div>
         <div class="controls">
           <button type="button" id="piano-cats" class="toggle on" title="Cats on the keys"><svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M12 21.5c-4.7 0-8.5-2.8-8.5-7.2 0-2 .6-3.8 1.5-5.2L4.6 2.6l5.3 3.6a9 9 0 0 1 4.2 0l5.3-3.6-.4 6.5c.9 1.4 1.5 3.2 1.5 5.2 0 4.4-3.8 7.2-8.5 7.2zM9 13.2a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm6 0a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm-3 4.1-1.2 1.1h2.4z" /></svg></button>
@@ -161,11 +155,21 @@
           <button type="button" id="replay" class="take-play" title="Play it back">
             <svg viewBox="0 0 24 24"><path d="M8 4.5v15l12-7.5z" class="fill when-idle" /><rect x="7" y="7" width="10" height="10" rx="1.5" class="fill when-on" /></svg>
           </button>
-          <div class="take-info"><span class="take-what"></span><span class="take-more"></span><div class="take-bar"><i></i></div></div>
-          <button type="button" id="take-del" class="take-del" title="Delete the recording">
+          <div class="take-info">
+            <span class="take-what"></span>
+            <!-- (Its name: tap to change it.) -->
+            <label class="take-name" title="Its name: tap to change it"><input id="take-name" maxlength="40" autocomplete="off" spellcheck="false"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></label>
+            <span class="take-more"></span><div class="take-bar"><i></i></div>
+          </div>
+          <button type="button" id="take-book" class="take-book" title="Your songbook: all your recordings">
+            <svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z" /><path d="M5 18a2 2 0 0 1 2-2h11" /><path d="M9 8.5h5" /></svg><span></span>
+          </button>
+          <button type="button" id="take-del" class="take-del" title="Delete this recording">
             <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" /></svg><span>Delete?</span>
           </button>
         </div>
+        <!-- The songbook: every recording, newest first; one tapped is the card's. -->
+        <div id="book" class="book" hidden></div>
         <p id="piano-note"></p>
       </div>
       <div class="keys-wrap piano-keys">
@@ -333,6 +337,6 @@
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=f1fb21e57d">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=5daaf36f49"></script>
+  <script type="module" src="js/app.js?v=63e75fd99c"></script>
 </body>
 </html>

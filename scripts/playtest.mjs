@@ -460,7 +460,10 @@ try {
     r.note = document.querySelector('#piano-note').textContent;
     r.cat = document.querySelectorAll('#piano-catlayer .cat:not(.leaving)').length;
     window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7 })); await wait(100);
-    document.querySelector('#octave-up').click(); await wait(100);
+    // A tap on the map, an octave and a half up: the keys go there.
+    { const m = document.querySelector('#octave-map'), b = m.getBoundingClientRect(), x = b.x + (23.5 + 0.5 + 10.5) / 53 * b.width;
+      m.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: b.y + 5, pointerId: 8 }));
+      m.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x, clientY: b.y + 5, pointerId: 8 })); await wait(100); }
     r.up = document.querySelector('#octave-map').dataset.from;
     // Dragging the map's frame to its right end moves the keys up there.
     const map = document.querySelector('#octave-map'), mb = map.getBoundingClientRect();
@@ -468,7 +471,7 @@ try {
     map.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: mb.right - 2, clientY: mb.y + 5, pointerId: 9 }));
     map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: mb.right - 2, clientY: mb.y + 5, pointerId: 9 }));
     r.dragged = +map.dataset.from;
-    document.querySelector('#octave-up').disabled || (r.dragged = -1);
+    if (r.dragged !== 108 - 12 * Math.round(r.whites / 7)) r.dragged = -1;   // (to the top)
     // (And back, by middle C, for the computer's keys.)
     const back = mb.x + (23.5 + 0.5) / 53 * mb.width;
     map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: back, clientY: mb.y + 5, pointerId: 9 }));
@@ -481,7 +484,7 @@ try {
     r.back = !document.querySelector('#home').hidden;
     return r;`);
   piano.shown && piano.whites >= 8 && piano.width >= 60 && piano.note === 'C' && piano.cat === 1 && piano.up !== piano.from && piano.dragged > +piano.up && piano.typed === 'E' && piano.back
-    ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (from ${piano.from}); middle C says C, with its cat; the arrows move it to ${piano.up}, dragging the map to ${piano.dragged}; the computer's D plays E; back to the songs`)
+    ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (from ${piano.from}); middle C says C, with its cat; a tap on the map moves it to ${piano.up}, dragging the map to ${piano.dragged}; the computer's D plays E; back to the songs`)
     : fail(`just a piano: ${JSON.stringify(piano)}`);
   checkErrors('piano');
 
@@ -506,21 +509,24 @@ try {
   checkErrors('the beat');
 
   // Record on the piano: two notes kept (from the first, how long each
-  // held), played back with the keys lit and named; leaving stops it.
+  // held), in the songbook as "My song 1"; played back with the keys lit
+  // and named; a second recording is "My song 2", first in the songbook,
+  // whose rows choose; renamed; deleted on a second tap; leaving stops it.
   const rec = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
-    localStorage.removeItem('hannah.take');
+    for (const k of ['take', 'book', 'bookAt']) localStorage.removeItem('hannah.' + k);
     location.hash = '#/piano'; await wait(400);
-    const state = () => document.querySelector('#take').dataset.state;
+    const state = () => document.querySelector('#take').dataset.state, card = () => document.querySelector('#take');
+    const book = () => JSON.parse(localStorage.getItem('hannah.book') || '[]');
     const r = { noTake: state() === 'empty' };
     document.querySelector('#rec').click();
     r.recording = state() === 'recording';
     key('keydown', 'KeyA'); await wait(300); key('keyup', 'KeyA'); await wait(100);
     key('keydown', 'KeyG'); await wait(300); key('keyup', 'KeyG');
     document.querySelector('#rec').click();
-    r.ready = state() === 'ready' && /2 notes/.test(document.querySelector('#take').innerText);
-    const take = JSON.parse(localStorage.getItem('hannah.take') || '{}').notes || [];
+    r.ready = state() === 'ready' && /2 notes/.test(card().innerText) && document.querySelector('#take-name').value === 'My song 1';
+    const take = book()[0]?.notes || [];
     r.take = take.map(n => n.m).join();
     r.timing = take.length === 2 && take[0].t === 0 && take[1].t > 0.3 && take[0].d > 0.2;
     document.querySelector('#replay').click(); await wait(300);
@@ -528,17 +534,33 @@ try {
     r.note = document.querySelector('#piano-note').textContent;
     await wait(1100);
     r.done = state() === 'ready';
+    // A second: My song 2, first; the songbook lists both, a row chooses.
+    document.querySelector('#rec').click();
+    key('keydown', 'KeyD'); await wait(200); key('keyup', 'KeyD');
+    document.querySelector('#rec').click();
+    r.second = book().map(x => x.name).join() === 'My song 2,My song 1' && document.querySelector('#take-book span').textContent === '2';
+    document.querySelector('#take-book').click();
+    const rows = document.querySelectorAll('#book .rec-row');
+    r.rows = rows.length;
+    rows[1].click();
+    r.chose = document.querySelector('#book').hidden && document.querySelector('#take-name').value === 'My song 1';
+    // Renamed.
+    const name = document.querySelector('#take-name');
+    name.value = 'Cat song'; name.dispatchEvent(new Event('change'));
+    r.renamed = book()[1].name === 'Cat song';
+    // Leaving while it plays stops it.
     document.querySelector('#replay').click(); await wait(100);
     location.hash = '#/'; await wait(300);
     r.left = state() !== 'playing';
-    // Delete: a tap asks, a second deletes.
+    // Delete: a tap asks, a second deletes (then the other is chosen).
     location.hash = '#/piano'; await wait(300);
-    document.querySelector('#take-del').click(); r.asked = state() === 'ready';
-    document.querySelector('#take-del').click(); r.deleted = state() === 'empty';
-    localStorage.removeItem('hannah.take');
+    document.querySelector('#take-del').click(); r.asked = book().length === 2;
+    document.querySelector('#take-del').click(); r.deleted = book().map(x => x.name).join() === 'My song 2' && document.querySelector('#take-name').value === 'My song 2';
+    for (const k of ['take', 'book', 'bookAt']) localStorage.removeItem('hannah.' + k);
     return r;`);
-  rec.noTake && rec.recording && rec.ready && rec.asked && rec.deleted && rec.take === '60,67' && rec.timing && rec.lit && rec.note === 'C' && rec.done && rec.left
-    ? ok(`record on the piano: C and G kept, timed; played back, middle C lit and named; over by itself; stopped on leaving; deleted on a second tap`)
+  rec.noTake && rec.recording && rec.ready && rec.take === '60,67' && rec.timing && rec.lit && rec.note === 'C' && rec.done
+    && rec.second && rec.rows === 2 && rec.chose && rec.renamed && rec.left && rec.asked && rec.deleted
+    ? ok(`record on the piano: C and G kept, timed, as My song 1; played back, middle C lit and named; My song 2 first in the songbook, a row chooses; renamed; stopped on leaving; deleted on a second tap`)
     : fail(`record on the piano: ${JSON.stringify(rec)}`);
   checkErrors('record');
 

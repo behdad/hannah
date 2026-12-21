@@ -524,8 +524,6 @@ function layoutPiano() {
   pianoKb.setLabels(labels());
   pianoCats.clear();
   drawOctaveMap(pianoLow, pianoLow + 12 * n);
-  $('#octave-down').disabled = pianoLow <= 24;
-  $('#octave-up').disabled = pianoLow + 12 * n >= 108;
   $('#piano-cats').classList.toggle('on', settings.cats);
 }
 // No fingers on the piano to choose its cats: the five flowered ones
@@ -557,56 +555,98 @@ pianoKb.onRelease = midi => {
 
 // Record: what she plays, kept (each note's key, when, how long; its
 // clock starts at the first note), and played back, the keys lit and
-// the cats on them as when she played.  One recording, the last, kept on
-// this device only; a new one takes its place.  A card over the keys
-// says where things are: none yet, recording, kept (how long, how many
-// notes, when), playing (how far).
+// the cats on them as when she played.  Every recording goes in her
+// songbook, newest first, named "My song 1", 2, … (a tap on the name
+// changes it), on this device only.  A card over the keys says where
+// things are: none yet, recording, one chosen (its name, how long, how
+// many notes, when), playing (how far); its songbook button lists them
+// all, a tap choosing one.
 const recorder = (() => {
-  const MAX = 3000, MAX_S = 600;   // (notes, seconds: then it stops)
-  const card = $('#take');
-  let take = store.get('take', null), notes = null, t0 = 0, down = new Map(), clock = 0;
-  if (Array.isArray(take)) take = { notes: take, at: 0 };   // (as first kept)
-  if (!take?.notes?.length) take = null;
-  let timers = [], stops = [], playFrom = 0;
+  const MAX = 3000, MAX_S = 600, MAX_BOOK = 100;   // (notes, seconds: then it stops; recordings kept)
+  const card = $('#take'), list = $('#book');
+  let book = store.get('book', []);
+  // (Kept before there was a songbook: one recording, a list of notes or {notes, at}.)
+  const old = store.get('take', null);
+  if (old) {
+    const notes = Array.isArray(old) ? old : old.notes;
+    if (notes?.length) book.unshift({ id: Date.now(), name: 'My song 1', notes, at: old.at || 0 });
+    store.set('book', book);
+    try { localStorage.removeItem('hannah.take'); } catch {}
+  }
+  let chosen = store.get('bookAt', book[0]?.id);
+  const current = () => book.find(r => r.id === chosen) || book[0] || null;
+  let notes = null, t0 = 0, down = new Map(), clock = 0, full = false;
+  let timers = [], stops = [], playFrom = 0, playing = null;
   const now = () => performance.now() / 1000;
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const length = t => t.notes.reduce((e, n) => Math.max(e, n.t + n.d), 0);
+  const length = r => r.notes.reduce((e, n) => Math.max(e, n.t + n.d), 0);
   const count = k => `${k} ${k === 1 ? 'note' : 'notes'}`;
   const when = at => {
     if (!at) return '';
     const d = new Date(at), today = new Date().toDateString() === d.toDateString();
-    return ' · ' + (today ? 'today ' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ')
+    return (today ? 'today ' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ')
       + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   };
-  const state = () => notes ? 'recording' : timers.length ? 'playing' : take ? 'ready' : 'empty';
+  const about = r => [mmss(length(r)), count(r.notes.length), when(r.at)].filter(Boolean).join(' · ');
+  // (Saved, or not: the device's storage can be full.)
+  const save = () => {
+    try { localStorage.setItem('hannah.book', JSON.stringify(book)); localStorage.setItem('hannah.bookAt', JSON.stringify(chosen)); return true; }
+    catch { return false; }
+  };
+  const state = () => notes ? 'recording' : timers.length ? 'playing' : current() ? 'ready' : 'empty';
   function render() {
-    const st = card.dataset.state = state();
+    const st = card.dataset.state = state(), r = current();
     const rec = $('#rec'), what = card.querySelector('.take-what'), more = card.querySelector('.take-more');
     rec.toggleAttribute('data-on', st === 'recording');
-    rec.querySelector('span').textContent = st === 'recording' ? 'Stop' : take ? 'New' : 'Record';
-    rec.title = st === 'recording' ? 'Stop recording' : take ? 'Record a new one, in place of this one' : 'Record what you play';
+    rec.querySelector('span').textContent = st === 'recording' ? 'Stop' : r ? 'New' : 'Record';
+    rec.title = st === 'recording' ? 'Stop recording' : r ? 'Record a new one (it goes in your songbook)' : 'Record what you play';
     $('#replay').toggleAttribute('data-on', st === 'playing');
     $('#replay').title = st === 'playing' ? 'Stop' : 'Play it back';
+    card.classList.toggle('has', book.length > 0);
+    $('#take-book').classList.toggle('open', !list.hidden);
+    $('#take-book span').textContent = book.length;
     if (st === 'empty') { what.textContent = 'Record what you play'; more.textContent = 'and hear it back'; }
     if (st === 'recording') {
       what.textContent = notes.length ? `Recording · ${mmss(now() - t0)}` : 'Recording: play!';
-      more.textContent = notes.length ? count(notes.length) : take ? 'in place of the last one' : 'it starts at your first note';
+      more.textContent = notes.length ? count(notes.length) : 'it starts at your first note';
     }
-    if (st === 'ready') { what.textContent = 'Your recording'; more.textContent = `${mmss(length(take))} · ${count(take.notes.length)}${when(take.at)}`; }
+    if (r && document.activeElement !== $('#take-name')) $('#take-name').value = r.name;
+    $('#take-name').size = Math.max(4, $('#take-name').value.length);   // (where field-sizing isn't)
+    if (st === 'ready') more.textContent = full ? 'Not kept: the songbook is full' : about(r);
     if (st === 'playing') {
-      const t = Math.max(0, Math.min(length(take), now() - playFrom));
-      what.textContent = 'Your recording';
-      more.textContent = `${mmss(t)} / ${mmss(length(take))}`;
-      card.querySelector('.take-bar i').style.width = `${100 * t / Math.max(0.1, length(take))}%`;
+      const t = Math.max(0, Math.min(length(playing), now() - playFrom));
+      more.textContent = `${mmss(t)} / ${mmss(length(playing))}`;
+      card.querySelector('.take-bar i').style.width = `${100 * t / Math.max(0.1, length(playing))}%`;
+    }
+    if (!list.hidden) renderBook();
+  }
+  const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 4.5v15l12-7.5z" class="fill" /></svg>';
+  function renderBook() {
+    list.textContent = '';
+    for (const r of book) {
+      const row = document.createElement('div');
+      row.className = 'rec-row' + (r === current() ? ' on' : '');
+      row.innerHTML = `<button type="button" title="Play it">${PLAY}</button><span class="n"><b></b><small></small></span>`;
+      row.querySelector('b').textContent = r.name;
+      row.querySelector('small').textContent = about(r);
+      row.addEventListener('click', e => {
+        choose(r);
+        list.hidden = true;
+        if (e.target.closest('button')) play();
+        render();
+      });
+      list.append(row);
     }
   }
+  function choose(r) { stopPlay(); chosen = r.id; save(); }
   const tick = () => {
     if (notes && notes.length && (notes.length >= MAX || now() - t0 > MAX_S)) return stopRec();
     render();
   };
   function startRec() {
     stopPlay();
-    notes = []; down = new Map();
+    list.hidden = true;
+    notes = []; down = new Map(); full = false;
     clearInterval(clock); clock = setInterval(tick, 200);
     render();
   }
@@ -614,7 +654,18 @@ const recorder = (() => {
     if (!notes) return;
     clearInterval(clock);
     for (const m of [...down.keys()]) release(m);
-    if (notes.length) { take = { notes, at: Date.now() }; store.set('take', take); }
+    if (notes.length) {
+      const k = 1 + Math.max(0, ...book.map(r => +(/^My song (\d+)$/.exec(r.name)?.[1] || 0)));
+      const r = { id: Date.now(), name: `My song ${k}`, notes, at: Date.now() };
+      book.unshift(r);
+      book = book.slice(0, MAX_BOOK);
+      chosen = r.id;
+      // (Full: the oldest go till it fits, but never the one just made.)
+      while (!save()) {
+        if (book.length <= 1) { book = book.filter(x => x !== r); chosen = book[0]?.id; full = true; save(); break; }
+        book.pop();
+      }
+    }
     notes = null;
     render();
   }
@@ -633,17 +684,19 @@ const recorder = (() => {
     n.d = +Math.max(0.05, now() - t0 - n.t).toFixed(3);
   }
   function play() {
-    if (!take) return;
+    const r = current();
+    if (!r) return;
     unlock();
+    playing = r;
     // The keys on screen moved to where the recording is, if it's not all there.
-    const ms = take.notes.map(n => n.m), lo = Math.min(...ms), hi = Math.max(...ms);
+    const ms = r.notes.map(n => n.m), lo = Math.min(...ms), hi = Math.max(...ms);
     const span = 12 * pianoOctaves();
     if (lo < pianoLow || hi > pianoLow + span) {
       pianoLow = 12 * Math.round((lo + hi - span) / 24);
       layoutPiano();
     }
     playFrom = now() + 0.15;
-    for (const n of take.notes) {
+    for (const n of r.notes) {
       const key = () => pianoKb.keys[n.m];
       timers.push(setTimeout(() => {
         stops.push(playNote(n.m, 0, n.d));
@@ -652,7 +705,7 @@ const recorder = (() => {
       }, (playFrom - now() + n.t) * 1000));
       timers.push(setTimeout(() => { key()?.classList.remove('pressed'); pianoCats.off(n.m); }, (playFrom - now() + n.t + n.d) * 1000));
     }
-    timers.push(setTimeout(stopPlay, (playFrom - now() + length(take)) * 1000 + 300));
+    timers.push(setTimeout(stopPlay, (playFrom - now() + length(r)) * 1000 + 300));
     clearInterval(clock); clock = setInterval(render, 100);
     render();
   }
@@ -665,6 +718,18 @@ const recorder = (() => {
     pianoCats.clear();
     render();
   }
+  // Its name: changed in place; Enter or a tap elsewhere keeps it (empty:
+  // the name it had).
+  const name = $('#take-name');
+  name.addEventListener('input', () => { name.size = Math.max(4, name.value.length); });
+  name.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') name.blur(); });
+  name.addEventListener('keyup', e => e.stopPropagation());
+  name.addEventListener('change', () => {
+    const r = current();
+    if (r && name.value.trim()) { r.name = name.value.trim(); save(); }
+    render();
+  });
+  name.addEventListener('blur', render);
   // Delete: a tap asks (Delete?), a second within a few seconds deletes.
   let sure = 0;
   const del = $('#take-del');
@@ -675,17 +740,21 @@ const recorder = (() => {
       return;
     }
     clearTimeout(sure); del.classList.remove('sure');
-    take = null; store.set('take', null);
+    stopPlay();
+    const i = book.indexOf(current());
+    if (i >= 0) book.splice(i, 1);
+    chosen = book[Math.min(i, book.length - 1)]?.id;
+    save();
     render();
   });
+  $('#take-book').addEventListener('click', () => { list.hidden = !list.hidden; render(); });
+  // (The songbook closes with a tap anywhere else.)
+  document.addEventListener('pointerdown', e => { if (!list.hidden && !e.target.closest('#book, #take-book')) { list.hidden = true; render(); } });
   $('#rec').addEventListener('click', () => (notes ? stopRec() : startRec()));
   $('#replay').addEventListener('click', () => (timers.length ? stopPlay() : play()));
   render();
-  return { press, release, stop() { stopRec(); stopPlay(); } };
+  return { press, release, stop() { stopRec(); stopPlay(); list.hidden = true; } };
 })();
-for (const [id, d] of [['#octave-down', -12], ['#octave-up', 12]]) {
-  $(id).addEventListener('click', () => { pianoLow += d; store.set('pianoLow', pianoLow); layoutPiano(); });
-}
 // Dragging the red frame along the map (or tapping where to go) moves
 // the keys there, an octave at a time.
 {

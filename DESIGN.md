@@ -136,9 +136,10 @@ A Piano button by the song menu, or a key of the title's keyboard
 (played, then opened), opens a piano with no song (`#/piano`),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
-80px), arrows to move them an octave (the lowest C kept), between them a
-little keyboard of the whole piano with the keys on screen framed in
-red (drag the frame, or tap, to move there) and a dot on middle C (the same in every naming: Do and دو have no octave
+80px), and in the bar a little keyboard of the whole piano with the
+keys on screen framed in red: drag the frame, or tap, to move them
+there, an octave at a time (the lowest C kept); no arrows, the map is
+enough and big enough to touch and a dot on middle C (the same in every naming: Do and دو have no octave
 numbers), the note
 played named big above the keys (as the notes are named, letters if
 none is chosen) (a Persian name right to left, its sign after it: ♯دو), and the cats, on or off as in a song: with no fingers to go by, the
@@ -148,24 +149,31 @@ play it too.
 
 A recorder, a card at the top of the space over the keys, keeps what
 she plays: each note's key, when it was struck and how long it was held,
-the clock starting at her first note. The card always says where things
-are:
+the clock starting at her first note. Every recording goes in her
+*songbook*, newest first, named *My song 1*, *2*, … The card always
+says where things are:
 
 - No recording: *● Record*, and what it does (record what you play,
   and hear it back).
 - Recording: *■ Stop*, a red dot that beats, the time and how many
-  notes (before the first: play!, and, if there's one already, that the
-  new one takes its place). Leaving the piano stops it, as do ten
+  notes (before the first: play!). Leaving the piano stops it, as do ten
   minutes or 3,000 notes.
-- A recording kept: *▶* to play it, how long, how many notes and when it
-  was made; *● New* to record another; a bin to delete it, which asks
-  first (*Delete?*, a second tap).
+- A recording chosen (the newest, or one chosen in the songbook): *▶*
+  to play it; its name, with a pencil (a tap changes it, in place); how
+  long, how many notes and when it was made; *● New* to record another;
+  the songbook, with how many; a bin to delete it, which asks first
+  (the bin turns red and *Delete?* shows in a bubble under it; a second tap deletes). What can't be used just now (play while recording, the bin while playing) keeps its place unseen, so the card never moves under her finger.
 - Playing it back: *■* to stop, a bar filling, the time of the whole.
   It plays as she played, the keys lit, the cats on them, each note
   named; if it's not all on screen, the keys move to where it is.
 
-One recording is kept, the last, on this device only. No metronome and
-no rounding to beats: it's her playing, heard back, not a score.
+The songbook opens under the card, over the keys if it needs the room: a
+row for each recording (its name, how long, how many notes, when), the
+chosen one marked; a tap on a row chooses it, on its ▶ plays it too; a
+tap anywhere else closes it. A hundred are kept at most; if the device's
+storage is full, the oldest go to make room (and if even then it won't
+fit, the card says it wasn't kept). On this device only. No metronome
+and no rounding to beats: it's her playing, heard back, not a score.
 
 ## Settings
 

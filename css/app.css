@@ -719,7 +719,7 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 @keyframes struck { from { transform: scale(1.25); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { #piano-note.struck { animation: none; } }
 .octaves { display: flex; align-items: center; gap: 10px; width: auto; }   /* (its own width: centred in the bar) */
-#octave-map { width: 212px; height: 32px; overflow: visible; cursor: grab; touch-action: none; }
+#octave-map { width: 320px; max-width: 34vw; height: 48px; overflow: visible; cursor: grab; touch-action: none; }
 #octave-map:active { cursor: grabbing; }
 #octave-map * { vector-effect: non-scaling-stroke; }
 #octave-map .w { fill: var(--white-key); stroke: var(--accent-border); stroke-width: 1; }
@@ -728,19 +728,18 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 #octave-map .mid { fill: var(--accent); }
 #octave-map .win { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 html.dark #octave-map .w.in { fill: #5a3036; }
-.octaves .icon:disabled { opacity: .35; cursor: default; }
 /* The recorder, a card at the top of the space over the keys: Record
    (a red dot; Stop while recording), Play, what's kept, Delete.  Its
    state says which show: empty, recording, ready, playing. */
 .piano-stage { position: relative; padding-top: 64px; }   /* (the note's name below the card) */
 .take {
-  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 16px; left: 12px; right: 12px; margin: 0 auto; width: fit-content;
   display: flex; align-items: center; gap: 12px;
   background: var(--surface); border: 1px solid var(--accent-border); border-radius: 999px;
-  box-shadow: var(--shadow); padding: 6px 8px 6px 6px; max-width: calc(100% - 24px);
+  box-shadow: var(--shadow); padding: 6px 8px 6px 6px; max-width: calc(100% - 24px); box-sizing: border-box;
   white-space: nowrap;
 }
-.take button { border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: 700 16px var(--sans); }
+.take button { flex: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: 700 16px var(--sans); }
 .take .when-on, .take [data-on] .when-idle { display: none; }
 .take [data-on] .when-on { display: block; }
 .take-rec { background: var(--accent-surface); color: var(--accent); border-radius: 999px; padding: 9px 16px 9px 12px; }
@@ -748,22 +747,66 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 .take[data-state=recording] .take-rec { background: var(--accent); color: var(--on-accent); }
 .take-play { width: 44px; height: 44px; border-radius: 50%; justify-content: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(200, 78, 78, .35); }
 .take-play svg { width: 24px; height: 24px; }
-.take-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.take-info { display: flex; flex-direction: column; width: 250px; flex-shrink: 1; min-width: 0; line-height: 1.25; }
+.take-more { overflow: hidden; text-overflow: ellipsis; }
 .take-what { font: 700 16px var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 .take-more { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.take-bar { display: none; height: 4px; border-radius: 2px; background: var(--accent-border); margin-top: 4px; width: 160px; overflow: hidden; }
+.take-bar { display: none; height: 4px; border-radius: 2px; background: var(--accent-border); margin-top: 4px; overflow: hidden; }
 .take-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .take[data-state=playing] .take-bar { display: block; }
+/* Its name, to change in place (a pencil says so). */
+.take-name { display: none; align-items: center; gap: 4px; cursor: text; }
+.take-name input {
+  border: 0; outline: 0; background: none; padding: 0; margin: 0;
+  font: 700 16px var(--sans); color: var(--ink); width: auto; min-width: 4ch; max-width: 22ch; field-sizing: content;
+  border-bottom: 1px dashed transparent;
+}
+.take-name input:focus { border-bottom-color: var(--accent); }
+.take-name svg { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }
+.take[data-state=ready] .take-name, .take[data-state=playing] .take-name { display: flex; }
+.take[data-state=ready] .take-what, .take[data-state=playing] .take-what { display: none; }
+.take-book { background: var(--accent-surface); color: var(--accent-dark); border-radius: 999px; padding: 8px 12px; }
+.take-book svg { width: 20px; height: 20px; }
+.take-book.open { background: var(--accent-dark); color: var(--on-accent); }
+/* The songbook, under the card: a row a recording, newest first. */
+.book {
+  position: absolute; top: 86px; left: 50%; transform: translateX(-50%); z-index: 20;   /* (over the keys: a tap elsewhere closes it) */
+  width: min(440px, calc(100% - 24px)); max-height: min(60vh, 440px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--accent-border); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 6px;
+}
+.book[hidden] { display: none; }
+.book .rec-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.book .rec-row:hover { background: var(--accent-surface); }
+.book .rec-row.on { background: var(--accent-surface); box-shadow: inset 3px 0 0 var(--accent); }
+.book .rec-row button { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.book .rec-row button svg { width: 18px; height: 18px; }
+.book .rec-row .n { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.book .rec-row b { font: 700 16px var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book .rec-row small { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .take-del { background: none; color: var(--muted); border-radius: 999px; padding: 8px; }
 .take-del svg { width: 20px; height: 20px; }
 .take-del span { display: none; }
-.take-del.sure { background: var(--accent); color: var(--on-accent); padding: 8px 12px; }
-.take-del.sure span { display: inline; }
+/* Asking: the bin red, and "Delete?" in a bubble under it (the card
+   keeps its size). */
+.take-del { position: relative; }
+.take-del.sure { background: var(--accent); color: var(--on-accent); }
+.take-del.sure span {
+  display: block; position: absolute; top: calc(100% + 10px); right: -4px;
+  background: var(--accent); color: var(--on-accent); font: 700 14px var(--sans);
+  padding: 5px 11px; border-radius: 999px; box-shadow: var(--shadow); pointer-events: none;
+}
+.take-del.sure span::before {
+  content: ''; position: absolute; top: -5px; right: 15px; width: 10px; height: 10px;
+  background: inherit; transform: rotate(45deg); border-radius: 2px;
+}
 /* No recording: Record and a word on it.  Recording: Stop, a dot that
    beats, the time.  Kept: Play too, and Delete. */
-.take[data-state=empty] .take-play, .take[data-state=empty] .take-del,
-.take[data-state=recording] .take-play, .take[data-state=recording] .take-del,
-.take[data-state=playing] .take-del { display: none; }
+/* (What's there keeps its place from one state to the next, unseen
+   while it can't be used: the card doesn't move under her finger.) */
+.take:not(.has) .take-play, .take:not(.has) .take-del, .take:not(.has) .take-book { display: none; }
+.take[data-state=recording] .take-play, .take[data-state=recording] .take-del, .take[data-state=recording] .take-book,
+.take[data-state=playing] .take-del { visibility: hidden; }
 .take[data-state=empty] .take-what { font-weight: 400; color: var(--muted); }
 .take[data-state=recording] .take-what::before {
   content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
