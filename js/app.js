@@ -27,7 +27,6 @@ const settings = {
   speed: store.get('speed', 1),
   // (Which songs: all, Iranian, or one style. Was "origin": Iranian carries over.)
   style: store.get('style', store.get('origin', 'all') === 'iranian' ? 'iranian' : 'all'),
-  order: store.get('order', 'level'),   // 'level' or 'newest'
   // By the notes, on the keys and the falling notes (and the sheet, as
   // sheetLabels says): their fingers, and their names (music.js NAMINGS, or
   // 'none'), either or both.  (Was one choice, "labels": a naming carries over.)
@@ -57,20 +56,12 @@ const fold = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const hay = new Map(SONGS.map(s => [s, ' ' + fold([s.title, s.titleFa, s.meaning, s.composer].join(' '))]));
 const matches = (s, q) => fold(q).split(' ').filter(Boolean).every(w => hay.get(s).includes(w));
 
-// "Added Sunday, December 20" (and "Added today").
-const dayName = day => {
-  const d = new Date(day + 'T12:00');
-  if (day === new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)) return 'today';
-  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-};
-
 // Which songs: all of them, the Iranian ones (any style: they're her
 // family's), or one style.  The menu lists a style only once a song has it.
 const STYLES = {
   all: 'All songs', iranian: 'Iranian', children: 'Children’s songs', folk: 'Folk and popular',
   classical: 'Classical', holiday: 'Holidays', rag: 'Rags and blues', romani: 'Romani',
 };
-const TAGS = { children: 'Children’s', folk: 'Folk', classical: 'Classical', holiday: 'Holiday', rag: 'Rag and blues', romani: 'Romani' };
 const inStyle = (s, style) => style === 'all' || (style === 'iranian' ? s.origin === 'iranian' : s.style === style);
 for (const [value, name] of Object.entries(STYLES)) {
   if (!SONGS.some(s => inStyle(s, value))) continue;
@@ -90,7 +81,7 @@ const hardness = s => HARD.get(s);
 // holidays.
 const feast = feastNow();
 // (A birthday and a name were kept here for an hour, once: not any more.)
-try { localStorage.removeItem('hannah.birthday'); localStorage.removeItem('hannah.name'); } catch {}
+try { for (const k of ['birthday', 'name', 'order']) localStorage.removeItem('hannah.' + k); } catch {}   // (and the newest-first order, gone)
 function renderFeast() {
   const f = FEASTS[feast], box = $('#feast');
   box.hidden = !f;
@@ -125,57 +116,63 @@ function renderFeast() {
 }
 renderFeast();
 
+// A song's card: its title, its Persian title and its meaning, a mitten
+// for each hand it plays with (in the hands' colours), its kind's colour
+// on its edge, a green check once played to the end here.  (Who wrote it
+// and where it's from: on its own page.)
+const MITTEN = '<path d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z"/>';
+function songCard(s, played) {
+  const a = document.createElement('a');
+  a.className = `song card cat-${s.origin === 'iranian' ? 'iranian' : s.style}`;
+  a.href = `#/play/${s.id}`;
+  a.dataset.origin = s.origin;
+  if (played.has(s.id)) a.classList.add('played');
+  const hands = s.left ? ['left', 'right'] : ['right'];
+  a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}`
+    + `<span class="hands" title="${s.left ? 'Both hands' : 'Right hand only'}">${hands.map(h => `<svg class="${h}" viewBox="0 0 14 20">${MITTEN}</svg>`).join('')}</span>`;
+  a.querySelector('.t').textContent = s.title;
+  if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
+  if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
+  return a;
+}
+
+// A row of cards under its heading, scrolling sideways (each level's own,
+// so all five fit on a screen or two, and a row stays where it was).
+function songRow(box, key, head, songs, played, at) {
+  const sec = document.createElement('section');
+  sec.className = 'level';
+  sec.innerHTML = `<h3>${head}</h3>`;
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.dataset.row = key;
+  for (const s of songs) row.append(songCard(s, played));
+  sec.append(row);
+  box.append(sec);
+  if (at[key]) row.scrollLeft = at[key];
+}
+
+const RECENT = 10;   // songs in the Keep playing row
 function renderSongs() {
-  const box = $('#songs');
+  const box = $('#songs'), recent = $('#recent');
+  // (Each row where it was scrolled to, before it's drawn again.)
+  const at = {};
+  for (const r of document.querySelectorAll('#home .row')) at[r.dataset.row] = r.scrollLeft;
   box.textContent = '';
+  recent.textContent = '';
   const q = $('#search').value;
   const list = SONGS.filter(s => inStyle(s, settings.style) && matches(s, q));
   const played = new Set(store.get('finished', []));
   $('#no-songs').hidden = list.length > 0;
   syncUrl();
   $('#no-songs span').textContent = q.trim();
-  // By level (easy to hard within each), or newest first under the day
-  // each came (within a day, by level and easy to hard).
-  const groups = [];
-  if (settings.order === 'newest') {
-    const sorted = [...list].sort((a, b) => b.added.localeCompare(a.added) || a.level - b.level || hardness(a) - hardness(b));
-    for (const s of sorted) {
-      const day = s.added;
-      if (groups.at(-1)?.day !== day) groups.push({ day, head: `Added ${dayName(day)}`, songs: [] });
-      groups.at(-1).songs.push(s);
-    }
-  } else {
-    for (let level = 1; level <= 5; level++) {
-      const songs = list.filter(s => s.level === level).sort((a, b) => hardness(a) - hardness(b));
-      if (songs.length) groups.push({ head: `<span class="stars">${stars(level)}</span> ${LEVELS[level]}`, songs });
-    }
-  }
-  for (const { head, songs: here } of groups) {
-    const sec = document.createElement('section');
-    sec.className = 'level';
-    sec.innerHTML = `<h3>${head}</h3>`;
-    const grid = document.createElement('div');
-    grid.className = 'grid';
-    for (const s of here) {
-      const a = document.createElement('a');
-      a.className = 'song card';
-      a.href = `#/play/${s.id}`;
-      a.dataset.origin = s.origin;
-      // Its colour: Iranian, or its style's.
-      a.classList.add(`cat-${s.origin === 'iranian' ? 'iranian' : s.style}`);
-      if (settings.order === 'newest') a.dataset.stars = stars(s.level);
-      // Played to the end here once: a green check.
-      if (played.has(s.id)) a.classList.add('played');
-      a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
-        + `<span class="tags">${s.origin === 'iranian' ? '<span class="tag cat-iranian">Iranian</span>' : ''}<span class="tag cat-${s.style}">${TAGS[s.style]}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
-      a.querySelector('.t').textContent = s.title;
-      if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
-      if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
-      a.querySelector('.c').textContent = s.composer;
-      grid.append(a);
-    }
-    sec.append(grid);
-    box.append(sec);
+  // Keep playing: the songs opened last, the last first (not while searching).
+  const last = q.trim() ? [] : store.get('recent', []).map(id => SONGS.find(s => s.id === id)).filter(s => s && inStyle(s, settings.style));
+  recent.hidden = !last.length;
+  if (last.length) songRow(recent, 'recent', 'Keep playing', last, played, at);
+  // Each level, easy to hard.
+  for (let level = 1; level <= 5; level++) {
+    const songs = list.filter(s => s.level === level).sort((a, b) => hardness(a) - hardness(b));
+    if (songs.length) songRow(box, level, `<span class="stars">${stars(level)}</span> ${LEVELS[level]}`, songs, played, at);
   }
 }
 
@@ -194,15 +191,6 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
 
 $('#search').addEventListener('input', renderSongs);
 $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
-
-for (const b of document.querySelectorAll('[data-order]')) {
-  b.addEventListener('click', () => {
-    settings.order = b.dataset.order;
-    store.set('order', settings.order);
-    syncButtons();
-    renderSongs();
-  });
-}
 
 $('#style').addEventListener('change', e => {
   settings.style = e.target.value;
@@ -448,6 +436,8 @@ window.addEventListener('blur', () => {
 function openSong(id) {
   const s = SONGS.find(x => x.id === id);
   if (!s) { location.hash = '#/'; return; }
+  // (First in the Keep playing row, kept on this device only.)
+  store.set('recent', [id, ...store.get('recent', []).filter(x => x !== id)].slice(0, RECENT));
   // Back to the song playing on (from the bar at the bottom): as it is, where it is.
   if (away && song?.id === id && player.song === song) {
     away = false;
@@ -647,7 +637,6 @@ function syncButtons() {
   $('#sound').classList.toggle('on', settings.mode === 'app');
   $('#sound').title = settings.mode === 'app' ? 'The app plays the notes (tap: you play, it stays silent)' : 'Silent: you play (tap: the app plays the notes)';
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
-  for (const b of document.querySelectorAll('[data-order]')) b.classList.toggle('on', b.dataset.order === settings.order);
   for (const b of document.querySelectorAll('[data-fingers]')) b.classList.toggle('on', b.dataset.fingers === String(settings.fingers));
   for (const b of document.querySelectorAll('[data-names]')) b.classList.toggle('on', b.dataset.names === settings.names);
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
@@ -782,7 +771,7 @@ applyTheme();
 // ---- Screens ----
 
 // The address says what's on screen, so it can be copied and sent:
-//   #/?style=folk&order=newest&q=gol             the songs, as chosen
+//   #/?style=folk&q=gol                          the songs, as chosen
 //   #/play/fur-elise?tempo=60&view=sheet&sound=off&cats=on&labels=letters
 // Opening one sets those (and keeps them, as if chosen here); the address
 // follows every change after (replacing itself: not a step for Back).
@@ -806,7 +795,6 @@ function fromUrl(s) {
     falling.setLabels(labels()); keyboard.setLabels(labels()); sheetLabels(); persianFont(); showHands(); applyChords();
   } else {
     if (q.has('style') && [...$('#style').options].some(o => o.value === q.get('style'))) { settings.style = q.get('style'); store.set('style', settings.style); $('#style').value = settings.style; }
-    if (['level', 'newest'].includes(q.get('order'))) { settings.order = q.get('order'); store.set('order', settings.order); }
     if (q.has('q')) $('#search').value = q.get('q');
   }
 }
@@ -822,7 +810,6 @@ function syncUrl() {
   } else if (!$('#home').hidden) {
     const q = new URLSearchParams();
     if (settings.style !== 'all') q.set('style', settings.style);
-    if (settings.order !== 'level') q.set('order', settings.order);
     if ($('#search').value.trim()) q.set('q', $('#search').value.trim());
     hash = '#/' + (q.size ? '?' + q : '');
   } else return;

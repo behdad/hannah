@@ -383,27 +383,22 @@ try {
   titleKey ? ok("the title's keys play: D lights up") : fail("the title's D key didn't light up when tapped");
   checkErrors("the title's keys");
 
-  // Newest first: every song is there, under its day; the filter still
-  // works; back to by level.
-  const newest = await b.js(`
-    location.hash = '#/'; await new Promise(r => setTimeout(r, 200));
-    const n = () => document.querySelectorAll('#songs .song').length;
-    const all = n();
-    document.querySelector('[data-order=newest]').click();
-    const r = { all, newest: n(), head: document.querySelector('#songs h3')?.textContent };
-    const style = v => { const s = document.querySelector('#style'); s.value = v; s.dispatchEvent(new Event('change')); };
-    style('iranian');
-    r.iranian = [...document.querySelectorAll('#songs .song')].every(a => a.dataset.origin === 'iranian') && n() > 0;
-    style('classical');
-    r.classical = n() > 0 && n() < all;
-    style('all');
-    document.querySelector('[data-order=level]').click();
-    r.back = n();
+  // Keep playing: the songs opened last, the last first, in a row of
+  // their own (not counted among the levels' songs); gone while searching.
+  const recent = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const id of ['hot-cross-buns', 'fur-elise']) { location.hash = '#/play/' + id; await wait(400); }
+    location.hash = '#/'; await wait(300);
+    const ids = () => [...document.querySelectorAll('#recent .song')].map(a => a.getAttribute('href').slice(7));
+    const r = { first: ids().slice(0, 2), levels: document.querySelectorAll('#songs .row').length, all: document.querySelectorAll('#songs .song').length };
+    const s = document.querySelector('#search'); s.value = 'elise'; s.dispatchEvent(new Event('input'));
+    r.searching = document.querySelector('#recent').hidden;
+    s.value = ''; s.dispatchEvent(new Event('input'));
     return r;`);
-  newest.newest === newest.all && /^Added /.test(newest.head) && newest.iranian && newest.classical && newest.back === newest.all
-    ? ok(`newest first: all ${newest.all} songs under "${newest.head}"; the Iranian and Classical choices still work`)
-    : fail(`newest first went wrong: ${JSON.stringify(newest)}`);
-  checkErrors('newest first');
+  recent.first.join() === 'fur-elise,hot-cross-buns' && recent.levels === 5 && recent.all === SONGS.length && recent.searching
+    ? ok(`keep playing: the last opened first (${recent.first.join(', ')}); five level rows still hold all ${recent.all} songs; hidden while searching`)
+    : fail(`keep playing went wrong: ${JSON.stringify(recent)}`);
+  checkErrors('keep playing');
 
   // Copyable addresses: one opens a song as it says, and the address
   // follows changes; the song list's says its choices.
@@ -414,17 +409,16 @@ try {
       cats: !document.querySelector('#cats').classList.contains('on'), tempo: document.querySelector('#tempo .mid')?.textContent || document.querySelector('.speed').textContent };
     document.querySelector('#cats').click(); await wait(100);
     r.after = location.hash;
-    location.hash = '#/?style=classical&order=newest&q=minuet'; await wait(500);
-    r.home = [document.querySelector('#style').value, document.querySelector('[data-order=newest]').classList.contains('on'), document.querySelector('#search').value, document.querySelectorAll('#songs .song').length];
+    location.hash = '#/?style=classical&q=minuet'; await wait(500);
+    r.home = [document.querySelector('#style').value, document.querySelector('#search').value, document.querySelectorAll('#songs .song').length];
     const s = document.querySelector('#search'); s.value = ''; s.dispatchEvent(new Event('input'));
     const st = document.querySelector('#style'); st.value = 'all'; st.dispatchEvent(new Event('change'));
-    document.querySelector('[data-order=level]').click();
     r.cleared = location.hash;
     location.hash = '#/play/fur-elise?view=falling&sound=on&cats=on&labels=fingers'; await wait(700);
     document.querySelector('#tempo span.own').click(); await wait(300);   // (back to the song's own tempo)
     location.hash = '#/'; await wait(300);
     return r;`);
-  url.view && url.sound && url.cats && /tempo=60/.test(url.after) && /cats=on/.test(url.after) && url.home[0] === 'classical' && url.home[1] && url.home[2] === 'minuet' && url.home[3] > 0 && url.cleared === '#/'
+  url.view && url.sound && url.cats && /tempo=60/.test(url.after) && /cats=on/.test(url.after) && url.home[0] === 'classical' && url.home[1] === 'minuet' && url.home[2] > 0 && url.cleared === '#/'
     ? ok(`addresses: a song's opens it as it says (the sheet, silent, no cats, ♩ = 60), and follows a change (${url.after.split('?')[1]}); the list's sets its choices; cleared, it's #/`)
     : fail(`addresses went wrong: ${JSON.stringify(url)}`);
   checkErrors('addresses');

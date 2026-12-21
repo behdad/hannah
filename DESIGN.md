@@ -5,22 +5,30 @@ AGENTS.md.)
 
 ## Screens
 
-- **Songs** (`#/`): the built-in songs, grouped by level (★ to ★★★★★),
-  by level (or newest first, under the day each was added, from the
-  song's `added`; within a day by level), easy to hard within each level (by `difficulty()`: notes a
-  second in each hand, the left counting more, leaps, black keys, chords,
-  length), with a menu of which songs (filled in the kind's colour when not all
-  songs; the name HANNAH clears it and the search) (all, Iranian, or a style:
-  children's, folk and popular, classical, holidays, rags and blues,
-  Romani; a style is listed once a song has it; Iranian is any style,
-  as an Iranian birthday song is a holiday one too). Each kind has its colour: Iranian turquoise (as
+- **Songs** (`#/`): the built-in songs, a row for each level (★ to
+  ★★★★★), easy to hard along it (by `difficulty()`: notes a second in
+  each hand, the left counting more, leaps, black keys, chords, length).
+  A row scrolls sideways, the next card peeking out at the edge, so all
+  five levels fit on a screen or two, and she stays in her own; a row
+  keeps its place when she comes back from a song. Above them, *Keep
+  playing*: the songs opened last (ten, the last first; kept on the
+  device only), as most visits start with a song she knows; it follows
+  the menu, and isn't there while searching. A card is light: the title,
+  an Iranian song's Persian title, the meaning, and a mitten for each
+  hand it's played with, in the hands' colours (who wrote it and where
+  it's from: on the song's own page). A menu of which songs (filled in
+  the kind's colour when not all songs; the name HANNAH clears it and
+  the search): all, Iranian, or a style: children's, folk and popular,
+  classical, holidays, rags and blues, Romani; a style is listed once a
+  song has it; Iranian is any style, as an Iranian birthday song is a
+  holiday one too. Each kind has its colour: Iranian turquoise (as
   Persian tiles), children's amber, folk green, classical blue, holidays
   red, rags and blues purple, Romani orange. It's on a card's left edge
-  (an Iranian song's turquoise, whatever its style), on its tags, as a
-  dot beside each choice in the menu, and on the menu once chosen and a search (any word of the title,
-  the Persian title, the meaning or the composer, ignoring case, accents
-  and punctuation). Each card says whether it's for the
-  right hand only or both hands.
+  (an Iranian song's turquoise, whatever its style), as a dot beside
+  each choice in the menu, and on the menu once chosen. And a search
+  (any word of the title, the Persian title, the meaning or the
+  composer, ignoring case, accents and punctuation). No newest-first
+  order: songs come seldom.
 - **Player** (`#/play/<id>`): one bar on top, in three parts: back and
   the song's title; play (from the start, play/pause, where the song is)
   in the middle, centred when the sides leave room; the switches (sound,
@@ -322,8 +330,8 @@ naming: the key she finds first.
 The address always says what's on screen, so it can be copied and sent
 (to her teacher, say), and opens the same:
 
-- `#/?style=folk&order=newest&q=gol`: the song list, as chosen (only
-  what differs from all songs, by level, no search).
+- `#/?style=folk&q=gol`: the song list, as chosen (only what differs
+  from all songs and no search).
 - `#/play/fur-elise?tempo=60&view=sheet&sound=off&cats=on&fingers=on&names=letters`:
   a song, at that tempo, in that view, the app playing or silent, cats
   on or off, fingers on or off, its notes named so (or `none`). An

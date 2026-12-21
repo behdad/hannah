@@ -117,8 +117,8 @@ Each song is an object in `SONGS`, with its fields in this order
 - `style`: one of the styles below. An Iranian song has one too
   (Tavalodet Mobarak is `holiday`).
 - `level`: 1 to 5 (below).
-- `added`: the day it was added, as `2026-12-20`. The "Newest" order
-  groups songs under it. `scripts/add-songs.mjs` sets it to today and
+- `added`: the day it was added, as `2026-12-20`: a record (the list
+  doesn't show it). `scripts/add-songs.mjs` sets it to today and
   keeps it when a song is changed.
 - `tempo`: quarter notes a minute, whatever the metre: Morgh-e Sahar's
   dotted quarter = 65 in 6/8 is `98`. The source's, or ours (say so).
