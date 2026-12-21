@@ -175,6 +175,17 @@ hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with
 PNGs made from it (180 for iPad, 192 and 512, and a maskable 512 with
 the picture inside Android's safe circle).
 
+## Sheet music layout
+
+- A pickup is a short bar at the start of the first line (its width for
+  its beats, or what its notes need), not a bar of its own; bars are
+  numbered from the first full bar, as printed music does.
+- Fingers or note names go above the right hand and below the left,
+  clear of the heads, stems and beams; a beamed group's on one line, a
+  chord's stacked (names spaced wider than finger numbers).
+- The lines are stacked by what each really holds, so labels, notes far
+  off the staff and words never run into the next line.
+
 ## Words
 
 A song may have its words (`lyrics`), as sung: one token for each

@@ -17,6 +17,7 @@ const BELOW = 6 * S;           // room below the bass staff
 const WORDS = 2.6 * S;         // more between the staves, for the words
 const LYRIC_Y = 3.5 * S;       // the words' baseline, under the treble staff
 const MARGIN = 1.5 * S;
+const LINE_GAP = 3.5 * S;      // between one line of music and the next
 
 const GLYPH = {
   treble: '\u{1D11E}', bass: '\u{1D122}',
@@ -112,17 +113,27 @@ export class Sheet {
     // as many to a line as the busiest bar allows, the lines flush to the
     // width; a short last line keeps the same bars.  Each line leaves the
     // first line's room for the clef, key and time, so all line up.
+    // A pickup isn't a bar of its own: it's short, at the start of the
+    // first line (its width for its beats, or what its notes need), and
+    // that line's bars give it the room.
     const head = header(true);
     const room = width - 2 * MARGIN - head;
-    const widest = Math.max(...bars.map(b => b.w));
+    const pick = bars.length > 1 && bars[0].bar.len < song.beatsPerBar - 1e-6 ? bars[0] : null;
+    this.pickup = !!pick;
+    const full = pick ? bars.slice(1) : bars;
+    const widest = Math.max(...full.map(b => b.w));
     const perLine = Math.max(1, Math.floor(room / widest));
-    const barW = room / perLine;
+    const barW = Math.min(room / perLine, room);
+    const pickW = pick ? Math.min(barW / 2, Math.max(pick.w, barW * pick.bar.len / song.beatsPerBar)) : 0;
     const systems = [];
-    for (let i = 0; i < bars.length; i += perLine) {
-      const sb = bars.slice(i, i + perLine);
+    for (let i = 0; i < full.length; i += perLine) {
+      const sb = full.slice(i, i + perLine);
+      const first = i === 0 && pick;
       // (A bar too busy even alone on a line keeps its own width, shrunk.)
-      for (const b of sb) b.scale = Math.min(barW, room) / b.w;
-      systems.push({ bars: sb, header: head, used: head + sb.length * Math.min(barW, room) });
+      const each = first ? Math.min(barW, (room - pickW) / sb.length) : barW;
+      for (const b of sb) b.scale = each / b.w;
+      if (first) pick.scale = pickW / pick.w;
+      systems.push({ bars: first ? [pick, ...sb] : sb, header: head, used: head + (first ? pickW : 0) + sb.length * each });
     }
 
     const svg = el('svg', { width, height: systems.length * this.system, viewBox: `0 0 ${width} ${systems.length * this.system}`, class: 'score' });
@@ -131,6 +142,25 @@ export class Sheet {
     this.cursor = el('rect', { class: 'cursor', width: 2, height: 4 * S + this.gap + 4 * S + 2 * S, rx: 1 }, svg);
     this.container.append(svg);
     this.current = -1;
+    this.stack();
+  }
+
+  // The lines, stacked by what each really holds (labels above and below,
+  // notes far off the staff, words), each clear of the next by LINE_GAP.
+  stack() {
+    let bottom = 0;
+    for (const sys of this.systems) {
+      const box = sys.g.getBBox();
+      if (!box.height) return;   // (not laid out: hidden)
+      const dy = (bottom ? bottom + LINE_GAP : S) - box.y;
+      sys.g.setAttribute('transform', `translate(0 ${dy})`);
+      sys.top = box.y + dy;   // (its real top: where scrolling brings it)
+      sys.trebleTop += dy;
+      bottom = box.y + dy + box.height;
+    }
+    const h = bottom + 2 * S;
+    this.svg.setAttribute('height', h);
+    this.svg.setAttribute('viewBox', `0 0 ${this.svg.getAttribute('width')} ${h}`);
   }
 
   drawSystem(svg, sys, index, width) {
@@ -183,7 +213,10 @@ export class Sheet {
       bx += bw;
       const last = bar.index === song.bars.length - 1;
       el('line', { x1: bx, x2: bx, y1: trebleTop, y2: bassTop + 4 * S, class: last ? 'bar end' : 'bar' }, g);
-      if (sys.bars[0].bar === bar) this.text(g, bar.index + 1, x0, trebleTop - 1.6 * S, 'barnum');
+      // The line's first bar number (counting from the first full bar, as
+      // printed music does: a pickup is bar 0, and isn't numbered).
+      const number = bar.index + (this.pickup ? 0 : 1);
+      if (sys.bars[0].bar === bar && number > 0) this.text(g, number, x0, trebleTop - 1.6 * S, 'barnum');
     }
     // A hyphen between the syllables of a word, halfway.
     this.marks.forEach((m, i) => {
@@ -192,7 +225,7 @@ export class Sheet {
     });
     const end = sys.bars[sys.bars.length - 1].bar;
     anchors.push({ t: end.start + end.len, x: bx - 0.5 * S });
-    return { top, trebleTop, anchors, start: sys.bars[0].bar.start, end: end.start + end.len };
+    return { g, top, trebleTop, anchors, start: sys.bars[0].bar.start, end: end.start + end.len };
   }
 
   drawHand(g, bar, items, hand, staff) {
@@ -230,6 +263,7 @@ export class Sheet {
       return far > 0 ? 'down' : 'up';
     };
     const stems = new Map();
+    const labelled = [];
 
     for (const it of items) {
       const x = staff.xs.get(it.t);
@@ -266,17 +300,8 @@ export class Sheet {
         }
       }
 
-      // Fingers (or the notes' names, as Settings says): over the right
-      // hand's notes, under the left's.
-      const fs = hand === 'right' ? [...ps].reverse() : ps;
-      fs.forEach((p, i) => {
-        const label = labelFor({ finger: p.finger, pitch: p }, this.labels);
-        if (!label) return;
-        const fy = hand === 'right'
-          ? Math.min(staff.top - 1.6 * S, y(ps[ps.length - 1].diatonic) - (dir === 'up' ? 4.6 * S : 1.6 * S)) - i * 1.1 * S
-          : Math.max(staff.bottom + 2.4 * S, y(ps[0].diatonic) + (dir === 'down' ? 5.2 * S : 2.2 * S)) + (ps.length - 1 - i) * 1.1 * S;
-        this.text(ng, label, x, fy, 'finger');
-      });
+      // (Its fingers or names: once the stems and beams are drawn, below.)
+      labelled.push({ it, ng, x, ps, grp });
 
       // The word sung on it, under the treble staff (lit with the note).
       if (hand === 'right' && it.lyric && this.words) {
@@ -295,6 +320,7 @@ export class Sheet {
         const s = stems.get(it);
         this.stem(ng, s, s.end);
         if (FLAGS[shape]) this.flag(ng, s, FLAGS[shape]);
+        s.tip = s.end;
       }
     }
 
@@ -313,7 +339,12 @@ export class Sheet {
         shift = up ? Math.min(shift, need - at) : Math.max(shift, need - at);
       }
       const yAt = xx => ss[0].end + shift + slope * (xx - xA);
-      ss.forEach(s => this.stem(s.group, s, yAt(s.x)));
+      ss.forEach((s, i) => {
+        this.stem(s.group, s, yAt(s.x));
+        // (Where its beams end: past the stem by any second or third beam.)
+        const more = grp[i].dur <= 0.1875 ? 2 : grp[i].dur <= 0.375 ? 1 : 0;
+        s.tip = yAt(s.x) + (up ? -1 : 1) * (more * 0.8 * S + 0.5 * S);
+      });
       const bg = ss[ss.length - 1].group;
       const th = 0.5 * S, dy = up ? 0 : -th;
       const beam = (xa, xb, level) => {
@@ -334,6 +365,37 @@ export class Sheet {
           }
         });
       }
+    }
+    this.drawLabels(labelled, hand, staff, stems, y);
+  }
+
+  // Fingers (or the notes' names, as Settings says): over the right hand's
+  // notes, under the left's, clear of the heads, the stems and the beams,
+  // a beamed group's on one line; a chord's stacked, names spaced wider
+  // than finger numbers.
+  drawLabels(labelled, hand, staff, stems, y) {
+    const step = this.labels === 'fingers' ? 1.1 * S : 1.5 * S;
+    const up = hand === 'right';
+    const edge = ({ it, ps }) => {
+      const s = stems.get(it);
+      if (up) return Math.min(staff.top - 1.6 * S, y(ps[ps.length - 1].diatonic) - 1.6 * S, s && s.dir === 'up' ? s.tip - 1.2 * S : Infinity);
+      return Math.max(staff.bottom + 2.4 * S, y(ps[0].diatonic) + 2.2 * S, s && s.dir === 'down' ? s.tip + 1.6 * S : -Infinity);
+    };
+    const line = new Map();
+    for (const l of labelled) {
+      const key = l.grp || l;
+      const e = edge(l);
+      line.set(key, line.has(key) ? (up ? Math.min(line.get(key), e) : Math.max(line.get(key), e)) : e);
+    }
+    for (const l of labelled) {
+      const base = line.get(l.grp || l);
+      const fs = up ? [...l.ps].reverse() : l.ps;
+      fs.forEach((p, i) => {
+        const label = labelFor({ finger: p.finger, pitch: p }, this.labels);
+        if (!label) return;
+        const fy = up ? base - i * step : base + (l.ps.length - 1 - i) * step;
+        this.text(l.ng, label, l.x, fy, 'finger');
+      });
     }
   }
 
