@@ -83,9 +83,13 @@ html.dark {
 }
 html.dark h1 .mirror-keys .b { fill: #2a2326; }
 html.dark h1 .mirror-keys .b.on { fill: var(--accent); }
-html.dark .tag.iranian { background: #1f3325; color: #8fd19a; }
-html.dark .tag.style { background: #1e2a3b; color: #8db6ea; }
-html.dark .song[data-origin=iranian] { border-left-color: #4f9e5b; }
+html.dark .cat-iranian { --cat: #5cc4ba; --cat-ink: #8fdcd4; --cat-bg: #173230; }
+html.dark .cat-children { --cat: #d9a93a; --cat-ink: #e8c56a; --cat-bg: #3a3018; }
+html.dark .cat-folk { --cat: #5fae6a; --cat-ink: #8fd19a; --cat-bg: #1f3325; }
+html.dark .cat-classical { --cat: #5d8fd0; --cat-ink: #8db6ea; --cat-bg: #1e2a3b; }
+html.dark .cat-holiday { --cat: #d96a6a; --cat-ink: #f0a0a0; --cat-bg: #3b1f22; }
+html.dark .cat-rag { --cat: #9a78c8; --cat-ink: #c3a6e8; --cat-bg: #2c2238; }
+html.dark .cat-romani { --cat: #d98a4a; --cat-ink: #f0b07a; --cat-bg: #3a2618; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -196,7 +200,7 @@ h1 .mirror-keys { touch-action: manipulation; }
   box-shadow: var(--shadow);
   cursor: pointer;
 }
-.style.chosen select { background: var(--accent); border-color: var(--accent); color: #fff; }
+.style.chosen select { background: var(--cat, var(--accent)); border-color: var(--cat, var(--accent)); color: #fff; }
 .style.chosen svg { stroke: #fff; }
 /* (Only the menu itself: its open list stays plain, not all red.) */
 .style option { background: var(--surface); color: var(--ink); }
@@ -222,7 +226,19 @@ h1 .mirror-keys { touch-action: manipulation; }
   }
   .style option::checkmark { display: none; }
   .style option:hover, .style option:focus-visible { background: var(--right-bg); outline: 0; }
-  .style option:checked { color: var(--accent); font-weight: 700; }
+  .style option:checked { color: var(--cat-ink, var(--accent)); font-weight: 700; }
+  /* Each its colour, as a dot. */
+  .style option { display: flex; align-items: center; gap: 10px; }
+  .style option::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cat, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--cat, var(--muted));
+    flex: none;
+  }
+  .style option.cat-all::before { background: conic-gradient(#1f8a80 0 14%, #c99412 0 28%, #3f8a4a 0 43%, #3a6fb5 0 57%, #c0392b 0 71%, #7a52b0 0 86%, #c96a20 0); box-shadow: none; }
 }
 .style select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .style svg {
@@ -318,7 +334,7 @@ h1 .mirror-keys { touch-action: manipulation; }
   border-left: 5px solid var(--accent);
   transition: transform .12s ease, box-shadow .12s ease;
 }
-.song[data-origin=iranian] { border-left-color: #3b8447; }
+.song[class*=cat-] { border-left-color: var(--cat); }
 .song:active { transform: scale(.98); }
 .song .t { font: 700 19px/1.25 var(--sans); }
 .song .m { font-style: italic; color: var(--accent-dark); }
@@ -331,8 +347,16 @@ h1 .mirror-keys { touch-action: manipulation; }
   background: var(--accent-surface);
   color: var(--accent-dark);
 }
-.tag.iranian { background: #e7f4e8; color: #2d6a37; }
-.tag.style { background: #e3edf8; color: #2c5a94; }
+/* Each kind of song its colour: on its card's edge, its tag, and in the
+   menu.  (Iranian: turquoise, as Persian tiles.) */
+.cat-iranian { --cat: #1f8a80; --cat-ink: #1a645e; --cat-bg: #dff3f1; }
+.cat-children { --cat: #c99412; --cat-ink: #8a6100; --cat-bg: #fbf0d0; }
+.cat-folk { --cat: #3f8a4a; --cat-ink: #2f6b3a; --cat-bg: #e5f2e3; }
+.cat-classical { --cat: #3a6fb5; --cat-ink: #2c5a94; --cat-bg: #e3edf8; }
+.cat-holiday { --cat: #c0392b; --cat-ink: #a33a3a; --cat-bg: #fbe3e3; }
+.cat-rag { --cat: #7a52b0; --cat-ink: #5d3a8a; --cat-bg: #eee6f6; }
+.cat-romani { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fbe7d9; }
+.tag[class*=cat-] { background: var(--cat-bg); color: var(--cat-ink); }
 
 /* ---- Settings ---- */
 

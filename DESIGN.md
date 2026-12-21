@@ -9,11 +9,15 @@ AGENTS.md.)
   by level (or newest first, under the day each was added, from the
   song's `added`; within a day by level), easy to hard within each level (by `difficulty()`: notes a
   second in each hand, the left counting more, leaps, black keys, chords,
-  length), with a menu of which songs (in the accent when not all songs; the
-  name HANNAH clears it and the search) (all, Iranian, or a style:
+  length), with a menu of which songs (filled in the kind's colour when not all
+  songs; the name HANNAH clears it and the search) (all, Iranian, or a style:
   children's, folk and popular, classical, holidays, rags and blues,
   Romani; a style is listed once a song has it; Iranian is any style,
-  as an Iranian birthday song is a holiday one too) and a search (any word of the title,
+  as an Iranian birthday song is a holiday one too). Each kind has its colour: Iranian turquoise (as
+  Persian tiles), children's amber, folk green, classical blue, holidays
+  red, rags and blues purple, Romani orange. It's on a card's left edge
+  (an Iranian song's turquoise, whatever its style), on its tags, as a
+  dot beside each choice in the menu, and on the menu once chosen and a search (any word of the title,
   the Persian title, the meaning or the composer, ignoring case, accents
   and punctuation). Each card says whether it's for the
   right hand only or both hands.

@@ -189,12 +189,13 @@ try {
     location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
     const st = document.querySelector('#style'); st.value = 'classical'; st.dispatchEvent(new Event('change'));
     const s = document.querySelector('#search'); s.value = 'bach'; s.dispatchEvent(new Event('input'));
-    const red = document.querySelector('.style').classList.contains('chosen');
+    // (Filled in the chosen kind's colour: classical's blue.)
+    const red = document.querySelector('.style').classList.contains('chosen') && getComputedStyle(st).backgroundColor === 'rgb(58, 111, 181)';
     const few = document.querySelectorAll('#songs .song').length;
     document.querySelector('h1 .name').click();
     return { red, few, all: document.querySelectorAll('#songs .song').length, style: st.value, q: s.value, plain: !document.querySelector('.style').classList.contains('chosen'), hash: location.hash };`);
   reset.red && reset.all > reset.few && reset.style === 'all' && reset.q === '' && reset.plain && reset.hash === '#/'
-    ? ok(`a style chosen, the menu is red; the name brings all ${reset.all} songs back, menu and search cleared`)
+    ? ok(`a style chosen, the menu is in its colour; the name brings all ${reset.all} songs back, menu and search cleared`)
     : fail(`the name's reset went wrong: ${JSON.stringify(reset)}`);
   checkErrors("the name's reset");
 

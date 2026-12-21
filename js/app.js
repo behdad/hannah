@@ -70,7 +70,9 @@ const TAGS = { children: 'Children’s', folk: 'Folk', classical: 'Classical', h
 const inStyle = (s, style) => style === 'all' || (style === 'iranian' ? s.origin === 'iranian' : s.style === style);
 for (const [value, name] of Object.entries(STYLES)) {
   if (!SONGS.some(s => inStyle(s, value))) continue;
-  $('#style').append(new Option(name, value));
+  const o = new Option(name, value);
+  o.className = `cat-${value}`;   // (its colour, by its name)
+  $('#style').append(o);
 }
 if (!SONGS.some(s => inStyle(s, settings.style))) settings.style = 'all';
 $('#style').value = settings.style;
@@ -114,9 +116,11 @@ function renderSongs() {
       a.className = 'song card';
       a.href = `#/play/${s.id}`;
       a.dataset.origin = s.origin;
+      // Its colour: Iranian, or its style's.
+      a.classList.add(`cat-${s.origin === 'iranian' ? 'iranian' : s.style}`);
       if (settings.order === 'newest') a.dataset.stars = stars(s.level);
       a.innerHTML = `<span class="t"></span>${s.titleFa ? '<span class="fa" lang="fa" dir="rtl"></span>' : ''}${s.meaning ? '<span class="m"></span>' : ''}<span class="c"></span>`
-        + `<span class="tags">${s.origin === 'iranian' ? '<span class="tag iranian">Iranian</span>' : ''}<span class="tag style">${TAGS[s.style]}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
+        + `<span class="tags">${s.origin === 'iranian' ? '<span class="tag cat-iranian">Iranian</span>' : ''}<span class="tag cat-${s.style}">${TAGS[s.style]}</span>${s.left ? '<span class="tag">Both hands</span>' : '<span class="tag">Right hand</span>'}</span>`;
       a.querySelector('.t').textContent = s.title;
       if (s.titleFa) a.querySelector('.fa').textContent = s.titleFa;
       if (s.meaning) a.querySelector('.m').textContent = `“${s.meaning}”`;
@@ -514,6 +518,7 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
   // Not every song: the menu says so, in the accent.
   $('.style').classList.toggle('chosen', settings.style !== 'all');
+  $('.style').className = $('.style').className.replace(/\s*cat-\S+/g, '') + ` cat-${settings.style}`;
   // The sheet music's first choice: with what's chosen above.
   const named = settings.names !== 'none';
   const chosen = document.querySelector(named ? `[data-names=${settings.names}] b` : '[data-fingers=true] b');
