@@ -66,8 +66,9 @@ Anything beyond this is still to be settled: ask before assuming.
 - **Show before shipping** anything visual: a screenshot, then wait for
   "ship it".
 - **Children may use this:** no outside requests with their data.
-- **No accessibility markup:** this isn't an accessible app (it's a
-  piano for Hannah); no `aria-*` or `role` attributes. A `title` on an
+- **No accessibility markup:** a visual app (a piano for Hannah: notes
+  on a staff, keys that light up), not an accessible one; no `aria-*` or
+  `role` attributes, none added and none kept. A `title` on an
   icon button is fine.
 
 ## Look

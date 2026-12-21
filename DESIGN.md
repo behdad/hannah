@@ -3,6 +3,11 @@
 How the app works now, and why. (What it's for, and how to work on it:
 AGENTS.md.)
 
+A visual app: it's seen and played, music on a staff and keys that light
+up. So no accessibility markup: no `aria-*` or `role` attributes, no
+hidden text for screen readers. An icon button has a `title`, a hint
+for the mouse.
+
 ## Screens
 
 - **Songs** (`#/`): the built-in songs, a row for each level (★ to
