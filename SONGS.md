@@ -99,8 +99,9 @@ Each song is an object in `SONGS`, with its fields in this order
   links (`#/play/<id>`), so it never changes once shipped.
 - `title`: in English letters only. A Western song by its usual English
   name, or by its own where that's how it's known (Frère Jacques). An
-  Iranian song by its usual transliteration (`Yek Gol-e Sayeh-ye Chaman`:
-  `-e` for the ezafe, `-ye` after a vowel), never in Persian letters.
+  Iranian song by its usual transliteration (`Gol-e Gandom`,
+  `Khune-ye Madarbozorge`: `-e` for the ezafe, `-ye` after a vowel, and
+  none where it isn't sung: `Yek Gol-e Sayeh Chaman`), never in Persian letters.
 - `titleFa`: an Iranian song's title in Persian letters, as its sources
   write it (a zero-width non-joiner where they have one: مدرسه موش‌ها).
   Only for Iranian songs; required for them.
@@ -209,16 +210,20 @@ for words that fit its notes has none.
 The level is given by hand (DESIGN.md):
 
 1. One hand in a five-finger position.
-2. One hand with a shift or some eighths, or a very simple left hand.
-3. Both hands, the left hand single notes.
-4. Both hands with more rhythm, accidentals or shifts.
+2. One hand with a shift or some eighths, or a very simple left hand
+   (a held note or chord a bar).
+3. Both hands, the left hand single notes or held chords.
+4. Both hands with more rhythm, accidentals or shifts, a bass-and-chord
+   left hand (oom-pah), or chords in the right hand.
 5. The hardest here.
 
 Within a level the songs are ordered by `difficulty()` (`js/music.js`):
 notes a second in each hand, the left counting more, leaps, black keys,
 chords, length. Nothing to set: `node scripts/show-song.mjs ID` prints a
 song's difficulty beside the range of the others at its level. One far
-outside that range is probably at the wrong level.
+outside that range is probably at the wrong level, unless it's short and
+one quick pattern (Madreseh-ye Mooshha, Hungarian Rhapsody No. 2): the
+score counts notes a second, and the tempo can be slowed to learn it.
 
 ### Chord names
 
