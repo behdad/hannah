@@ -338,6 +338,8 @@ const keyboard = new Keyboard($('#keyboard'));
 const falling = new Falling($('#falling'));
 falling.setLabels(labels()); keyboard.setLabels(labels());
 const sheet = new Sheet($('#sheet'));
+// (The tempo printed over the music, tapped: the song's own.)
+sheet.onTempo = () => { if (song) setBpm(song.tempo); };
 const sheetLabels = () => sheet.setLabels(settings.sheetLabels ? labels() : null);
 sheetLabels();
 sheet.setLyrics(settings.lyrics);
@@ -1150,6 +1152,7 @@ function shareLink(url, title, text) {
 // the notes there lit), as the slider would take it.  (A tap, not a
 // scroll: a click.)
 $('#sheet').addEventListener('click', e => {
+  if (e.target.closest('.score-head')) return;
   const t = sheet.beatAt(e.clientX, e.clientY);
   if (t === null || !song) return;
   player.seek(t > 0 ? t : player.leadIn());
@@ -1379,6 +1382,7 @@ function syncButtons() {
   $('#listen').classList.toggle('on', settings.listen);
   $('#piano-cats').classList.toggle('on', settings.cats);
   $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
+  if (song) sheet.setTempo(bpm());
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
 }
 

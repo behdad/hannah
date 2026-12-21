@@ -195,9 +195,45 @@ export class Sheet {
     this.svg = svg;
     this.systems = systems.map((sys, i) => this.drawSystem(svg, sys, i, width));
     this.cursor = el('rect', { class: 'cursor', width: 2, height: 4 * S + this.gap + 4 * S + 2 * S, rx: 1 }, svg);
-    this.container.append(svg);
+    this.container.append(this.heading(song, width), svg);
     this.current = -1;
     this.stack();
+  }
+
+  // Its heading, as on printed music: the title (an Iranian song's
+  // Persian title and meaning under it), the tempo on the left (tapped:
+  // the song's own, onTempo), the composer on the right.
+  heading(song, width) {
+    const h = document.createElement('header');
+    h.className = 'score-head';
+    h.style.maxWidth = `${width}px`;
+    h.style.padding = `0 ${MARGIN}px`;
+    const add = (tag, cls, text, parent = h) => {
+      const e = document.createElement(tag);
+      e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      parent.append(e);
+      return e;
+    };
+    add('h2', 'score-title', song.title);
+    if (song.titleFa) Object.assign(add('div', 'score-fa', song.titleFa), { lang: 'fa', dir: 'rtl' });
+    if (song.meaning) add('div', 'score-meaning', `“${song.meaning}”`);
+    const row = add('div', 'score-row');
+    this.tempo = add('button', 'score-tempo', undefined, row);
+    this.tempo.type = 'button';
+    this.tempo.addEventListener('click', () => this.onTempo?.());
+    add('div', 'score-by', song.composer || '', row);
+    this.setTempo(this.bpm ?? song.tempo);
+    return h;
+  }
+  // The tempo it says (beats a minute), changed from the song's own or not.
+  setTempo(bpm) {
+    this.bpm = bpm;
+    if (!this.tempo || !this.song) return;
+    const own = bpm === this.song.tempo;
+    this.tempo.innerHTML = '<span class="q">\u2669</span> = ' + bpm;
+    this.tempo.classList.toggle('changed', !own);
+    this.tempo.title = own ? 'The song’s own tempo' : `The song’s own tempo is ${this.song.tempo} (tap: back to it)`;
   }
 
   // The lines, stacked by what each really holds (labels above and below,
@@ -607,7 +643,8 @@ export class Sheet {
       const c = this.container.parentElement;
       // Keep the line being played at the top, the next one in view below.
       const svgTop = this.svg.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop;
-      const target = Math.max(0, Math.min(c.scrollHeight - c.clientHeight, svgTop + sys.top - 8));
+      // (The first line: from the top, its heading in view.)
+      const target = i <= 0 ? 0 : Math.max(0, Math.min(c.scrollHeight - c.clientHeight, svgTop + sys.top - 8));
       if (Math.abs(c.scrollTop - target) > 2) c.scrollTo({ top: target, behavior: beat > 0 ? 'smooth' : 'instant' });
     }
   }

@@ -964,6 +964,17 @@ a.icon { color: inherit; }
 }
 
 /* The sheet music. */
+/* The heading, as on printed music: the title centred, the tempo on the
+   left (a button: the song's own), the composer on the right. */
+.score-head { margin: 4px auto 0; box-sizing: border-box; text-align: center; color: var(--ink); }
+.score-title { margin: 0; font: 700 28px/1.2 var(--heading); }
+.score-fa { font: 400 20px/1.4 var(--sans); margin-top: 2px; }
+.score-meaning { font: italic 400 15px/1.3 var(--sans); color: var(--muted); margin-top: 2px; }
+.score-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 6px; }
+.score-tempo { font: 700 15px/1 var(--sans); color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer; white-space: nowrap; }
+.score-tempo .q { font-family: var(--music); font-size: 20px; line-height: 0; vertical-align: -2px; margin-right: 4px; }
+.score-tempo.changed { color: var(--accent); }
+.score-by { font: italic 400 15px/1.3 var(--sans); text-align: right; }
 .score { display: block; margin: 0 auto; overflow: visible; cursor: pointer; }   /* tapped: the song goes there */
 .score .staff { stroke: color-mix(in srgb, var(--ink) 85%, var(--surface)); stroke-width: 1; }
 .score .ledger { stroke: var(--ink); stroke-width: 1.6; }   /* Bravura's: 0.16 of a space */

@@ -408,6 +408,13 @@ from a tap (iPad Safari requires it).
 
 ## Sheet music
 
+Headed as printed music is (HTML, over the SVG): the title centred, in
+the headings' font; an Iranian song's Persian title and its meaning in
+English under it; the tempo on the left (♩ = 96: the tempo it plays at,
+in the accent colour when not the song's own; tapped, back to the
+song's own), the composer on the right. It scrolls away with the music
+once the second line is played, and is back at the top.
+
 Drawn as SVG by `js/sheet.js`. Its music glyphs (clefs, note heads,
 flags, rests, accidentals, the time signature's digits) are Bravura's,
 the SMuFL reference font: the 34 glyphs the app uses (Settings' ♩ ♪
