@@ -25,6 +25,16 @@ const LINE_GAP = 3.5 * S;      // between one line of music and the next
 // is S.  A clef sits on the baseline at the bottom line; an accidental's
 // middle (the flat's: its bowl) is this far above its baseline, in units.
 const MUSIC_PX = S * 1000 / 244;
+const UNIT = MUSIC_PX / 1000;   // one of Noto Music's units, in px
+// (Its staff's bottom line is 12 units above the baseline; its F clef's
+// dots straddle 644.5, not its F line, 744: so the bass clef goes up by
+// the difference, the dots even about the F line, as engraved.)
+const CLEF_BASE = 12 * UNIT, BASS_CLEF_UP = (744 - 644.5) * UNIT;
+// The time signature: Bravura's digits (SMuFL U+E080…, as the font
+// "Hannah Time Signatures", fonts/), each two spaces tall, centred on the
+// baseline: the top number on the second line from the top, the bottom
+// on the fourth.
+const timeDigits = n => [...String(n)].map(d => String.fromCodePoint(0xE080 + +d)).join('');
 const ACC_PX = MUSIC_PX * 0.9;   // its accidentals a little smaller: a sharp 2.8 spaces tall, as engravers have it
 const ACC_MIDDLE = { '\u266F': 134, '\u266D': 117, '\u266E': 134 };
 
@@ -217,8 +227,8 @@ export class Sheet {
       for (let i = 0; i < 5; i++) el('line', { x1: x0, x2: x1, y1: st + i * S, y2: st + i * S, class: 'staff' }, g);
     }
     el('line', { x1: x0, x2: x0, y1: trebleTop, y2: bassTop + 4 * S, class: 'bar' }, g);
-    this.glyph(g, GLYPH.treble, x0 + 0.5 * S, trebleTop + 4 * S, 'clef');
-    this.glyph(g, GLYPH.bass, x0 + 0.5 * S, bassTop + 4 * S, 'clef');
+    this.glyph(g, GLYPH.treble, x0 + 0.5 * S, trebleTop + 4 * S + CLEF_BASE, 'clef');
+    this.glyph(g, GLYPH.bass, x0 + 0.5 * S, bassTop + 4 * S + CLEF_BASE - BASS_CLEF_UP, 'clef');
     let x = x0 + CLEF_W;
     const places = song.key > 0 ? SHARP_PLACES : FLAT_PLACES;
     for (let i = 0; i < Math.abs(song.key); i++) {
@@ -231,8 +241,8 @@ export class Sheet {
     }
     if (index === 0) {
       for (const st of [trebleTop, bassTop]) {
-        this.text(g, song.time[0], x + 1.2 * S, st + 1.9 * S, 'timesig');
-        this.text(g, song.time[1], x + 1.2 * S, st + 3.9 * S, 'timesig');
+        this.text(g, timeDigits(song.time[0]), x + 1.2 * S, st + S, 'timesig');
+        this.text(g, timeDigits(song.time[1]), x + 1.2 * S, st + 3 * S, 'timesig');
       }
     }
 

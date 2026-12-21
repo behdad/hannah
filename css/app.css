@@ -787,7 +787,11 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .score .clef { font-size: 41px; }
 .score .acc { font-size: 36.9px; text-anchor: middle; }   /* 90%: ACC_PX in sheet.js */
 .score .restglyph { font-size: 40px; dominant-baseline: central; }
-.score .timesig { font: 700 22px/1 Georgia, 'Times New Roman', serif; text-anchor: middle; fill: var(--ink); }
+/* The time signature's digits: Bravura's (SMuFL), subset and renamed (as
+   its license asks of a modified version: fonts/OFL-Bravura.txt).  At 4
+   staff spaces to the em, as SMuFL fonts are drawn: a digit two spaces tall. */
+@font-face { font-family: 'Hannah Time Signatures'; src: url(../fonts/time-signatures.woff2) format('woff2'); font-display: block; }
+.score .timesig { font: 40px/1 'Hannah Time Signatures'; text-anchor: middle; fill: var(--ink); }
 .score .barnum { font: italic 11px var(--sans); fill: var(--muted); }
 .score .finger { font: 700 12px var(--sans), 'Vazirmatn'; text-anchor: middle; dominant-baseline: central; }
 .score .finger.name { font-weight: 400; font-size: 12.5px; }

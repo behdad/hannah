@@ -242,9 +242,16 @@ accidental signs are glyphs from the Noto Music font, at the size the
 font is drawn for (a staff space is 244/1000 of it; its accidentals at 90%
 of that, as big as engravers draw them) and placed by its own
 measures: a clef on the baseline at the staff's bottom line, as the
-font's own staff sits, so the treble clef curls around G and the bass
-clef's dots straddle F; a sharp or natural by its middle, a flat by its
-bowl. Half and whole notes are hollow, the hole cut out of the head, so
+font's own staff sits, so the treble clef curls around G; the bass clef
+a little higher, since Noto Music's F clef has its dots about 644, not
+its F line (744): raised by the difference, the dots sit evenly about
+the F line; a sharp or natural by its middle, a flat by its bowl. The
+time signature isn't in Noto Music: its digits are Bravura's (the SMuFL
+reference font; U+E080…), subset to those twelve glyphs and renamed
+"Hannah Time Signatures", as the OFL asks of a modified version
+(`fonts/`, with the license); each digit two staff spaces tall, the
+top number centred on the second line from the top, the bottom on the
+fourth. Half and whole notes are hollow, the hole cut out of the head, so
 the staff line shows through; a half note's hole is long and thin, as
 engravers draw it. Every bar is the
 same width all through a song, so the line following the song moves at a
