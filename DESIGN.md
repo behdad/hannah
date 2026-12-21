@@ -239,7 +239,11 @@ Drawn as SVG by `js/sheet.js`. Its music glyphs (clefs, note heads,
 flags, rests, accidentals, the time signature's digits) are Bravura's,
 the SMuFL reference font: the 34 glyphs the app uses (Settings' ♩ ♪
 too), subset into `fonts/music.woff2` (9 KB) and renamed "Hannah
-Music", as the OFL asks of a modified version (the license beside it).
+Music", as the OFL asks of a modified version (the license beside it). Its
+line box is set to a note head's height (±0.125 em; Bravura's own is
+±2 em), since the lines are stacked, and the chords placed, by each
+glyph's box (`getBBox`), which is its line box: at 2 em, every note
+would seem to reach eight spaces above and below it.
 Stems, beams, ledger lines and dots are drawn, at Bravura's thicknesses.
 Being SMuFL, Bravura needs no corrections: at four staff spaces to the
 em (40px), each glyph's origin is where it belongs (a clef's on its
