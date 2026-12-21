@@ -213,7 +213,8 @@ says where things are:
   long, how many notes and when it was made; *● New* to record another;
   the songbook, with how many; send (a link holding all of it, below); a bin to delete it, which asks first
   (the bin turns red and *Delete?* shows in a bubble under it; a second tap deletes). What can't be used just now (play while recording, the bin while playing) keeps its place unseen, so the card never moves under her finger.
-- Playing it back: *■* to stop, a bar filling, the time of the whole;
+- Playing it back: *⏸* to pause (*▶* plays on from there; played to
+  the end, or another chosen, it's from the start again), a bar filling, the time of the whole;
   dragged, it goes there (silent while the finger moves, playing on
   from where it's let go).
   It plays as she played, the keys lit, the cats on them, each note
@@ -222,7 +223,7 @@ says where things are:
 The songbook opens under the card, over the keys if it needs the room: a
 row for each recording (its name, how long, how many notes, when), the
 chosen one marked; a tap on a row chooses it, on its ▶ plays it too; a
-tap anywhere else closes it. Space plays the chosen one and stops it,
+tap anywhere else closes it. Space plays the chosen one and pauses it,
 and ends a recording, whatever has the focus (not while naming one). A hundred are kept at most; if the device's
 storage is full, the oldest go to make room (and if even then it won't
 fit, the card says it wasn't kept). No metronome

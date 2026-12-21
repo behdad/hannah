@@ -1,12 +1,15 @@
 // Plays the app in headless Chrome (muted), at a tablet's size in
-// landscape: the song list, then every song through to the end in both
-// views, with the cats on: the first for real (fast), the rest on a
+// landscape: the song list, then songs through to the end in both views
+// (every song with ALL_SONGS=1, as scripts/ship.sh asks when what's
+// shipped changes how songs are read, played or drawn; else a few that
+// cover the hard cases), with the cats on: the first for real (fast), the rest on a
 // made-up clock, checking the lit keys at every eighth of a beat.  Fails on
 // any page error, a song that doesn't draw or doesn't finish, keys or cats
 // that don't show, and sheet music missing notes.  Prints "All good" last
 // when everything passed (scripts/ship.sh looks for it).
 //
 //   npm run playtest        (CHROME=/path/to/chrome to use another browser)
+//   ALL_SONGS=1 npm run playtest
 
 import { open, sleep } from './cdp.mjs';
 import { SONGS } from '../js/songs.js';
@@ -26,7 +29,12 @@ try {
   cards === SONGS.length ? ok(`the song list shows all ${cards} songs`) : fail(`the song list shows ${cards} of ${SONGS.length} songs`);
   checkErrors('song list');
 
-  for (const s of SONGS) {
+  // (The few: a pickup, 6/8, chords in both hands, a song's words in
+  // Persian, the longest ones, ties and triplets, a fast one.)
+  const FEW = ['happy-farmer', 'row-row-row-your-boat', 'satie-gymnopedie-1', 'jan-e-maryam', 'fur-elise', 'the-entertainer', 'arusak-e-ghashang-e-man', 'hall-of-the-mountain-king', 'chopin-prelude-in-a'];
+  const played = process.env.ALL_SONGS ? SONGS : SONGS.filter((s, i) => i === 0 || FEW.includes(s.id));
+  if (!process.env.ALL_SONGS && played.length !== FEW.length + 1) fail(`the few songs played through: ${played.length} found of ${FEW.length + 1}`);
+  for (const s of played) {
     await b.js(`location.hash = '#/play/${s.id}'; return true;`);
     let ready = false;
     for (let i = 0; i < 30 && !ready; i++) { await sleep(100); ready = await b.js(`return window.__hannah.song?.id === '${s.id}';`); }
@@ -613,11 +621,18 @@ try {
     r.note = document.querySelector('#piano-note').textContent;
     await wait(1100);
     r.done = state() === 'ready';
-    // Space: plays it, stops it; ends a recording (whatever has the focus).
+    // Space: plays it, pauses it (where it was), plays on; ends a
+    // recording (whatever has the focus).
     const space = () => document.querySelector('#rec').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    const at = () => document.querySelector('#take .take-more').textContent;
     document.querySelector('#rec').focus();
     space(); r.space = state() === 'playing';
-    space(); r.space = r.space && state() === 'ready';
+    await wait(450);
+    space(); r.space = r.space && state() === 'paused' && at().startsWith('0:00 /') && document.querySelector('#take-name').offsetWidth > 0;
+    await wait(300);
+    const kept = document.querySelector('#take .take-bar i').style.width;
+    r.space = r.space && parseFloat(kept) > 20;
+    space(); r.space = r.space && state() === 'playing' && parseFloat(document.querySelector('#take .take-bar i').style.width) >= parseFloat(kept) - 1;
     document.querySelector('#rec').click(); key('keydown', 'KeyE'); await wait(100); key('keyup', 'KeyE');
     space(); r.space = r.space && state() === 'ready';
     document.querySelector('#take-del').click(); document.querySelector('#take-del').click();   // (that one, gone)
@@ -648,7 +663,7 @@ try {
     return r;`);
   rec.noTake && rec.recording && rec.ready && rec.take === '60,67' && rec.timing && rec.lit && rec.note === 'C' && rec.done && rec.space
     && rec.second && rec.rows === 2 && rec.chose && rec.renamed && rec.left && rec.asked && rec.deleted
-    ? ok(`record on the piano: C and G kept, timed, as My song 1; played back, middle C lit and named; space plays, stops, ends a recording; My song 2 first in the songbook, a row chooses; renamed; stopped on leaving; deleted on a second tap`)
+    ? ok(`record on the piano: C and G kept, timed, as My song 1; played back, middle C lit and named; space plays, pauses where it was, plays on, ends a recording; My song 2 first in the songbook, a row chooses; renamed; stopped on leaving; deleted on a second tap`)
     : fail(`record on the piano: ${JSON.stringify(rec)}`);
   checkErrors('record');
 

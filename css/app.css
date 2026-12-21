@@ -775,7 +775,7 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 }
 .take-bar i { position: absolute; left: 0; bottom: 9px; height: 4px; width: 0; border-radius: 2px; background: var(--accent); }
 .take-bar i::after { content: ''; position: absolute; right: -5px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.take[data-state=playing] .take-bar { display: block; }
+.take[data-state=playing] .take-bar, .take[data-state=paused] .take-bar { display: block; }
 /* Its name, to change in place (a pencil says so). */
 .take-name { display: none; align-items: center; gap: 4px; cursor: text; }
 .take-name input {
@@ -785,8 +785,8 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 }
 .take-name input:focus { border-bottom-color: var(--accent); }
 .take-name svg { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }
-.take[data-state=ready] .take-name, .take[data-state=playing] .take-name { display: flex; }
-.take[data-state=ready] .take-what, .take[data-state=playing] .take-what { display: none; }
+.take[data-state=ready] .take-name, .take[data-state=playing] .take-name, .take[data-state=paused] .take-name { display: flex; }
+.take[data-state=ready] .take-what, .take[data-state=playing] .take-what, .take[data-state=paused] .take-what { display: none; }
 .take-book { background: var(--accent-surface); color: var(--accent-dark); border-radius: 999px; padding: 8px 12px; }
 .take-book svg { width: 20px; height: 20px; }
 .take-book.open { background: var(--accent-dark); color: var(--on-accent); }

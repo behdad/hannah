@@ -644,7 +644,7 @@ const recorder = (() => {
   let chosen = store.get('bookAt', book[0]?.id);
   const current = () => book.find(r => r.id === chosen) || book[0] || null;
   let notes = null, t0 = 0, down = new Map(), clock = 0, full = false;
-  let timers = [], stops = [], playFrom = 0, playing = null, scrubAt = null;
+  let timers = [], stops = [], playFrom = 0, playStart = 0, playing = null, scrubAt = null, pausedAt = null;
   const now = () => performance.now() / 1000;
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const length = r => r.notes.reduce((e, n) => Math.max(e, n.t + n.d), 0);
@@ -661,7 +661,7 @@ const recorder = (() => {
     try { localStorage.setItem('hannah.book', JSON.stringify(book)); localStorage.setItem('hannah.bookAt', JSON.stringify(chosen)); return true; }
     catch { return false; }
   };
-  const state = () => notes ? 'recording' : timers.length || scrubAt !== null ? 'playing' : current() ? 'ready' : 'empty';
+  const state = () => notes ? 'recording' : timers.length || scrubAt !== null ? 'playing' : pausedAt !== null ? 'paused' : current() ? 'ready' : 'empty';
   function render() {
     const st = card.dataset.state = state(), r = current();
     const rec = $('#rec'), what = card.querySelector('.take-what'), more = card.querySelector('.take-more');
@@ -669,7 +669,7 @@ const recorder = (() => {
     rec.querySelector('span').textContent = st === 'recording' ? 'Stop' : r ? 'New' : 'Record';
     rec.title = st === 'recording' ? 'Stop recording' : r ? 'Record a new one (it goes in your songbook)' : 'Record what you play';
     $('#replay').toggleAttribute('data-on', st === 'playing');
-    $('#replay').title = st === 'playing' ? 'Stop' : 'Play it back';
+    $('#replay').title = st === 'playing' ? 'Pause' : st === 'paused' ? 'Play on' : 'Play it back';
     card.classList.toggle('has', book.length > 0);
     $('#take-book').classList.toggle('open', !list.hidden);
     $('#take-book span').textContent = book.length;
@@ -681,8 +681,9 @@ const recorder = (() => {
     if (r && document.activeElement !== $('#take-name')) $('#take-name').value = r.name;
     $('#take-name').size = Math.max(4, $('#take-name').value.length);   // (where field-sizing isn't)
     if (st === 'ready') more.textContent = full ? 'Not kept: the songbook is full' : about(r);
-    if (st === 'playing') {
-      const t = Math.max(0, Math.min(length(playing), scrubAt ?? now() - playFrom));
+    if (st === 'playing' || st === 'paused') {
+      // (Not back before where it started, in the moment before its first note.)
+      const t = Math.max(0, Math.min(length(playing), scrubAt ?? (st === 'paused' ? pausedAt : Math.max(playStart, now() - playFrom))));
       more.textContent = `${mmss(t)} / ${mmss(length(playing))}`;
       card.querySelector('.take-bar i').style.width = `${100 * t / Math.max(0.1, length(playing))}%`;
     }
@@ -780,6 +781,7 @@ const recorder = (() => {
     const r = current();
     if (!r) return;
     unlock();
+    pausedAt = null;
     playing = r;
     // The keys on screen moved to where the recording is, if it's not all there.
     const ms = r.notes.map(n => n.m), lo = Math.min(...ms), hi = Math.max(...ms);
@@ -789,6 +791,7 @@ const recorder = (() => {
       layoutPiano();
     }
     playFrom = now() + 0.15 - from;
+    playStart = from;
     for (const n of r.notes) {
       if (n.t < from - 1e-6) continue;
       const key = () => pianoKb.keys[n.m];
@@ -805,6 +808,7 @@ const recorder = (() => {
   }
   function stopPlay() {
     scrubAt = null;
+    if (pausedAt !== null) { pausedAt = null; render(); }
     if (!timers.length) return;
     timers.forEach(clearTimeout); timers = [];
     stops.forEach(s => s()); stops = [];
@@ -813,18 +817,31 @@ const recorder = (() => {
     pianoCats.clear();
     render();
   }
+  // Paused: where it was kept (▶ plays on from there; played to the end,
+  // or another chosen, it's from the start again).
+  function pause() {
+    if (!timers.length) return;
+    const r = playing, t = Math.max(0, Math.min(length(r), now() - playFrom));
+    stopPlay();
+    playing = r;
+    pausedAt = t;
+    render();
+  }
   // Dragging the bar while it plays: silent while the finger moves (the
-  // bar following it), playing on from where it's let go.
+  // bar following it), playing on from where it's let go.  (Paused, it
+  // stays paused, there.)
   const bar = card.querySelector('.take-bar');
   const barAt = e => {
     const b = bar.getBoundingClientRect();
     return Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * length(playing);
   };
+  let wasPlaying = false;
   bar.addEventListener('pointerdown', e => {
-    if (!timers.length && scrubAt === null) return;
+    if (!timers.length && pausedAt === null) return;
     e.preventDefault();
     try { bar.setPointerCapture(e.pointerId); } catch {}
     const r = playing;
+    wasPlaying = timers.length > 0;
     stopPlay();
     playing = r;
     scrubAt = barAt(e);
@@ -837,7 +854,8 @@ const recorder = (() => {
     scrubAt = null;
     if (t >= length(playing) - 0.05) { render(); return; }
     chosen = playing.id;
-    play(t);
+    if (wasPlaying) play(t);
+    else { pausedAt = t; render(); }
   };
   bar.addEventListener('pointerup', letGo);
   bar.addEventListener('pointercancel', letGo);
@@ -874,16 +892,16 @@ const recorder = (() => {
   // (The songbook closes with a tap anywhere else.)
   document.addEventListener('pointerdown', e => { if (!list.hidden && !e.target.closest('#book, #take-book')) { list.hidden = true; render(); } });
   $('#rec').addEventListener('click', () => (notes ? stopRec() : startRec()));
-  $('#replay').addEventListener('click', () => (timers.length ? stopPlay() : play()));
+  $('#replay').addEventListener('click', () => (timers.length ? pause() : play(pausedAt ?? 0)));
   render();
   return {
     press, release,
     stop() { stopRec(); stopPlay(); list.hidden = true; },
-    get busy() { return !!notes || timers.length > 0; },   // (recording, or playing one back)
+    get busy() { return !!notes || timers.length > 0 || pausedAt !== null; },   // (recording, or playing one back, or paused)
     book: () => book, about, receive,
     // (One of hers, from its card: chosen, and played.)
     open(id) { const r = book.find(x => x.id === id); if (!r) return; stopRec(); choose(r); render(); play(); },
-    space() { if (notes) stopRec(); else if (timers.length) stopPlay(); else play(); },
+    space() { if (notes) stopRec(); else if (timers.length) pause(); else play(pausedAt ?? 0); },
   };
 })();
 // Dragging the red frame along the map (or tapping where to go) moves
