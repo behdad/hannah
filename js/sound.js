@@ -37,7 +37,7 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
   // Low notes ring longer, as on a piano.
   const decay = Math.max(0.6, 3.2 - (midi - 40) * 0.05);
   const end = t0 + dur;
-  const release = 0.18;
+  const release = 0.12;   // let go: down 40 dB within about 0.2 s, so notes don't smear
 
   const out = ctx.createGain();
   const filter = ctx.createBiquadFilter();
@@ -49,10 +49,17 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
 
   const g = out.gain;
   const peak = 0.22 * velocity;
+  // Strike, quick drop, long decay: only as far as the note lasts, then
+  // the release from where it got to.  (A ramp scheduled past `end` would
+  // override the release, and the note would ring on into the next.)
+  const env = [[t0, 0.0001], [t0 + 0.006, peak], [t0 + 0.12, peak * 0.45], [t0 + decay, peak * 0.02]];
   g.setValueAtTime(0.0001, t0);
-  g.exponentialRampToValueAtTime(peak, t0 + 0.006);
-  g.exponentialRampToValueAtTime(peak * 0.45, t0 + 0.12);
-  g.exponentialRampToValueAtTime(peak * 0.02, t0 + decay);
+  for (let i = 1; i < env.length; i++) {
+    const [ta, va] = env[i - 1], [tb, vb] = env[i];
+    if (tb < end) { g.exponentialRampToValueAtTime(vb, tb); continue; }
+    if (end > ta) g.exponentialRampToValueAtTime(va * (vb / va) ** ((end - ta) / (tb - ta)), end);
+    break;
+  }
   g.setTargetAtTime(0.0001, end, release / 3);
 
   const oscs = [];

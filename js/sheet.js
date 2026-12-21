@@ -20,6 +20,13 @@ const LYRIC_Y = 3.5 * S;       // the words' baseline, under the treble staff
 const MARGIN = 1.5 * S;
 const LINE_GAP = 3.5 * S;      // between one line of music and the next
 
+// Noto Music draws its glyphs for a staff whose bottom line is on the
+// baseline and whose spaces are 244 units (of 1000): at this size a space
+// is S.  A clef sits on the baseline at the bottom line; an accidental's
+// middle (the flat's: its bowl) is this far above its baseline, in units.
+const MUSIC_PX = S * 1000 / 244;
+const ACC_MIDDLE = { '\u266F': 134, '\u266D': 117, '\u266E': 134 };
+
 const GLYPH = {
   treble: '\u{1D11E}', bass: '\u{1D122}',
   sharp: '\u266F', flat: '\u266D', natural: '\u266E',
@@ -31,6 +38,8 @@ const GLYPH = {
 const SHARP_PLACES = [38, 35, 39, 36, 33, 37, 34];   // F5 C5 G5 D5 A4 E5 B4
 const FLAT_PLACES = [34, 37, 33, 36, 32, 35, 31];    // B4 E5 A4 D5 G4 C5 F4
 const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF';
+const KEY_STEP = 1.15 * S;     // from one sharp or flat of the key to the next
+const CLEF_W = 4.3 * S;       // the clef's room, to the first sharp or flat's middle (the bass clef is 3.5 S wide)
 
 const SHAPES = {
   6: ['whole', 1], 4: ['whole', 0], 3: ['half', 1], 2: ['half', 0],
@@ -91,7 +100,7 @@ export class Sheet {
     // Not wider than this: a line of music across a wide screen is hard to follow.
     const width = Math.max(320, Math.min(1200, this.container.clientWidth));
     const keyCount = Math.abs(song.key);
-    const header = first => 3.6 * S + keyCount * 1.05 * S + (first ? 3 * S : 0) + S;
+    const header = first => CLEF_W + keyCount * KEY_STEP + (first ? 3 * S : 0) + S;
     const keyAlter = {};
     for (let i = 0; i < keyCount; i++) keyAlter[(song.key > 0 ? SHARP_ORDER : FLAT_ORDER)[i]] = Math.sign(song.key);
     // With words, the staves part for them, and a note is at least as wide
@@ -207,17 +216,17 @@ export class Sheet {
       for (let i = 0; i < 5; i++) el('line', { x1: x0, x2: x1, y1: st + i * S, y2: st + i * S, class: 'staff' }, g);
     }
     el('line', { x1: x0, x2: x0, y1: trebleTop, y2: bassTop + 4 * S, class: 'bar' }, g);
-    this.glyph(g, GLYPH.treble, x0 + 0.5 * S, trebleTop + 3 * S, 'clef');
-    this.glyph(g, GLYPH.bass, x0 + 0.5 * S, bassTop + 3.4 * S, 'clef');
-    let x = x0 + 3.6 * S;
+    this.glyph(g, GLYPH.treble, x0 + 0.5 * S, trebleTop + 4 * S, 'clef');
+    this.glyph(g, GLYPH.bass, x0 + 0.5 * S, bassTop + 4 * S, 'clef');
+    let x = x0 + CLEF_W;
     const places = song.key > 0 ? SHARP_PLACES : FLAT_PLACES;
     for (let i = 0; i < Math.abs(song.key); i++) {
       for (const [st, shift] of [[trebleTop, 0], [bassTop, 14]]) {
         const bottom = st + 4 * S, base = st === trebleTop ? TREBLE_BOTTOM : BASS_BOTTOM;
         const d = places[i] - shift;
-        this.glyph(g, song.key > 0 ? GLYPH.sharp : GLYPH.flat, x, bottom - (d - base) * S / 2, 'acc');
+        this.accidental(g, song.key > 0 ? GLYPH.sharp : GLYPH.flat, x, bottom - (d - base) * S / 2);
       }
-      x += 1.05 * S;
+      x += KEY_STEP;
     }
     if (index === 0) {
       for (const st of [trebleTop, bassTop]) {
@@ -332,7 +341,7 @@ export class Sheet {
         const key = `${p.step}${p.octave}`;
         if (alterOf(p) !== p.alter) {
           const glyph = p.alter > 0 ? GLYPH.sharp : p.alter < 0 ? GLYPH.flat : GLYPH.natural;
-          this.glyph(ng, glyph, x - hw - 1.25 * S, hy, 'acc');
+          this.accidental(ng, glyph, x - hw - 0.95 * S, hy);
           inForce.set(key, p.alter);
         }
         // Dots, in a space.
@@ -455,16 +464,20 @@ export class Sheet {
     }
   }
 
+  // A note head: one shape, its hole cut out (even-odd), so the staff
+  // line it sits on shows through a half or whole note.  The half note's
+  // hole is long and thin, steeper than the head, as engravers draw it
+  // (LilyPond's Emmentaler): thick at the top left and bottom right.
   head(g, x, y, shape) {
-    const open = shape === 'half' || shape === 'whole';
-    if (shape === 'whole') {
-      const h = el('ellipse', { cx: x, cy: y, rx: 0.8 * S, ry: 0.5 * S, class: 'head' }, g);
-      el('ellipse', { cx: x, cy: y, rx: 0.32 * S, ry: 0.42 * S, transform: `rotate(-50 ${x} ${y})`, class: 'hole' }, g);
-      return h;
-    }
-    const h = el('ellipse', { cx: x, cy: y, rx: 0.64 * S, ry: 0.44 * S, transform: `rotate(-22 ${x} ${y})`, class: 'head' }, g);
-    if (open) el('ellipse', { cx: x, cy: y, rx: 0.5 * S, ry: 0.2 * S, transform: `rotate(-30 ${x} ${y})`, class: 'hole' }, g);
-    return h;
+    const oval = (rx, ry, deg) => {
+      const a = deg * Math.PI / 180, dx = rx * S * Math.cos(a), dy = rx * S * Math.sin(a);
+      const arc = `A${rx * S} ${ry * S} ${deg} 0 1`;
+      return `M${x + dx} ${y + dy}${arc} ${x - dx} ${y - dy}${arc} ${x + dx} ${y + dy}Z`;
+    };
+    const d = shape === 'whole' ? oval(0.8, 0.5, 0) + oval(0.42, 0.32, 40)
+      : shape === 'half' ? oval(0.64, 0.44, -22) + oval(0.5, 0.17, -35)
+      : oval(0.64, 0.44, -22);
+    return el('path', { d, 'fill-rule': 'evenodd', class: 'head' }, g);
   }
 
   stem(g, s, end) {
@@ -501,6 +514,11 @@ export class Sheet {
     const glyph = it.dur >= 1 ? GLYPH.rest1 : it.dur >= 0.5 ? GLYPH.rest05 : it.dur >= 0.25 ? GLYPH.rest025 : GLYPH.rest0125;
     this.glyph(g, glyph, x - 0.5 * S, mid, 'restglyph');
     if (it.dur === 1.5 || it.dur === 0.75) el('circle', { cx: x + 0.9 * S, cy: mid - 0.5 * S, r: 0.17 * S, class: 'dot' }, g);
+  }
+
+  // A sharp, flat or natural, its middle on the line or space at y.
+  accidental(g, ch, x, y) {
+    return this.glyph(g, ch, x, y + ACC_MIDDLE[ch] * MUSIC_PX / 1000, 'acc');
   }
 
   glyph(g, ch, x, y, cls) {

@@ -732,10 +732,10 @@ button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .score .bar.end { stroke-width: 3.5; }
 .score .stem { stroke: var(--ink); stroke-width: 1.3; }
 .score .head, .score .dot, .score .flag, .score .beam, .score .rest, .score .glyph { fill: var(--ink); }
-.score .hole { fill: var(--surface); }
 .score .glyph { font-family: var(--music); }
-.score .clef { font-size: 40px; }
-.score .acc { font-size: 26px; dominant-baseline: central; text-anchor: middle; }
+/* The size Noto Music is drawn for: a staff space (S, 10px) is 244/1000 of it. */
+.score .clef, .score .acc { font-size: 41px; }
+.score .acc { text-anchor: middle; }
 .score .restglyph { font-size: 40px; dominant-baseline: central; }
 .score .timesig { font: 700 22px/1 Georgia, 'Times New Roman', serif; text-anchor: middle; fill: var(--ink); }
 .score .barnum { font: italic 11px var(--sans); fill: var(--muted); }

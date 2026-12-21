@@ -194,7 +194,10 @@ with more rhythm, accidentals or shifts, a bass-and-chord left hand
 
 Made on the device with Web Audio (`js/sound.js`): a few harmonics, a
 quick strike and a decay faster for higher notes, through a low-pass
-filter that closes as the note fades. No recordings to download. Notes
+filter that closes as the note fades. No recordings to download. A note
+stops a little before its full length and fades out within about a
+fifth of a second, so notes don't smear into each other (beginners
+learn to play them clean, and no reverb is added). Notes
 are scheduled a quarter of a second ahead on the audio clock, and the
 picture follows that clock, so sound and picture agree. A hidden page
 plays on: frames stop, but a timer keeps scheduling the sound (browsers
@@ -210,7 +213,14 @@ from a tap (iPad Safari requires it).
 Drawn as SVG by `js/sheet.js`: note heads, stems, beams (within a beat),
 flags, dots, ledger lines and accidentals (where they differ from the
 key signature or an earlier one in the bar) are drawn; clefs, rests and
-accidental signs are glyphs from the Noto Music font. Every bar is the
+accidental signs are glyphs from the Noto Music font, at the size the
+font is drawn for (a staff space is 244/1000 of it) and placed by its own
+measures: a clef on the baseline at the staff's bottom line, as the
+font's own staff sits, so the treble clef curls around G and the bass
+clef's dots straddle F; a sharp or natural by its middle, a flat by its
+bowl. Half and whole notes are hollow, the hole cut out of the head, so
+the staff line shows through; a half note's hole is long and thin, as
+engravers draw it. Every bar is the
 same width all through a song, so the line following the song moves at a
 steady pace, as the falling notes do: as many to a line as the busiest
 bar leaves room for, the lines flush to the width (each keeps the first
