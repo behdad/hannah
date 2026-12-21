@@ -59,7 +59,7 @@
   </g>
 
   <!-- the title, as on the app's own page: a palindrome over keys that mirror too -->
-  <text x="110" y="132" fill="#843542" font-family="PT Sans" font-weight="700" font-size="28">Learn the piano, song by song</text>
+  <text x="110" y="132" fill="#843542" font-family="PT Sans" font-weight="700" font-size="28">Practice the piano, song by song</text>
   <text x="110" y="296" fill="#c84e4e" font-family="Anton" font-size="128" letter-spacing="14" textLength="436" lengthAdjust="spacing">HANNAH</text>
   <g transform="translate(110 314) scale(6.2 5)">
     <rect x="0.5" y="0.5" width="69" height="14" rx="1.5" fill="#fff" stroke="#c84e4e" stroke-width=".22"/>

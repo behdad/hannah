@@ -1,6 +1,6 @@
 # Working on Hannah's piano
 
-A piano-learning app Behdad is building for Hannah, his 10-year-old
+A piano-practice app Behdad is building for Hannah, his 10-year-old
 niece, who plays the piano and asked for it. It is mostly for a tablet
 held in landscape: design for that screen and for touch first, and treat
 phones and desktops as secondary.
