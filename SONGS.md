@@ -283,6 +283,14 @@ in the order above. `npm test` checks the order, and
    Iranian song's `titleFa` and `meaning`, and no Persian in the title,
    meaning or composer; words that fit the notes, Persian for Iranian
    songs and only for them, with a `lyricsSource`; the songs in order.
+   Then `node scripts/check-fingering.mjs ID` (or `--songs` and a copy):
+   from note to note in each hand, where there's no time to move it,
+   the same finger on two notes, fingers crossing other than the thumb
+   under or over, reaches too wide for a child's hand, chords out of
+   order; warnings for the milder ones. Mend every error, unless the
+   source prints that fingering (Burgmüller's thumb sliding A to G♯ in
+   the Arabesque's bar 18 stays); a fingering from a source is kept as
+   printed, and the `transcription` says which bars.
 5. Look at it: `npm run shot -- DIR ID` makes screenshots (the song
    list, the play-along view and the sheet music) in a headless Chrome,
    muted, at a tablet's 1180×820; `HEIGHT=3000 npm run shot -- DIR ID`
@@ -326,7 +334,7 @@ So nobody adds them again without settling what stopped them:
   have one, but neither source writes one, so the app plays it as they
   print it. Change it only with a source that shows a koron. Its third
   strain is only in a cut-off preview, and the ending is ours.
-- **Morgh-e Sahar** is in (level 4, with its words), only its first 42
+- **Morgh-e Sahar** is in (level 3, with its words), only its first 42
   bars, before the koron sections. It's a grown-up political song, not
   a children's one; only its `transcription` says so: nothing in the
   app marks it.
