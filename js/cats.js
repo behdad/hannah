@@ -1,7 +1,8 @@
 // The cats that jump onto the keys as they sound: each finger its own cat,
 // with the flower Hannah chose for it (the same five for both hands):
 // 1 (the thumb) a sunflower, 2 a lily, 3 a rose, 4 a hyacinth, 5 a tulip.
-// A key she taps herself (no finger known) gets a plain cat, no flower.
+// A key she taps herself in a song (no finger known) gets a plain cat, no
+// flower; on the piano, with no song, the five take turns.
 //
 // The flowers are Hannah's; the cats' coats are still PLACEHOLDERS, until
 // she says how they look.  The player only asks catFor(finger).

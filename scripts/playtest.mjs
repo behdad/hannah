@@ -446,15 +446,26 @@ try {
     window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7 })); await wait(100);
     document.querySelector('#octave-up').click(); await wait(100);
     r.up = document.querySelector('#octave-map').dataset.from;
-    document.querySelector('#octave-down').click(); await wait(100);
+    // Dragging the map's frame to its right end moves the keys up there.
+    const map = document.querySelector('#octave-map'), mb = map.getBoundingClientRect();
+    map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: mb.x + mb.width / 2, clientY: mb.y + 5, pointerId: 9 }));
+    map.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: mb.right - 2, clientY: mb.y + 5, pointerId: 9 }));
+    map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: mb.right - 2, clientY: mb.y + 5, pointerId: 9 }));
+    r.dragged = +map.dataset.from;
+    document.querySelector('#octave-up').disabled || (r.dragged = -1);
+    // (And back, by middle C, for the computer's keys.)
+    const back = mb.x + (23.5 + 0.5) / 53 * mb.width;
+    map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: back, clientY: mb.y + 5, pointerId: 9 }));
+    map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: back, clientY: mb.y + 5, pointerId: 9 }));
+    await wait(100);
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', bubbles: true })); await wait(100);
     r.typed = document.querySelector('#piano-note').textContent;
     document.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD', bubbles: true }));
     location.hash = '#/'; await wait(400);
     r.back = !document.querySelector('#home').hidden;
     return r;`);
-  piano.shown && piano.whites >= 8 && piano.width >= 60 && piano.note === 'C' && piano.cat === 1 && piano.up !== piano.from && piano.typed === 'E' && piano.back
-    ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (from ${piano.from}); middle C says C, with its cat; the arrows move it to ${piano.up}; the computer's D plays E; back to the songs`)
+  piano.shown && piano.whites >= 8 && piano.width >= 60 && piano.note === 'C' && piano.cat === 1 && piano.up !== piano.from && piano.dragged > +piano.up && piano.typed === 'E' && piano.back
+    ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (from ${piano.from}); middle C says C, with its cat; the arrows move it to ${piano.up}, dragging the map to ${piano.dragged}; the computer's D plays E; back to the songs`)
     : fail(`just a piano: ${JSON.stringify(piano)}`);
   checkErrors('piano');
 

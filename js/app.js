@@ -471,7 +471,7 @@ keyboard.onRelease = release;
 // ---- Just a piano ----
 // No song: big keys, an octave or more as the screen has room for (two on
 // a tablet), arrows to move them; the note's name, big, as it's played;
-// the plain cats.  Its lowest C is kept.
+// the cats.  Its lowest C is kept.
 const pianoKb = new Keyboard($('#piano-keyboard'));
 const pianoCats = catsOn(pianoKb, $('#piano-catlayer'));
 const pianoHeld = new Map();
@@ -481,16 +481,22 @@ const pianoOctaves = () => Math.max(1, Math.min(3, Math.round($('#piano-keyboard
 const STEP = ['C', 'C', 'D', 'E', 'E', 'F', 'F', 'G', 'A', 'A', 'B', 'B'], ALTER = [0, 1, 0, -1, 0, 0, 1, 0, -1, 0, -1, 0];
 const keyName = midi => labelFor({ pitch: { step: STEP[midi % 12], alter: ALTER[midi % 12] } }, settings.names === 'none' ? 'letters' : settings.names);
 // Where the keys on screen are, on a whole piano (its 52 white keys, A0
-// to C8): that part red, a line at each C, a dot on middle C.  The same
-// in every naming (Do and دو have no octave numbers).
+// to C8, and the black ones): those framed in red, a dot on middle C.
+// The same in every naming (Do and دو have no octave numbers).
 const whiteIndex = m => { let i = 0; for (let k = 21; k < m; k++) if (!isBlack(k)) i++; return i; };
 function drawOctaveMap(lo, hi) {
   const a = whiteIndex(lo), b = whiteIndex(hi) + 1;
-  let cs = '';
-  for (let m = 24; m <= 108; m += 12) cs += `<line x1="${whiteIndex(m)}" x2="${whiteIndex(m)}" y1="0" y2="10" />`;
-  $('#octave-map').innerHTML = `<rect class="all" x="0" y="0" width="52" height="10" />${cs}`
-    + `<rect class="win" x="${a}" y="0" width="${b - a}" height="10" />`
-    + `<circle class="mid" cx="${whiteIndex(60) + 0.5}" cy="5" r="1.6" />`;
+  let keys = '';
+  for (let m = 21; m <= 108; m++) {
+    const x = whiteIndex(m);
+    keys += isBlack(m) ? `<rect class="b" x="${x - 0.32}" y="0" width="0.64" height="4.2" />`
+      : `<rect class="w${m >= lo && m <= hi ? ' in' : ''}" x="${x}" y="0" width="1" height="7" />`;
+  }
+  // (The black keys after the white, to lie on them.)
+  keys = keys.replace(/(<rect class="b"[^>]*>)/g, '') + keys.match(/<rect class="b"[^>]*>/g).join('');
+  $('#octave-map').innerHTML = keys
+    + `<circle class="mid" cx="${whiteIndex(60) + 0.5}" cy="5.8" r="0.34" />`
+    + `<rect class="win" x="${a}" y="-0.25" width="${b - a}" height="7.5" rx="0.7" />`;
   $('#octave-map').dataset.from = lo;
 }
 function layoutPiano() {
@@ -505,11 +511,15 @@ function layoutPiano() {
   $('#octave-up').disabled = pianoLow + 12 * n >= 108;
   $('#piano-cats').classList.toggle('on', settings.cats);
 }
+// No fingers on the piano to choose its cats: the five flowered ones
+// take turns, a different one at each tap.
+let lastCat = 0;
+const nextCat = () => (lastCat = 1 + (lastCat + Math.floor(Math.random() * 4)) % 5);
 pianoKb.onPress = midi => {
   if (pianoHeld.has(midi)) return;
   unlock();
   pianoHeld.set(midi, playNote(midi, 0, 4));
-  pianoCats.on(midi);
+  pianoCats.on(midi, nextCat());
   const p = $('#piano-note');
   p.textContent = keyName(midi);
   p.lang = settings.names === 'persian' ? 'fa' : 'en';
@@ -523,6 +533,33 @@ pianoKb.onRelease = midi => {
 };
 for (const [id, d] of [['#octave-down', -12], ['#octave-up', 12]]) {
   $(id).addEventListener('click', () => { pianoLow += d; store.set('pianoLow', pianoLow); layoutPiano(); });
+}
+// Dragging the red frame along the map (or tapping where to go) moves
+// the keys there, an octave at a time.
+{
+  const map = $('#octave-map');
+  let dragging = false;
+  const moveTo = e => {
+    const r = map.getBoundingClientRect();
+    const w = (e.clientX - r.left) / r.width * 53 - 0.5;   // (the viewBox: -0.5 to 52.5)
+    const n = pianoOctaves();
+    const low = 24 + 12 * Math.round((w - (7 * n + 1) / 2 - whiteIndex(24)) / 7);
+    const was = pianoLow;
+    pianoLow = Math.max(24, Math.min(108 - 12 * n, low));
+    if (pianoLow !== was) layoutPiano();
+  };
+  map.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    dragging = true;
+    try { map.setPointerCapture(e.pointerId); } catch {}   // (no such pointer: a synthetic one)
+    moveTo(e);
+  });
+  map.addEventListener('pointermove', e => { if (dragging) moveTo(e); });
+  for (const type of ['pointerup', 'pointercancel']) map.addEventListener(type, () => {
+    if (!dragging) return;
+    dragging = false;
+    store.set('pianoLow', pianoLow);
+  });
 }
 $('#piano-cats').addEventListener('click', () => {
   settings.cats = !settings.cats;

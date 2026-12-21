@@ -21,7 +21,8 @@ What she asked for:
   the note sounds. Hannah chose their flowers: 1 (the thumb) a sunflower
   (aftabgardan), 2 a lily (soosan), 3 a rose (roz), 4 a hyacinth
   (sonbol), 5 a tulip (laleh); the same five cats for both hands. A key
-  she taps herself gets a plain cat with no flower. The rest of how the
+  she taps herself in a song gets a plain cat with no flower; on the
+  piano, with no song, the five flowered cats take turns. The rest of how the
   cats look is still a placeholder: don't invent it.
 - **Choose a song** from a built-in starter set: simple melodies, Western
   and Iranian, from public sources, rated by difficulty. Free to use where

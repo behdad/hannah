@@ -123,11 +123,12 @@ A Piano button by the song menu, or a key of the title's keyboard
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px), arrows to move them an octave (the lowest C kept), between them a
-strip of the whole piano with the part on screen in red and a dot on
-middle C (the same in every naming: Do and دو have no octave
+little keyboard of the whole piano with the keys on screen framed in
+red (drag the frame, or tap, to move there) and a dot on middle C (the same in every naming: Do and دو have no octave
 numbers), the note
 played named big above the keys (as the notes are named, letters if
-none is chosen) (a Persian name right to left, its sign after it: ♯دو), and the plain cats, on or off as in a song. A song
+none is chosen) (a Persian name right to left, its sign after it: ♯دو), and the cats, on or off as in a song: with no fingers to go by, the
+five flowered ones take turns, a different one at each tap. A song
 playing on is paused, so the piano is heard alone; the computer's keys
 play it too.
 
