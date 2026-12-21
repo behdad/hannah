@@ -485,15 +485,15 @@ h1 .mirror-keys { touch-action: manipulation; }
 .controls .seg button { padding: 7px 12px; }
 /* The switches are icons (each has its title): she learns them. */
 .controls .toggle { padding: 7px 12px; }
-/* The hands: mittens in the hands' colours (white on the chosen one). */
-.hands-seg button { gap: 1px; }
-.hands-seg .mitten { width: 14px; height: 20px; }
-.hands-seg .mitten.left { transform: scaleX(-1); }
-.hands-seg button:not(.on) .mitten.right { color: var(--right); }
-.hands-seg button:not(.on) .mitten.left { color: var(--left); }
-/* One hand practised: the other faded, where it's drawn. */
-#sheet.only-right .note.left, #sheet.only-left .note.right { opacity: .3; }
-.hand.other { opacity: .3; }
+/* The hands the app plays: a mitten each, filled white on red when the
+   app plays it, an outline in the hand's colour when she does. */
+.plays { display: flex; gap: 4px; }
+.plays .mitten { width: 15px; height: 21px; }
+.plays .mitten path { stroke-width: 1.4; }
+.plays [data-plays=left] .mitten { transform: scaleX(-1); }
+.plays button.on .mitten path { fill: currentColor; stroke: none; }
+.plays button:not(.on)[data-plays=left] { color: var(--left); }
+.plays button:not(.on)[data-plays=right] { color: var(--right); }
 button svg, label svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 button svg .fill, label svg .fill { fill: currentColor; stroke: none; }
 .icon {

@@ -109,6 +109,10 @@ export class Player {
     this.sound = on;
     if (this.playing) this.reschedule();
   }
+  // What sounds has changed (soundFor): what's ahead scheduled again.
+  resound() {
+    if (this.playing) this.reschedule();
+  }
 
   seek(beat) {
     const was = this.playing;

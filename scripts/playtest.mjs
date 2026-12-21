@@ -40,7 +40,7 @@ try {
         const h = window.__hannah, p = h.player;
         document.querySelector('[data-view=${view}]').click();
         if (!h.settings.cats) document.querySelector('#cats').click();
-        if (document.querySelector('#sound').classList.contains('on')) document.querySelector('#sound').click();   // silent: the playtest makes no sound anyway
+        for (const m of document.querySelectorAll('[data-plays].on')) m.click();   // silent: the playtest makes no sound anyway
         p.seek(p.leadIn());
         const keys = document.querySelectorAll('#keyboard .key').length;
         const heads = h.sheet.heads.size;
@@ -428,7 +428,7 @@ try {
   const url = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     location.hash = '#/play/fur-elise?tempo=60&view=sheet&sound=off&cats=off&labels=letters'; await wait(900);
-    const r = { view: !document.querySelector('.sheet-view').hidden, sound: !document.querySelector('#sound').classList.contains('on'),
+    const r = { view: !document.querySelector('.sheet-view').hidden, sound: !document.querySelector('[data-plays].on'),   // (an old link's sound=off: neither hand)
       cats: !document.querySelector('#cats').classList.contains('on'), tempo: document.querySelector('#tempo .mid')?.textContent || document.querySelector('.speed').textContent };
     document.querySelector('#cats').click(); await wait(100);
     r.after = location.hash;
@@ -446,37 +446,33 @@ try {
     : fail(`addresses went wrong: ${JSON.stringify(url)}`);
   checkErrors('addresses');
 
-  // One hand practised: the right, with the speaker off (she plays): the
-  // app sounds the left hand alone; only the right hand's keys light (and
-  // no left-hand note is on the keys); the left is faded on the sheet.
-  // Speaker on: the right hand alone sounds.  In the address; Both again.
+  // The hands the app plays: a mitten each.  The left alone: the app
+  // sounds the left hand and not the right (which she plays), both still
+  // lit on the keys; in the address; tapped back, both.
   const practice = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const h = window.__hannah, p = h.player;
-    location.hash = '#/play/minuet-in-g?hands=right&sound=off&view=sheet'; await wait(900);
-    const r = { chosen: [...document.querySelectorAll('[data-hands].on')].map(b => b.dataset.hands) };
-    const notes = h.song.notes;
-    r.silentSounds = [...new Set(notes.filter(n => p.soundFor(n)).map(n => n.hand))];
+    location.hash = '#/play/minuet-in-g?plays=left&view=sheet'; await wait(900);
+    const hands = () => [...new Set(h.song.notes.filter(n => p.soundFor(n)).map(n => n.hand))].sort().join() || 'none';
+    const r = { on: [...document.querySelectorAll('[data-plays].on')].map(b => b.dataset.plays).join(), sounds: hands() };
     p.seek(0); p.play(); let left = 0, right = 0;
     for (let i = 0; i < 25; i++) { await wait(80);
       left = Math.max(left, document.querySelectorAll('.key[data-hand=left]').length);
       right = Math.max(right, document.querySelectorAll('.key[data-hand=right]').length); }
     p.pause();
-    r.left = left; r.right = right;
-    r.faded = getComputedStyle(document.querySelector('#sheet .note.left')).opacity;
-    document.querySelector('#sound').click(); await wait(100);
-    r.onSounds = [...new Set(notes.filter(n => p.soundFor(n)).map(n => n.hand))];
+    r.lit = left > 0 && right > 0;
     r.hash = location.hash;
-    document.querySelector('#sound').click();
-    document.querySelector('[data-hands=both]').click(); await wait(100);
-    r.both = [...new Set(notes.filter(n => p.soundFor(n)).map(n => n.hand))].length;   // silent: none
-    r.bothFaded = getComputedStyle(document.querySelector('#sheet .note.left')).opacity;
+    document.querySelector('[data-plays=left]').click(); await wait(100);
+    r.none = hands();
+    document.querySelector('[data-plays=right]').click(); document.querySelector('[data-plays=left]').click(); await wait(100);
+    r.both = hands();
+    location.hash = '#/play/twinkle-twinkle'; await wait(700);
+    r.oneHand = [...document.querySelectorAll('[data-plays]')].filter(b => !b.hidden).map(b => b.dataset.plays).join();
     location.hash = '#/'; await wait(300);
     return r;`);
-  practice.chosen.join() === 'right' && practice.silentSounds.join() === 'left' && practice.left === 0 && practice.right > 0
-    && +practice.faded < 0.5 && practice.onSounds.join() === 'right' && /hands=right/.test(practice.hash) && practice.both === 0 && practice.bothFaded === '1'
-    ? ok(`one hand: the right practised, silent, the app sounds the left alone, only right-hand keys light (up to ${practice.right}), the left faded on the sheet; speaker on, the right alone; in the address; both again`)
-    : fail(`one hand went wrong: ${JSON.stringify(practice)}`);
+  practice.on === 'left' && practice.sounds === 'left' && practice.lit && /plays=left/.test(practice.hash) && practice.none === 'none' && practice.both === 'left,right' && practice.oneHand === 'right'
+    ? ok(`the hands the app plays: the left alone sounds the left (she plays the right), both lit on the keys; in the address; neither, then both; a song for the right hand shows its mitten only`)
+    : fail(`the hands the app plays went wrong: ${JSON.stringify(practice)}`);
   checkErrors('one hand');
 
   // Search: a word finds its songs (ignoring accents), Persian too; nothing

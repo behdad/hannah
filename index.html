@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-21 07:30Z">
+  <meta name="hannah-built" content="2026-12-21 07:33Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=2275b36be5">
+  <link rel="stylesheet" href="css/app.css?v=a1cab71fd4">
 </head>
 <body>
   <main>
@@ -196,21 +196,10 @@
           <input type="range" id="seek" min="0" max="1" step="0.25" value="0">
         </div>
         <div class="controls">
-          <div class="seg hands-seg" id="hands-seg">
-            <button type="button" data-hands="left" title="Practise the left hand (the app plays the right when you play)">
-              <svg viewBox="0 0 14 20" class="mitten left"><path class="fill" d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z" /></svg>
-            </button>
-            <button type="button" data-hands="both" class="on" title="Both hands">
-              <svg viewBox="0 0 14 20" class="mitten left"><path class="fill" d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z" /></svg><svg viewBox="0 0 14 20" class="mitten right"><path class="fill" d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z" /></svg>
-            </button>
-            <button type="button" data-hands="right" title="Practise the right hand (the app plays the left when you play)">
-              <svg viewBox="0 0 14 20" class="mitten right"><path class="fill" d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z" /></svg>
-            </button>
+          <div class="plays">
+            <button type="button" data-plays="left" class="toggle on" title="The app plays the left hand (tap: you play it)"><svg viewBox="-1 -1 16 22" class="mitten"><path d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z" /></svg></button>
+            <button type="button" data-plays="right" class="toggle on" title="The app plays the right hand (tap: you play it)"><svg viewBox="-1 -1 16 22" class="mitten"><path d="M5.2 19.5h6.6c.9 0 1.6-.7 1.6-1.6V6.4a2.4 2.4 0 0 0-4.8 0V5a2.4 2.4 0 0 0-4.8 0v6.6L2.6 9.9a1.6 1.6 0 0 0-2.3 2.2l3.4 6.6c.3.5.9.8 1.5.8Z" /></svg></button>
           </div>
-          <button type="button" id="sound" class="toggle sound on" title="The app plays the notes">
-            <svg viewBox="0 0 24 24" class="when-on"><path d="M4 9v6h4l5 4V5L8 9H4z" class="fill" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
-            <svg viewBox="0 0 24 24" class="when-off"><path d="M4 9v6h4l5 4V5L8 9H4z" class="fill" /><path d="M17 9l5 6M22 9l-5 6" /></svg>
-          </button>
           <div class="seg">
             <button type="button" data-view="falling" class="on" title="Play along: notes falling to the keys">
               <svg viewBox="0 0 24 24"><rect x="5" y="3" width="4" height="8" rx="1.5" class="fill" /><rect x="14" y="8" width="4" height="10" rx="1.5" class="fill" /><path d="M2 21h20" /></svg>
@@ -256,12 +245,12 @@
       "./js/cats.js": "./js/cats.js?v=4499d65a2f",
       "./js/celebrate.js": "./js/celebrate.js?v=1b59026a4c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
-      "./js/falling.js": "./js/falling.js?v=016e703b48",
+      "./js/falling.js": "./js/falling.js?v=a1ae5adbb4",
       "./js/feasts.js": "./js/feasts.js?v=7a7cc648cf",
       "./js/hands.js": "./js/hands.js?v=ee258e1401",
       "./js/keyboard.js": "./js/keyboard.js?v=e5a5a9f764",
       "./js/music.js": "./js/music.js?v=7fb7e82d8e",
-      "./js/player.js": "./js/player.js?v=e4b75ba23d",
+      "./js/player.js": "./js/player.js?v=c7cec8df4f",
       "./js/sheet.js": "./js/sheet.js?v=c23ccf4445",
       "./js/songs.js": "./js/songs.js?v=1beb0f14c9",
       "./js/sound.js": "./js/sound.js?v=f185122675"
@@ -271,16 +260,16 @@
   <link rel="modulepreload" href="js/cats.js?v=4499d65a2f">
   <link rel="modulepreload" href="js/celebrate.js?v=1b59026a4c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
-  <link rel="modulepreload" href="js/falling.js?v=016e703b48">
+  <link rel="modulepreload" href="js/falling.js?v=a1ae5adbb4">
   <link rel="modulepreload" href="js/feasts.js?v=7a7cc648cf">
   <link rel="modulepreload" href="js/hands.js?v=ee258e1401">
   <link rel="modulepreload" href="js/keyboard.js?v=e5a5a9f764">
   <link rel="modulepreload" href="js/music.js?v=7fb7e82d8e">
-  <link rel="modulepreload" href="js/player.js?v=e4b75ba23d">
+  <link rel="modulepreload" href="js/player.js?v=c7cec8df4f">
   <link rel="modulepreload" href="js/sheet.js?v=c23ccf4445">
   <link rel="modulepreload" href="js/songs.js?v=1beb0f14c9">
   <link rel="modulepreload" href="js/sound.js?v=f185122675">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=fcc8ff4686"></script>
+  <script type="module" src="js/app.js?v=8a7b0325dc"></script>
 </body>
 </html>
