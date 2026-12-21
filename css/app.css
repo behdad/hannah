@@ -288,6 +288,8 @@ h1 .mirror-keys { touch-action: manipulation; }
 /* An Iranian song's Persian title, under its own. */
 .song .fa { display: block; font: 400 17px/1.5 'Vazirmatn', var(--sans); color: var(--accent-dark); text-align: left; }
 #song-sub .fa { font-family: 'Vazirmatn', var(--sans); }
+#song-sub a.composer { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+#song-sub a.composer:hover { color: var(--accent-link); }
 /* Beside the title, on its left (the install button on its right). */
 .home-head .corner { position: absolute; top: 16px; left: 0; display: flex; gap: 8px; }
 .home-head .install { position: absolute; top: 0; right: 0; color: var(--ink); }

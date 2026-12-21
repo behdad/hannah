@@ -388,6 +388,22 @@ try {
   titleKey ? ok("the title's keys play: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
   checkErrors("the title's keys");
 
+  // A song's composer: their other songs (a search, in every style); "/" to the search.
+  const composer = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/play/happy-farmer'; await wait(400);
+    document.querySelector('#song-sub a.composer').click(); await wait(400);
+    const n = document.querySelectorAll('#songs .song').length, q = document.querySelector('#search').value;
+    document.querySelector('#search').value = ''; document.querySelector('#search').dispatchEvent(new Event('input'));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    const focused = document.activeElement === document.querySelector('#search');
+    document.activeElement.blur();
+    return { n, q, focused };`);
+  composer.q === 'Robert Schumann' && composer.n === 5 && composer.focused
+    ? ok("a song's composer finds their songs (Schumann: 5); \"/\" goes to the search")
+    : fail(`the composer's link or "/": ${JSON.stringify(composer)}`);
+  checkErrors("the composer's link");
+
   // Keep playing: the songs opened last, the last first, in a row of
   // their own (not counted among the levels' songs); gone while searching.
   const recent = await b.js(`

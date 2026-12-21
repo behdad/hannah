@@ -34,7 +34,7 @@ AGENTS.md.)
   (an Iranian song's turquoise, whatever its style), as a dot beside
   each choice in the menu, and on the menu once chosen. And a search
   (any word of the title, the Persian title, the meaning or the
-  composer, ignoring case, accents and punctuation). No newest-first
+  composer, ignoring case, accents and punctuation; "/" goes to it). No newest-first
   order: songs come seldom.
   Under the songs, a footer: About · Privacy · Terms · Feedback · GitHub's
   mark, as in Eneri.
@@ -47,7 +47,8 @@ AGENTS.md.)
   cache-busted: they change seldom, and the service worker fetches an
   unversioned file from the network first.
 - **Player** (`#/play/<id>`): one bar on top, in three parts: back and
-  the song's title; play (from the start, play/pause, where the song is)
+  the song's title (under it, who wrote it: a tap searches the songs for
+  them, when there are others); play (from the start, play/pause, where the song is)
   in the middle, centred when the sides leave room; the switches (sound,
   view, cats, tempo), icons only, each with its title: she learns them.
   Below it the view, then the keyboard; nothing floats over the music.

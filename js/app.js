@@ -135,6 +135,13 @@ function composerShort(c) {
   const where = p && /^Traditional$/i.test(name) ? p[1].split(/[,;]/)[0].trim() : '';
   return where ? `${name} · ${where}` : name;
 }
+// The composer, tapped: their songs (a search for the name, or for
+// "Traditional" and its place), in every style.  Only when there are
+// others: a link to the song alone would go nowhere.
+function composerSearch(s) {
+  const q = composerShort(s.composer).replace(' · ', ' ').replace(/^Credited to /i, '');
+  return SONGS.some(x => x !== s && matches(x, q)) ? `#/?style=all&q=${encodeURIComponent(q)}` : null;
+}
 function songCard(s, played) {
   const a = document.createElement('a');
   a.className = `song card cat-${s.origin === 'iranian' ? 'iranian' : s.style}`;
@@ -258,6 +265,15 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
 
 $('#search').addEventListener('input', renderSongs);
 $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
+// "/" on the song list: to the search.  (Not on a song or the piano:
+// there it's beside the keys that play.)
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || $('#home').hidden) return;
+  if (e.target.closest?.('input, select, textarea')) return;
+  e.preventDefault();
+  $('#search').focus();
+  $('#search').select();
+});
 
 $('#style').addEventListener('change', e => {
   settings.style = e.target.value;
@@ -638,10 +654,13 @@ function openSong(id) {
   $('#song-title').append(lv, s.title);
   // Under the title: its Persian title (an Iranian song), its meaning, its composer.
   $('#song-sub').textContent = '';
+  // (The composer, a link to their other songs.)
   [s.titleFa, s.meaning && `“${s.meaning}”`, s.composer].filter(Boolean).forEach((t, i) => {
     if (i) $('#song-sub').append(' · ');
-    const b = document.createElement('bdi');
+    const others = t === s.composer && composerSearch(s);
+    const b = document.createElement(others ? 'a' : 'bdi');
     b.textContent = t;
+    if (others) { b.href = others; b.className = 'composer'; b.title = 'More by them'; }
     if (t === s.titleFa) { b.lang = 'fa'; b.className = 'fa'; }
     $('#song-sub').append(b);
   });
