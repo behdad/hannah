@@ -10,6 +10,14 @@
 // little sharp up the series); a note is heard when that rises sharply
 // (a new strike, not one still ringing), stands out from its neighbours
 // a semitone either side, and isn't the octave below or above.
+//
+// Or a voice: sung, hummed, or sung to do re mi.  One note at a time,
+// in whatever octave suits the voice: its pitch (YIN, below), held
+// steady a moment, is that note in any octave; the same note again
+// needs a break first (a breath, or the dip of a consonant: "do, do").
+// A piano's note isn't taken for a voice's (one the piano's test above
+// saw struck, as steady as a machine and dying away): the piano is
+// held to its octave.
 
 import { frequency } from './music.js';
 
@@ -24,6 +32,33 @@ const ATTACK = 0.22;               // the spectrum's rise, of its whole, that's 
                                    // well over its usual)
 const SHORT = 2048, LONG = 8192;   // the two windows: strikes (43 ms), pitches (170 ms)
 const BACK = 0.25;                 // s: "of late"
+const HOLD = 0.18;                 // s: a voice's note held this long is sung
+const VOICED = 0.2;                // YIN's threshold: under it, a pitch
+
+// The pitch in a stretch of sound (YIN: de Cheveigné and Kawahara,
+// 2002), for a voice: 75 to 1100 Hz, the sound made coarser first (to
+// about 12 kHz: quicker, and a voice's pitch is low).  → { f, clarity },
+// or null with none.
+export function pitch(wave, sampleRate) {
+  const D = Math.max(1, Math.round(sampleRate / 12000)), r = sampleRate / D, n = Math.floor(wave.length / D);
+  const x = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < D; j++) s += wave[i * D + j]; x[i] = s / D; }
+  const lo = Math.floor(r / 1100), hi = Math.min(Math.floor(r / 75), (n >> 1) - 1), W = n - hi - 1;
+  const d = new Float32Array(hi + 2);
+  let sum = 0, best = -1;
+  for (let t = 1; t <= hi + 1; t++) {
+    let s = 0;
+    for (let i = 0; i < W; i++) { const v = x[i] - x[i + t]; s += v * v; }
+    sum += s;
+    d[t] = s * t / (sum || 1e-12);
+  }
+  for (let t = lo; t <= hi; t++) if (d[t] < VOICED) { while (t < hi && d[t + 1] < d[t]) t++; best = t; break; }
+  if (best < 0) return null;
+  const a = d[best - 1], b = d[best], c = d[best + 1], bend = a - 2 * b + c;
+  const shift = bend > 0 ? Math.max(-1, Math.min(1, (a - c) / (2 * bend))) : 0;
+  return { f: r / (best + shift), clarity: 1 - b };
+}
+const pc = m => ((Math.round(m) % 12) + 12) % 12;
 
 // One moment's spectrum (magnitudes, linear, as many as the analyser's
 // bins) → each note's score, and what's needed to judge it.
@@ -134,6 +169,7 @@ export class Listener {
     this.heardAt = new Map();  // midi → when last heard (as hers)
     this.shownAt = new Map();  // midi → when last shown
     this.quiet = new Map();  // midi → audio time till which it's the app's own
+    this.pianoAt = new Map();  // midi → when last heard, by the piano's test
   }
 
   // The microphone, asked for as it is (no echo cancelling, noise
@@ -188,6 +224,7 @@ export class Listener {
     let e = 0;
     for (const v of this.wave) e += v * v;
     this.level = Math.min(1, Math.sqrt(e / this.wave.length) * 8);
+    this.sing(now, Math.sqrt(e / this.wave.length));
     const spectrum = ({ a, db, mags }) => {
       a.getFloatFrequencyData(db);
       for (let i = 0; i < db.length; i++) mags[i] = 10 ** (db[i] / 20);
@@ -246,8 +283,8 @@ export class Listener {
       if (now - at > win + STEP && risen(m, at + win) && !this.armed.has(m)) this.armed.set(m, { till: now + ARMED, base: before() });
       const a = this.armed.get(m);
       if (a && a.till < now) this.armed.delete(m);
-      else if (a && now > (this.quiet.get(m) ?? -1) && sounds(m, fresh(a.base))) {
-        this.armed.delete(m); this.heardAt.set(m, now); this.onHear?.(m);
+      else if (a && now > (this.quiet.get(m) ?? -1) && !this.singing(m) && sounds(m, fresh(a.base))) {
+        this.armed.delete(m); this.heardAt.set(m, now); this.pianoAt.set(m, now); this.onHear?.(m);
       }
     }
     // What it hears (any note), for the readout: the strongest newly
@@ -259,9 +296,69 @@ export class Listener {
       if (now - at > win + STEP && risen(m, at + win) && !this.showArmed.has(m)) this.showArmed.set(m, { till: now + ARMED, base: before() });
       const a = this.showArmed.get(m);
       if (a && a.till < now) { this.showArmed.delete(m); continue; }
-      if (!a || x.s < 0.5 * top || (best && x.s <= best.s)) continue;
+      if (!a || x.s < 0.5 * top || (best && x.s <= best.s) || this.singing(m)) continue;
       if (sounds(m, fresh(a.base))) best = { m, s: x.s };
     }
     if (best) { this.showArmed.delete(best.m); this.shownAt.set(best.m, now); this.onSound?.(best.m); }
+  }
+
+  // Singing another note than m, as a voice: not m, then (a voice's
+  // vibrato can look like a strike of its neighbour, to the piano's test).
+  singing(m) { return !!this.voice?.sung && pc(this.voice.held) !== pc(m); }
+
+  // A voice (see the top): each moment's pitch, followed while it stays
+  // on a note (in any octave: a pitch found an octave out is the same
+  // note); a note held HOLD is sung, once.
+  sing(now, rms) {
+    // (Quiet: the room's own sound, of late, a little raised.)
+    this.room = Math.min(rms, (this.room ?? rms) * 1.003 + 1e-7);
+    // (How loud of late: the last second and a half.)
+    this.loud = (this.loud || []).filter(x => x.t > now - 1.5);
+    this.loud.push({ t: now, rms });
+    const p = rms > Math.max(0.002, 3 * this.room) ? pitch(this.wave, this.ctx.sampleRate) : null;
+    let v = this.voice;
+    if (!p) { if (v && ++v.gap >= 2) this.voice = null; return; }
+    let m = 69 + 12 * Math.log2(p.f / 440);
+    if (v) m += 12 * Math.round((v.at - m) / 12);
+    // (Another note, or a dip and up again — a consonant, a breath — is
+    // another; a note dying away isn't.  And once judged, a note moved
+    // from: gliding from one into the next, legato.)
+    if (v && rms < 0.35 * v.peak) v.low = Math.min(v.low ?? rms, rms);
+    const dip = v?.low !== undefined && rms > 2 * v.low;
+    if (!v || dip || Math.abs(m - v.at) > 0.7 || (v.done && Math.abs(m - v.held) > 0.6)) {
+      // (One that follows another without a break is a voice's only if
+      // about as loud as of late: notes dying away, in a piano's ringing,
+      // can seem to move from one to another.)
+      const was = v && !dip ? Math.max(...this.loud.map(x => x.rms)) : 0;
+      this.voice = v = { since: now, at: m, mids: [], levels: [], peak: 0, gap: 0, done: false, was };
+    }
+    v.gap = 0;
+    v.at = 0.6 * v.at + 0.4 * m;
+    v.peak = Math.max(v.peak, rms);
+    v.mids.push(m); v.levels.push(rms);
+    if (v.done || now - v.since < HOLD) return;
+    const recent = v.mids.slice(-6), mid = recent.reduce((a, b) => a + b) / recent.length, note = Math.round(mid);
+    if (Math.abs(mid - note) > 0.45) return;           // (between two notes)
+    v.held = mid;
+    const near = map => [...map].some(([x, t]) => pc(x) === pc(note) && t >= v.since - 0.15);
+    // Heard already, as a piano's; or the app's own (in any octave).
+    if (near(this.pianoAt) || [...this.quiet].some(([x, t]) => pc(x) === pc(note) && now < t)) { v.done = true; return; }
+    if (v.peak < 0.6 * v.was) { v.done = true; return; }
+    // A piano's: seen struck, steady, dying away.
+    const mean = v.mids.reduce((a, b) => a + b) / v.mids.length;
+    const sd = Math.sqrt(v.mids.reduce((a, b) => a + (b - mean) ** 2, 0) / v.mids.length);
+    const last = v.levels.slice(-3).reduce((a, b) => a + b) / Math.min(3, v.levels.length);
+    if (near(this.shownAt) && sd < 0.06 && last < 0.92 * v.peak) { v.done = true; return; }
+    v.done = v.sung = true;
+    for (const e of this.expect) if (pc(e) === pc(note)) {
+      this.heardAt.set(e, now); this.armed.delete(e); this.onHear?.(e); this.onSound?.(e);
+      return;
+    }
+    // (Not what it waits for: shown, in the octave nearest it.)
+    let shown = note;
+    const ref = [...this.expect][0] ?? 60;
+    while (shown - ref > 6) shown -= 12;
+    while (ref - shown > 6) shown += 12;
+    this.onSound?.(shown);
   }
 }

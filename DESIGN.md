@@ -141,6 +141,19 @@ for the mouse.
   struck again; struck again, it is, even while it rings. The app's own
   notes (the hand it plays, a key tapped here) don't count as hers, and
   the beat is a click of noise, no pitch, so it can't be taken for one.
+  Or her voice: sung, hummed, or sung to do re mi (the syllables aren't
+  understood, only the pitch: words would need speech recognition, which
+  in a browser is sent away). Its pitch (YIN, on the short window made
+  coarser, 75 to 1100 Hz), held steady 0.18 s, is that note in any
+  octave (a child's voice, a man's); the same note again needs a break
+  first (a breath, or a consonant's dip, "do, do"), and once judged,
+  gliding into another note (legato) is another. A piano's note isn't
+  taken for a voice's: one the piano's test saw struck, as steady as a
+  machine and dying away, is held to its octave; a note that follows
+  another without a break counts only if about as loud as of late (two
+  piano notes dying away can seem to move between them). While a voice
+  holds a note, the piano's test takes no other (a vibrato can look like
+  a neighbour's strike).
   While the microphone is open a bar under its button shows how loud it
   hears, and each note it hears (hers or not) rings its key for a
   moment: if it hears nothing, or the wrong note, she can see that,
