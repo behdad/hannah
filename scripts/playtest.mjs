@@ -15,7 +15,8 @@ const failures = [];
 const fail = msg => { failures.push(msg); console.log('  ✗ ' + msg); };
 const ok = msg => console.log('  ✓ ' + msg);
 
-const b = await open({ width: 1180, height: 820 });
+// (A pretend microphone, allowed: for Listen.)
+const b = await open({ width: 1180, height: 820, flags: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const checkErrors = where => { while (b.errors.length) fail(`${where}: ${b.errors.shift()}`); };
 setTimeout(() => { fail('timed out'); b.close(); process.exit(1); }, 300000).unref();
 
@@ -543,6 +544,48 @@ try {
     ? ok(`wait for me: she takes both hands; it waits at the first note, a wrong key doesn't move it; ${wait.steps} notes struck to the end; the app given both hands back, it goes off`)
     : fail(`wait for me: ${JSON.stringify(wait)}`);
   checkErrors('wait');
+
+  // Listen: on, it waits (she takes both hands) and the microphone opens;
+  // a note played to it (a tone, in place of the microphone) that the
+  // song waits for lets it go on, one that it doesn't, doesn't; Listen
+  // off, or waiting off, or the song left, the microphone is closed.
+  const listen = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const h = window.__hannah, p = h.player;
+    location.hash = '#/play/hot-cross-buns?plays=both&wait=off&listen=off&tempo=120'; await wait(500);
+    document.querySelector('#listen').click();
+    for (let i = 0; i < 30 && !h.listener?.on; i++) await wait(100);
+    const L = h.listener, track = () => L.stream?.getTracks()[0]?.readyState;
+    const r = { took: h.settings.plays === 'none' && h.settings.wait && h.settings.listen && /listen=on/.test(location.hash),
+      open: track() === 'live' && document.querySelector('#listen').classList.contains('hearing') };
+    document.querySelector('#playpause').click();
+    for (let i = 0; i < 40 && !p.pending(); i++) await wait(100);
+    const first = [...p.pending()][0], ctx = L.ctx;
+    const tone = async midi => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sawtooth';   // (partials, as a piano's)
+      o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+      g.gain.value = 0.3;
+      o.connect(g); L.attach(g); o.start();
+      await wait(500);
+      o.stop(); L.detach();
+    };
+    const stream = L.stream;
+    await tone(first + 2);
+    r.wrong = !!p.pending()?.has(first);
+    await tone(first);
+    r.heard = !p.pending()?.has(first) && p.beat > p.song.notes[0].t;
+    r.shown = !!h.keyboard.keys[first]?.classList.contains('heard');
+    L.stream = stream;
+    document.querySelector('#listen').click();
+    r.closed = !h.listener.on && stream.getTracks()[0].readyState === 'ended' && !document.querySelector('#listen').classList.contains('hearing') && h.settings.wait;
+    p.pause();
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  listen.took && listen.open && listen.wrong && listen.heard && listen.shown && listen.closed
+    ? ok(`listen: she takes both hands, the microphone opens; a wrong note heard doesn't move it, the right one does, its key ringed; off, it's closed`)
+    : fail(`listen: ${JSON.stringify(listen)}`);
+  checkErrors('listen');
 
   // Record on the piano: two notes kept (from the first, how long each
   // held), in the songbook as "My song 1"; played back with the keys lit

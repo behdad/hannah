@@ -17,7 +17,7 @@ const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function open({ width = 1180, height = 820, scale = 2 } = {}) {
+export async function open({ width = 1180, height = 820, scale = 2, flags = [] } = {}) {
   const server = createServer(async (req, res) => {
     let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     if (path.endsWith('/')) path += 'index.html';
@@ -32,7 +32,7 @@ export async function open({ width = 1180, height = 820, scale = 2 } = {}) {
 
   const port = 9300 + Math.floor(Math.random() * 600);
   const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`,
-    `--user-data-dir=${await mkdtemp(join(tmpdir(), 'hannah-'))}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
+    `--user-data-dir=${await mkdtemp(join(tmpdir(), 'hannah-'))}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', ...flags, 'about:blank'], { stdio: 'ignore' });
   let targets;
   for (let i = 0; i < 100 && !targets; i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); }

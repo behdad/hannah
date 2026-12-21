@@ -531,6 +531,18 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
   box-shadow: var(--shadow); pointer-events: none; transition: opacity .4s;
 }
 .toast.gone { opacity: 0; }
+/* Wait for me, and Listen (waiting for her own piano, heard): a pill of
+   two, joined when both are on. */
+.waits { gap: 0; }
+.waits #wait.on + #listen.on { border-radius: 0 999px 999px 0; }
+.waits #wait.on:has(+ #listen.on) { border-radius: 999px 0 0 999px; }
+.controls .waits button { padding: 7px 10px; }
+.waits button:not(.on) { color: var(--muted); }
+/* Listening: under the microphone, how loud it hears (while it's open). */
+.waits #listen { position: relative; }
+.listen-level { position: absolute; left: 25%; right: 25%; bottom: 3px; height: 3px; border-radius: 2px; overflow: hidden; display: none; }
+#listen.hearing .listen-level { display: block; }
+.listen-level b { display: block; height: 100%; background: currentColor; transform-origin: left; transform: scaleX(0); }
 .toggle {
   border: 1px solid var(--accent-border);
   background: var(--surface);
@@ -866,6 +878,13 @@ a.icon { color: inherit; }
   background: rgba(60, 40, 45, .35); animation: wrong .35s ease-out forwards;
 }
 @keyframes wrong { to { opacity: 0; } }
+/* Listening: the key of each note it hears (hers or not), ringed for a
+   moment, so she sees what it heard. */
+.key.heard { animation: heard .8s ease-out forwards; }
+@keyframes heard {
+  from { outline: 4px solid var(--accent-dark); outline-offset: -4px; }
+  to { outline: 4px solid transparent; outline-offset: -4px; }
+}
 /* A note struck again: the key goes back to unlit for a moment. */
 .key.again::after {
   content: '';

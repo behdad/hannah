@@ -8,7 +8,8 @@ import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { Player } from './player.js';
-import { unlock, playNote } from './sound.js';
+import { unlock, playNote, audioContext } from './sound.js';
+import { Listener } from './listen.js';
 import { catFor, catSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
@@ -26,10 +27,13 @@ const settings = {
   plays: store.get('plays', store.get('mode', 'app') === 'me' ? 'none' : 'both'),
   view: store.get('view', 'falling'),   // 'falling' | 'sheet'
   cats: store.get('cats', true),
-  beat: store.get('beat', true),
+  beat: store.get('beat', true),   // the practice beat: a click on each beat (on unless turned off)
   // Wait for me: the song waits at each of her notes (the hands the app
   // doesn't play) till she strikes it on the keys here.
-  wait: store.get('wait', false),   // the practice beat: a click on each beat (on unless turned off)
+  wait: store.get('wait', false),
+  // Listen: waiting, for her notes played on her own piano, heard by the
+  // microphone (opened only from a tap: Play, or this).
+  listen: store.get('listen', false),
   speed: store.get('speed', 1),
   // (Which songs: all, Iranian, or one style. Was "origin": Iranian carries over.)
   style: store.get('style', store.get('origin', 'all') === 'iranian' ? 'iranian' : 'all'),
@@ -43,11 +47,13 @@ const settings = {
   chords: store.get('chords', true),    // the chords' names: above the notes, and by the words
 };
 const PLAYS = ['both', 'left', 'right', 'none'];
+let listener = null;   // the microphone's, once asked for (Listen, below)
 if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
 // Does the app play this hand?
 const appPlays = hand => settings.plays === 'both' || settings.plays === hand;
 // (Waiting with no hand of hers, the app playing both, waits for nothing: off.)
 if (settings.wait && settings.plays === 'both') settings.wait = false;
+if (!settings.wait) settings.listen = false;
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
 const labels = () => ({ fingers: settings.fingers, names: settings.names });
 // What's on a lit key: its name and its finger, as chosen.
@@ -453,7 +459,11 @@ const player = new Player({
     syncAwait();
     if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
   },
-  onNoteOn: n => { keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n); },
+  onNoteOn: n => {
+    keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n);
+    // (The app's own notes, from the speaker: not hers.)
+    if (appPlays(n.hand)) listener?.hush(n.midi, 60 / player.bpm * n.dur + 0.3);
+  },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
   // (Played to the end away from it: put away, and the bar goes.)
   onEnd: () => {
@@ -467,6 +477,7 @@ const player = new Player({
       if (!away) celebrate({ first, cats: settings.cats, things: FEASTS[feast]?.things });
     }
     if (away) { clearCats(); song = null; away = false; }
+    deaf();   // (played to the end: the microphone closed till Play)
     syncPlaying();
   },
 });
@@ -494,6 +505,7 @@ function press(midi) {
   if (held.has(midi)) return;
   unlock();
   held.set(midi, playNote(midi, 0, 4));
+  listener?.hush(midi, 2);
   // Waiting for her: the right key lets the song go on (its finger's cat
   // is already on it); a wrong one, while it waits, flashes, and the song
   // waits on.
@@ -951,12 +963,13 @@ function syncPlaying() {
   b.classList.toggle('playing', player.playing);
   b.title = player.playing ? 'Pause' : 'Play';
   syncNowPlaying();
+  syncEar();
   wakeLock(player.playing);
 }
 
 function playPause() {
   if (player.playing) player.pause();
-  else player.play();
+  else { player.play(); hear(); }
   syncPlaying();
 }
 $('#playpause').addEventListener('click', playPause);
@@ -1039,7 +1052,7 @@ $('#sheet').addEventListener('click', e => {
 // The hands changed: what sounds, and what the song waits for (the app
 // playing both, nothing: waiting goes off).
 function handsChanged() {
-  if (settings.plays === 'both' && settings.wait) { settings.wait = false; store.set('wait', false); }
+  if (settings.plays === 'both' && settings.wait) { settings.wait = false; store.set('wait', false); listenOff(); }
   player.resound();
   applyWait();
   syncButtons();
@@ -1051,9 +1064,76 @@ $('#wait').addEventListener('click', () => {
   settings.wait = !settings.wait;
   store.set('wait', settings.wait);
   if (settings.wait && settings.plays === 'both') { settings.plays = 'none'; store.set('plays', 'none'); player.resound(); }
+  if (!settings.wait) listenOff();
   applyWait();
   syncButtons();
 });
+
+// ---- Listen ----
+// The song waits for her, as above, and hears her own piano through the
+// microphone: any one note of what it waits for, heard, lets it go on
+// (listen.js; her right hand's, where it has notes there: the tune, the
+// easiest to hear).  What it hears is only looked at, here, as it comes:
+// never recorded, kept or sent.  The microphone is opened from a tap
+// (Listen, or Play), and closed as soon as it isn't needed: Listen or
+// waiting off, the song left, the page hidden.
+async function hear() {
+  if (!settings.listen || !song || away || listener?.on) return;
+  unlock();
+  const ctx = audioContext();
+  if (!ctx || !navigator.mediaDevices?.getUserMedia) { listenOff(); toast("This browser can't listen"); return; }
+  listener ??= new Listener(ctx);
+  listener.want = () => {
+    const notes = player.upcoming();
+    const right = notes.filter(n => n.hand === 'right');
+    return new Set((right.length ? right : notes).map(n => n.midi));
+  };
+  listener.onHear = midi => { if (player.strike(midi, true)) syncAwait(); };
+  listener.onSound = midi => {
+    const k = keyboard.keys[midi];
+    k?.classList.remove('heard'); void k?.offsetWidth; k?.classList.add('heard');
+  };
+  try { await listener.start(); }
+  catch (e) {
+    listenOff();
+    toast(e?.name === 'NotAllowedError' ? 'The microphone is off for this page' : "Couldn't hear: no microphone");
+    return;
+  }
+  // (Turned off, or the song left, while it was asked for.)
+  if (!settings.listen || !song || away) { listener.stop(); return; }
+  syncEar();
+  requestAnimationFrame(earLevel);
+}
+function deaf() { listener?.stop(); syncEar(); }
+function listenOff() {
+  if (!settings.listen) return;
+  settings.listen = false;
+  store.set('listen', false);
+  deaf();
+  syncButtons();
+}
+// (The microphone open: its level under it.)
+function syncEar() { $('#listen').classList.toggle('hearing', !!listener?.on && settings.listen); }
+function earLevel() {
+  if (!listener?.on) return;
+  $('#listen .listen-level b').style.transform = `scaleX(${Math.min(1, listener.level).toFixed(3)})`;
+  requestAnimationFrame(earLevel);
+}
+$('#listen').addEventListener('click', () => {
+  unlock();
+  settings.listen = !settings.listen;
+  store.set('listen', settings.listen);
+  if (settings.listen) {
+    if (!settings.wait) { settings.wait = true; store.set('wait', true); }
+    if (settings.plays === 'both') { settings.plays = 'none'; store.set('plays', 'none'); player.resound(); }
+    applyWait();
+    hear();
+  } else deaf();
+  syncButtons();
+});
+// (Hidden, closed; shown again while it plays, opened again: allowed
+// already, it needs no tap.)
+document.addEventListener('visibilitychange', () => { if (document.hidden) deaf(); else if (player.playing) hear(); });
 // The hands: each played by the app, or by her (silent here).  Both:
 // the app plays the song; neither: she does; one: she practises the
 // other with the app.
@@ -1184,6 +1264,7 @@ function syncButtons() {
   $('#cats').classList.toggle('on', settings.cats);
   $('#beat').classList.toggle('on', settings.beat);
   $('#wait').classList.toggle('on', settings.wait);
+  $('#listen').classList.toggle('on', settings.listen);
   $('#piano-cats').classList.toggle('on', settings.cats);
   $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
@@ -1320,6 +1401,9 @@ function fromUrl(s) {
     const plays = q.get('plays') ?? { on: 'both', off: 'none' }[q.get('sound')];
     if (PLAYS.includes(plays)) { settings.plays = plays; store.set('plays', plays); player.resound(); }
     if (['on', 'off'].includes(q.get('wait'))) { settings.wait = q.get('wait') === 'on' && settings.plays !== 'both'; store.set('wait', settings.wait); }
+    // (Listening is only asked for here: the microphone waits for a tap.)
+    if (['on', 'off'].includes(q.get('listen'))) { settings.listen = q.get('listen') === 'on' && settings.wait; store.set('listen', settings.listen); }
+    if (!settings.wait && settings.listen) { settings.listen = false; store.set('listen', false); }
     applyWait();
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
     if (['on', 'off'].includes(q.get('beat'))) { settings.beat = q.get('beat') === 'on'; store.set('beat', settings.beat); player.setBeat(settings.beat); }
@@ -1343,7 +1427,7 @@ function syncUrl() {
   if (!$('#play').hidden && song) {
     hash = `#/play/${song.id}?` + new URLSearchParams({
       tempo: bpm(), view: settings.view, plays: settings.plays,
-      cats: settings.cats ? 'on' : 'off', beat: settings.beat ? 'on' : 'off', wait: settings.wait ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
+      cats: settings.cats ? 'on' : 'off', beat: settings.beat ? 'on' : 'off', wait: settings.wait ? 'on' : 'off', listen: settings.listen ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
     });
   } else if (!$('#home').hidden) {
     const q = new URLSearchParams();
@@ -1364,6 +1448,7 @@ let away = false;
 function leaveSong() {
   if (song && (away || player.playing)) away = true;
   else { player.pause(); clearCats(); song = null; away = false; }
+  deaf();
   syncPlaying();
 }
 function syncNowPlaying() {
@@ -1445,4 +1530,4 @@ if (ios && !standalone() && !store.get('iosHint', false)) $('#ios-install').hidd
 $('#ios-install button').addEventListener('click', () => { store.set('iosHint', true); $('#ios-install').hidden = true; });
 
 // For the playtest (scripts/playtest.mjs).
-window.__hannah = { player, keyboard, sheet, get song() { return song; }, settings };
+window.__hannah = { player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };

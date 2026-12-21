@@ -63,12 +63,20 @@ export class Player {
     const g = this.gates?.[this.gate];
     return this.playing && g && this.beat >= g.t - 1e-6 ? g.need : null;
   }
+  // The notes the song waits for next, still to strike, once near
+  // enough to count (else none).
+  upcoming() {
+    const g = this.gates?.[this.gate];
+    return this.playing && g && this.beat >= g.t - EARLY ? g.notes.filter(n => g.need.has(n.midi)) : [];
+  }
   // She struck a key: true if the song was waiting for it (or soon would
-  // be).  Her last key of a gate lets the song go on, from now.
-  strike(midi) {
+  // be).  Her last key of a gate lets the song go on, from now.  `any`:
+  // one key of it is enough (heard, not tapped: a chord's every note is
+  // more than a microphone can be sure of).
+  strike(midi, any = false) {
     const g = this.gates?.[this.gate];
     if (!this.playing || !g || !g.need.has(midi) || this.beat < g.t - EARLY) return false;
-    g.need.delete(midi);
+    if (any) g.need.clear(); else g.need.delete(midi);
     if (!g.need.size) {
       const held = this.beat >= g.t - 1e-6;
       this.gate++;

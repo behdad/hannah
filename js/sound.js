@@ -89,20 +89,30 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
   };
 }
 
-// A beat's click, like a wood block: short and dry, higher on a bar's
-// first beat.  From `when` (audio clock).  Returns a function that stops it.
+// A beat's click: a short burst of noise, filtered, like a wood block,
+// brighter on a bar's first beat.  Noise, not a tone, so a microphone
+// listening for her notes doesn't take it for one.  From `when` (audio
+// clock).  Returns a function that stops it.
+let noise;
 export function playClick(when = 0, accent = false) {
   if (!ctx) return () => {};
+  if (!noise) {
+    noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.05), ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
   const t0 = Math.max(when, ctx.currentTime);
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = 'triangle';
-  o.frequency.value = accent ? 1760 : 1175;
+  const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noise;
+  bp.type = 'bandpass';
+  bp.frequency.value = accent ? 3200 : 2200;
+  bp.Q.value = 1.2;
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.32, t0 + 0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
-  o.connect(g).connect(master);
-  o.start(t0);
-  o.stop(t0 + 0.08);
-  o.onended = () => g.disconnect();
-  return () => { try { o.stop(); } catch {} };
+  g.gain.exponentialRampToValueAtTime(accent ? 1.6 : 1.1, t0 + 0.001);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035);
+  src.connect(bp).connect(g).connect(master);
+  src.start(t0);
+  src.stop(t0 + 0.05);
+  src.onended = () => g.disconnect();
+  return () => { try { src.stop(); } catch {} };
 }

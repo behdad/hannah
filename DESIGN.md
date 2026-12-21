@@ -55,7 +55,7 @@ for the mouse.
   the song's title (under it, who wrote it: a tap searches the songs for
   them, when there are others); play (from the start, play/pause, where the song is)
   in the middle, centred when the sides leave room; the switches (sound,
-  wait, view, cats, beat, tempo), icons only, each with its title: she learns them.
+  wait and listen, view, cats, beat, tempo), icons only, each with its title: she learns them.
   Below it the view, then the keyboard; nothing floats over the music.
   Made for a tablet in landscape.
 
@@ -104,7 +104,7 @@ for the mouse.
   falling on the same beats. It clicks whether the app plays the notes
   or not: with the sound off, playing on her own piano, is when she most
   needs it to keep time.
-- **Wait for me** (an hourglass, by the hands; off until she turns it
+- **Wait for me** (an hourglass, by the hands, in a pill with Listen; off until she turns it
   on, and kept): the song waits at each of her notes, those of the
   hands the app doesn't play, till she strikes it on the keys here, then
   plays on at the tempo to the next. The app's own notes wait with
@@ -117,8 +117,40 @@ for the mouse.
   for a moment: no buzzer, no score. Struck is enough, not held for its
   length. Turned on with the app playing both hands, she takes both;
   the app then given both hands back, waiting goes off (there's nothing
-  of hers to wait for). It can't hear her real piano: only these keys,
-  and the computer's.
+  of hers to wait for). These keys, the computer's, or (Listen) her own
+  piano:
+- **Listen** (a microphone, by the hourglass; off until she turns it
+  on, and kept): waiting for her, as above, but for her own piano, heard
+  through the microphone (listen.js). It turns waiting on (and she takes
+  both hands, if the app had them); waiting turned off turns it off.
+  It doesn't transcribe: it knows the notes it waits for, and checks for
+  each whether it was just struck and sounds: a strike (the sound's
+  spectrum jumping all over at once, in a short window, 43 ms, and the
+  note's own partials rising in it) arms the note for a moment, and its
+  pitch, judged in a long window (170 ms) on what's new since the
+  strike, confirms it. The pitch: its partials summed, stretched as a
+  piano's strings are; not a semitone neighbour (for a low note, by the
+  partials far enough apart to tell), not an octave above or below, not
+  a lower note's overtone (one that has its own fundamental: a chord's
+  notes don't count as one lower note's), not noise. Any one note of
+  what it waits for, heard, lets the song go on: a chord's every note is
+  more than it can be sure of; of a chord with the right hand in it, the
+  right hand's (the tune, the easiest to hear). A note ringing on isn't
+  struck again; struck again, it is, even while it rings. The app's own
+  notes (the hand it plays, a key tapped here) don't count as hers, and
+  the beat is a click of noise, no pitch, so it can't be taken for one.
+  While the microphone is open a bar under its button shows how loud it
+  hears, and each note it hears (hers or not) rings its key for a
+  moment: if it hears nothing, or the wrong note, she can see that,
+  with nothing over the music. The microphone is asked for as it is, with
+  no echo cancelling, noise suppression or gain control (they spoil a
+  piano's sound), only from a tap (Listen, or Play with Listen on: a
+  link with `listen=on` turns it on but doesn't open it), and closed as
+  soon as it isn't needed: Listen or waiting off, the song left (or
+  playing on away from it), the page hidden. Not allowed, Listen goes
+  off and says so. What it hears is looked at as it comes, here, and
+  gone: never recorded, kept or sent. It needs the page served
+  securely (the live site is).
 - **Tapping the sheet music** takes the song to the note (or rest)
   nearest the tap, on the line tapped: playing on from there, or paused
   there with its notes lit, as the slider would.
@@ -461,11 +493,12 @@ The address always says what's on screen, so it can be copied and sent
 
 - `#/?style=folk&q=gol`: the song list, as chosen (only what differs
   from all songs and no search).
-- `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&beat=on&wait=on&fingers=on&names=letters`:
+- `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&beat=on&wait=on&listen=off&fingers=on&names=letters`:
   a song, at that tempo, in that view, the hands the app plays (`both`,
   `left`, `right` or `none`; an older link's `sound=on` or `off` is both
   or none), cats
-  on or off, the beat on or off, waiting for her on or off, fingers on or off, its notes named so (or `none`). An
+  on or off, the beat on or off, waiting for her on or off, listening
+  on or off (the microphone still waits for a tap), fingers on or off, its notes named so (or `none`). An
   older link's `labels=` (fingers, or one naming) still opens as it
   meant. All of them, always, so a link means the same
   on another tablet.
@@ -494,17 +527,19 @@ filtered list too short to scroll doesn't shift the page.
 
 No accounts, no analytics, nothing sent anywhere: the only outside
 requests are for Google Fonts. Settings (mode, view, cats, speed, the
-song filter) stay in the browser's localStorage.
+song filter) stay in the browser's localStorage. The microphone, when
+she listens, is only analysed as it comes, on the device: nothing of it
+is recorded, kept or sent.
 
 ## Not yet
 
-- Listening to her play and scoring it (optional, later): the
-  microphone's sound would be processed on the device only, never
-  recorded, stored or sent.
+- Scoring her playing (optional, later): Listen hears her notes, but
+  nothing is counted.
 
 ## Checks
 
-- `npm test`: every script parses; the songs are well formed.
+- `npm test`: every script parses; the songs are well formed; Listen
+  hears made-up piano notes as it should (test/listen.mjs).
 - `npm run playtest`: headless Chrome, muted, at 1180×820: the song
   list; the first song played for real; every song stepped through on a
   made-up clock in both views, checking at each eighth of a beat that
