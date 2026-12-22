@@ -653,20 +653,20 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 .overhead .lines { display: flex; gap: 8px; align-items: center; justify-content: center; max-width: 100%; }
 /* (With words: they stay in the middle, whatever the chord's width; on a
    narrow screen, beside the chord; on a phone held upright, under it.) */
-@media (min-width: 1000px) {
+@media (min-width: 1100px) {
   .overhead .lines.with-words { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; width: 100%; }
   .with-words #chord-line { grid-column: 1; justify-self: end; }
   .with-words #lyric-line { grid-column: 2; }
 }
-@media (max-width: 999px) {
+@media (max-width: 1099px) {
   .overhead .lines.with-words { width: 100%; }
 }
 @media (max-width: 599px) {
   .overhead .lines.with-words { flex-direction: column; }
   .with-words #lyric-line { flex: none; width: 100%; box-sizing: border-box; }
 }
-@media (min-width: 600px) and (max-width: 999px) {
-  .with-words #chord-line { min-width: 9em; box-sizing: border-box; justify-content: center; }
+@media (min-width: 600px) and (max-width: 1099px) {
+  .with-words #chord-line { min-width: 10em; box-sizing: border-box; justify-content: center; }
 }
 #chord-line {
   flex: none;
@@ -680,6 +680,7 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
   display: flex;
   align-items: baseline;
   gap: 10px;
+  white-space: nowrap;
 }
 #chord-line[hidden] { display: none; }
 #chord-line b { color: var(--accent-dark); }
@@ -1048,10 +1049,16 @@ a.icon { color: inherit; }
   .title h2 { font-size: 17px; }
   #song-sub { display: none; }
 }
-/* Too narrow for the switches beside play (a phone held upright, a
-   small tablet upright): they go to a row of their own, under it, one
-   row (sideways, if even that's too narrow). */
-@media (max-width: 760px) {
+/* A small tablet: the title in the room of the stars, and of some of the
+   song's line. */
+@media (max-width: 1100px) and (min-height: 501px) {
+  .transport { width: 200px; }
+  .title h2 .stars { display: none; }
+}
+/* Too narrow for the switches beside play (a phone or a tablet held
+   upright; not a phone sideways, too short for it): they go to a row of
+   their own, under it, one row (sideways, if even that's too narrow). */
+@media (max-width: 760px), (max-width: 960px) and (min-height: 501px) {
   .bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
   .bar .controls { grid-column: 1 / -1; justify-self: stretch; justify-content: safe center; overflow-x: auto; scrollbar-width: none; }
   .bar .controls::-webkit-scrollbar { display: none; }

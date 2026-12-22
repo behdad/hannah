@@ -60,6 +60,7 @@ for the mouse.
   wait and listen, view, cats, beat, tempo), icons only, each with its title: she learns them.
   Below it the view, then the keyboard; nothing floats over the music.
   Made for a tablet in landscape.
+  Held upright, the switches go to a row of their own under the bar.
 
 ## The player
 
