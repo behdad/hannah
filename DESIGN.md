@@ -107,6 +107,20 @@ for the mouse.
   falling on the same beats. It clicks whether the app plays the notes
   or not: with the sound off, playing on her own piano, is when she most
   needs it to keep time.
+- **Loop**: a few measures again and again, to practise them. Chosen on
+  the sheet music by a finger drawn along it (whole measures, and once
+  along, down to more lines; straight up or down still scrolls, a tap
+  still goes there), or by the button at the end of the song's line,
+  which works in both views: the measure the song's at and the next. They're
+  on a faint pink band, behind the notes, with a handle at each end to
+  change it and an × to stop; the song's line shows the stretch too,
+  with a grip at each end (not a drag on the falling notes: they move,
+  and show three seconds). Each round is counted in, a measure, for her hands
+  to get back, in time with the round before. While there's a loop,
+  playing is always inside it (Play anywhere else starts it), the falling
+  notes around it are faint, and everything else is as ever: one hand,
+  the tempo, the beat, waiting, listening. Paused, she can look anywhere.
+  It's the song's only: another song starts with none.
 - **Wait for me** (an hourglass, by the hands, in a pill with Listen; off until she turns it
   on, and kept): the song waits at each of her notes, those of the
   hands the app doesn't play, till she strikes it on the keys here, then

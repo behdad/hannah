@@ -29,10 +29,52 @@ export class Player {
   setSong(song) {
     this.pause();
     this.song = song;
+    this.loop = null;
     this.clicks = beatsOf(song);
     this.setWait(this.waitFor);
     this.reset();
   }
+
+  // A few measures again and again: `loop` { from, to }, in beats (null:
+  // the whole song).  While there's one, playing is always inside it:
+  // Play anywhere else starts it, and at its end it's from its start
+  // again, in time, each round after a count-in (a measure, or two of
+  // one-beat measures), for her hands to get back.  Paused, she can still
+  // look anywhere in the song.
+  setLoop(loop) {
+    const was = this.playing;
+    this.pause();
+    this.loop = loop && { ...loop };
+    this.clicks = beatsOf(this.song);
+    if (loop) {
+      const { from, to } = loop, pulse = pulseOf(this.song), bar = this.song.beatsPerBar;
+      this.loop.lead = bar / pulse < 2 ? 2 * bar : bar;
+      const lead = [];
+      for (let t = from - pulse; t >= from - this.loop.lead - 1e-9; t -= pulse) lead.unshift({ t, accent: false });
+      this.clicks = [...lead, ...this.clicks.filter(c => c.t >= from - 1e-6 && c.t < to - 1e-6)];
+      if (this.beat < from || this.beat >= to - 1e-6) this.beat = from;
+    }
+    this.setWait(this.waitFor);
+    this.hold();
+    this.onBeat?.(this.beat);
+    if (was) this.play();
+  }
+  // A note the loop plays (without one, every note).
+  inLoop(n) { return !this.loop || (n.t >= this.loop.from - 1e-6 && n.t < this.loop.to - 1e-6); }
+  // The first note at `beat` or after that's to play.
+  firstNote(beat) {
+    const i = this.song.notes.findIndex(n => n.t >= beat - 1e-6 && this.inLoop(n));
+    return i < 0 ? this.song.notes.length : i;
+  }
+  // The beats counted in still to come (0: none): the song's own lead-in,
+  // or the loop's.
+  countIn() {
+    if (!this.playing) return 0;
+    if (!this.loop) return Math.max(0, Math.ceil(-this.beat - 1e-9));
+    return Math.max(0, Math.ceil((this.loop.from - this.beat) / pulseOf(this.song) - 1e-9));
+  }
+  // Where the song is to be shown: counting a loop in, just before its start.
+  shownAt(beat) { return this.loop && this.playing ? Math.max(beat, this.loop.from - 1e-3) : beat; }
 
   // Wait mode: `waitFor(note)` says which notes are hers; the song waits
   // at each (a chord: all its keys) till she has struck them, then plays
@@ -43,7 +85,7 @@ export class Player {
     this.gates = [];
     if (waitFor && this.song) {
       for (const n of this.song.notes) {
-        if (!waitFor(n)) continue;
+        if (!waitFor(n) || !this.inLoop(n)) continue;
         const g = this.gates[this.gates.length - 1];
         if (g && Math.abs(g.t - n.t) < 1e-6) g.notes.push(n); else this.gates.push({ t: n.t, notes: [n] });
       }
@@ -138,10 +180,12 @@ export class Player {
     // Wait (a little) for the audio to start, to run on its clock.
     if (ctx && ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))]);
     if (!this.playing) return;
-    if (this.beat >= this.song.length) this.reset();
+    if (this.loop) {
+      const { from, to, lead } = this.loop;
+      if (this.beat <= from + 1e-6 || this.beat >= to - 1e-6) { this.allOff(); this.beat = from - lead; this.regate(from); }
+    } else if (this.beat >= this.song.length) this.reset();
     this.anchor();
-    this.scheduled = this.song.notes.findIndex(n => n.t >= this.beat);
-    if (this.scheduled < 0) this.scheduled = this.song.notes.length;
+    this.scheduled = this.firstNote(this.beat);
     this.clicked = this.firstClick(this.beat - 1e-6);
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(this.tick);
@@ -154,6 +198,8 @@ export class Player {
   pause() {
     if (!this.playing) return;
     if (this.t0 !== undefined) this.beat = Math.min(this.beatAt(this.now()), this.stop);
+    // (Counting a loop in: at its start, its first notes lit.)
+    if (this.loop) this.beat = Math.max(this.beat, this.loop.from);
     this.playing = false;
     this.t0 = undefined;
     cancelAnimationFrame(this.raf);
@@ -178,6 +224,8 @@ export class Player {
     this.stops.clear();
     for (const stop of this.clickStops.values()) stop();
     this.clickStops.clear();
+    this.nextRound?.();
+    this.nextRound = null;
   }
   firstClick(beat) {
     const i = this.clicks.findIndex(c => c.t > beat);
@@ -227,10 +275,28 @@ export class Player {
     for (const [n, stop] of this.stops) if (n.t > this.beat) { stop(); this.stops.delete(n); }
     // (At a note she's to play, what's there hasn't sounded yet: it's ahead too.)
     const stop = this.stop;
-    this.scheduled = this.song.notes.findIndex(n => n.t > this.beat || n.t >= stop);
+    this.scheduled = this.song.notes.findIndex(n => (n.t > this.beat || n.t >= stop) && this.inLoop(n));
     if (this.scheduled < 0) this.scheduled = this.song.notes.length;
     for (const [c, stop] of this.clickStops) if (c.t > this.beat) { stop(); this.clickStops.delete(c); }
     this.clicked = this.firstClick(Math.min(this.beat, stop - 1e-6));
+    this.nextRound?.();
+    this.nextRound = null;
+  }
+
+  // The loop's end: from its count-in again, with no beat lost.
+  again() {
+    const { from, to, lead } = this.loop;
+    // (Its first click, already on its way: kept.)
+    const click = this.nextRound;
+    this.nextRound = null;
+    this.allOff();
+    const over = Math.min(this.beat - to, 0.5);
+    this.beat = from - lead + over;
+    this.t0 = this.lastT; this.b0 = this.beat;
+    this.regate(from);
+    this.scheduled = this.firstNote(from);
+    this.clicked = click ? 1 : 0;
+    if (click) this.clickStops.set(this.clicks[0], click);
   }
 
   allOff() {
@@ -257,9 +323,14 @@ export class Player {
     let beat = this.beatAt(t);
     if (beat > stop) { beat = stop; this.t0 = t; this.b0 = stop; }
     this.beat = beat;
+    const loop = this.loop;
+    if (loop && beat >= loop.to - 1e-9) { this.again(); beat = this.beat; }
     const notes = this.song.notes;
-    const ahead = Math.min(beat + AHEAD * this.bpm / 60, stop);
-    while (this.scheduled < notes.length && notes[this.scheduled].t < ahead) {
+    const ahead = Math.min(beat + AHEAD * this.bpm / 60, this.stop);
+    // (The next round's first click falls just at this one's end: sent
+    // ahead too, to be in time.)
+    if (loop && this.beatOn && !this.nextRound && ahead >= loop.to && audioContext()) this.nextRound = playClick(this.audioTimeOf(loop.to), false);
+    while (this.scheduled < notes.length && notes[this.scheduled].t < ahead && (!loop || notes[this.scheduled].t < loop.to - 1e-6)) {
       const n = notes[this.scheduled++];
       // (A note already late is left out, never sounded all at once with others.)
       if ((this.soundFor ? this.soundFor(n) : this.sound) && audioContext() && this.audioTimeOf(n.t) > audioContext().currentTime - LATE) {
@@ -276,7 +347,7 @@ export class Player {
     }
     for (const c of this.clickStops.keys()) if (beat > c.t + 0.5) this.clickStops.delete(c);
     for (const [n, stop] of this.stops) if (beat >= n.t + n.dur) this.stops.delete(n);
-    if (beat >= this.song.length + 0.5) {
+    if (!loop && beat >= this.song.length + 0.5) {
       this.playing = false;
       cancelAnimationFrame(this.raf);
       clearInterval(this.pump);
@@ -298,7 +369,7 @@ export class Player {
     }
     for (let i = this.firstNear(beat); i < notes.length && notes[i].t <= beat; i++) {
       const n = notes[i];
-      if (beat < n.t + n.dur && !this.on.has(n)) { this.on.add(n); this.onNoteOn?.(n); }
+      if (beat < n.t + n.dur && !this.on.has(n) && this.inLoop(n)) { this.on.add(n); this.onNoteOn?.(n); }
     }
     this.onBeat?.(beat);
     this.raf = requestAnimationFrame(this.tick);
@@ -314,13 +385,16 @@ export class Player {
   }
 }
 
+// The beat as it's felt, in quarter notes.
+const pulseOf = ({ time: [n, d] }) => d === 8 && n % 3 === 0 ? 1.5 : d === 2 ? 2 : 4 / d;
+
 // The practice beat's clicks, in beats (quarter notes): on each beat of
 // each bar, the first louder; the beat as it's felt, a dotted quarter in
 // 6/8, 12/8 and 3/8, a half in 2/2.  A short first bar (a pickup) clicks
 // as the end of a bar.  The count-in (LEAD_IN) clicks too.
 export function beatsOf(song) {
   const [n, d] = song.time, full = n * 4 / d;
-  const pulse = d === 8 && n % 3 === 0 ? 1.5 : d === 2 ? 2 : 4 / d;
+  const pulse = pulseOf(song);
   // Before the first whole bar (the count-in, and a pickup), back from it.
   const pickup = song.bars[0]?.len < full - 1e-9, from = pickup ? song.bars[0].len : 0;
   const clicks = [];

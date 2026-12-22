@@ -523,11 +523,12 @@ showHands();
 
 const player = new Player({
   onBeat: beat => {
-    if (settings.view === 'falling') { falling.draw(beat, player.bpm); lyricLine.update(beat); chordLine.update(beat); }
-    else sheet.update(beat);
-    countdown(beat);
+    const shown = player.shownAt(beat);   // (a loop counted in: at its start)
+    if (settings.view === 'falling') { falling.draw(beat, player.bpm, player.loop); lyricLine.update(shown); chordLine.update(shown); }
+    else sheet.update(shown, shown !== beat);
+    countdown();
     syncAwait();
-    if (!seeking) $('#seek').value = Math.max(0, beat);   // (the lead-in: at the very start)
+    if (!seeking) $('#seek').value = Math.max(0, shown);   // (the lead-in: at the very start)
   },
   onNoteOn: n => {
     keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n);
@@ -1067,6 +1068,8 @@ function openSong(id) {
   $('.falling-view').hidden = settings.view !== 'falling';
   $('.sheet-view').hidden = settings.view !== 'sheet';
   player.setSong(song);
+  loop = null;
+  syncLoop();
   lyricLine.build();
   chordLine.build();
   layoutPlayer();
@@ -1079,10 +1082,11 @@ function openSong(id) {
 }
 
 // The count-in: the three beats before the first note, counted down
-// 3 2 1, in time, so she knows when to start and how fast.
+// 3 2 1, in time, so she knows when to start and how fast (a loop's: its
+// measure).
 let counted = 0;
-function countdown(beat) {
-  const n = player.playing && beat < 0 ? Math.ceil(-beat - 1e-9) : 0;
+function countdown() {
+  const n = player.countIn();
   if (n === counted) return;
   counted = n;
   const el = $('#countdown');
@@ -1155,6 +1159,65 @@ $('#seek').addEventListener('input', e => {
   player.seek(v > 0 ? v : player.leadIn());   // the very start: with the lead-in
 });
 $('#seek').addEventListener('change', () => { seeking = false; });
+
+// ---- Loop ----
+// A few measures again and again, to practise them: chosen by a drag
+// across the sheet music (sheet.js), or by the button (the measure the
+// song's at and the next); then a handle at each end, on the music and
+// on the song's line here.  The song's only: another starts with none.
+let loop = null;   // { a, b }: the first measure and the last (indices)
+function setLoop(to) {
+  if (!song) return;
+  loop = to;
+  const last = to && song.bars[to.b];
+  player.setLoop(to && { from: song.bars[to.a].start, to: last.start + last.len });
+  syncLoop();
+  syncPlaying();
+}
+function syncLoop(shown = loop) {
+  $('#loop').classList.toggle('on', !!loop);
+  $('#seek-loop').hidden = !shown;
+  if (shown) {
+    const last = song.bars[shown.b];
+    $('#seek-loop').style.setProperty('--from', song.bars[shown.a].start / song.length);
+    $('#seek-loop').style.setProperty('--to', Math.min(1, (last.start + last.len) / song.length));
+  }
+  sheet.setLoop(shown);
+}
+sheet.onLoop = setLoop;
+$('#loop').addEventListener('click', () => {
+  if (!song) return;
+  if (loop) { setLoop(null); return; }
+  const at = song.bars.findLastIndex(b => b.start <= player.beat + 1e-6), last = song.bars.length - 1;
+  // (At the song's end: its last two.)
+  const a = Math.max(0, Math.min(at, last - 1));
+  setLoop({ a, b: Math.min(a + 1, last) });
+  toast(settings.view === 'sheet' ? 'Drag the ends to loop more or less' : 'Looping 2 measures: drag the ends for more');
+});
+for (const grip of document.querySelectorAll('#seek-loop .grip')) {
+  let drag = null;
+  const end = grip.dataset.end;
+  grip.addEventListener('pointerdown', e => {
+    if (!loop || e.button) return;
+    e.preventDefault();
+    drag = { x: e.clientX, loop };
+    grip.setPointerCapture(e.pointerId);
+  });
+  grip.addEventListener('pointermove', e => {
+    if (!drag) return;
+    // As far as the finger has gone, from where this end was, to the
+    // nearest bar line.
+    const width = $('#seek').clientWidth - 16;
+    const edge = i => (end === 'a' ? song.bars[i].start : song.bars[i].start + song.bars[i].len);
+    const to = edge(loop[end]) + (e.clientX - drag.x) / width * song.length;
+    let near = 0;
+    song.bars.forEach((b, i) => { if (Math.abs(edge(i) - to) < Math.abs(edge(near) - to)) near = i; });
+    drag.loop = end === 'a' ? { a: Math.min(near, loop.b), b: loop.b } : { a: loop.a, b: Math.max(near, loop.a) };
+    syncLoop(drag.loop);
+  });
+  grip.addEventListener('pointerup', () => { if (!drag) return; const to = drag.loop; drag = null; if (to.a !== loop.a || to.b !== loop.b) setLoop(to); });
+  grip.addEventListener('pointercancel', () => { if (drag) { drag = null; syncLoop(); } });
+}
 // Sharing the song: its address (which says the tempo, the view and the
 // rest, so it opens the same), by the device's share sheet where there is
 // one, else copied, saying so.  (share() straight from the tap: Safari

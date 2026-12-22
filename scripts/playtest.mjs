@@ -306,6 +306,70 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
+  // Loop: a finger along the sheet music chooses measures (up or down, it
+  // scrolls; a tap goes there); round and round, only their notes, each
+  // round counted in; its handles, here and on the song's line; the ×.
+  await b.js(`location.hash = '#/play/jingle-bells?view=sheet&sound=off&cats=off&beat=off&chords=on'; await new Promise(r => setTimeout(r, 900));`);
+  const touch = (type, x, y) => b.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const drag = async (x0, y0, x1, y1) => {
+    await touch('touchStart', x0, y0);
+    for (let i = 1; i <= 10; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10); await sleep(20); }
+    await touch('touchEnd');
+    await sleep(150);
+  };
+  const at = bar => b.js(`const s = window.__hannah.sheet, m = s.svg.getScreenCTM(), y = s.systems.find(l => l.spans.some(p => p.index === ${bar})), p = y.spans.find(p => p.index === ${bar});
+    return { x: m.e + (p.x0 + p.x1) / 2, y: m.f + y.trebleTop + 20, x0: m.e + p.x0, x1: m.e + p.x1 };`);
+  const range = () => b.js(`const l = window.__hannah.sheet.loop, p = window.__hannah.player.loop; return l && p ? [l.a, l.b, p.from, p.to].join() : 'none';`);
+  const seen = {};
+  const m1 = await at(1), m2 = await at(2);
+  await drag(m1.x, m1.y, m1.x + 4, m1.y - 150);
+  seen.scroll = await range();
+  await b.js(`document.querySelector('.sheet-view').scrollTo(0, 0); await new Promise(r => setTimeout(r, 100));`);
+  await drag(m1.x, m1.y, m2.x, m2.y);
+  seen.chosen = await range();
+  // Two rounds, on a made-up clock.
+  Object.assign(seen, await b.js(`
+    const p = window.__hannah.player, heard = [], counts = new Set(); let rounds = 0, lit = false;
+    const on = p.onNoteOn; p.onNoteOn = n => { heard.push(n.t); on(n); };
+    await p.play(); cancelAnimationFrame(p.raf); clearInterval(p.pump);
+    let fake = 0; const now = p.now;
+    p.now = () => fake; p.useAudio = false; p.t0 = p.lastT = 0; p.b0 = p.beat;
+    let was = p.beat;
+    for (let i = 0; i < 24 * 8 - 1; i++) {
+      fake += 60 / p.bpm / 8; p.tick(); cancelAnimationFrame(p.raf);
+      if (p.beat < was) rounds++;
+      was = p.beat;
+      const cd = document.querySelector('#countdown');
+      if (!cd.hidden) { counts.add(cd.textContent); if (document.querySelector('#keyboard .key[data-hand]')) lit = true; }
+    }
+    p.pause(); p.onNoteOn = on; delete p.now;
+    const inside = p.song.notes.filter(n => n.t >= 4 && n.t < 12).length;
+    return { rounds, lit, heard: heard.length, inside, out: heard.some(t => t < 4 || t >= 12), counts: [...counts].join('') };`));
+  // Its end, by the handle, one measure further back.
+  const h = await b.js(`const r = document.querySelector('.loop-handle[data-end=b] line').getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2 };`);
+  await drag(h.x, h.y, m1.x, h.y);
+  seen.handle = await range();
+  // On the song's line.
+  const g = await b.js(`document.querySelector('[data-view=falling]').click(); await new Promise(r => setTimeout(r, 200));
+    const r = document.querySelector('#seek-loop .grip[data-end=b]').getBoundingClientRect(), w = document.querySelector('#seek').clientWidth - 16;
+    return { x: r.left + 8, y: r.top + 12, bar: w / window.__hannah.song.bars.length };`);
+  await drag(g.x, g.y, g.x + g.bar * 2, g.y);
+  seen.line = await range();
+  seen.off = await b.js(`document.querySelector('[data-view=sheet]').click(); await new Promise(r => setTimeout(r, 200));
+    document.querySelector('.loop-off').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return [!!window.__hannah.player.loop, document.querySelector('#loop').classList.contains('on')].join();`);
+  seen.button = await b.js(`window.__hannah.player.seek(0); document.querySelector('#loop').click(); return document.querySelector('#seek-loop').hidden;`) || await range();
+  await b.js(`document.querySelector('#loop').click();`);
+  const want = { scroll: 'none', chosen: '1,2,4,12', rounds: 1, lit: false, out: false, counts: '4321', handle: '1,1,4,8', line: '1,3,4,16', off: 'false,false', button: '0,1,0,8' };
+  const wrong = Object.keys(want).filter(k => seen[k] !== want[k]);
+  !wrong.length && seen.heard === 2 * seen.inside
+    ? ok(`loop: chosen by a finger, two rounds of its ${seen.inside} notes, counted in, changed by its handles, off`)
+    : fail(`loop: ${wrong.join(' ')} wrong: ${JSON.stringify(seen)}`);
+  checkErrors('loop');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
   // Chords: named above the sheet music and beside the words (Jingle
   // Bells: C, then F in bar 5), in the notes' naming; none when turned off.
   const chordsSeen = await b.js(`

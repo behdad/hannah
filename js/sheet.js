@@ -84,6 +84,7 @@ export class Sheet {
     this.container = container;
     this.heads = new Map();   // note id → its head (and stem/flag group)
     this.systems = [];
+    this.watchLoop();
   }
 
   // The words under the notes (a song that has them), or not.
@@ -102,6 +103,7 @@ export class Sheet {
   }
 
   setSong(song) {
+    if (song !== this.song) this.drag = null;
     this.song = song;
     this.render();
   }
@@ -195,6 +197,21 @@ export class Sheet {
     this.svg = svg;
     this.systems = systems.map((sys, i) => this.drawSystem(svg, sys, i, width));
     this.cursor = el('rect', { class: 'cursor', width: 2, height: 4 * S + this.gap + 4 * S + 2 * S, rx: 1 }, svg);
+    // The loop: its band behind the music, its handles over it.
+    this.band = el('g', { class: 'loop-band' });
+    svg.prepend(this.band);
+    this.grips = el('g', { class: 'loop-grips' }, svg);
+    for (const end of ['a', 'b']) {
+      const h = el('g', { class: 'loop-handle', 'data-end': end }, this.grips);
+      el('rect', { class: 'hit', x: -22, width: 44 }, h);
+      el('line', { x1: 0, x2: 0 }, h);
+      el('circle', { r: 8 }, h);
+    }
+    const off = el('g', { class: 'loop-off' }, this.grips);
+    el('title', {}, off).textContent = 'Stop looping';
+    el('circle', { class: 'hit', r: 20 }, off);
+    el('circle', { r: 10 }, off);
+    el('path', { d: 'M-3.5-3.5l7 7M3.5-3.5l-7 7' }, off);
     this.container.append(this.heading(song, width), svg);
     this.current = -1;
     this.stack();
@@ -270,6 +287,91 @@ export class Sheet {
     const h = bottom + 2 * S;
     this.svg.setAttribute('height', h);
     this.svg.setAttribute('viewBox', `0 0 ${this.svg.getAttribute('width')} ${h}`);
+    this.drawLoop();
+  }
+
+  // The measures looped, first to last ({ a, b }, their indices), or null.
+  setLoop(loop) {
+    this.loop = loop;
+    this.drawLoop();
+  }
+  // A faint band behind them, a piece on each line, round only where the
+  // loop starts and ends; a handle at each end, and an × to stop.
+  drawLoop() {
+    if (!this.band) return;
+    const loop = this.drag?.loop || this.loop;
+    this.band.textContent = '';
+    this.grips.style.display = loop ? '' : 'none';
+    if (!loop) return;
+    for (const sys of this.systems) {
+      const own = sys.spans.filter(s => s.index >= loop.a && s.index <= loop.b);
+      if (!own.length) continue;
+      const x0 = own[0].x0, x1 = own.at(-1).x1, y0 = sys.trebleTop - 1.5 * S, y1 = sys.trebleTop + 4 * S + this.gap + 5.5 * S;
+      const starts = own[0].index === loop.a, ends = own.at(-1).index === loop.b;
+      const l = starts ? 8 : 0, r = ends ? 8 : 0;
+      el('path', { d: `M${x0 + l} ${y0}H${x1 - r}q${r} 0 ${r} ${r}V${y1 - r}q0 ${r} ${-r} ${r}H${x0 + l}q${-l} 0 ${-l} ${-l}V${y0 + l}q0 ${-l} ${l} ${-l}z` }, this.band);
+      const grip = (end, x) => {
+        const h = this.grips.querySelector(`[data-end=${end}]`), [hit, line, dot] = h.children;
+        h.setAttribute('transform', `translate(${x} ${y0})`);
+        hit.setAttribute('height', y1 - y0 + 16);
+        line.setAttribute('y2', y1 - y0);
+        dot.setAttribute('cy', y1 - y0);
+      };
+      if (starts) grip('a', x0);
+      if (ends) { grip('b', x1); this.grips.querySelector('.loop-off').setAttribute('transform', `translate(${x1} ${y0})`); }
+    }
+  }
+
+  // Choosing them: a drag along the music (down too, once along, to take
+  // in more lines; straight up or down scrolls, as ever: touch-action), or
+  // a drag of a handle.  onLoop({ a, b }) when it's let go, onLoop(null)
+  // at the ×.
+  watchLoop() {
+    const c = this.container;
+    let from = null;   // where the finger came down, till it's a drag
+    let moved = false; // (a drag's end isn't a tap)
+    const take = e => { moved = true; try { c.setPointerCapture(e.pointerId); } catch {} };
+    c.addEventListener('pointerdown', e => {
+      if (this.drag || !e.isPrimary || e.button) return;
+      moved = false;
+      from = null;
+      if (!e.target.closest('.score') || e.target.closest('.loop-off')) return;
+      const end = e.target.closest('.loop-handle')?.dataset.end;
+      if (end && this.loop) {
+        this.drag = { id: e.pointerId, still: end === 'a' ? this.loop.b : this.loop.a, loop: this.loop };
+        take(e);
+      } else from = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    c.addEventListener('pointermove', e => {
+      if (from?.id === e.pointerId) {
+        const dx = Math.abs(e.clientX - from.x), dy = Math.abs(e.clientY - from.y);
+        if (dx < 12 || dx < dy) return;
+        this.drag = { id: e.pointerId, still: this.barAt(from.x, from.y), loop: null };
+        from = null;
+        take(e);
+      }
+      if (this.drag?.id !== e.pointerId) return;
+      const at = this.barAt(e.clientX, e.clientY), { still } = this.drag;
+      this.drag.loop = { a: Math.min(still, at), b: Math.max(still, at) };
+      this.drawLoop();
+    });
+    const done = e => {
+      if (from?.id === e.pointerId) from = null;
+      if (this.drag?.id !== e.pointerId) return;
+      const { loop } = this.drag;
+      this.drag = null;
+      if (e.type === 'pointerup' && loop) this.onLoop?.(loop);
+      this.drawLoop();
+    };
+    c.addEventListener('pointerup', done);
+    c.addEventListener('pointercancel', done);
+    // (Before app.js's own: a tap goes there in the song.)
+    c.addEventListener('click', e => {
+      if (e.target.closest('.loop-off')) this.onLoop?.(null);
+      else if (!moved) return;
+      moved = false;
+      e.stopImmediatePropagation();
+    });
   }
 
   drawSystem(svg, sys, index, width) {
@@ -305,6 +407,7 @@ export class Sheet {
     }
 
     // The bars.
+    const spans = [];   // where each is, across
     const anchors = [];
     let bx = x0 + sys.header;
     for (const { bar, onsets, w, scale, lead } of sys.bars) {
@@ -319,6 +422,7 @@ export class Sheet {
       for (const [hand, st, base] of [['right', trebleTop, TREBLE_BOTTOM], ['left', bassTop, BASS_BOTTOM]]) {
         this.drawHand(g, bar, bar[hand], hand, { top: st, bottom: st + 4 * S, base, xs, barX: bx, barW: bw });
       }
+      spans.push({ index: bar.index, x0: bx, x1: bx + bw });
       bx += bw;
       const last = bar.index === song.bars.length - 1;
       el('line', { x1: bx, x2: bx, y1: trebleTop, y2: bassTop + 4 * S, class: last ? 'bar end' : 'bar' }, g);
@@ -345,7 +449,7 @@ export class Sheet {
       }
     }
     anchors.push({ t: end.start + end.len, x: bx - 0.5 * S });
-    return { g, top, trebleTop, anchors, chords, start: sys.bars[0].bar.start, end: end.start + end.len };
+    return { g, top, trebleTop, spans, anchors, chords, start: sys.bars[0].bar.start, end: end.start + end.len };
   }
 
   drawHand(g, bar, items, hand, staff) {
@@ -595,34 +699,50 @@ export class Sheet {
     return t;
   }
 
-  // The beat tapped at (a point on the screen): the note (or rest) nearest
-  // it across, on the line it's on (or nearest); null off the music.
-  beatAt(clientX, clientY) {
-    if (!this.svg || !this.systems.length) return null;
-    const m = this.svg.getScreenCTM();
+  // A point on the screen, in the music, and the line it's on (or
+  // nearest); null off the music.
+  lineAt(clientX, clientY) {
+    const m = this.svg && this.systems.length && this.svg.getScreenCTM();
     if (!m) return null;
     const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
     const sys = this.systems.reduce((best, s) => {
       const d = p.y < s.top ? s.top - p.y : p.y > s.bottom ? p.y - s.bottom : 0;
       return !best || d < best.d ? { s, d } : best;
     }, null).s;
+    return { x: p.x, sys };
+  }
+  // The measure there (its index).
+  barAt(clientX, clientY) {
+    const { x, sys } = this.lineAt(clientX, clientY);
+    return (sys.spans.find(s => x < s.x1) || sys.spans.at(-1)).index;
+  }
+  // The beat tapped at (a point on the screen): the note (or rest) nearest
+  // it across, on the line it's on (or nearest); null off the music.
+  beatAt(clientX, clientY) {
+    const p = this.lineAt(clientX, clientY);
+    if (!p) return null;
+    const { sys } = p;
     // (Not the line's end: that's the next line's start.)
     const notes = sys.anchors.slice(0, -1);
     return notes.reduce((a, b) => Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a).t;
   }
 
-  // The song is at `beat`: light what sounds, gray what's done, move the line.
-  update(beat) {
+  // The song is at `beat`: light what sounds, gray what's done, move the
+  // line.  (Counting in: nothing lit yet.)
+  update(beat, counting = false) {
     if (!this.song) return;
     for (const n of this.song.notes) {
       const h = this.heads.get(n.pitch);
       if (!h) continue;
-      const state = beat >= n.t + n.dur ? 'done' : beat >= n.t ? 'on' : '';
+      const state = beat >= n.t + n.dur ? 'done' : beat >= n.t && !counting ? 'on' : '';
       if (h.state !== state) {
         h.state = state;
         h.group.classList.toggle('on', state === 'on');
       }
     }
+    // (Counting a loop in, the line's at its very start, not at the end of
+    // the measure before.)
+    if (counting) beat += 2e-3;
     const i = this.systems.findIndex(s => beat < s.end);
     const sys = this.systems[i < 0 ? this.systems.length - 1 : i];
     if (!sys) return;
@@ -636,7 +756,7 @@ export class Sheet {
     }
     this.cursor.setAttribute('x', x - 1);
     this.cursor.setAttribute('y', sys.trebleTop - S);
-    if (i !== this.current) {
+    if (i !== this.current && !this.drag) {
       this.current = i;
       // The box that scrolls: the one around the music (which is centred
       // in it), not the music's own.

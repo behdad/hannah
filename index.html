@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-22 22:23Z">
+  <meta name="hannah-built" content="2026-12-22 22:53Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=fe6051fd92">
+  <link rel="stylesheet" href="css/app.css?v=0389a8dc22">
 </head>
 <body>
   <main>
@@ -253,7 +253,13 @@
             <svg viewBox="0 0 24 24" class="when-paused"><path d="M7 4.5v15l12.5-7.5z" class="fill" /></svg>
             <svg viewBox="0 0 24 24" class="when-playing"><rect x="6" y="4.5" width="4" height="15" rx="1" class="fill" /><rect x="14" y="4.5" width="4" height="15" rx="1" class="fill" /></svg>
           </button>
-          <input type="range" id="seek" min="0" max="1" step="0.25" value="0">
+          <div class="seek-line">
+            <input type="range" id="seek" min="0" max="1" step="0.25" value="0">
+            <div id="seek-loop" hidden><i class="stretch"></i><i class="grip" data-end="a"></i><i class="grip" data-end="b"></i></div>
+          </div>
+          <button type="button" id="loop" class="icon" title="Loop: a few measures again and again (or drag across the sheet music to choose them)">
+            <svg viewBox="0 0 24 24"><path d="M4 11.5V10a4 4 0 0 1 4-4h11" /><path d="M16 3l3 3-3 3" /><path d="M20 12.5V14a4 4 0 0 1-4 4H5" /><path d="M8 21l-3-3 3-3" /></svg>
+          </button>
         </div>
         <div class="controls">
           <div class="seg plays">
@@ -322,15 +328,15 @@
       "./js/cats.js": "./js/cats.js?v=d4431b3a36",
       "./js/celebrate.js": "./js/celebrate.js?v=1b59026a4c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
-      "./js/falling.js": "./js/falling.js?v=77d8911de9",
+      "./js/falling.js": "./js/falling.js?v=702f646287",
       "./js/feasts.js": "./js/feasts.js?v=7a7cc648cf",
       "./js/hands.js": "./js/hands.js?v=ee258e1401",
       "./js/keyboard.js": "./js/keyboard.js?v=5f46699ae9",
       "./js/listen.js": "./js/listen.js?v=6d56f99031",
       "./js/music.js": "./js/music.js?v=7fb7e82d8e",
-      "./js/player.js": "./js/player.js?v=819214fefb",
+      "./js/player.js": "./js/player.js?v=7ee1d86ab2",
       "./js/recording.js": "./js/recording.js?v=a1afc5713b",
-      "./js/sheet.js": "./js/sheet.js?v=d42a77eaf7",
+      "./js/sheet.js": "./js/sheet.js?v=8b0390bdea",
       "./js/songs.js": "./js/songs.js?v=15cb7c34c4",
       "./js/sound.js": "./js/sound.js?v=fbb9c1ce4a"
     }
@@ -339,18 +345,18 @@
   <link rel="modulepreload" href="js/cats.js?v=d4431b3a36">
   <link rel="modulepreload" href="js/celebrate.js?v=1b59026a4c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
-  <link rel="modulepreload" href="js/falling.js?v=77d8911de9">
+  <link rel="modulepreload" href="js/falling.js?v=702f646287">
   <link rel="modulepreload" href="js/feasts.js?v=7a7cc648cf">
   <link rel="modulepreload" href="js/hands.js?v=ee258e1401">
   <link rel="modulepreload" href="js/keyboard.js?v=5f46699ae9">
   <link rel="modulepreload" href="js/listen.js?v=6d56f99031">
   <link rel="modulepreload" href="js/music.js?v=7fb7e82d8e">
-  <link rel="modulepreload" href="js/player.js?v=819214fefb">
+  <link rel="modulepreload" href="js/player.js?v=7ee1d86ab2">
   <link rel="modulepreload" href="js/recording.js?v=a1afc5713b">
-  <link rel="modulepreload" href="js/sheet.js?v=d42a77eaf7">
+  <link rel="modulepreload" href="js/sheet.js?v=8b0390bdea">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=fbb9c1ce4a">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=56c848ab1e"></script>
+  <script type="module" src="js/app.js?v=223c66f319"></script>
 </body>
 </html>

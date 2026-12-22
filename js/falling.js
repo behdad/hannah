@@ -35,8 +35,10 @@ export class Falling {
     this.line = `rgb(${v('--line-rgb')} / `;
   }
 
-  // beat: where the song is; bpm: the tempo it's played at.
-  draw(beat, bpm) {
+  // beat: where the song is; bpm: the tempo it's played at; loop: the
+  // measures played again and again ({ from, to }, in beats), if any: the
+  // notes around them faint, as they're not played.
+  draw(beat, bpm, loop) {
     const { g, w, h, song, geometry, color, dark, ink } = this;
     if (!song || !w) return;
     const ppb = h / (SECONDS_SHOWN * bpm / 60); // px per beat
@@ -76,9 +78,10 @@ export class Falling {
       const pad = k.black ? 1 : Math.max(2, k.w * 0.1);
       const x = k.x + pad, ww = k.w - 2 * pad;
       const hh = Math.max(4, bottom - top - 2);
-      const sounding = beat >= n.t && beat < n.t + n.dur;
+      const out = loop && (n.t < loop.from - 1e-6 || n.t >= loop.to - 1e-6);
+      const sounding = !out && beat >= n.t && beat < n.t + n.dur;
       g.fillStyle = k.black ? dark[n.hand] : color[n.hand];
-      g.globalAlpha = beat >= n.t + n.dur ? 0.35 : 1;
+      g.globalAlpha = out ? 0.15 : beat >= n.t + n.dur ? 0.35 : 1;
       if (sounding) { g.shadowColor = color[n.hand]; g.shadowBlur = 14; }
       roundRect(g, x, top + 1, ww, hh, Math.min(6, ww / 3));
       g.fill();

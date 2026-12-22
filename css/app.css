@@ -720,7 +720,27 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 .big svg { width: 26px; height: 26px; }
 .big .when-playing, .big.playing .when-paused { display: none; }
 .big.playing .when-playing { display: block; }
-#seek { flex: 1; min-width: 60px; }
+.seek-line { flex: 1; min-width: 60px; position: relative; display: flex; align-items: center; }
+#seek { flex: 1; min-width: 0; width: 100%; margin: 0; }
+/* The loop (app.js), on the song's line: its stretch, and a grip hanging
+   from each end, reaching outward, so two close together stay apart.
+   (The line's ends are half its thumb in: 8px.) */
+#seek-loop { position: absolute; left: 8px; right: 8px; top: 50%; height: 0; pointer-events: none; }
+#seek-loop .stretch {
+  position: absolute; top: -6px; height: 12px; border-radius: 6px;
+  left: calc(var(--from) * 100%); width: calc((var(--to) - var(--from)) * 100%); min-width: 4px;
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+#seek-loop .grip { position: absolute; top: 4px; width: 26px; height: 24px; pointer-events: auto; touch-action: none; cursor: ew-resize; }
+#seek-loop .grip[data-end=a] { right: calc((1 - var(--from)) * 100%); }
+#seek-loop .grip[data-end=b] { left: calc(var(--to) * 100%); }
+#seek-loop .grip::before { content: ''; position: absolute; top: -10px; height: 18px; width: 2px; background: var(--accent); }
+#seek-loop .grip::after { content: ''; position: absolute; top: 6px; width: 10px; height: 10px; background: var(--accent); }
+#seek-loop .grip[data-end=a]::before, #seek-loop .grip[data-end=a]::after { right: 0; }
+#seek-loop .grip[data-end=b]::before, #seek-loop .grip[data-end=b]::after { left: 0; }
+#seek-loop .grip[data-end=a]::after { border-radius: 50% 0 50% 50%; }
+#seek-loop .grip[data-end=b]::after { border-radius: 0 50% 50% 50%; }
+#loop.on { background: var(--accent); color: var(--on-accent); }
 .transport .icon { flex: none; }
 /* Sound: the speaker, on (the app plays) or crossed out (she plays). */
 .sound { padding: 6px 10px; }
@@ -1009,7 +1029,15 @@ a.icon { color: inherit; }
 .score-tempo .q { font-family: var(--music); font-size: 20px; line-height: 0; vertical-align: -2px; margin-right: 4px; }
 .score-tempo.changed { color: var(--accent); }
 .score-by { font: italic 400 15px/1.3 var(--sans); text-align: right; }
-.score { display: block; margin: 0 auto; overflow: visible; cursor: pointer; }   /* tapped: the song goes there */
+.score { display: block; margin: 0 auto; overflow: visible; cursor: pointer; touch-action: pan-y; }   /* tapped: the song goes there; dragged along: measures to loop */
+.loop-band path { fill: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+.loop-handle { cursor: ew-resize; touch-action: none; }
+.loop-handle line { stroke: var(--accent); stroke-width: 2; }
+.loop-handle circle { fill: var(--accent); }
+.loop-grips .hit { fill: transparent; }
+.loop-off { cursor: pointer; }
+.loop-off circle:not(.hit) { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.loop-off path { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
 .score .staff { stroke: color-mix(in srgb, var(--ink) 85%, var(--surface)); stroke-width: 1; }
 .score .ledger { stroke: var(--ink); stroke-width: 1.6; }   /* Bravura's: 0.16 of a space */
 .score .bar { stroke: color-mix(in srgb, var(--ink) 92%, var(--surface)); stroke-width: 1.2; }
