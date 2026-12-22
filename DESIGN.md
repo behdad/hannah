@@ -518,9 +518,14 @@ that's how children sing it); Iranian songs in Persian, as sung.
 - Persian words split over notes keep their letters joined across the
   split (عـ ـرو), with joiners, as Persian songbooks write them.
 - Happy Birthday sings "dear Hannah", where its sources leave a blank.
-- In the play-along view, the line being sung (this bar and the next)
-  across the top, where the notes are still far from the keys: the
-  syllable being sung in the accent, those sung dimmed.
+- In the play-along view, across the top, where the notes are still far
+  from the keys, the whole song's words on one strip that glides past:
+  the syllable being sung in the accent, those sung dimmed. What's sung
+  stays in one place, a little before the middle, so the eye can rest
+  there and see what's coming. The strip's place depends on the beat
+  alone (so pausing and moving about in the song just work), evened out
+  over the beats around, as long and short syllables would jerk it. The
+  line keeps its size and place, and the lit syllable its width.
 - Settings, "Song words", turns them off. The setting shows only once a
   song has words.
 

@@ -190,6 +190,21 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     window.__hannah.player.seek(2); await wait(400);   // (past the count-in)
     r.line = !document.querySelector('#lyric-line').hidden && !!document.querySelector('#lyric-line .now, #lyric-line .sung');
     document.querySelector('#playpause').click();
+    // It glides: always on, never by a jump, the line itself still and the
+    // syllable sung in sight.
+    const line = document.querySelector('#lyric-line'), strip = line.querySelector('.strip');
+    const p = window.__hannah.player, xs = [], places = new Set();
+    r.sight = true;
+    for (let t = 0; t <= 24; t += 0.1) {
+      p.onBeat(t);
+      xs.push(strip.getBoundingClientRect().left);
+      const l = line.getBoundingClientRect(), now = line.querySelector('.now')?.getBoundingClientRect();
+      places.add(l.left + ' ' + l.width);
+      if (now && (now.left < l.left + 40 || now.right > l.right - 40)) r.sight = false;
+    }
+    const steps = xs.slice(1).map((x, i) => xs[i] - x);
+    r.glides = xs[0] - xs.at(-1) > 200 && Math.min(...steps) > -0.1 && Math.max(...steps) < 12;
+    r.still = places.size === 1;
     window.__hannah.player.seek(window.__hannah.player.leadIn());
     location.hash = '#/settings'; await wait(300);
     document.querySelector('[data-lyrics=false]').click();
@@ -200,8 +215,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     [s.lyrics, s.lyricsSource] = had;
     location.hash = '#/play/twinkle-twinkle?view=falling&sound=on&cats=on&labels=fingers'; await wait(700);
     return r;`);
-  words.sheet === words.notes && words.line && words.off === 0
-    ? ok(`words: all ${words.sheet} under their notes, the line in the play-along view lit as sung, none when turned off`)
+  words.sheet === words.notes && words.line && words.glides && words.still && words.sight && words.off === 0
+    ? ok(`words: all ${words.sheet} under their notes, the line in the play-along view lit as sung and gliding past, none when turned off`)
     : fail(`words went wrong: ${JSON.stringify(words)}`);
   checkErrors('words');
 });

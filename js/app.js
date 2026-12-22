@@ -377,19 +377,31 @@ const chordLine = {
   },
 };
 
-// The words, in the play-along view: the line being sung (this bar and the
-// next), across the top, the syllable being sung lit, the ones sung dimmed.
+// The words, in the play-along view: the whole song's on one strip, gliding
+// past across the top so that what's being sung stays in one place, the
+// syllable being sung lit, the ones sung dimmed.
+const LYRIC_AT = 0.38;     // where along the line it's sung: more of it is what's coming
+const LYRIC_SMOOTH = 1;    // beats each way the glide is evened out over
 const lyricLine = {
   build() {
     const box = $('#lyric-line');
     box.textContent = '';
     this.items = [];
+    this.state = '';
     const show = settings.lyrics && song && song.bars.some(b => b.right.some(it => it.lyric));
     box.hidden = !show;
+    box.parentElement.classList.toggle('with-words', !!show);
     if (!show) return;
     const fa = /[\u0600-\u06FF]/.test(song.lyrics);
-    box.dir = fa ? 'rtl' : 'ltr';
     box.lang = fa ? 'fa' : 'en';
+    this.at = fa ? 1 - LYRIC_AT : LYRIC_AT;
+    // (The window reads left to right, whatever the words do, so that the
+    // strip's place in it is counted the same way for both.)
+    const win = document.createElement('span'), strip = document.createElement('span');
+    win.className = 'window';
+    win.dir = 'ltr';
+    strip.className = 'strip';
+    strip.dir = fa ? 'rtl' : 'ltr';
     for (const bar of song.bars) for (const it of bar.right) {
       if (!it.lyric) continue;
       const s = document.createElement('span');
@@ -397,26 +409,56 @@ const lyricLine = {
       // (Its own span, styled as it's sung: the joiners keep a split
       // Persian word's letters joined, as on the sheet.)
       s.textContent = (it.lyric.shown || it.lyric.text).replaceAll('‿', ' ') + (it.lyric.more ? '' : ' ');
-      this.items.push({ t: it.t, end: it.t + it.dur, bar: bar.index, el: s });
+      strip.append(s);
+      this.items.push({ t: it.t, end: it.t + it.dur, x: 0, el: s });
     }
-    this.shown = -1;
+    win.append(strip);
+    box.append(win);
+    this.win = win;
+    this.strip = strip;
+    // Measured when their sizes change (the view shown, the font come, the
+    // screen turned), not at each frame.
+    this.sizes ||= new ResizeObserver(() => this.measure());
+    this.sizes.disconnect();
+    this.sizes.observe(win);
+    this.sizes.observe(strip);
+    this.measure();
+  },
+  measure() {
+    if (!this.items?.length) return;
+    this.width = this.win.clientWidth;
+    for (const x of this.items) x.x = x.el.offsetLeft + x.el.offsetWidth / 2;
+    this.place(this.beat ?? 0);
+  },
+  // The strip's point sung at a beat: each syllable's middle as its note
+  // starts, evenly on to the next.
+  point(beat) {
+    const all = this.items, i = all.findLastIndex(x => x.t <= beat);
+    if (i < 0) return all[0].x;
+    if (i === all.length - 1) return all[i].x;
+    return all[i].x + (all[i + 1].x - all[i].x) * (beat - all[i].t) / (all[i + 1].t - all[i].t);
+  },
+  // Where the strip is depends on the beat alone, so that pausing, moving
+  // about in the song and any speed just work.  Averaged over the beats
+  // around: long and short syllables would jerk it.
+  place(beat) {
+    let x = 0;
+    const n = 16;
+    for (let k = 0; k < n; k++) x += this.point(beat + LYRIC_SMOOTH * ((2 * k + 1) / n - 1)) / n;
+    this.strip.style.transform = `translateX(${(this.width * this.at - x).toFixed(2)}px)`;
   },
   update(beat) {
+    this.beat = beat;
     if (!this.items?.length) return;
-    let i = this.items.findLastIndex(x => x.t <= beat);
-    const bar = song.bars.findIndex(b => beat < b.start + b.len);
-    // The line: from the bar now (or the next with words) to the one after.
-    const from = Math.max(0, bar < 0 ? song.bars.length - 1 : bar);
-    const first = this.items.find(x => x.bar >= from)?.bar ?? from;
-    if (first !== this.shown) {
-      this.shown = first;
-      const box = $('#lyric-line');
-      box.textContent = '';
-      for (const x of this.items) if (x.bar === first || x.bar === first + 1) box.append(x.el);
-    }
+    this.place(beat);
+    const i = this.items.findLastIndex(x => x.t <= beat);
+    const over = i >= 0 && beat >= this.items[i].end + 0.05;
+    const state = `${i} ${over}`;
+    if (state === this.state) return;
+    this.state = state;
     this.items.forEach((x, j) => {
-      x.el.classList.toggle('now', j === i && beat < x.end + 0.05);
-      x.el.classList.toggle('sung', j < i || (j === i && beat >= x.end + 0.05));
+      x.el.classList.toggle('now', j === i && !over);
+      x.el.classList.toggle('sung', j < i || (j === i && over));
     });
   },
 };

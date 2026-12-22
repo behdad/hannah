@@ -619,23 +619,55 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
   pointer-events: none;
 }
 #lyric-line {
-  max-width: 100%;
+  flex: 0 1 560px;
+  min-width: 0;
   margin: 0;
-  padding: 6px 18px;
+  padding: 0 14px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   box-shadow: var(--shadow);
   font: 400 22px/1.4 var(--sans);
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   pointer-events: none;
+}
+#lyric-line[hidden] { display: none; }
+/* The words glide past in it (js/app.js, lyricLine), fading at its ends. */
+#lyric-line .window {
+  display: block;
+  position: relative;
+  height: calc(1.4em + 12px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 36px calc(100% - 36px), transparent);
+}
+#lyric-line .strip {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: max-content;
+  white-space: pre;
+  will-change: transform;
 }
 #lyric-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
 /* The chord now, beside the words (or alone), the next one smaller. */
 .overhead .lines { display: flex; gap: 8px; align-items: center; justify-content: center; max-width: 100%; }
-#lyric-line { min-width: 0; }
+/* (With words: they stay in the middle, whatever the chord's width; on a
+   narrow screen, beside the chord; on a phone held upright, under it.) */
+@media (min-width: 1000px) {
+  .overhead .lines.with-words { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; width: 100%; }
+  .with-words #chord-line { grid-column: 1; justify-self: end; }
+  .with-words #lyric-line { grid-column: 2; }
+}
+@media (max-width: 999px) {
+  .overhead .lines.with-words { width: 100%; }
+}
+@media (max-width: 599px) {
+  .overhead .lines.with-words { flex-direction: column; }
+  .with-words #lyric-line { flex: none; width: 100%; box-sizing: border-box; }
+}
+@media (min-width: 600px) and (max-width: 999px) {
+  .with-words #chord-line { min-width: 9em; box-sizing: border-box; justify-content: center; }
+}
 #chord-line {
   flex: none;
   margin: 0;
@@ -656,7 +688,8 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 #chord-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
 #chord-line[lang=fa] .next::before { content: '← '; }
 #lyric-line .sung { color: var(--muted); }
-#lyric-line .now { color: var(--accent); font-weight: 700; }
+/* (Bolder by a stroke, not a weight: as wide as before, so nothing shifts.) */
+#lyric-line .now { color: var(--accent); -webkit-text-stroke: 0.7px currentColor; }
 .falling-view { background: linear-gradient(var(--surface) 0%, var(--page) 100%); }
 #falling { width: 100%; height: 100%; display: block; }
 .sheet-view { overflow-y: auto; background: var(--surface); display: flex; flex-direction: column; }
