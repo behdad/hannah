@@ -1743,7 +1743,8 @@ document.fonts?.ready.then(() => { if (song) player.onBeat(player.beat); });
 // ---- Installing ----
 // Offline, and installable: the service worker (sw.js).  Chrome on Android
 // offers "Install app" (beforeinstallprompt): a button for it on the song
-// list.  iPad Safari has no such event: a one-time hint, Share → Add to
+// list, on a touch screen only (on a computer it's just the page in a
+// window of its own; Chrome's address bar offers it).  iPad Safari has no such event: a one-time hint, Share → Add to
 // Home Screen.  Neither once it's installed.
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -1819,7 +1820,7 @@ let installEvent = null;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   installEvent = e;
-  $('#install').hidden = standalone();
+  $('#install').hidden = standalone() || !matchMedia('(pointer: coarse)').matches;
 });
 window.addEventListener('appinstalled', () => { installEvent = null; $('#install').hidden = true; });
 $('#install').addEventListener('click', async () => {

@@ -516,7 +516,8 @@ as it was), so each time it's opened or come back to, it asks whether there's a 
 recording, no word being typed, no song part-way through (the address
 keeps the song and its settings). Then it says *Updated*. Chrome on Android
 then offers to install it: the song list shows an *Install app* button
-when the browser allows it. iPad Safari has no such offer, so a one-time
+when the browser allows it, on a touch screen only (on a computer it's
+just the same page in a window of its own). iPad Safari has no such offer, so a one-time
 hint there says Share → Add to Home Screen. Icons: `icons/icon.svg`, with
 PNGs made from it (180 for iPad, 192 and 512, and a maskable 512 with
 the picture inside Android's safe circle).
