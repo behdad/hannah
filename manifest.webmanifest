@@ -10,9 +10,9 @@
   "background_color": "#fef7f7",
   "theme_color": "#c84e4e",
   "icons": [
-    { "src": "icons/icon.svg?v=39e4d0e1ef", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "icons/icon-192.png?v=5aa9694cd9", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png?v=2abb53998f", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png?v=9e614ae3b3", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon.svg?v=0ec028b858", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png?v=405d3b3eb5", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png?v=f0c3c04c00", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png?v=6d397a6161", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
