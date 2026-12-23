@@ -36,6 +36,7 @@ const HOLD = 0.18;                 // s: a voice's note held this long is sung
 const FIRST = 0.3;                 // s: her first, setting her key, held this long
 const SCOOP = 0.1;                 // s: its start, where a voice slides into it, not judged
 const TUNE = 0.6;                  // semitones: how near her note must be to the song's, in her key
+const STEADY = 0.036;              // semitones: a pitch that moves less than this is a string's, not a voice's
 const VOICED = 0.2;                // YIN's threshold: under it, a pitch
 const KEPT = 6;                    // s: a voice's key kept this long without a note sung
 
@@ -128,8 +129,10 @@ export function since({ notes, floor }, base) {
 }
 
 // Is note m sounding, by these scores (a moment's, or what's new since
-// one)?
-export function sounds(m, { notes, floor }) {
+// one)?  `also`: the notes to be played with it; an octave under it among
+// them hides it (all its partials are that one's too), so isn't held
+// against it.
+export function sounds(m, { notes, floor }, also = new Set()) {
   const x = notes.get(m);
   if (!x) return false;
   const [, p1 = 0, p2 = 0, p3 = 0, p4 = 0] = x.p;
@@ -145,14 +148,19 @@ export function sounds(m, { notes, floor }) {
   // below, sounding more, with its own fundamental: not a chord's notes
   // only looking like a lower one's overtones).
   for (const d of [12, 19, 24, 28, 31, 36]) {
+    if (also.has(m - d)) continue;
     const y = notes.get(m - d);
     if (y && y.s > x.s && (y.p[1] || 0) > 0.1 * y.s) return false;
   }
+  // Not the note a fifth below, sounding much more (its third, sixth, …
+  // partials are our even ones; our odd ones would be missing).
+  const [, , , , , p5 = 0, p6 = 0] = x.p, fifth = notes.get(m - 7);
+  if (fifth && !also.has(m - 7) && fifth.s > 2.5 * x.s && p1 + p3 + p5 < 0.4 * (p2 + p4 + p6)) return false;
   // Its own: its first two partials there, not only higher ones (a
   // lower note's overtones would be).
   if (p1 + p2 < 0.25 * x.s) return false;
   // Not the octave below (its odd partials fall between ours).
-  if (x.sub > 0.45 * (p1 + p2 + p3)) return false;
+  if (!also.has(m - 12) && x.sub > 0.45 * (p1 + p2 + p3)) return false;
   // Not the octave above (all its partials are our even ones).
   if (p1 + p3 < 0.2 * (p2 + p4)) return false;
   return true;
@@ -168,6 +176,7 @@ export class Listener {
   constructor(ctx) {
     this.ctx = ctx;
     this.expect = new Set();
+    this.also = new Set();   // the other notes due with them (see sounds)
     this.level = 0;
     this.history = [];       // [{ t, scores }]
     this.heardAt = new Map();  // midi → when last heard (as hers)
@@ -288,7 +297,7 @@ export class Listener {
       if (now - at > win + STEP && risen(m, at + win) && !this.armed.has(m)) this.armed.set(m, { till: now + ARMED, base: before() });
       const a = this.armed.get(m);
       if (a && a.till < now) this.armed.delete(m);
-      else if (a && now > (this.quiet.get(m) ?? -1) && !this.singing(m) && sounds(m, fresh(a.base))) {
+      else if (a && now > (this.quiet.get(m) ?? -1) && !this.singing(m) && sounds(m, fresh(a.base), this.also)) {
         this.armed.delete(m); this.heardAt.set(m, now); this.pianoAt.set(m, now); this.onHear?.(m);
         // (A voice heard so, in tune: that's her key.)
         const at = this.voice?.at, d = at === undefined ? 9 : at - m - 12 * Math.round((at - m) / 12);
@@ -360,14 +369,21 @@ export class Listener {
     // Heard already, as a piano's; or the app's own (in any octave).
     if (near(this.pianoAt) || [...this.quiet].some(([x, t]) => same(x) && now < t)) { v.done = true; return; }
     if (v.peak < 0.6 * v.was) { v.done = true; return; }
-    // Like a piano's: steady, dying away.  Seen struck, it's the piano's
+    // Like a piano's: steady (past its first moment), and loud from the
+    // start or dying away (not always at once: a string's sound swells
+    // and beats).  Seen struck, it's the piano's
     // (judged again as it goes on: a voice's vibrato can come late);
     // else held to its own pitch, not her key.
-    const sd = Math.sqrt(v.mids.reduce((a, b) => a + (b - mid) ** 2, 0) / v.mids.length);
+    const past = v.mids.slice(3), mean = past.reduce((a, b) => a + b) / past.length;
+    const sd = Math.sqrt(past.reduce((a, b) => a + (b - mean) ** 2, 0) / past.length);
     const last = v.levels.slice(-3).reduce((a, b) => a + b) / Math.min(3, v.levels.length);
     if (now - (this.keyAt ?? -Infinity) > KEPT) this.key = null;
-    const like = sd < 0.06 && last < 0.92 * v.peak;
-    if (like && near(this.shownAt)) return;
+    const like = sd < STEADY && (last < 0.92 * v.peak || v.levels[1] > 0.74 * v.peak);
+    if (like) this.string = { at: mid, peak: Math.max(v.peak, this.string?.t > now - 0.1 ? this.string.peak : 0), t: now };
+    // (One still ringing, found again after a gap: the same, and quieter.)
+    const s = this.string;
+    if (!like && s && now - s.t < 4 && Math.abs(mid - s.at) < 0.5 && v.peak < 0.6 * s.peak) { v.done = true; return; }
+    if (like && near(this.shownAt)) { if (now - v.since > 0.4) v.done = true; return; }
     // (Her first note, setting her key: in tune, as any; else only a
     // voice's — held a little longer, not dying away; judged again as it
     // goes on.)
@@ -378,7 +394,13 @@ export class Listener {
     }
     v.done = true;
     if (like) {
-      for (const e of this.expect) if (Math.abs(fold(mid - e)) <= 0.5) {
+      // (In its own octave: a piano's an octave off is a wrong note.  But
+      // the lowest are under what YIN finds, and read an octave up.  And
+      // just struck, not one ringing on.  Or the one an octave under it
+      // that's due with it.)
+      if ((this.attackAt ?? -1) < v.since - 0.15) { v.done = true; return; }
+      for (const e of this.expect) if (Math.abs(mid - e) <= 0.5 || (e < 38 && Math.abs(mid - e - 12) <= 0.5)
+        || [12, 24].some(d => this.also.has(e - d) && Math.abs(mid - e + d) <= 0.5)) {
         this.heardAt.set(e, now); this.armed.delete(e); this.onHear?.(e); this.onSound?.(e);
         return;
       }

@@ -717,9 +717,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const first = [...p.pending()][0], ctx = L.ctx;
     const tone = async midi => {
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sawtooth';   // (partials, as a piano's)
+      o.type = 'sawtooth';   // (partials, as a piano's; and dying away as one's: a steady tone is a voice's, whose first note may be any)
       o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
       g.gain.value = 0.3;
+      g.gain.setTargetAtTime(0, ctx.currentTime, 0.6);
       o.connect(g); L.attach(g); o.start();
       await wait(500);
       o.stop(); L.detach();

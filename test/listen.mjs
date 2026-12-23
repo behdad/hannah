@@ -27,7 +27,7 @@ function fft(re, im) {
         re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
 }
 // A piano-ish note: stretched partials, weak low fundamentals, decays.
-function note(buf, m, t0, { amp = 0.3, cents = 0, dur = 2 } = {}) {
+function note(buf, m, t0, { amp = 0.3, cents = 0, dur = 2, swell = 0 } = {}) {
   const f = freq(m) * 2 ** (cents / 1200), B = 0.0004;
   const s0 = Math.floor(t0 * SR), len = Math.floor(dur * SR);
   for (let k = 1; k <= 14; k++) {
@@ -36,7 +36,7 @@ function note(buf, m, t0, { amp = 0.3, cents = 0, dur = 2 } = {}) {
     let a = amp / k ** 1.1; if (k === 1 && m < 50) a *= 0.25; if (k === 2 && m < 40) a *= 0.5;
     const dec = 0.6 + 0.25 * k + (m > 72 ? 1 : 0), ph = Math.random() * 6.28;
     for (let i = 0; i < len && s0 + i < buf.length; i++) {
-      const t = i / SR, env = Math.min(1, t / 0.004) * Math.exp(-dec * t) * Math.min(1, (len - i) / (0.01 * SR));
+      const t = i / SR, env = Math.min(1, t / 0.004) * Math.exp(-dec * t * (swell ? 0.3 : 1)) * (1 - swell * Math.sin(2 * Math.PI * Math.min(t, 0.4) / 0.4) ** 2 * (t < 0.2 ? 1 : 0)) * Math.min(1, (len - i) / (0.01 * SR));
       buf[s0 + i] += a * env * Math.sin(2 * Math.PI * fk * t + ph);
     }
   }
@@ -79,16 +79,16 @@ function makeListener(getT, buf) {
   return L;
 }
 // Run the listener over the buffer; returns the heard events.
-function run(buf, expect) {
+function run(buf, expect, also = []) {
   let t = 0; const heard = [], shown = [];
   const L = makeListener(() => t, buf);
-  L.expect = new Set(expect);
+  L.expect = new Set(expect); L.also = new Set(also);
   L.onHear = m => heard.push([m, +t.toFixed(2)]); L.onSound = m => shown.push(m);
   for (t = 0.2; t < buf.length / SR; t += HOP / SR) L.frame();
   return { heard, shown };
 }
 const cases = [];
-const T = (name, build, expect, want) => cases.push({ name, build, expect, want });
+const T = (name, build, expect, want, also) => cases.push({ name, build, expect, want, also });
 const mk = (secs, f) => { const b = new Float32Array(secs * SR); f(b); return room(b); };
 for (const m of [45, 52, 57, 60, 64, 67, 72, 76, 81, 88])
   T(`right note ${m}`, () => mk(2, b => note(b, m, 0.5)), [m], h => h.length === 1 && h[0][0] === m);
@@ -98,6 +98,13 @@ T('octave below (E3 for E4)', () => mk(2, b => note(b, 52, 0.5)), [64], h => h.l
 T('octave above (E5 for E4)', () => mk(2, b => note(b, 76, 0.5)), [64], h => h.length === 0);
 T('octave below (C3 for C4)', () => mk(2, b => note(b, 48, 0.5)), [60], h => h.length === 0);
 T('octave above (C5 for C4)', () => mk(2, b => note(b, 72, 0.5)), [60], h => h.length === 0);
+// (A real string's sound swells and beats as it dies away: still a
+// piano's, not a voice's, which may be in any octave.)
+for (const [m, e] of [[69, 57], [69, 81], [72, 60], [72, 84], [72, 71]]) T(`swelling: ${m} for ${e}`, () => mk(2.5, b => note(b, m, 0.5, { swell: 0.35 })), [e], h => h.length === 0);
+T('swelling: the right one', () => mk(2.5, b => note(b, 72, 0.5, { swell: 0.35 })), [72], h => h.length === 1);
+// (Both hands, the same note an octave apart: the top one, hidden in the
+// lower one's sound, isn't missed when both are due.)
+for (const [lo, hi] of [[60, 72], [57, 69], [72, 84]]) T(`octaves together (${lo} and ${hi})`, () => mk(2, b => { note(b, lo, 0.5, { amp: 0.25 }); note(b, hi, 0.5, { amp: 0.15 }); }), [hi], h => h.length >= 1, [lo]);
 T('ringing: once', () => mk(3, b => note(b, 64, 0.5, { dur: 2.5 })), [64], h => h.length === 1);
 T('repeat with a new attack', () => mk(3, b => { note(b, 64, 0.5, { dur: 0.6 }); note(b, 64, 1.3); }), [64], h => h.length === 2);
 T('repeat, quick, still ringing', () => mk(3, b => { note(b, 64, 0.5, { dur: 0.4 }); note(b, 64, 0.9); }), [64], h => h.length === 2);
@@ -205,7 +212,7 @@ for (const [name, first, next, want] of [['the next a semitone off (F4 for E4, a
   console.log((ok ? '✓' : '✗') + ` sung scale, do re mi (0.4 s a note): ${got.length}/${seq.length} ` + got.join(' '));
 }
 for (const c of cases) {
-  const { heard, shown } = run(c.build(), c.expect);
+  const { heard, shown } = run(c.build(), c.expect, c.also);
   const ok = c.want(heard);
   if (!ok) bad++;
   console.log((ok ? '✓' : '✗') + ' ' + c.name.padEnd(44) + JSON.stringify(heard) + '  shown ' + [...new Set(shown)].join(','));

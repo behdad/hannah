@@ -149,7 +149,11 @@ for the mouse.
   piano's strings are; not a semitone neighbour (for a low note, by the
   partials far enough apart to tell), not an octave above or below, not
   a lower note's overtone (one that has its own fundamental: a chord's
-  notes don't count as one lower note's), not noise. Any one note of
+  notes don't count as one lower note's), not the fifth above a note
+  (which has that one's third partial for its second), not noise. Both
+  hands on the same note an octave apart, the top one is hidden in the
+  lower one's sound: due together, the lower isn't held against it, as
+  being stuck at a right note is worse than a wrong one let by. Any one note of
   what it waits for, heard, lets the song go on: a chord's every note is
   more than it can be sure of; of a chord with the right hand in it, the
   right hand's (the tune, the easiest to hear). A note ringing on isn't
@@ -177,9 +181,13 @@ for the mouse.
   note) and its vibrato's swings. The same note again needs a break
   first (a breath, or a consonant's dip, "do, do"); once judged, gliding
   into another (legato) is another, once it's stayed there a moment (not
-  a vibrato's swing). A piano's note isn't taken for a voice's: one as
-  steady as a machine and dying away is held to its own pitch (not her
-  key), and the piano's test seeing it struck makes it the piano's; a
+  a vibrato's swing). A piano's note isn't taken for a voice's: one
+  steadier than a voice can hold (its pitch, past the first moment,
+  within 0.036 of a semitone: recorded pianos are under that, recorded
+  singers over it) and loud from the start or dying away is held to its
+  own pitch and octave (not her key), and the piano's test seeing it
+  struck makes it the piano's (a string's sound swells and beats, so
+  dying away alone doesn't tell); still ringing, it isn't judged again; a
   note that follows another without a break counts only if about as
   loud as of late (two piano notes dying away can seem to move between
   them). While a voice holds a note, the piano's test takes no other (a

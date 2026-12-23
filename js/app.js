@@ -1299,8 +1299,9 @@ async function hear() {
   listener ??= new Listener(ctx);
   listener.want = () => {
     const notes = player.upcoming();
-    const right = notes.filter(n => n.hand === 'right');
-    return new Set((right.length ? right : notes).map(n => n.midi));
+    const right = notes.filter(n => n.hand === 'right'), asked = right.length ? right : notes;
+    listener.also = new Set(notes.filter(n => !asked.includes(n)).map(n => n.midi));
+    return new Set(asked.map(n => n.midi));
   };
   listener.onHear = midi => { if (player.strike(midi, true)) syncAwait(); };
   // (A voice gone on ahead: the song follows it, to the note it's at.)
