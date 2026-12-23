@@ -1184,6 +1184,9 @@ a.icon { color: inherit; }
 .hand .digit .flower { display: none; }
 .hand .digit.on .flower { display: block; }
 .hand .digit.on text { display: none; }
+/* (The cats off: still its number.) */
+.no-cats .hand .digit.on .flower { display: none; }
+.no-cats .hand .digit.on text { display: block; }
 .hand .digit .disc { fill: #fff; }
 .hand .digit.on { animation: tap .18s ease-out; }
 @keyframes tap { from { translate: 0 -5px; } }

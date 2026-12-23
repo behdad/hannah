@@ -511,10 +511,18 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     got.again = !document.querySelector('.celebrate')?.classList.contains('first');
     document.querySelector('.celebrate')?.remove();
     got.check = document.querySelector('#songs a[href="#/play/hot-cross-buns"]')?.classList.contains('played');
+    // The cats off: no party, no row for a loop's round, no flowers on
+    // the hands (their numbers instead).
+    document.querySelector('#cats').click();
+    p.seek(p.song.length - 0.2); await p.play(); await wait(900);
+    p.seek(0); document.querySelector('#loop').click(); p.onRound(2);
+    const shown = s => [...document.querySelectorAll(s)].filter(e => getComputedStyle(e).display !== 'none').length;
+    got.plain = [shown('.celebrate, .flair'), shown('.hand .digit.on .flower'), shown('.hand .digit.on text') > 0].join();
+    document.querySelector('#loop').click(); document.querySelector('#cats').click();
     localStorage.removeItem('hannah.finished');
     return got;`);
-  party.cheer && party.first && party.blooms > 20 && party.cats === 5 && party.again && party.check
-    ? ok(`played to the end: "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second; its check on the list`)
+  party.cheer && party.first && party.blooms > 20 && party.cats === 5 && party.again && party.check && party.plain === '0,0,true'
+    ? ok(`played to the end: "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second; its check on the list; with the cats off, none of it`)
     : fail(`the party: ${JSON.stringify(party)}`);
   checkErrors('the party');
 });

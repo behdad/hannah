@@ -354,8 +354,7 @@ hear what each finger holds down.
   view while the next round is counted in, so never over the music as it
   plays (while she plays, the cats on the keys are enough); all five
   there, they hop, with flowers, and it starts from one again. So going over a hard bit is something to
-  collect, not a score; not when the app plays both hands. Cats off, just
-  their flowers.
+  collect, not a score; not when the app plays both hands.
 - **A green check** on a song's card in the list once it's been played
   to the end on this device (here or away from it): what's been tried,
   and what's still new. The app can't tell who played (without the
@@ -373,6 +372,10 @@ hear what each finger holds down.
   `?feast=yalda` (nowruz, winter) before the `#` shows one on any day.
 
 ## The cats
+
+Off, everything of theirs goes: the cats on the keys, the flowers on the
+fingertips (their numbers stay), the party at a song's end, the row
+between a loop's rounds. The app's then plain, for grownups.
 
 Each finger has its own cat, which jumps onto the key that finger plays
 as the note sounds and hops off when it ends; a toggle turns them off.

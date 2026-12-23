@@ -540,18 +540,18 @@ const player = new Player({
   // (A round of the loop: a cat for it, if she's playing any of it.)
   onRound: seconds => {
     rounds++;
-    if (!away && settings.plays !== 'both') roundDone($('#play .stage'), settings.cats, rounds, seconds * 1000);
+    if (!away && settings.cats && settings.plays !== 'both') roundDone($('#play .stage'), rounds, seconds * 1000);
   },
   // (Played to the end away from it: put away, and the bar goes.)
   onEnd: () => {
     if (song) {
-      // Played to the end: its check on the list, and (here) a party,
-      // bigger the first time for this song.
+      // Played to the end: its check on the list, and (here, with the
+      // cats on) a party, bigger the first time for this song.
       const done = store.get('finished', []);
       const first = !done.includes(song.id);
       if (first) store.set('finished', [...done, song.id]);
       document.querySelector(`#songs a[href="#/play/${song.id}"]`)?.classList.add('played');
-      if (!away) celebrate({ first, cats: settings.cats, things: FEASTS[feast]?.things });
+      if (!away && settings.cats) celebrate({ first, things: FEASTS[feast]?.things });
     }
     if (away) { clearCats(); song = null; away = false; }
     deaf();   // (played to the end: the microphone closed till Play)
@@ -1490,6 +1490,8 @@ function syncButtons() {
   $('#sheet-with-sample').textContent = chosen.textContent;
   $('#sheet-with-sample').className = chosen.className;
   $('#cats').classList.toggle('on', settings.cats);
+  // (Off, nothing of theirs is left: no flowers, no cheers.  For grownups.)
+  document.body.classList.toggle('no-cats', !settings.cats);
   $('#beat').classList.toggle('on', settings.beat);
   $('#wait').classList.toggle('on', settings.wait);
   $('#listen').classList.toggle('on', settings.listen);
