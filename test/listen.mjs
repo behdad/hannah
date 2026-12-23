@@ -27,8 +27,8 @@ function fft(re, im) {
         re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
 }
 // A piano-ish note: stretched partials, weak low fundamentals, decays.
-function note(buf, m, t0, { amp = 0.3, cents = 0, dur = 2, swell = 0 } = {}) {
-  const f = freq(m) * 2 ** (cents / 1200), B = 0.0004;
+function note(buf, m, t0, { amp = 0.3, cents = 0, dur = 2, swell = 0, stretch = 0.0004 } = {}) {
+  const f = freq(m) * 2 ** (cents / 1200), B = stretch;
   const s0 = Math.floor(t0 * SR), len = Math.floor(dur * SR);
   for (let k = 1; k <= 14; k++) {
     const fk = k * f * Math.sqrt(1 + B * k * k);
@@ -116,6 +116,8 @@ T('out of tune -30c', () => mk(2, b => note(b, 64, 0.5, { cents: -30 })), [64], 
 T('next note while last rings (D4 after C4)', () => mk(3, b => { note(b, 60, 0.3); note(b, 62, 1.0); }), [62], h => h.length === 1 && h[0][1] > 0.9);
 T('ringing C4, D4 struck: C4 not heard again', () => mk(3, b => { note(b, 60, 0.3); note(b, 62, 1.0); }), [60], h => h.length === 1 && h[0][1] < 0.6);
 T('quiet note (amp .05)', () => mk(2, b => note(b, 64, 0.5, { amp: 0.05 })), [64], h => h.length === 1);
+for (const m of [31, 32, 33]) T(`lowest, right note ${m}`, () => mk(2, b => note(b, m, 0.5, { stretch: 0.0002 })), [m], h => h.length >= 1);
+T('lowest, semitone off (Ab1 for A1)', () => mk(2, b => note(b, 32, 0.5, { stretch: 0.0002 })), [33], h => h.length === 0);
 T('low semitone (Bb2 for A2)', () => mk(2, b => note(b, 46, 0.5)), [45], h => h.length === 0);
 T('low semitone (B2 for C3)', () => mk(2, b => note(b, 47, 0.5)), [48], h => h.length === 0);
 T('low octave below (A1 for A2)', () => mk(2, b => note(b, 33, 0.5)), [45], h => h.length === 0);

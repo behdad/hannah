@@ -23,6 +23,7 @@ import { frequency } from './music.js';
 
 const LOW = 28, HIGH = 103;        // the notes scored (E1 to G7)
 const PARTIALS = 6;
+const DEEP = 36;                   // C2: under it, a note's told from its neighbours by its higher partials
 const RISE = 1.8;                  // a strike: its score this many times its lowest of late,
 const JUMP = 1.4;                  // or this many times its lowest just before (STEP back)
 const STEP = 0.03;                 // s  (struck again while it still rings)
@@ -109,7 +110,12 @@ export function scores(mags, sampleRate, fftSize) {
     for (let i = c - 12; i <= c + 12; i++) if (i > 0 && i < n && Math.abs(i - c) > 3) around.push(mags[i]);
     around.sort((a, b) => a - b);
     const tone = (p[k0] || 0) / (around[around.length >> 1] || 1e-9);
-    notes.set(m, { s, p, sharp, own, tone, sub: peak(f / 2, 40) + peak(1.5 * f, 40) + peak(2.5 * f, 45) });
+    // (The lowest notes' first partials are all too close to a
+    // neighbour's; their higher ones aren't.  A long string stretches
+    // less.)
+    let high = 0;
+    if (m <= DEEP) for (let k = 7; k <= 14; k++) high += peak(k * f * Math.sqrt(1 + 0.0002 * k * k), 15) / Math.sqrt(k);
+    notes.set(m, { s, p, high, sharp, own, tone, sub: peak(f / 2, 40) + peak(1.5 * f, 40) + peak(2.5 * f, 45) });
   }
   return { notes, floor };
 }
@@ -123,7 +129,7 @@ export function since({ notes, floor }, base) {
     const b = base.notes.get(m), p = x.p.map((v, k) => Math.max(0, v - (b?.p[k] || 0)));
     let s = 0;
     for (let k = 1; k < p.length; k++) if (p[k] !== undefined) s += p[k] / Math.sqrt(k);
-    out.set(m, { ...x, p, s, sub: Math.max(0, x.sub - (b?.sub || 0)) });
+    out.set(m, { ...x, p, s, high: Math.max(0, x.high - (b?.high || 0)), sub: Math.max(0, x.sub - (b?.sub || 0)) });
   }
   return { notes: out, floor };
 }
@@ -142,8 +148,8 @@ export function sounds(m, { notes, floor }, also = new Set()) {
   if (x.tone < 6) return false;
   // Not a neighbour a semitone off (by the partials that tell them apart).
   const by = (y, ks) => ks.reduce((a, k) => a + (y?.p[k] || 0) / Math.sqrt(k), 0);
-  const ks = x.sharp.length ? x.sharp : [PARTIALS];
-  if (by(x, ks) < 1.3 * Math.max(by(notes.get(m - 1), ks), by(notes.get(m + 1), ks))) return false;
+  const ks = x.sharp.length ? x.sharp : [PARTIALS], below = notes.get(m - 1), above = notes.get(m + 1);
+  if (m < DEEP ? x.high < 1.15 * Math.max(below?.high || 0, above?.high || 0) : by(x, ks) < 1.3 * Math.max(by(below, ks), by(above, ks))) return false;
   // Not a lower note's overtone (the octave, twelfth, two octaves, …
   // below, sounding more, with its own fundamental: not a chord's notes
   // only looking like a lower one's overtones).

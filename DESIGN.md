@@ -147,7 +147,7 @@ for the mouse.
   pitch, judged in a long window (170 ms) on what's new since the
   strike, confirms it. The pitch: its partials summed, stretched as a
   piano's strings are; not a semitone neighbour (for a low note, by the
-  partials far enough apart to tell), not an octave above or below, not
+  partials far enough apart to tell; under C2, its seventh to fourteenth), not an octave above or below, not
   a lower note's overtone (one that has its own fundamental: a chord's
   notes don't count as one lower note's), not the fifth above a note
   (which has that one's third partial for its second), not noise. Both
