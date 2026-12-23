@@ -13,8 +13,8 @@ const LATE = 0.06;  // s: a note this late isn't sounded
 const EARLY = 1;    // beats: a note of hers struck this early counts (not before)
 
 export class Player {
-  constructor({ onBeat, onNoteOn, onNoteOff, onEnd }) {
-    Object.assign(this, { onBeat, onNoteOn, onNoteOff, onEnd });
+  constructor({ onBeat, onNoteOn, onNoteOff, onEnd, onRound }) {
+    Object.assign(this, { onBeat, onNoteOn, onNoteOff, onEnd, onRound });
     this.playing = false;
     this.sound = true;
     this.speed = 1;
@@ -297,6 +297,7 @@ export class Player {
     this.scheduled = this.firstNote(from);
     this.clicked = click ? 1 : 0;
     if (click) this.clickStops.set(this.clicks[0], click);
+    this.onRound?.(lead * 60 / this.bpm);   // (the seconds till it starts)
   }
 
   allOff() {

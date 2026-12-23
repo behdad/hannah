@@ -57,7 +57,7 @@ for the mouse.
   them, when there are others); play (play/pause, and where the song is: dragged back to
   the start to start over; played to the end, Play starts over)
   in the middle, centred when the sides leave room; the switches (sound,
-  wait and listen, view, cats, beat, tempo), icons only, each with its title: she learns them.
+  wait and listen, view, beat, tempo, cats), icons only, each with its title: she learns them.
   Below it the view, then the keyboard; nothing floats over the music.
   Made for a tablet in landscape.
   Held upright, the switches go to a row of their own under the bar.
@@ -350,6 +350,12 @@ hear what each finger holds down.
   through!" (the songs played through are kept on the device for just
   that). Nothing is scored or counted. With reduced motion, just the
   cheer.
+- **A round of a loop**: a cat for each so far in a row of five, over the
+  view while the next round is counted in, so never over the music as it
+  plays (while she plays, the cats on the keys are enough); all five
+  there, they hop, with flowers, and it starts from one again. So going over a hard bit is something to
+  collect, not a score; not when the app plays both hands. Cats off, just
+  their flowers.
 - **A green check** on a song's card in the list once it's been played
   to the end on this device (here or away from it): what's been tried,
   and what's still new. The app can't tell who played (without the

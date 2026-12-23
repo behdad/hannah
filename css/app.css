@@ -765,6 +765,18 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
   30%  { transform: scale(1); opacity: 1; }
   100% { transform: scale(.92); opacity: .75; }
 }
+/* Small cheers on the way (celebrate.js): a round of a loop,
+   a row of cats, while the next is counted in. */
+.flair { position: absolute; bottom: 0; z-index: 3; pointer-events: none; animation: flair var(--ms) ease both; }
+.flair span { display: block; width: clamp(44px, 6vw, 72px); }
+.flair span svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+.flair .new { animation: hop .3s ease-in-out 4 alternate both; }
+.flair i { position: absolute; bottom: 40%; width: 24px; height: 24px; margin-left: -12px; opacity: 0; animation: petal 1.3s ease-out both; }
+.round-done { left: 50%; translate: -50% 0; bottom: 12px; display: flex; align-items: flex-end; gap: 8px; padding: 16px 18px 8px; border-radius: 20px; background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: var(--shadow); }
+.flair .to-come { opacity: .15; filter: grayscale(1); }
+@keyframes flair { 0% { transform: translateY(100%); opacity: 0; } 14%, 84% { transform: none; opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+@keyframes petal { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), calc(-1 * var(--h))) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .flair, .flair .new { animation: none; } .flair i { display: none; } }
 @media (prefers-reduced-motion: reduce) { .countdown.tick { animation: none; } }
 
 /* The keys. */
@@ -1075,7 +1087,7 @@ a.icon { color: inherit; }
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }
   .title h2 { font-size: 17px; }
-  #song-sub { display: none; }
+  #song-sub, #piano-sub { display: none; }
 }
 /* A small tablet: the title in the room of the stars, and of some of the
    song's line. */
@@ -1093,6 +1105,9 @@ a.icon { color: inherit; }
   .transport { width: clamp(150px, 38vw, 300px); }
   .title h2 .stars { display: none; }
 }
+/* (The piano's bar has just the one switch: beside the map, always.) */
+#piano .bar { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
+#piano .bar .controls { grid-column: auto; justify-self: end; }
 /* A phone (narrow, or short: held sideways): the bar smaller, so the
    music and the keys keep the room. */
 @media (max-width: 760px), (max-height: 500px) {

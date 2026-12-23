@@ -361,6 +361,21 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   seen.button = await b.js(`window.__hannah.player.seek(0); document.querySelector('#loop').click(); return document.querySelector('#seek-loop').hidden;`) || await range();
   await b.js(`document.querySelector('#loop').click();`);
   const want = { scroll: 'none', chosen: '1,2,4,12', rounds: 1, lit: false, out: false, counts: '4321', handle: '1,1,4,8', line: '1,3,4,16', off: 'false,false', button: '0,1,0,8' };
+  // Small cheers: a cat for a round (one of five); none when the app plays.
+  const cheer = await b.js(`
+    const h = window.__hannah, p = h.player, n = s => document.querySelectorAll(s).length, sum = {};
+    for (const plays of ['none', 'both']) {
+      location.hash = '#/play/jingle-bells?view=falling&sound=off&cats=on&beat=off&wait=off&plays=' + plays; await new Promise(r => setTimeout(r, 700));
+      document.querySelector('.flair')?.remove();
+      p.seek(0); document.querySelector('#loop').click(); p.onRound(2);
+      sum['round-' + plays] = n('.round-done span:not(.to-come)') + ' of ' + n('.round-done span');
+      if (plays === 'none') { for (let i = 0; i < 4; i++) p.onRound(2); sum.five = n('.round-done .new') + ' ' + (n('.round-done i') > 0); }
+      document.querySelector('#loop').click(); document.querySelector('.flair')?.remove();
+    }
+    return sum;`);
+  JSON.stringify(cheer) === JSON.stringify({ 'round-none': '1 of 5', five: '5 true', 'round-both': '0 of 0' })
+    ? ok('small cheers: a cat for each round of a loop, all five with flowers')
+    : fail(`small cheers: ${JSON.stringify(cheer)}`);
   const wrong = Object.keys(want).filter(k => seen[k] !== want[k]);
   !wrong.length && seen.heard === 2 * seen.inside
     ? ok(`loop: chosen by a finger, two rounds of its ${seen.inside} notes, counted in, changed by its handles, off`)

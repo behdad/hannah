@@ -14,7 +14,7 @@ import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
-import { celebrate } from './celebrate.js';
+import { celebrate, roundDone } from './celebrate.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
 const $ = s => document.querySelector(s);
@@ -521,6 +521,7 @@ $('#hands').addEventListener('pointerdown', e => {
 const showHands = () => $('.falling-view').classList.toggle('with-hands', settings.fingers);
 showHands();
 
+let rounds = 0;   // of the loop, so far
 const player = new Player({
   onBeat: beat => {
     const shown = player.shownAt(beat);   // (a loop counted in: at its start)
@@ -536,6 +537,11 @@ const player = new Player({
     if (appPlays(n.hand)) listener?.hush(n.midi, 60 / player.bpm * n.dur + 0.3);
   },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
+  // (A round of the loop: a cat for it, if she's playing any of it.)
+  onRound: seconds => {
+    rounds++;
+    if (!away && settings.plays !== 'both') roundDone($('#play .stage'), settings.cats, rounds, seconds * 1000);
+  },
   // (Played to the end away from it: put away, and the bar goes.)
   onEnd: () => {
     if (song) {
@@ -1169,6 +1175,7 @@ let loop = null;   // { a, b }: the first measure and the last (indices)
 function setLoop(to) {
   if (!song) return;
   loop = to;
+  rounds = 0;
   const last = to && song.bars[to.b];
   player.setLoop(to && { from: song.bars[to.a].start, to: last.start + last.len });
   syncLoop();
