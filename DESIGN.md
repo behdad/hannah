@@ -24,8 +24,9 @@ for the mouse.
   each hand, the left counting more, leaps, black keys, chords, length).
   A row scrolls sideways, so all five levels fit on a screen or two, and
   she stays in her own; a row keeps its place when she comes back from a
-  song. It says there's more: the cards are sized so one is cut in half
-  at a tablet's edge, and round arrows at its ends (each only while
+  song. It says there's more: the row runs to the panel's edge, where the
+  next card looks in (rows and opened levels share one card width, as many
+  as fit, so all the columns line up), and round arrows at its ends (each only while
   there's more that way) scroll it a screenful. Its heading's *See all
   N* (a chevron down: it opens in place, where the round arrows go
   sideways) opens the level as a grid of all its songs, and *Show less* folds

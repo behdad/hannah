@@ -187,7 +187,11 @@ h1 .mirror-keys { touch-action: manipulation; }
   background: var(--accent);
   color: var(--on-accent);
 }
-.songs { max-width: 1100px; margin: 0 auto; }
+.songs { max-width: 1100px; margin: 0 auto; container-type: inline-size; --edge: 22px; }
+/* How many cards across, 232px or wider (14px between). */
+@container (min-width: 478px) { .row { --n: 2; --col: calc((100cqw - 14px) / 2); } }
+@container (min-width: 724px) { .row { --n: 3; --col: calc((100cqw - 28px) / 3); } }
+@container (min-width: 970px) { .row { --n: 4; --col: calc((100cqw - 42px) / 4); } }
 /* Which songs: a menu, in a pill like the switches. */
 .style { position: relative; display: inline-flex; align-items: center; }
 .style select {
@@ -334,7 +338,9 @@ html.dark .piano-link .b { fill: #2a2326; }
 .row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 232px;   /* (on a tablet: four and a half, the half saying there's more) */
+  /* As wide as an opened level's, so all the columns line up; on a phone,
+     one and a half. */
+  grid-auto-columns: var(--col, 232px);
   gap: 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -342,13 +348,14 @@ html.dark .piano-link .b { fill: #2a2326; }
   scroll-padding-left: 4px;
   scrollbar-width: thin;
   scrollbar-color: var(--accent-border) transparent;
-  padding: 4px 4px 14px;
-  margin: -4px -4px -10px;
+  /* (To the panel's edge, where the next card looks in: there's more.) */
+  padding: 4px var(--edge) 14px 4px;
+  margin: -4px calc(-1 * var(--edge)) -10px -4px;
 }
 .row > .song { scroll-snap-align: start; }
 /* A level opened ("See all"), or while searching or showing one kind:
    a grid, every song in view; no arrows. */
-.row.grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; }
+.row.grid { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 1), 1fr); grid-auto-columns: auto; padding-right: 4px; margin-right: -4px; overflow: visible; scroll-snap-type: none; }
 .row.grid ~ .more { display: none; }
 .level h3 { display: flex; align-items: baseline; flex-wrap: wrap; }
 /* A level just opened: a halo around its songs, fading. */
@@ -1152,6 +1159,8 @@ a.icon { color: inherit; }
   .home-head .install { position: static; }
   .piano-link { height: 80px; gap: 16px; padding-left: 16px; }
   /* (A phone: from edge to edge.) */
+  .songs { --edge: 28px; }
+  .songs .more.next { right: -22px; }
   .practice.card { margin-left: -28px; margin-right: -28px; padding: 0 28px 20px; border-radius: 0; }
   .practice-head { margin: 0 -28px; padding: 12px 28px 14px; border-radius: 0; }
   .piano-link .words, .practice .words { font-size: 14.5px; }
