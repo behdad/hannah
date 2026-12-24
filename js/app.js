@@ -507,6 +507,11 @@ let song = null;
 // The cats on a keyboard's keys (the song's, or the piano's).
 function catsOn(kb, layer) {
   const cats = new Map(); // midi → its cat element, while on the key
+  const place = (el, k) => {
+    const size = Math.min(k.black ? kb.geometry.whiteWidth * 0.95 : k.w * 0.95, 70);
+    el.style.width = `${size}px`;
+    el.style.left = `${k.x + k.w / 2 - size / 2}px`;
+  };
   return {
     // The finger's cat (a key tapped by hand: the plain cat).
     on(midi, finger) {
@@ -517,9 +522,7 @@ function catsOn(kb, layer) {
       if (c) { c.count++; c.el.classList.remove('leaving'); return; }
       const el = document.createElement('div');
       el.className = 'cat' + (k.black ? ' on-black' : '');
-      const size = Math.min(k.black ? kb.geometry.whiteWidth * 0.95 : k.w * 0.95, 70);
-      el.style.width = `${size}px`;
-      el.style.left = `${k.x + k.w / 2 - size / 2}px`;
+      place(el, k);
       el.innerHTML = catSvg(catFor(finger));
       el.dataset.flower = catFor(finger).flower || '';
       layer.append(el);
@@ -531,6 +534,10 @@ function catsOn(kb, layer) {
       cats.delete(midi);
       c.el.classList.add('leaving');
       setTimeout(() => { if (c.el.classList.contains('leaving')) c.el.remove(); }, 380);
+    },
+    // (The keys drawn again, narrower: each cat stays on its own.)
+    moved() {
+      for (const [midi, c] of cats) if (kb.geometry.keys[midi]) place(c.el, kb.geometry.keys[midi]);
     },
     clear() {
       for (const c of cats.values()) c.el.remove();
@@ -693,13 +700,15 @@ function widenPiano(midi) {
   const [lo, hi] = pianoRange();
   if (midi >= lo && midi <= hi) return;
   pianoWide = [Math.max(21, Math.min(lo, 12 * Math.floor(midi / 12))), Math.min(108, Math.max(hi, 12 * Math.ceil(midi / 12)))];
-  buildPiano(pianoWide);
-  for (const m of pianoHeld.keys()) pianoKb.keys[m]?.classList.add('pressed');
+  // (The keys down stay down, their cats on them.)
+  const down = Object.keys(pianoKb.keys).filter(m => pianoKb.keys[m].classList.contains('pressed'));
+  buildPiano(pianoWide, true);
+  for (const m of [...down, ...pianoHeld.keys()]) pianoKb.keys[m]?.classList.add('pressed');
 }
-function buildPiano(range) {
+function buildPiano(range, held = false) {
   pianoKb.build(range, { exact: true });
   pianoKb.setLabels(labels());
-  pianoCats.clear();
+  if (held) pianoCats.moved(); else pianoCats.clear();
   drawOctaveMap(...range);
   $('#piano-note').replaceChildren();   // (over keys that have moved)
 }

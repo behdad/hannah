@@ -1332,7 +1332,11 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // (The pedal: it rings on till it's up.)
     send(0xb0, 64, 127); on(62); off(62); r.pedal = lit(62); on(62); off(62); send(0xb0, 64, 0); r.up = !lit(62);
     // (A key beyond those on screen: the keys widen to it, the held one still down.)
-    on(60); on(36); r.wide = lit(36) && lit(60) && !!$('#piano-keyboard [data-midi="72"]'); off(60); off(36); r.none = !$('#piano-keyboard .pressed');
+    // (Its cat too, the same one, on its key where it is now, its new size.)
+    on(60); const cat = $('#piano-catlayer .cat:not(.leaving)'); on(36);
+    { const c = cat?.getBoundingClientRect(), k = $('#piano-keyboard [data-midi="60"]').getBoundingClientRect();
+      r.cats = !!cat?.isConnected && document.querySelectorAll('#piano-catlayer .cat:not(.leaving)').length === 2 && Math.abs(c.x + c.width / 2 - k.x - k.width / 2) < 2 && c.width <= k.width; }
+    r.wide = lit(36) && lit(60) && !!$('#piano-keyboard [data-midi="72"]'); off(60); off(36); r.none = !$('#piano-keyboard .pressed');
     // (Recorded.)
     $('#rec').click(); await wait(100); on(64); await wait(60); off(64); $('#rec').click(); await wait(100);
     r.kept = JSON.parse(localStorage.getItem('hannah.book') || '[]').some(t => t.notes.length === 1 && t.notes[0].m === 64);
