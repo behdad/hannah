@@ -302,8 +302,7 @@ played named big, right over its key (as the notes are named, letters if
 none is chosen), all of a chord's together, the black keys' always a row higher
 than the white ones', each in its place,
 one size however many are held, so none jumps as another joins it; on a
-phone held sideways, just room for those two rows, and the keys all the
-rest (a Persian name right to left, its sign after it: ♯دو), and the cats, on or off as in a song: with no fingers to go by, the
+phone held sideways, the keys are a little over half the screen (a Persian name right to left, its sign after it: ♯دو), and the cats, on or off as in a song: with no fingers to go by, the
 five flowered ones take turns, a different one at each tap. A song
 playing on is paused, so the piano is heard alone; the computer's keys
 play it too.
