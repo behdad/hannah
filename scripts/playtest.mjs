@@ -1867,9 +1867,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
     r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';
     $('#walk-play').click(); w.manual = true; r.on = w.i === 1 && w.state === 'read' && $('#walk-card').hidden && w.done.length === 1;
-    const garden = up => $('#walk-sky').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 300, clientY: $('#walk-sky').getBoundingClientRect().bottom - up }));
+    const garden = up => $('#walk-sky').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 300, clientY: $('#walk-sky').getBoundingClientRect().bottom - up }));
     const enter = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
-    garden(5); r.slip = !w.paused; garden(200); r.tapped = w.paused; garden(200); r.tapOn = !w.paused && w.state === 'read'; w.manual = true;
+    { const j = w.jumped; w.step(0.3); garden(5); garden(60); r.slip = !w.paused && w.jumped > j; } garden(200); r.tapped = w.paused; garden(200); r.tapOn = !w.paused && w.state === 'read'; w.manual = true;
     enter(); r.enter = w.paused; enter(); r.enterOn = !w.paused && w.on; w.manual = true;
     const press = m => { $('#walk-keyboard [data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 })); };
     const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));

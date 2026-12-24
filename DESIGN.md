@@ -534,7 +534,8 @@ Copycat which note, heard; this is when.
   (a tablet's screen, a Bluetooth speaker the browser says nothing of) shows
   as taps all late by the same: their median, up to 0.25 s, is allowed for
   from the next rhythm on, and kept on the device.
-- A tap on the garden pauses it, or Enter, and goes on; so does going to
+- A tap on the garden pauses it, as it's pressed, or Enter, and goes on
+  (on the wall, just over the keys, it's a finger that missed them: a jump); so does going to
   another app or tab pause it. On again from the start of
   that rhythm, counted in.
 - No microphone here yet: hearing a note takes a while, and not always the

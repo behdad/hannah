@@ -1217,7 +1217,7 @@ tossable($('.space-link'), [$('.space-cat')], { floats: true, sound: (cat, hard)
 
 // ---- Catwalk ----
 // The game (catwalk.js): any of its keys is a jump, and so is the space bar;
-// a tap on the garden, or Enter, pauses.  Its clock is the audio's, less the speaker's
+// a tap on the garden (not its wall), or Enter, pauses.  Its clock is the audio's, less the speaker's
 // delay: so what's seen, and when she's to tap, is as the click is heard.
 const walkKb = new Keyboard($('#walk-keyboard'), { slides: false });
 const walkHeld = new Map();
@@ -1330,8 +1330,12 @@ document.addEventListener('keydown', e => {
   e.stopImmediatePropagation();
   if (!e.repeat) walkPause();
 }, true);
-// (Not right by the keys, where a finger slips while playing.)
-$('#walk-sky').addEventListener('click', e => { if (walk.on && e.clientY < box($('#walk-sky')).bottom - 30) walkPause(); });
+// (As it's pressed, not let go: the beat's going on.  The wall, right over
+// the keys, is where a finger lands that missed them: a jump, as she meant.)
+$('#walk-sky').addEventListener('pointerdown', e => {
+  if (!walk.on || e.button) return;
+  if (e.clientY < box($('.cw-wall')).top) walkPause(); else if (walkOn()) walkTap();
+});
 // (Away: paused, and on from the start of that rhythm, counted in.)
 window.addEventListener('blur', () => walk.pause());
 document.addEventListener('visibilitychange', () => { if (document.hidden) walk.pause(); });
