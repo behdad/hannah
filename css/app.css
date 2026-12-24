@@ -1364,6 +1364,11 @@ a.icon { color: inherit; }
 .hand .mid { stop-color: color-mix(in srgb, var(--page) 88%, var(--accent)); }
 .hand .dim { stop-color: color-mix(in srgb, var(--page) 74%, var(--accent-dark)); }
 .hand svg { filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, .14)); }
+/* The finger that plays next: a faint tint of its hand's colour. */
+.hand .digit.next:not(.on) rect { stroke: var(--tint); stroke-width: 2.5; fill: color-mix(in srgb, var(--tint) 24%, var(--surface)); }
+.hand .digit.next:not(.on) text { fill: var(--ink); }
+.hand[data-hand=left] { --tint: var(--left); }
+.hand[data-hand=right] { --tint: var(--right); }
 .hand .digit.on rect { stroke: none; }
 .hand[data-hand=right] .digit.on rect { fill: var(--right); }
 .hand[data-hand=left] .digit.on rect { fill: var(--left); }

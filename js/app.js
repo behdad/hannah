@@ -587,7 +587,7 @@ let rounds = 0;   // of the loop, so far
 const player = new Player({
   onBeat: beat => {
     const shown = player.shownAt(beat);   // (a loop counted in: at its start)
-    if (settings.view === 'falling') { falling.draw(beat, player.bpm, player.loop); lyricLine.update(shown); chordLine.update(shown); }
+    if (settings.view === 'falling') { falling.draw(beat, player.bpm, player.loop); lyricLine.update(shown); chordLine.update(shown); if (settings.fingers) hands.next(player.pending() ? null : shown, player.bpm, player.loop?.to); }
     else sheet.update(shown, shown !== beat);
     countdown();
     syncAwait();

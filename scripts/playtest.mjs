@@ -298,12 +298,19 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // (Each in its corner, the middle left to the notes.)
     const l = document.querySelector('#hand-left').getBoundingClientRect(), r = document.querySelector('#hand-right').getBoundingClientRect();
     const shown = l.width > 0 && l.left < 20 && r.right > innerWidth - 20 && getComputedStyle(document.querySelector('.overhead')).maxWidth === '1160px';
+    // The next finger, tinted ahead: at each strike the one after it, but not in a fast run, nor past a loop's end.
+    const next = () => [...document.querySelectorAll('.hand[data-hand=right] .digit.next')].map(d => d.dataset.f).join('');
+    location.hash = '#/play/hot-cross-buns?view=falling&fingers=on&wait=off&tempo=60'; await new Promise(r => setTimeout(r, 400));
+    const tune = p.song.notes.filter(n => n.hand === 'right'), slow = tune.slice(0, -1).map((n, i) => (p.onBeat(n.t), next() === String(tune[i + 1].finger)));
+    const sp = p.speed; p.speed = 4; const fast = tune.slice(0, -1).map((n, i) => (p.onBeat(n.t), !next() === ((tune[i + 1].t - n.t) * 60 / p.bpm < 0.33))); p.speed = sp;
+    p.loop = { from: 0, to: tune[2].t }; p.onBeat(tune[1].t); const past = next(); p.loop = null;
+    const hints = slow.every(Boolean) && fast.every(Boolean) && !past;
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=off'; await new Promise(r => setTimeout(r, 300));
     const hidden = getComputedStyle(document.querySelector('#hands')).display === 'none';
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=on'; await new Promise(r => setTimeout(r, 300));
-    return { seen: [...seen].sort(), wrong, after, shown, hidden };`);
-  !handsSeen.wrong && handsSeen.seen.some(x => x.startsWith('left')) && handsSeen.seen.some(x => x.startsWith('right')) && !handsSeen.after && handsSeen.shown && handsSeen.hidden
-    ? ok(`the hands light the fingers playing (${handsSeen.seen.join(' ')}), the same ones held once paused, and go with the fingers turned off`)
+    return { seen: [...seen].sort(), wrong, after, shown, hidden, hints };`);
+  !handsSeen.wrong && handsSeen.seen.some(x => x.startsWith('left')) && handsSeen.seen.some(x => x.startsWith('right')) && !handsSeen.after && handsSeen.shown && handsSeen.hidden && handsSeen.hints
+    ? ok(`the hands light the fingers playing (${handsSeen.seen.join(' ')}), the same ones held once paused; the next one's tinted ahead, not in a fast run; they go with the fingers turned off`)
     : fail(`the hands: ${JSON.stringify(handsSeen)}`);
   checkErrors('the hands');
 });

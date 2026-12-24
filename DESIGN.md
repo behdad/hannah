@@ -391,7 +391,10 @@ flips light and dark).
   the keys, the thumbs inward, each fingertip with its number, as on
   the notes falling to it: "4" becomes a finger to move, not a number to
   count. As a note sounds, its finger lights up in its hand's colour
-  with its cat's flower (see The cats), as the cat jumps on the key. A hand the song doesn't use isn't shown.
+  with its cat's flower (see The cats), as the cat jumps on the key. The finger that plays next is faintly tinted
+  before that, up to two seconds ahead, to have it ready; not in a fast
+  run (under a third of a second a note), where it would only flicker,
+  nor while the song waits for her, the finger it waits for being lit. A hand the song doesn't use isn't shown.
   Not on the sheet music, which shows the fingers by the notes and
   needs its room.
 - *Light or dark*: light (the default), dark, or automatic (as the
