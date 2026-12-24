@@ -96,8 +96,8 @@ for the mouse.
 
 - **Who plays.** A hand for each hand, a speaker between them, in one
   pill: a hand filled (white on red), the app plays it; an outline, it's
-  silent and she plays it on her real piano. The speaker (two waves for
-  both hands, one for one, crossed out for none; red, as the hands are,
+  silent and she plays it on her real piano. The speaker (crossed
+  out with neither: which hands are on, they say themselves; red, as the hands are,
   while any sounds, so the pill is all red with both and all white in
   silence) turns them all off, or from silence both on: so
   the hands read as the sound's, and silence is one tap. Both

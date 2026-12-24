@@ -1747,7 +1747,6 @@ function syncButtons() {
   syncUrl();
   const loud = settings.plays !== 'none';
   $('#sound').classList.toggle('loud', loud);
-  $('#sound').classList.toggle('one', loud && settings.plays !== 'both');   // (one wave for one hand)
   $('#sound').title = loud ? 'Sound on (tap: silent, you play it all)' : 'Silent: you play (tap: the app plays both hands)';
   for (const b of document.querySelectorAll('[data-plays]')) {
     const h = b.dataset.plays, on = inUse(h);

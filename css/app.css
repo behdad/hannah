@@ -560,7 +560,6 @@ html.dark .piano-link .b { fill: #2a2326; }
 .plays #sound:has(+ [hidden]) { border-radius: 0 999px 999px 0; padding-right: 12px; }
 .plays #sound.loud { background: var(--accent); color: var(--on-accent); }
 .plays #sound:not(.loud) .when-on, .plays #sound.loud .when-off { display: none; }
-.plays #sound.one .wave2 { display: none; }   /* two waves for both hands, one for one */
 .plays [data-plays=left] .hand-icon { transform: scaleX(-1); }
 .plays button.on .hand-icon path { fill: currentColor; stroke: var(--accent); stroke-width: 1.2; }
 .plays button:not(.on)[data-plays=left] { color: var(--left); }
