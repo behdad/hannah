@@ -159,10 +159,15 @@ export class Sheet {
         o.w = S * (1.6 + 2.4 * Math.sqrt(next - o.t)) + (o.acc ? 1.6 * S : 0);
         o.w = Math.max(o.w, wordW(bar.right.find(it => it.t === o.t)));
       });
-      // (Room after the bar line for the first note's word, half of it
-      // sticking out left of the note.)
-      const lead = Math.max(1.2 * S, list.length ? wordW(bar.right.find(it => it.t === list[0].t)) / 2 + 0.2 * S : 0);
-      return { bar, onsets: list, lead, w: 0.3 * S + lead + list.reduce((a, o) => a + o.w, 0) };
+      // (From the bar line to the first note's centre: 1.3 spaces clear to
+      // its head, or about that to its accidental, which has its own room;
+      // or room for its word, half of it sticking out left of the note.)
+      const word = list.length ? wordW(bar.right.find(it => it.t === list[0].t)) / 2 + 0.2 * S : 0;
+      const lead = Math.max((list[0]?.acc ? 1.5 : 1.9) * S, word);
+      const notes = 0.3 * S + list.reduce((a, o) => a + o.w, 0);
+      // (`least`: how narrow it may get, a little under what it wants,
+      // rather than lose a bar from every line.)
+      return { bar, onsets: list, lead, w: notes + lead, least: notes + Math.max(1.2 * S, word) };
     });
 
     // Every bar the same width, all through the song (so the line that
@@ -178,7 +183,7 @@ export class Sheet {
     const pick = bars.length > 1 && bars[0].bar.len < song.beatsPerBar - 1e-6 ? bars[0] : null;
     this.pickup = !!pick;
     const full = pick ? bars.slice(1) : bars;
-    const widest = Math.max(...full.map(b => b.w));
+    const widest = Math.max(...full.map(b => b.least));
     const perLine = Math.max(1, Math.floor(room / widest));
     const barW = Math.min(room / perLine, room);
     const pickW = pick ? Math.min(barW / 2, Math.max(pick.w, barW * pick.bar.len / song.beatsPerBar)) : 0;
