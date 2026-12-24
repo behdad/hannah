@@ -306,7 +306,7 @@ and no rounding to beats: it's her playing, heard back, not a score.
 
 *Your songs*: her recordings on the song list too, a row under *Keep
 playing* (with all songs; a search finds them by name), each card its
-name, how long and when, with the record button's red dot; a tap opens
+name, how long and when, as short as Keep playing's; a tap opens
 the piano and plays it.
 
 Sending one: the share button on the card makes a link that holds all

@@ -177,7 +177,7 @@ function myCard(r) {
   const a = document.createElement('a');
   a.className = 'song card mine';
   a.href = `#/piano?take=${r.id}`;
-  a.innerHTML = '<span class="t"></span><span class="c"></span><span class="dot"></span>';
+  a.innerHTML = '<span class="t"></span><span class="c"></span>';
   a.querySelector('.t').textContent = r.name;
   a.querySelector('.c').textContent = recorder.about(r);
   a.addEventListener('click', () => unlock());   // (its sound starts from this tap)
