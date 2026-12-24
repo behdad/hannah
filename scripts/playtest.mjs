@@ -1634,8 +1634,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // Its note in another octave: the cat says which way; any other key, nothing; and it can still be caught.
     { const n = s.cat.note.midi, says = () => document.querySelector('.faller .nearly')?.textContent, long = () => document.querySelector('.nearly svg').clientWidth; s.strike(n + 1); r.nearNot = !says();
       s.strike(n - 24); const two = long(); s.strike(n - 12); const up = says(), one = long(); s.strike(n + 12); const down = says(); s.strike(n + 2); r.nearly = up === 'Higher' && down === 'Lower' && two > one * 1.5 && !says() && s.state === 'falling'; }
+    // How to play: said in the first round, till a cat's saved.
+    const how = () => !!document.querySelector('#sky .how'); r.how = how();
     // Caught: a shooting star, and the dogs jump for joy.
-    press(s.cat.note.midi); r.star = !!document.querySelector('#sky .shooting'); s.step(0.01); r.joy = document.querySelectorAll('.dog.joy').length === 2;
+    press(s.cat.note.midi); r.howGone = !how(); r.star = !!document.querySelector('#sky .shooting'); s.step(0.01); r.joy = document.querySelectorAll('.dog.joy').length === 2;
     const said = () => document.querySelector('.its-name')?.textContent; const nb = document.querySelector('.its-name').getBoundingClientRect(), cb = document.querySelector('.faller .chute').getBoundingClientRect(); r.name = said() === s.cat.note.step && Math.abs(nb.left + nb.width / 2 - cb.left - cb.width / 2) < 60 && nb.top < cb.bottom; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
     press(60); r.once = s.done.length === 1;
     // A finger slid along the keys: only its first.  Hands on all the keys: none of it counts.
@@ -1655,7 +1657,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     while (s.state !== 'over') { r.away = r.away && away(); after.push(s.cat.note); press(s.cat.note.midi); until(() => s.state !== 'caught'); }
     r.back = after.indexOf(missed) === 2; r.faster = s.pace > 0.5; r.same = s.chosen.length === 5 && !s.result.fresh.length;
     r.over = s.done.length === 10 && document.querySelectorAll('.space-row .faint svg').length === 2 && document.querySelectorAll('.space-row svg').length === 9 && /^9 of 10/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
-    document.querySelector('#space-play').click(); r.again = s.done.length === 0 && document.querySelectorAll('.faller').length === 1;
+    document.querySelector('#space-play').click(); r.again = s.done.length === 0 && document.querySelectorAll('.faller').length === 1 && !how();
     // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
     const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
     space(); const at = s.cat.at; s.step(1); press(s.cat.note.midi); r.paused = s.paused && card() && s.cat.at === at && s.state === 'falling';

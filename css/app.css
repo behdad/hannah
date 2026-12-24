@@ -979,6 +979,10 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .nearly svg { height: .75em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .nearly.left { left: auto; right: 72%; border-radius: 1em 1em .2em 1em; }
 @keyframes nearly { from { opacity: 0; transform: scale(.6); } 8%, 85% { opacity: 1; transform: none; } to { opacity: 0; } }
+/* How to play, as the first cat comes down. */
+.how { position: absolute; left: 16px; right: 16px; bottom: 27cqh; text-align: center; text-wrap: balance; color: #fff; font: 700 clamp(19px, 5cqh, 28px)/1.25 var(--sans); text-shadow: 0 2px 10px rgba(20, 10, 35, .8); pointer-events: none; animation: how 7s ease both; }
+.how.beside { bottom: auto; top: 38cqh; }
+@keyframes how { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
 /* The dogs below. */
 .dog { position: absolute; left: 0; bottom: 0; width: clamp(56px, 15cqh, 84px); will-change: transform; }
 .dog svg { display: block; width: 100%; overflow: visible; }

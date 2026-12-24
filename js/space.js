@@ -161,6 +161,7 @@ export class SpaceCats {
     });
     this.wish = 6;   // seconds till a shooting star
     this.next();
+    this.tell();
     let was = performance.now();
     const frame = now => {
       if (this.state === 'ready' || this.state === 'over') return;
@@ -171,6 +172,22 @@ export class SpaceCats {
     };
     this.raf = requestAnimationFrame(frame);
     this.onChange?.();
+  }
+
+  // How to play, in the first round only: beside the first cat, where
+  // there's more room, or under it on a narrow screen.
+  tell() {
+    if (this.told) return;
+    this.told = true;
+    const how = document.createElement('div'), W = this.sky.clientWidth, { x, el } = this.cat, half = el.offsetWidth / 2 + 20;
+    how.className = 'how';
+    how.textContent = 'Read the note and play it to save the cat!';
+    if (W >= 700) {
+      how.classList.add('beside');
+      how.style[x < W / 2 ? 'left' : 'right'] = `${x < W / 2 ? x + half : W - x + half}px`;
+    }
+    how.addEventListener('animationend', () => how.remove());
+    this.sky.append(how);
   }
 
   // Put away: nothing left moving, or on the page.
@@ -295,6 +312,7 @@ export class SpaceCats {
       this.weights.set(c.note, Math.max(0.25, (this.weights.get(c.note) ?? 1) / 2));
     }
     this.pace = Math.min(1, this.pace + QUICKER);
+    this.sky.querySelector('.how')?.remove();
     this.flower(c);
     this.shoot();
     this.say(c);

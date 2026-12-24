@@ -378,6 +378,8 @@ note and finding its key fast, where the falling notes show her which.
   off, and its key lights up, its name big beside its staff: the notes she
   misses are the ones to learn. That note is back after two
   others.
+- How to play is said in the sky by the first cat, for a few seconds,
+  in the first round of a visit.
 - Nothing gives the key away: the cat never comes down over it, or near
   it, and the dogs follow the cat. The octave counts: its note in
   another one, and the cat says *Higher* or *Lower*, with an arrow along
