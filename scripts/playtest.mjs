@@ -536,11 +536,14 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     location.hash = '#/'; await wait(200);
     const k = document.querySelector('.mirror-keys [data-midi="62"]');
-    k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-    const lit = k.classList.contains('on');
     const s = document.querySelector('#search'); s.value = 'bach'; s.dispatchEvent(new Event('input'));
+    k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1 }));
+    const lit = k.classList.contains('on');
+    k.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
     k.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     await wait(500);
+    const kept = s.value === 'bach';
+    document.querySelector('h1 .name').click(); await wait(100);
     const home = location.hash === '#/' && document.querySelector('#piano').hidden && s.value === '';
     location.hash = '#/'; await wait(300);
     const c = document.querySelector('.piano-link [data-midi="62"]');
@@ -549,8 +552,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     await wait(500);
     const piano2 = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
     location.hash = '#/'; await wait(300);
-    return lit && home && lit2 && piano2;`);
-  titleKey ? ok("the title's keys play and stay on the front page, every song back; the piano card's play and open the piano") : fail("the title's D key didn't light up, or left the front page, or the card's didn't open the piano");
+    return lit && kept && home && lit2 && piano2;`);
+  titleKey ? ok("the title's keys only play, the search kept, and its name brings every song back; the piano card's play and open the piano") : fail("the title's D key didn't light up, or did more than play, or the name didn't bring every song back, or the card's didn't open the piano");
   // Slid along, the card's keys play and the piano stays shut: with a finger, and a mouse.
   const ends = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
     window.__lit = new Set();

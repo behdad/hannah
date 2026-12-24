@@ -265,8 +265,9 @@ one played to the end away from it.
 
 The Piano card on the front page, or a key on it (played, then opened),
 opens a piano with no song (`#/piano`; the title's keys only play, for
-fun: the title is home, on the front page too, every song back;
-a finger slid along the card's keys plays them, just for fun, a trail of
+fun, the search and all as they were: the name over them is home, every
+song back;
+a finger slid along the card's keys, or the title's, plays them, just for fun, a trail of
 them fading behind it, and opens nothing),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about

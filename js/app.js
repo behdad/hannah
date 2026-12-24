@@ -282,25 +282,15 @@ function renderSongs() {
   }
 }
 
-// The title's keys play, just for fun: each its note, lit while it
-// sounds.  (The piano's the card's to open; the title is home.  No menu on them, nor on the falling
+// The title's keys and the Piano card's, slid along, just for fun: each
+// plays as it's crossed, and that's all.  The title's play as they're
+// touched, and only play (home is the name over them); a tap on the card's
+// plays its key, and then opens the piano (tapped).  (Up or down
+// is still a scroll: app.css.  No menu on the title's, nor on the falling
 // notes: right-click or a long press.)
 for (const el of [$('.mirror-keys'), $('.falling-view')]) el.addEventListener('contextmenu', e => e.preventDefault());
-$('.mirror-keys').addEventListener('pointerdown', e => {
-  const key = e.target.closest('[data-midi]');
-  if (!key) return;
-  e.preventDefault();
-  unlock();
-  playNote(+key.dataset.midi, 0, 0.6);
-  key.classList.add('on');
-  setTimeout(() => key.classList.remove('on'), 350);
-});
-
-// The piano's card: its keys too (a tap, not a scroll that starts there).
-// Slid along, just for fun, each plays as it's crossed, and the piano
-// stays shut.  (Up or down is still a scroll: app.css.)
-{
-  const card = $('.piano-link'), keyAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.piano-link [data-midi]');
+function playable(el, tapped) {
+  const keyAt = e => { const k = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-midi]'); return k && el.contains(k) ? k : null; };
   const play = key => {
     unlock();
     playNote(+key.dataset.midi, 0, 0.6);
@@ -308,12 +298,13 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
     setTimeout(() => key.classList.remove('on'), 120);   // (and fades: app.css)
     hopCardCat(key);
   };
-  let id = null, at = null;
-  card.addEventListener('pointerdown', e => {
+  let id = null, at = null, slid = false;
+  el.addEventListener('pointerdown', e => {
     if (id !== null && e.isPrimary === false) return;
-    card.slid = false;
+    slid = false;
     at = e.target.closest('[data-midi]');
     id = at && e.button === 0 ? e.pointerId : null;
+    if (id !== null && !tapped) { play(at); slid = true; }
   });
   window.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return;
@@ -321,24 +312,25 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
     for (const p of [...(e.getCoalescedEvents?.() || []), e]) {
       const key = keyAt(p);
       if (!key || key === at) continue;
-      if (!card.slid) play(at);
-      card.slid = true;
+      if (!slid) play(at);
+      slid = true;
       play(at = key);
     }
   });
   for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => { if (e.pointerId === id) id = null; });
-  card.addEventListener('dragstart', e => e.preventDefault());   // (a link: not dragged off as one)
+  el.addEventListener('dragstart', e => e.preventDefault());   // (the card's a link: not dragged off as one)
+  if (tapped) el.addEventListener('click', e => {
+    if (slid) { e.preventDefault(); return; }
+    const key = e.target.closest('[data-midi]');
+    if (key) play(key);
+    tapped(key, e);
+  });
 }
-$('.piano-link').addEventListener('click', e => {
-  if (e.currentTarget.slid) { e.preventDefault(); return; }
-  const key = e.target.closest('[data-midi]');
-  if (!key) return;
+playable($('.mirror-keys'));
+playable($('.piano-link'), (key, e) => {
+  if (!key) return;   // (its words: the link itself)
   e.preventDefault();
-  unlock();
-  playNote(+key.dataset.midi, 0, 0.6);
-  key.classList.add('on');
-  hopCardCat(key);
-  setTimeout(() => { key.classList.remove('on'); location.hash = '#/piano'; }, 300);
+  setTimeout(() => { location.hash = '#/piano'; }, 300);
 });
 
 $('#search').addEventListener('input', renderSongs);
@@ -363,9 +355,8 @@ $('#style').addEventListener('change', e => {
   syncButtons();
   renderSongs();
 });
-// The title, name and keys: back to every song (the menu to All songs,
-// the search cleared).
-for (const el of [$('h1 .name'), $('.mirror-keys')]) el.addEventListener('click', () => {
+// The name: back to every song (the menu to All songs, the search cleared).
+$('h1 .name').addEventListener('click', () => {
   settings.style = 'all';
   store.set('style', 'all');
   $('#style').value = 'all';
@@ -1455,7 +1446,7 @@ function showCardCat() {
 showCardCat();
 // Its own key played: it hops.
 function hopCardCat(key) {
-  if (!settings.cats || +key.getAttribute('x') !== cardKey || !key.matches('.k')) return;
+  if (!settings.cats || +key.getAttribute('x') !== cardKey || !key.matches('.piano-link .k')) return;
   cardCat.animate([
     { transform: 'none' }, { transform: 'translateY(-45%) scale(.95, 1.08)', offset: .4 },
     { transform: 'scale(1.1, .88)', offset: .8 }, { transform: 'none' },
