@@ -154,6 +154,8 @@ export class SpaceCats {
   // (A black key's two are as often as one white key's note.)
   weight(n) { return (this.weights.get(n) ?? 1) * (n.alter ? 0.5 : 1); }
   pick() {
+    // (The notes changed, in a pause: one missed that's no longer among them doesn't come back.)
+    this.back = this.back.filter(b => this.pool.includes(b.note));
     for (const b of this.back) b.wait--;
     const due = this.back.findIndex(b => b.wait <= 0 && b.note !== this.last);
     if (due >= 0) return this.back.splice(due, 1)[0].note;

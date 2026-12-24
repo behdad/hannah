@@ -919,6 +919,7 @@ function drawRange(el, named = true) {
 function syncChoice() {
   for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', b.dataset.spaceHand === spaceHand);
   drawRange($('#space-range'));
+  if (spaceOn()) drawRange($('#space-map'), false);
   $('#space-count').textContent = `${new Set(space.pool.map(o => o.midi)).size} notes`;
   $('#space-blacks').classList.toggle('on', space.blacks);
 }
@@ -959,7 +960,8 @@ function syncSpace() {
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
     `<i${done[i] ? ' class="done"' : ''}>${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');
   $('#space-card').hidden = on && !space.paused;
-  $('#space-choice').hidden = on;
+  $('#space-choice').hidden = on && !space.paused;
+  $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
   $('#space-map').classList.toggle('shown', on);
   if (on) drawRange($('#space-map'), false);
   wakeLock(on && !space.paused || player.playing);
@@ -968,6 +970,7 @@ function syncSpace() {
       $('#space-card h3').textContent = 'Paused';
       $('#space-card p').textContent = 'The cat is waiting for you.';
       $('#space-play').textContent = 'Go on';
+      syncChoice();
     }
     return;
   }
@@ -1009,6 +1012,8 @@ document.addEventListener('keydown', e => {
   e.stopImmediatePropagation();
   if (!e.repeat) spacePlay();
 }, true);
+// (The small piano in the bar: paused, to change the notes on the card.)
+$('#space-map').addEventListener('click', () => { if (spaceOn()) space.pause(); });
 // (A tap on the sky pauses the round, and goes on: not on the cat, which a
 // child will tap, nor by the keys, where a finger slips while playing.)
 $('#sky').addEventListener('click', e => {

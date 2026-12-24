@@ -987,12 +987,12 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
 .sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
-.space-row { display: grid; grid-template-columns: repeat(12, 22px); }
+.space-row { display: grid; grid-template-columns: repeat(6, 24px); margin: -4px 0; }   /* (two rows, in the bar's height) */
 .space-row i { aspect-ratio: 1; display: grid; place-items: center; }
 .space-row i:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-border); }
 .space-row i.done:empty::before { background: var(--muted); }
-.space-row svg { display: block; width: 28px; margin: 0 -3px; }
-@media (max-width: 760px) { .space-row { grid-template-columns: repeat(6, 18px); row-gap: 2px; } .space-row svg { width: 20px; margin: 0 -1px; } .space-row i:empty::before { width: 6px; height: 6px; } }
+.space-row svg { display: block; width: 26px; margin: 0 -1px; }
+@media (max-width: 760px), (max-height: 500px) { .space-row { grid-template-columns: repeat(6, 20px); } .space-row svg { width: 22px; margin: 0 -1px; } .space-row i:empty::before { width: 6px; height: 6px; } }
 .space-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: min(560px, calc(100% - 24px)); box-sizing: border-box; padding: 22px 24px 24px; border-radius: 16px; text-align: center; background: var(--surface); box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
 .space-card h3 { text-wrap: balance; margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
 .space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
@@ -1009,10 +1009,10 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* The hand's notes, a small piano, and a window over those chosen. */
 .space-range { position: relative; display: flex; height: 76px; margin: 0 6px; touch-action: none; cursor: grab; }
 .space-range:active { cursor: grabbing; }
-.space-range .w { flex: 1; min-width: 0; display: grid; place-items: end center; padding-bottom: 5px; border: 1px solid var(--accent-border); border-left-width: 0; border-radius: 0 0 5px 5px; background: var(--white-key); color: #8d8588; font: 700 15px/1.2 var(--sans); }
+.space-range .w { flex: 1; min-width: 0; display: grid; place-items: end center; padding-bottom: 5px; border: 1px solid #cdbcbc; border-left-width: 0; border-radius: 0 0 5px 5px; background: var(--white-key); color: #8d8588; font: 700 15px/1.2 var(--sans); }
 .space-range .w:first-child { border-left-width: 1px; }
 .space-range .w[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
-.space-range .w.in { background: #fbdcdc; color: #a53b3b; }
+.space-range .w.in { background: #fbdcdc; border-color: #d49a9a; color: #a53b3b; }
 .space-range .b { position: absolute; top: 0; width: calc(56% / var(--n)); height: 52%; transform: translateX(-50%); border-radius: 0 0 3px 3px; background: #2b2427; }
 .space-range .b.in { background: var(--accent); }
 .space-range .win { position: absolute; top: -4px; bottom: -4px; border: 3px solid var(--accent); border-radius: 9px; }
@@ -1020,13 +1020,14 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-range .win::before { left: -8px; }
 .space-range .win::after { right: -8px; }
 .space-range.many .w { font-size: 12px; }
-#space-map { justify-self: end; width: 250px; height: 36px; margin: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
-#space-map.many { width: 340px; }
-#space-map.shown { opacity: 1; }
+#space-map { justify-self: end; width: 168px; height: 36px; margin: 0; pointer-events: none; cursor: pointer; touch-action: manipulation; opacity: 0; transition: opacity .3s; }
+#space-map.many { width: 276px; }
+#space-map.shown { opacity: 1; pointer-events: auto; }
+.space-card.mid .hands-choice { display: none; }
 #space-map .w { border-radius: 0 0 3px 3px; }
 #space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
 #space-map .win::before, #space-map .win::after { display: none; }
-@media (max-width: 960px) { #space-map, #space-map.many { width: 200px; } }
+@media (max-width: 960px) { #space-map.many { width: 230px; } }
 @media (max-width: 700px) { #space-map { display: none; } #space .bar { grid-template-columns: auto minmax(0, 1fr); } .space-row { justify-self: end; padding-right: 6px; } }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
 @media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .hands-choice button { padding: 9px 12px; } .space-range.many .w span { display: none; } }

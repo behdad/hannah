@@ -389,7 +389,9 @@ note and finding its key fast, where the falling notes show her which.
   bass; both hands', from F2 to G5. It starts as the five from middle C.
   Each hand's is kept, on the device.
 - In a round, the same piano, small, is in the bar: which notes may come
-  (not on a phone held upright: no room).
+  (not on a phone held upright: no room). A tap on it pauses, and the
+  card then has the window, to change them from the next cat on; the hand
+  is changed only between rounds, as the keys go with it.
 - *Black keys*, a switch by it: those in the window come too, each as
   the lower key's sharp or the upper's flat, to be read both ways.
 - A round is those notes, no more. Eleven of its twelve found at the

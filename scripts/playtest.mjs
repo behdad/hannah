@@ -1660,6 +1660,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // A tap on the sky: paused, and on; not on the cat, or by the keys.
     const sky = document.querySelector('#sky'), foot = sky.getBoundingClientRect().bottom, hit = (el, y) => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 5, clientY: y })); return s.paused; };
     r.tap = [hit(s.cat.el.querySelector('.staff'), 200), hit(sky, foot - 10), hit(sky, foot - 100), hit(sky, foot - 100)].join() === 'false,false,true,false';
+    // The small piano tapped: paused, with the window, not the hands; the notes changed, for the next cat on, the missed one left out gone.
+    document.querySelector('#space-map').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const seen = q => document.querySelector(q).getClientRects().length > 0, now = s.cat.note;
+    r.mid = s.paused && seen('#space-range') && !seen('.hands-choice');
+    s.back.push({ note: notes.right[0], wait: 1 }); const key = document.querySelector('#space-range').getBoundingClientRect(), rg = document.querySelector('#space-range'); rg.setPointerCapture = () => {};
+    for (const [type, x] of [['pointerdown', 2.5], ['pointermove', 9.5], ['pointerup', 9.5]]) rg.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, clientX: key.left + x * key.width / 12, clientY: key.top + 20 }));
+    r.midChange = s.cat.note === now && [...document.querySelectorAll('#space-map .w')].map(e => +e.classList.contains('in')).join('') === '000000011111';
+    space(); press(now.midi); until(() => s.state === 'falling'); r.midNext = s.chosen.map(n => n.id).join() === 'C5,D5,E5,F5,G5' && s.chosen.includes(s.cat.note) && !s.back.some(b => b.note === notes.right[0]);
+    s.choose(notes.right);
     // Gone to another app: paused.
     Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; r.hidden = s.paused && card();
     space(); const back = !s.paused; dispatchEvent(new Event('blur')); r.blur = back && s.paused && card();
