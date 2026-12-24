@@ -502,6 +502,10 @@ h1 .mirror-keys { touch-action: manipulation; }
 .plays [data-plays=left] { border-radius: 999px 0 0 999px; }
 .plays [data-plays=right] { border-radius: 0 999px 999px 0; }
 .plays #sound { padding: 7px 8px; color: var(--muted); border-radius: 0; }
+/* (A song for one hand has no button for the other: the speaker is that
+   end of the pill, and round.) */
+.plays [data-plays=left][hidden] + #sound { border-radius: 999px 0 0 999px; padding-left: 12px; }
+.plays #sound:has(+ [hidden]) { border-radius: 0 999px 999px 0; padding-right: 12px; }
 .plays #sound.loud { background: var(--accent); color: var(--on-accent); }
 .plays #sound:not(.loud) .when-on, .plays #sound.loud .when-off { display: none; }
 .plays #sound.one .wave2 { display: none; }   /* two waves for both hands, one for one */
