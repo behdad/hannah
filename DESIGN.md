@@ -25,7 +25,8 @@ for the mouse.
   song. It says there's more: the cards are sized so one is cut in half
   at a tablet's edge, and round arrows at its ends (each only while
   there's more that way) scroll it a screenful. Its heading's *See all
-  N →* opens the level as a grid of all its songs, and *Show less* folds
+  N* (a chevron down: it opens in place, where the round arrows go
+  sideways) opens the level as a grid of all its songs, and *Show less* folds
   it back; which levels are open is kept (a player working through one
   can leave it open). While searching, or showing one kind, every level
   is a grid (few songs to each), its heading counting them. Above them, *Keep

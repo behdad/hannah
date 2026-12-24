@@ -204,7 +204,7 @@ function songRow(box, key, head, songs, played, at, grid = false, card = songCar
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'see-all';
-    b.textContent = open ? 'Show less' : `See all ${songs.length} →`;
+    b.innerHTML = `${open ? 'Show less' : `See all ${songs.length}`}<svg viewBox="0 0 24 24"><path d="${open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}" /></svg>`;
     b.addEventListener('click', () => {
       const o = opened();
       if (o.has(String(key))) o.delete(String(key)); else o.add(String(key));

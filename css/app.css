@@ -355,6 +355,7 @@ html.dark .piano-link .b { fill: #2a2326; }
   to { box-shadow: 0 0 0 14px transparent, 0 0 22px 6px transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .row-wrap.halo { animation: none; } }
+.level h3 .see-all svg { width: 16px; height: 16px; stroke-width: 2.6; margin: 0 -3px 0 5px; vertical-align: -2.5px; }
 .level h3 .see-all {
   margin-left: auto;
   padding: 6px 14px;
