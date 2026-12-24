@@ -15,6 +15,7 @@ import { catFor, catSvg, flowerSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
+import { tossable } from './toss.js';
 import { Copycat, openings, rangeFor, pickTune, skillAfter } from './copycat.js';
 import { SpaceCats, NOTES as SPACE_NOTES, DOGS, dogSvg } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
@@ -1196,6 +1197,11 @@ $('.copy-cats').innerHTML = [5, 1].map(k => `<span>${catSvg(catFor(k))}</span>`)
 
 // (The front page's card: one of them.)
 $('.space-cat').innerHTML = `${catSvg(catFor(4))}<i class="helmet"></i>`;
+// (To play with, dragged about their cards and thrown: each roof cat with
+// its finger's note, C to G; the one in space, high ones, as they come.)
+const SPARKS = [72, 76, 79, 84];
+tossable($('.copy-link'), $('.copy-cats').children, { sound: (cat, hard) => { unlock(); playNote(cat.nextElementSibling ? 67 : 60, 0, 0.5, 0.7 * hard); } });
+tossable($('.space-link'), [$('.space-cat')], { floats: true, sound: (cat, hard) => { unlock(); playNote(SPARKS[Math.floor(Math.random() * SPARKS.length)], 0, 0.6, 0.5 * hard); } });
 
 // Record: what she plays, kept (each note's key, when, how long; its
 // clock starts at the first note), and played back, the keys lit and

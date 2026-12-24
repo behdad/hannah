@@ -323,6 +323,10 @@ html.dark .piano-link .b { fill: #2a2326; }
 .copy-cats svg { display: block; width: 100%; overflow: visible; }
 .copy-cats span:last-child { animation: float 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: reduce) { .copy-cats span { animation: none !important; } }
+/* (Their cats, to drag about: toss.js.) */
+.toss { z-index: 2; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.toss.held { cursor: grabbing; animation-play-state: paused; }
+.copy-cats { z-index: 2; }
 /* (A phone held sideways: lower still, the songs under them.) */
 @media (max-height: 500px) and (min-width: 641px) {
   .piano-link, .space-link, .copy-link { height: 64px; }

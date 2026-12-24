@@ -1618,6 +1618,32 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
+  // The games' cards' cats: dragged and thrown, inside their card, not opening it; tapped, it opens.
+  const at = sel => b.js(`const r = document.querySelector('${sel}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];`);
+  await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 400)); document.querySelector('#home').scrollTop = 0;`);
+  const tossed = {};
+  for (const [name, cat, card] of [['space', '.space-cat', '.space-link'], ['roof', '.copy-cats span:last-child', '.copy-link']]) {
+    const [x, y] = await at(cat);
+    const touch = (type, dx, dy) => b.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y: y + dy }] });
+    await touch('touchStart', 0, 0);
+    for (let i = 1; i <= 10; i++) { await touch('touchMove', -i * 14, -i * 2); await sleep(12); }
+    const held = await b.js(`const c = document.querySelector('${cat}'), r = c.getBoundingClientRect(); return c.classList.contains('held') && r.left + r.width / 2 < ${x - 100};`);
+    await touch('touchEnd');
+    await sleep(2500);
+    // (Thrown, it may come back off the edge to where it was.)
+    tossed[name] = held && await b.js(`const c = document.querySelector('${cat}').getBoundingClientRect(), k = document.querySelector('${card}').getBoundingClientRect();
+      return location.hash === '#/' && c.left >= k.left - 4 && c.right <= k.right + 4 && c.top >= k.top - 12 && c.bottom <= k.bottom + 12;`);
+    const [x3, y3] = await at(cat);
+    for (const type of ['mousePressed', 'mouseReleased']) await b.send('Input.dispatchMouseEvent', { type, x: x3, y: y3, button: 'left', clickCount: 1 });
+    await sleep(500);
+    tossed[name + ' opens'] = await b.js(`const h = location.hash; location.hash = '#/'; await new Promise(r => setTimeout(r, 400)); return h === '${name === 'space' ? '#/space' : '#/copy'}';`);
+  }
+  Object.values(tossed).every(Boolean) ? ok("the games' cards' cats are dragged and thrown, and a tap opens the game") : fail('the cats to play with: ' + JSON.stringify(tossed));
+  checkErrors('the cards’ cats');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
   // Copycat, on a clock of its own: a tune sung, played back, a note more
   // each time, to its name; misses, the wrong octave, and leaving midway.
   const r = await b.js(`

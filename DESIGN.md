@@ -20,7 +20,10 @@ for the mouse.
   each: *Piano*, with keys along it (see Just a piano), across the page;
   under it, side by side, the two games, *Space Cats*, a piece of its
   night sky, and *Copycat*, a piece of its roof, each
-  with what to do in a line; and *Practice a song*, with the menu and the search, and all the songs on it
+  with what to do in a line, and its cats to play with (toss.js): dragged
+  about the card and thrown, the one in space drifts on off the edges, the
+  ones on the roof fall back and bounce, with a note at each bump; a tap
+  opens the game; and *Practice a song*, with the menu and the search, and all the songs on it
   under them on its white (on a phone, edge
   to edge); their
   names in the logo's letters and red, over the rows' headings. One page, not a choice to make first: the songs,
