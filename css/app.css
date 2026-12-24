@@ -255,8 +255,22 @@ h1 .mirror-keys { touch-action: manipulation; }
   stroke-linejoin: round;
   pointer-events: none;
 }
-/* The filter and the search, side by side. */
-.find { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+/* What it is, under the name; then its two halves, a card each alike: the
+   piano, with keys along it, and the songs, with their menu and search. */
+.tagline { margin: -4px 0 0; color: var(--muted); }
+.piano-link, .practice { max-width: 1100px; margin: 14px auto 0; }
+.piano-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
+.piano-link .words, .practice .words { color: var(--muted); font-size: 16px; }
+.piano-link { display: flex; align-items: center; gap: 28px; height: 96px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.piano-link .words { flex: none; }
+.piano-link svg { flex: 1; min-width: 0; height: 100%; display: block; }
+.piano-link .k { fill: var(--white-key); stroke: var(--accent-border); stroke-width: 1; }
+.piano-link .b { fill: var(--accent-dark); }
+html.dark .piano-link .b { fill: #2a2326; }
+.piano-link .k.on { fill: var(--right-bg); }
+.piano-link .b.on { fill: var(--accent); }
+.practice { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 96px; padding: 12px 22px; }
+.find { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .search {
   display: inline-flex;
   align-items: center;
@@ -516,8 +530,8 @@ h1 .mirror-keys { touch-action: manipulation; }
 .plays button.on .hand-icon path { fill: currentColor; stroke: var(--accent); stroke-width: 1.2; }
 .plays button:not(.on)[data-plays=left] { color: var(--left); }
 .plays button:not(.on)[data-plays=right] { color: var(--right); }
-button svg, label svg, a.icon svg, .piano-link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fill: currentColor; stroke: none; }
+button svg, label svg, a.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+button svg .fill, label svg .fill, a.icon svg .fill { fill: currentColor; stroke: none; }
 .icon {
   border: 0;
   background: var(--accent-surface);
@@ -951,8 +965,6 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 @keyframes rec { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .take[data-state=recording] .take-what::before { animation: none; } }
 a.icon { color: inherit; }
-.toggle.piano-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--accent-dark); font: 700 17px var(--sans); padding: 10px 18px; box-shadow: var(--shadow); }
-.toggle.piano-link:hover { border-color: var(--accent); }
 .keyboard { position: relative; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .key {
   position: absolute;
@@ -1132,6 +1144,12 @@ a.icon { color: inherit; }
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }
+  .piano-link { height: 80px; gap: 16px; padding-left: 16px; }
+  .practice { padding: 12px 16px 14px; }
+  .piano-link .words, .practice .words { font-size: 14.5px; }
+  .practice .find { flex: 1 0 100%; flex-wrap: nowrap; }
+  .search { flex: 1; min-width: 0; }
+  .search input { width: 100%; min-width: 0; }
   /* (No room for three beside the title: the cats on its other side.) */
   .home-head .corner { right: 0; pointer-events: none; }
   .corner .icon { pointer-events: auto; }

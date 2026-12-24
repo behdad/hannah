@@ -539,8 +539,14 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     await wait(500);
     const piano = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
     location.hash = '#/'; await wait(300);
-    return lit && piano;`);
-  titleKey ? ok("the title's keys play: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
+    const c = document.querySelector('.piano-link [data-midi="62"]');
+    c.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    const lit2 = c.classList.contains('on');
+    await wait(500);
+    const piano2 = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
+    location.hash = '#/'; await wait(300);
+    return lit && piano && lit2 && piano2;`);
+  titleKey ? ok("the title's keys play, and the piano card's: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
   checkErrors("the title's keys");
 });
 

@@ -11,7 +11,13 @@ for the mouse.
 
 ## Screens
 
-- **Songs** (`#/`): the built-in songs, a row for each level (★ to
+- **The front page** (`#/`): the name, what it is in a line, Settings,
+  dark mode and the cats in the corner; then the app's two halves, a card
+  each, alike: *Piano*, with keys along it (see Just a piano), and
+  *Practice a song*, with the menu and the search, as they're about songs; their
+  names in the logo's letters and red, over the rows' headings. One page, not a choice to make first: the songs,
+  what most visits are for, are there without a tap.
+  The songs: the built-in ones, a row for each level (★ to
   ★★★★★), easy to hard along it (by `difficulty()`: notes a second in
   each hand, the left counting more, leaps, black keys, chords, length).
   A row scrolls sideways, so all five levels fit on a screen or two, and
@@ -244,8 +250,8 @@ one played to the end away from it.
 
 ## Just a piano
 
-A Piano button by the song menu, or a key of the title's keyboard
-(played, then opened), opens a piano with no song (`#/piano`),
+The Piano card on the front page, or a key on it or on the title's
+keyboard (played, then opened), opens a piano with no song (`#/piano`),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px; two on a phone held sideways too, narrower, the keys most of the

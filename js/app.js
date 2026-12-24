@@ -297,6 +297,17 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
   setTimeout(() => { location.hash = '#/piano'; }, 300);
 });
 
+// The piano's card: its keys too (a tap, not a scroll that starts there).
+$('.piano-link').addEventListener('click', e => {
+  const key = e.target.closest('[data-midi]');
+  if (!key) return;
+  e.preventDefault();
+  unlock();
+  playNote(+key.dataset.midi, 0, 0.6);
+  key.classList.add('on');
+  setTimeout(() => { key.classList.remove('on'); location.hash = '#/piano'; }, 300);
+});
+
 $('#search').addEventListener('input', renderSongs);
 $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
 // Tab goes nowhere: a visual app, played by touch (and the piano's

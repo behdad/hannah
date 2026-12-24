@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 00:33Z">
+  <meta name="hannah-built" content="2026-12-24 00:36Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=dc06c1bb7e">
+  <link rel="stylesheet" href="css/app.css?v=cdce437124">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -104,13 +104,21 @@
             <rect class="b" data-midi="66" x="57" y="0.5" width="6" height="8.5" rx="0.8" />
           </svg>
         </h1>
+        <p class="tagline">A piano to play, and songs to practice.</p>
         <button type="button" id="install" class="toggle install" hidden>
           <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
           Install app
         </button>
+      </header>
+      <!-- The app's two halves.  A piano, with no song: the card opens it, a key on it plays first (app.js). -->
+      <a href="#/piano" class="piano-link card" title="Just a piano, to play anything">
+        <span class="words"><b>Piano</b><span>Play anything, and record it.</span></span>
+        <svg viewBox="0 0 580 62" preserveAspectRatio="xMinYMax slice"><rect class="k" data-midi="48" x="0" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="50" x="20" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="52" x="40" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="53" x="60" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="55" x="80" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="57" x="100" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="59" x="120" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="60" x="140" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="62" x="160" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="64" x="180" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="65" x="200" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="67" x="220" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="69" x="240" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="71" x="260" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="72" x="280" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="74" x="300" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="76" x="320" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="77" x="340" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="79" x="360" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="81" x="380" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="83" x="400" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="84" x="420" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="86" x="440" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="88" x="460" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="89" x="480" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="91" x="500" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="93" x="520" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="95" x="540" y="-4" width="20" height="64" rx="2.5" /><rect class="k" data-midi="96" x="560" y="-4" width="20" height="64" rx="2.5" /><rect class="b" data-midi="49" x="14" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="51" x="34" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="54" x="74" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="56" x="94" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="58" x="114" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="61" x="154" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="63" x="174" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="66" x="214" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="68" x="234" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="70" x="254" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="73" x="294" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="75" x="314" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="78" x="354" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="80" x="374" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="82" x="394" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="85" x="434" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="87" x="454" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="90" x="494" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="92" x="514" y="-4" width="12" height="40" rx="2" /><rect class="b" data-midi="94" x="534" y="-4" width="12" height="40" rx="2" /></svg>
+      </a>
+      <!-- And the songs, to practice. -->
+      <div class="practice card">
+        <div class="words"><h2>Practice a song</h2><span>Falling notes or sheet music, at your own speed.</span></div>
         <div class="find">
-          <!-- No song: just a piano to play. -->
-          <a href="#/piano" class="toggle piano-link" title="Just a piano, to play anything"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M8 5v14M12 5v14M16 5v14" /><path class="fill" d="M6.5 5h3v8h-3zM14.5 5h3v8h-3z" /></svg>Piano</a>
           <label class="style">
             <select id="style"></select>
             <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
@@ -120,7 +128,7 @@
             <input type="search" id="search" placeholder="Find a song" autocomplete="off" spellcheck="false">
           </label>
         </div>
-      </header>
+      </div>
       <!-- A feast day's card: its things, a greeting, songs for it (feasts.js). -->
       <div id="feast" class="feast" hidden></div>
       <p id="ios-install" class="hint" hidden>To keep it on the home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. <button type="button" class="linkish">OK</button></p>
@@ -364,6 +372,6 @@
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=fbb9c1ce4a">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=a52b915a9a"></script>
+  <script type="module" src="js/app.js?v=825c9a4f7b"></script>
 </body>
 </html>
