@@ -1658,7 +1658,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const lit = () => [...document.querySelectorAll('#copy-keyboard .await')].map(k => +k.dataset.midi).join();
     // Every opening: notes enough, ones with a cat, on the keys of a tablet and of a phone held upright.
     const all = tunes();
-    r.tunes = all.length > 80 && all.every(t => t.notes.length >= 6 && t.notes.length <= 10 && t.notes.every(n => n.finger >= 1 && n.finger <= 5 && n.for > 0)
+    r.tunes = all.length > 80 && all.every(t => t.notes.length >= 6 && t.notes.length <= 11 && t.notes.every(n => n.cat >= 1 && n.cat <= 5 && n.for > 0)
+      && t.notes.every(n => t.notes.every(o => Math.sign(n.midi - o.midi) === Math.sign(n.cat - o.cat)))   // (a cat a note, low to high)
       && [true, false].every(w => { const g = rangeFor(t, w); return g && t.notes.every(n => n.midi >= g[0] && n.midi <= g[1]); }));
     r.easy = all.every((t, i) => !i || t.hard >= all[i - 1].hard);
     copyPlay(all.find(t => t.song.id === 'gol-e-gandom')); c.manual = true;

@@ -1,7 +1,7 @@
 // Copycat: a game for the ear.  The cats on a roof sing the opening of a
 // song, two notes of it, and she plays them back; then three, and so on to
-// its end, when it's told which song it was.  Each note is sung by the cat
-// of the finger that plays it.  Only which notes counts, not when.  Nobody
+// its end, when it's told which song it was.  Each cat has a note of its
+// own all through a tune, the lowest on the left.  Only which notes counts, not when.  Nobody
 // loses: a wrong key, and she tries another; then they sing it again.
 //
 // It all goes by step(seconds), so a test can play it on a clock of its own.
@@ -9,13 +9,14 @@
 import { catSvg, catFor } from './cats.js';
 
 const START = 2;                       // notes, at first
-const SHORTEST = 6, LONGEST = 10, IDEAL = 8;   // an opening's notes
+const SHORTEST = 6, LONGEST = 11, IDEAL = 8;   // an opening's notes
+const CATS = 5;                        // and so many different ones, at most
 const QUICK = 0.3, LONG = 1.3;         // seconds between two: slowed to the one, cut to the other
 const PRAISE = 0.9, SIGH = 1.9;        // seconds, before they sing again
 const OOPS = ['Oops! Try another key.', 'Almost! Try again.', 'Not quite: try again!'];   // (said by a cat, in turn)
 const AGAIN = 2, HELP = 3;             // so many misses at a note: sung again; its key lights
 
-// A song's opening, to sing: { song, notes: [{ midi, pitch, finger, at, for }], hard },
+// A song's opening, to sing: { song, notes: [{ midi, pitch, cat, at, for }], hard },
 // at and for in seconds; or null if it doesn't suit.  The melody as in
 // app.js's tuneOf, with its rhythm; to where a long note ends a phrase.
 export function opening(song) {
@@ -24,19 +25,24 @@ export function opening(song) {
   const all = [...tops.values()].sort((a, b) => a.t - b.t).slice(0, LONGEST + 1);
   if (all.length < SHORTEST) return null;
   const gap = i => (all[i + 1] ? all[i + 1].t - all[i].t : all[i].dur || 1);
-  let end = 0, best = -1;
+  let end = 0, best = -Infinity;
   for (let n = SHORTEST; n <= Math.min(LONGEST, all.length); n++) {
+    const different = new Set(all.slice(0, n).map(o => o.midi)).size;
+    if (different > CATS) break;
+    if (different < 2) continue;   // (Jingle Bells: on, past its first six the same)
     const score = gap(n - 1) - 0.15 * Math.abs(n - IDEAL);
     if (score > best) { best = score; end = n; }
   }
+  if (!end) return null;
   const some = all.slice(0, end), midis = some.map(n => n.midi), span = Math.max(...midis) - Math.min(...midis);
-  if (span > 12 || !span) return null;   // (or one note, over and over)
+  if (span > 12) return null;
   const beat = 60 / song.tempo, gaps = some.map((_, i) => gap(i) * beat), quickest = Math.min(...gaps.slice(0, -1));
   const slow = Math.max(1, QUICK / quickest);
   if (slow > 2.5) return null;   // (too fast a run to be sung slowly)
+  const cats = catsFor(some);
   let at = 0;
   const notes = some.map((n, i) => {
-    const g = Math.min(LONG, gaps[i] * slow), note = { midi: n.midi, pitch: n.pitch, finger: n.finger, at, for: g };
+    const g = Math.min(LONG, gaps[i] * slow), note = { midi: n.midi, pitch: n.pitch, cat: cats.get(n.midi), at, for: g };
     at += g;
     return note;
   });
@@ -44,6 +50,14 @@ export function opening(song) {
   const black = new Set(midis.filter(m => [1, 3, 6, 8, 10].includes(m % 12))).size;
   const hard = span * 0.5 + 1.2 * leaps.reduce((a, b) => a + b, 0) / leaps.length + 0.6 * new Set(midis).size + 1.5 * black + 0.3 * end + (slow > 1 ? 1 : 0);
   return { song, notes, hard };
+}
+// Whose note is whose: the cat of the finger that plays it, if that gives
+// each note one cat, and in order; else one after another, in the middle.
+function catsFor(notes) {
+  const by = new Map(notes.map(n => [n.midi, n.finger])), low = [...by.keys()].sort((a, b) => a - b);
+  if (notes.every(n => by.get(n.midi) === n.finger) && low.every((m, i) => !i || by.get(m) > by.get(low[i - 1]))) return by;
+  const first = 1 + Math.floor((CATS - low.length) / 2);
+  return new Map(low.map((m, i) => [m, first + i]));
 }
 // All of them, easy to hard.
 export const openings = songs => songs.map(opening).filter(Boolean).sort((a, b) => a.hard - b.hard);
@@ -75,7 +89,7 @@ export class Copycat {
     this.missed = tune.notes.map(() => 0);   // at each note, since she last found it
     this.misses = 0;
     this.sky.innerHTML = '<div class="cc-say"><b></b><button type="button" class="cc-again" title="Hear it again">♪ Again</button></div><div class="cc-cats">'
-      + [1, 2, 3, 4, 5].map(k => `<span data-finger="${k}">${catSvg(catFor(k))}<svg class="mouth" viewBox="0 0 100 110"><ellipse cx="50" cy="58" rx="5" ry="6.5" fill="#7a2438"/><ellipse cx="50" cy="61.5" rx="3" ry="2.4" fill="#f08a9c"/></svg></span>`).join('') + '</div>';
+      + [1, 2, 3, 4, 5].map(k => `<span data-cat="${k}">${catSvg(catFor(k))}<svg class="mouth" viewBox="0 0 100 110"><ellipse cx="50" cy="58" rx="5" ry="6.5" fill="#7a2438"/><ellipse cx="50" cy="61.5" rx="3" ry="2.4" fill="#f08a9c"/></svg></span>`).join('') + '</div>';
     // (A dot for each note to come: how long the tune is.)
     this.trail.innerHTML = tune.notes.map(() => '<i class="dot"></i>').join('');
     this.sing(0.7, show === 'none' ? 'By ear now: listen…' : 'Listen to the cats…');
@@ -186,7 +200,7 @@ export class Copycat {
 
   // Its cat leaps and sings, and a note shows on the trail.
   perform(i) {
-    const n = this.tune.notes[i], cat = this.sky.querySelector(`.cc-cats [data-finger="${n.finger}"]`);
+    const n = this.tune.notes[i], cat = this.sky.querySelector(`.cc-cats [data-cat="${n.cat}"]`);
     cat.classList.remove('sings');
     void cat.offsetWidth;   // (again, though it's just sung)
     cat.classList.add('sings');
@@ -198,13 +212,13 @@ export class Copycat {
   }
   faint() { for (const f of this.trail.children) if (f.innerHTML) f.className = ''; }
 
-  nearly({ finger }, higher) { this.bubble(finger, higher ? 'Higher →' : '← Lower'); }
-  bubble(finger, text) {
+  nearly({ cat }, higher) { this.bubble(cat, higher ? 'Higher →' : '← Lower'); }
+  bubble(cat, text) {
     const b = document.createElement('div');
     b.className = 'nearly';
     b.textContent = text;
     b.addEventListener('animationend', () => b.remove());
-    this.sky.querySelector(`.cc-cats [data-finger="${finger}"]`).append(b);
+    this.sky.querySelector(`.cc-cats [data-cat="${cat}"]`).append(b);
   }
 
   end() {

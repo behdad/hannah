@@ -443,9 +443,11 @@ A game (`#/copy`, copycat.js) for the ear and the memory: Space Cats is
 read, this is heard. A tune is the opening of one of the app's songs,
 Iranian ones too, which are learned this way, by ear, from a teacher.
 
-- On a roof at night the five cats sing its first two notes, each note by
-  the cat of the finger that plays it: a gentle clue, and the fingering
-  with it. She plays them back; then they sing one note more, and so on to
+- On a roof at night the five cats sing its first two notes. Each cat has
+  one note all through a tune, the lowest on the left, so who sings is a
+  clue to what; so a tune here has five different notes at most. (Cats by
+  finger, as in the songs, were confusing: one sang several notes.) Where
+  the fingering gives each note its own finger, it's that finger's cat. She plays them back; then they sing one note more, and so on to
   the end, when she has played the whole opening, and the card tells which
   song it was, with a way to it. Not told before: guessing it is part of it.
   Back from that song (the arrow, Esc) comes back to the card.
@@ -465,9 +467,10 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   once played, dots for those to come. Not flowers: a flower is a finger,
   and one finger plays different notes. Not over the cats either, where
   they look like theirs.
-- An opening ends where a long note ends a phrase, 6 to 10 notes in. Its
+- An opening ends where a long note ends a phrase, 6 to 11 notes in. Its
   long notes are cut short and its fast ones slowed, as it's heard many
-  times. Left out: those over an octave wide, too fast, or all one note.
+  times. Left out: those over an octave wide, too fast, or past
+  five different notes before the sixth.
 - Easy ones first, by the opening alone (its span, leaps, different notes,
   black keys, length), not the song's level. She moves up faster with
   fewer misses, and down after many; where she is, and what she heard

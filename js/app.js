@@ -1130,7 +1130,7 @@ function syncCopy() {
   if (!over) {
     const steps = document.createElement('ol');
     steps.className = 'cc-steps';
-    for (const t of ['The cats sing two notes.', 'You play the same two.', 'They add one more, and again it’s you!']) { const li = document.createElement('li'); li.textContent = t; steps.append(li); }
+    for (const t of ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!']) { const li = document.createElement('li'); li.textContent = t; steps.append(li); }
     say.append(steps, 'Play it to the end to find out which song it is.');
   }
   if (song?.titleFa) {
