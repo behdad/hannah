@@ -414,6 +414,11 @@ note and finding its key fast, where the falling notes show her which.
 - The keys stay the same all through a round, a finger wide (on a phone
   held upright, both hands' notes are only those near middle C), and a MIDI keyboard plays them. Its cats are there with the cats
   turned off too: they're the game.
+- The sky is that of Solaris (Lem's, and Tarkovsky's): a blue sun, a red
+  one going down, and under them the ocean that's alive, swirling slowly;
+  the suns dim, so a note's name over them still reads. A shooting star
+  for each cat caught, and one now and then, behind everything. The dogs,
+  in helmets too, jump for joy when a cat's caught.
 - The dogs' look is a placeholder, as the cats' coats are.
 
 ## Settings

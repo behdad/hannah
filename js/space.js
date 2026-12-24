@@ -56,16 +56,39 @@ export function noteSvg({ diatonic, hand, alter }) {
     + `${clef}<text x="${x}" y="${at}">\uE0A4</text></svg>`;
 }
 
-// A dog, running to the right.  PLACEHOLDER, as the cats' coats are.
-const dogSvg = (coat, dark) => `<svg viewBox="0 0 100 70">
+// The dogs, running to the right, dressed for space: a glass helmet, and
+// a collar with a star.  One with a floppy ear and a white chest, one
+// with spots, an ear up and a patch on its eye.  PLACEHOLDERS, as the
+// cats' coats are.
+const DOGS = [
+  { coat: '#c98d55', dark: '#8f5c30', collar: '#4aa8b5', marks: '<path d="M52 53Q70 53 72 40Q62 38 52 53Z" fill="#f4e6d4"/>',
+    ear: 'M68 10Q56 14 60 32Q68 34 72 16Z' },
+  { coat: '#efe4d6', dark: '#a98b6b', collar: '#c84e4e', marks: '<g fill="#a98b6b"><ellipse cx="29" cy="34" rx="7" ry="5"/><ellipse cx="47" cy="44" rx="5.5" ry="4"/><ellipse cx="80" cy="19" rx="6.5" ry="7"/></g>',
+    ear: 'M62 17Q60 2 65-3Q73 2 75 11Z' },
+];
+const dogSvg = ({ coat, dark, collar, marks, ear }) => `<svg viewBox="0 0 100 70">
   <path class="tail" d="M18 34 Q4 26 7 12" fill="none" stroke="${coat}" stroke-width="7" stroke-linecap="round"/>
   <g stroke="${dark}" stroke-width="7" stroke-linecap="round"><path class="leg a" d="M26 46V64"/><path class="leg b" d="M35 46V64"/><path class="leg b" d="M57 46V64"/><path class="leg a" d="M66 46V64"/></g>
   <rect x="14" y="27" width="58" height="26" rx="13" fill="${coat}"/>
   <circle cx="74" cy="24" r="16" fill="${coat}"/><rect x="76" y="23" width="21" height="13" rx="6.5" fill="${coat}"/>
+  ${marks}
   <circle cx="95" cy="26" r="3.6" fill="#2b2b2b"/><circle cx="80" cy="19" r="2.6" fill="#2b2b2b"/><circle cx="80.8" cy="18.2" r=".9" fill="#fff"/>
   <path d="M85 35 Q87 44 91 35Z" fill="#e8798c"/>
-  <path d="M68 10 Q56 14 60 32 Q68 34 72 16Z" fill="${dark}"/>
+  <path d="${ear}" fill="${dark}"/>
+  <circle cx="80" cy="20" r="26" fill="#ffd6e2" fill-opacity=".14" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/>
+  <path d="M63 9Q68 1 77-1" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 37Q67 47 81 46" fill="none" stroke="${collar}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M71 45l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6Z" fill="#ffd45e"/>
 </svg>`;
+
+// A shooting star, its tail a piece of the circle it falls along (260
+// across the half of it, the middle straight below), thinner to its end.
+const SHOOTING = (() => {
+  const at = (deg, r) => `${(r * Math.sin(deg * Math.PI / 180)).toFixed(1)} ${(260 - r * Math.cos(deg * Math.PI / 180)).toFixed(1)}`;
+  const side = way => Array.from({ length: 13 }, (_, i) => at(-26 + 26 * i / 12, 260 + way * 1.9 * i / 12));
+  return `<svg width="1" height="1"><linearGradient id="tail"><stop stop-color="#ffd9a0" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>`
+    + `<path d="M${[...side(1), ...side(-1).reverse()].join('L')}Z" fill="url(#tail)"/><circle r="5" fill="#ffe9b8" opacity=".35"/><circle r="2.4" fill="#fff"/></svg>`;
+})();
 
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
@@ -119,13 +142,14 @@ export class SpaceCats {
     this.found = new Set();   // the notes whose key she found at once
     this.back = [];           // the ones missed: { note, wait }
     this.last = null;
-    this.dogs = [['#c98d55', '#8f5c30'], ['#e9dccb', '#a98b6b']].map(([coat, dark], i) => {
+    this.dogs = DOGS.map((dog, i) => {
       const el = document.createElement('div');
       el.className = 'dog';
-      el.innerHTML = dogSvg(coat, dark);
+      el.innerHTML = dogSvg(dog);
       this.sky.append(el);
       return { el, x: this.sky.clientWidth * (i ? 0.85 : 0.1), to: 1 };
     });
+    this.wish = 6;   // seconds till a shooting star
     this.next();
     let was = performance.now();
     const frame = now => {
@@ -207,6 +231,7 @@ export class SpaceCats {
   step(s) {
     if (this.paused) return;
     this.time += s;
+    if ((this.wish -= s) <= 0) this.shoot();
     if (this.state === 'falling') {
       this.cat.at += s / (SLOW + (FAST - SLOW) * this.pace);
       if (this.cat.at >= 1) { this.cat.at = 1; this.draw(); this.land(); } else this.draw();
@@ -237,6 +262,7 @@ export class SpaceCats {
       const runs = Math.abs(far) > 3;
       if (runs) d.to = Math.sign(far);
       d.el.classList.toggle('runs', runs);
+      d.el.classList.toggle('joy', this.state === 'caught');   // (the cat's safe: they jump for it)
       d.el.style.transform = `translateX(${d.x - w / 2}px) scaleX(${d.to})`;
     });
   }
@@ -255,6 +281,7 @@ export class SpaceCats {
     }
     this.pace = Math.min(1, this.pace + QUICKER);
     this.flower(c);
+    this.shoot();
     this.say(c);
     this.finish(true, 'caught');
     return true;
@@ -280,6 +307,19 @@ export class SpaceCats {
     this.state = state;
     this.time = 0;
     this.onChange?.();
+  }
+
+  // A shooting star, behind all the rest: one for each cat caught, and one
+  // now and then.
+  shoot() {
+    this.wish = 9 + Math.random() * 9;
+    if (this.still) return;
+    const el = document.createElement('i'), way = Math.random() < 0.5 ? 1 : -1;
+    el.className = 'shooting';
+    el.style.cssText = `left:${(way > 0 ? 5 : 55) + Math.random() * 40}%;top:${4 + Math.random() * 30}%;--way:${way}`;
+    el.innerHTML = SHOOTING;
+    el.addEventListener('animationend', () => el.remove());
+    this.sky.prepend(el);
   }
 
   // The cat's own flower opens where it was, and others fly out from it.
