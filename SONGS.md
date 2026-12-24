@@ -1,6 +1,6 @@
 # Adding songs
 
-How a song gets into Hannah's piano, as things are now. The rules come
+How a song gets into HANNAH, as things are now. The rules come
 from AGENTS.md (what may go in, English with three Persian exceptions,
 how Behdad likes to work); how the app shows a song is in DESIGN.md.
 The songs are in `js/songs.js`.

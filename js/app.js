@@ -1,4 +1,4 @@
-// Hannah's piano: the song list, and the player (keys, falling notes or
+// HANNAH: the song list, and the player (keys, falling notes or
 // sheet music, cats, sound).  The address says where: #/ (the songs) or
 // #/play/<id>.
 

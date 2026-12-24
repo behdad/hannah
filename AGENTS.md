@@ -1,4 +1,4 @@
-# Working on Hannah's piano
+# Working on HANNAH
 
 A piano-practice app Behdad is building for Hannah, his 10-year-old
 niece, who plays the piano and asked for it. It is mostly for a tablet

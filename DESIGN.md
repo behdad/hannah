@@ -1,4 +1,7 @@
-# Hannah's piano: design
+# HANNAH: design
+
+The app's name is HANNAH, in capitals as its logo (a palindrome), on every
+page, the tab and the installed app; Hannah is the niece who asked for it.
 
 How the app works now, and why. (What it's for, and how to work on it:
 AGENTS.md.)
