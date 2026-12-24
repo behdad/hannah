@@ -1948,6 +1948,15 @@ function growPiano(open) {
   if (!big || outOfSight(card)) return null;
   const b = box(big), s = box(small), x = s.width / b.width, y = s.height / b.height;
   const anims = [growth(wrap, { transform: `translate(${s.left - w.left - (b.left - w.left) * x}px, ${s.top - w.top - (b.top - w.top) * y}px) scale(${x}, ${y})` }, { transform: 'none' }, open)];
+  // In the card's colours at first (its black keys are red), turning into
+  // their own: a sheet of the card's over each black key, thinning out.
+  const red = getComputedStyle(svg.querySelector('.b')).fill, line = getComputedStyle(svg.querySelector('.gaps')).fill;
+  const clear = red.replace(/^rgb\((.*)\)$/, 'rgba($1, 0)');
+  for (const k of wrap.querySelectorAll('.key.black')) {
+    const own = getComputedStyle(k).boxShadow, sheet = c => ({ boxShadow: `inset 0 0 0 60px ${c}${own === 'none' ? '' : `, ${own}`}` });
+    anims.push(growth(k, sheet(red), sheet(clear), open));
+  }
+  anims.push(growth(wrap, { backgroundColor: line }, { backgroundColor: getComputedStyle(wrap).backgroundColor }, open));
   if (!open) {
     anims.push(wrap.animate({ opacity: [1, 1, 0] }, { ...GROW, easing: 'linear' }));
     for (const el of $('#piano').children) if (el !== wrap) anims.push(el.animate({ opacity: [1, 0] }, { duration: 200, fill: 'both' }));
