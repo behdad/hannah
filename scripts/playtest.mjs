@@ -1822,6 +1822,32 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // Esc in a game: the round paused; on again, by the button; Esc twice, left.
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, h = window.__hannah;
+    const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    for (const id of ['space', 'copy', 'walk']) {
+      const g = h[id], card = $('#' + id + '-card'), play = $('#' + id + '-play');
+      location.hash = '#/' + id; await wait(300);
+      play.click(); g.manual = true; g.step(0.8);
+      const was = g.state; esc();
+      r[id + ' paused'] = g.paused && !card.hidden && card.querySelector('h3').textContent === 'Paused' && card.textContent.includes('Esc again') && play.textContent === 'Go on' && !$('#' + id).hidden;
+      play.click(); g.manual = true;
+      r[id + ' on'] = !g.paused && card.hidden && g.state === was;
+      if (id === 'copy') {
+        for (let i = 0; i < 400 && g.state !== 'turn'; i++) g.step(0.05);
+        const n = g.tune.notes[0].midi; esc(); g.strike(n); r.still = g.at === 0; play.click(); r.turn = g.state === 'turn'; g.strike(n); r.goes = g.at === 1;
+      }
+      esc(); esc(); await wait(300); r[id + ' left'] = !$('#home').hidden && g.state === 'ready' && !g.paused;
+      location.hash = '#/' + id; await wait(300); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused' && !card.textContent.includes('Esc again');
+      esc(); await wait(300); r[id + ' card'] = !$('#home').hidden;
+    }
+    return r;`);
+  Object.values(r).every(v => v === true) ? ok('Esc in the games: paused, and back to it; again, left') : fail('Esc in the games: ' + JSON.stringify(r));
+  checkErrors('Esc in the games');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Catwalk, on a clock of its own: rhythms jumped right, early, late, by
   // a slow speaker, missed; a tap in a rest; paused; and the stages.
   const r = await b.js(`

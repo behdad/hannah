@@ -78,7 +78,7 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 // listening(): is the microphone open?
 export class Copycat {
   constructor({ sky, trail, sing, light, onChange, listening }) {
-    Object.assign(this, { sky, trail, listening, sound: sing, light, onChange, state: 'ready', manual: false });
+    Object.assign(this, { sky, trail, listening, sound: sing, light, onChange, state: 'ready', paused: false, manual: false });
   }
 
   // `show`: the keys lit as they're sung: 'all', the 'new' one, or 'none'.
@@ -113,6 +113,15 @@ export class Copycat {
     this.sky.replaceChildren();
     this.trail.replaceChildren();
     this.state = 'ready';
+    this.paused = false;
+  }
+
+  // Paused, silent; and on: what they were singing, from its start.
+  pause(on = !this.paused) {
+    if (this.state === 'ready' || this.state === 'over' || on === this.paused) return;
+    this.paused = on;
+    if (on) { this.hush?.(); this.hush = null; } else if (this.state === 'sing') this.sing();
+    this.onChange?.();
   }
 
   to(state, say = '') {
@@ -132,9 +141,10 @@ export class Copycat {
     this.to('sing', say);
     this.time = -after;
   }
-  again() { if (this.state === 'turn') this.sing(); }
+  again() { if (this.state === 'turn' && !this.paused) this.sing(); }
 
   step(s) {
+    if (this.paused) return;
     this.time += s;
     const { notes } = this.tune;
     if (this.state === 'sing') {
@@ -176,11 +186,11 @@ export class Copycat {
   }
 
   // The note it waits for.
-  get due() { return this.state === 'turn' ? this.tune.notes[this.at] : null; }
+  get due() { return this.state === 'turn' && !this.paused ? this.tune.notes[this.at] : null; }
 
   // A key struck: the next note?  (While they sing, it only sounds.)
   strike(midi) {
-    if (this.state !== 'turn') return;
+    if (this.state !== 'turn' || this.paused) return;
     const n = this.tune.notes[this.at], off = n.midi - midi;
     this.sky.querySelector('.nearly')?.remove();
     if (!off) {

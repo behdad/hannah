@@ -256,7 +256,8 @@ for the mouse.
   nearest the tap, on the line tapped: playing on from there, or paused
   there with its notes lit, as the slider would.
 - **Space** plays and pauses, wherever the focus is in the player.
-- **Esc** goes back to the songs, from a song, the piano or Settings; with
+- **Esc** in a game's round pauses it, so a slip doesn't lose it: *Go on*
+  is back to it, Esc again leaves. Else it goes back to the songs, from a song, the piano or Settings; with
   About this song or the songbook open, it closes that first.
 - **A computer's keyboard** plays the piano, laid out as one: the middle
   row (A S D F G H J K L ; ') is the white keys from middle C, the row

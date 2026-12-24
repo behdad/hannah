@@ -1119,7 +1119,7 @@ function layoutCopy() {
   if (copy.lit) copy.light(copy.lit, true);
 }
 function syncCopy() {
-  const on = copyOn(), over = copy.state === 'over', { result } = copy;
+  const on = copyOn() && !copy.paused, over = copy.state === 'over', { result } = copy;
   syncGameEar();
   $('#copy-ear').hidden = over;
   $('#copy-card').hidden = on;
@@ -1128,14 +1128,15 @@ function syncCopy() {
   if (on) return;
   // (Which song it was: told only now.)
   const song = over && result.song, say = $('#copy-card .cc-tell');
-  $('#copy-card h3').textContent = over ? 'That was ' : 'Copycat';
+  $('#copy-card h3').textContent = over ? 'That was ' : copy.paused ? 'Paused' : 'Copycat';
   if (over) {
     const name = document.createElement('span');   // (kept on a line, if it fits one)
     name.textContent = `${song.title}!`;
     $('#copy-card h3').append(name);
   }
   say.replaceChildren();
-  if (!over) {
+  if (copy.paused) say.append('The cats are waiting for you.');
+  else if (!over) {
     const steps = document.createElement('ol');
     steps.className = 'cc-steps';
     for (const t of ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!']) { const li = document.createElement('li'); li.textContent = t; steps.append(li); }
@@ -1153,7 +1154,7 @@ function syncCopy() {
   $('#copy-song').hidden = !over;
   $('#copy-retry').hidden = !over || !result.misses;   // (all right: nothing to better)
   if (over) $('#copy-song').href = `#/play/${song.id}`;
-  $('#copy-play').textContent = over ? 'Next tune' : 'Play';
+  $('#copy-play').textContent = over ? 'Next tune' : copy.paused ? 'Go on' : 'Play';
   if (!over || result.counted) return;   // (come back to: counted already)
   result.counted = true;
   // (The same one tried again: no nearer to harder ones, or further.)
@@ -1169,6 +1170,7 @@ function syncCopy() {
 }
 function copyPlay(tune) {
   unlock();
+  if (copy.paused) { copy.pause(false); return; }
   if (copyOn()) { copy.again(); return; }
   $('#copy .celebrate')?.remove();
   tune ||= pickTune(tunes(), store.get('copySkill', 0), store.get('copyHeard', []));
@@ -2014,12 +2016,21 @@ $('#song-about').addEventListener('click', () => {
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.about')) closeInfo(); }, true);
 // Esc: closes what's open over the page (About this song, the songbook),
-// or else goes back to the songs, as the logo does.
+// or pauses a game's round (so it isn't lost by a slip: Go on is back to
+// it, Esc again leaves), or else goes back to the songs, as the logo does.
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.repeat || !$('#home').hidden || e.target.closest?.('select')) return;
   if (!$('#play').hidden && !$('#song-info').hidden) closeInfo();
   else if (!$('#piano').hidden && !$('#book').hidden) $('#take-book').click();
-  else location.hash = $('#play').hidden ? '#/' : songFrom;
+  else {
+    const [game, id] = !$('#space').hidden ? [space, 'space'] : !$('#copy').hidden ? [copy, 'copy'] : !$('#walk').hidden ? [walk, 'walk'] : [];
+    if (game && !['ready', 'over'].includes(game.state) && !game.paused) {
+      game.pause(true);
+      $(`#${id}-card :is(p, .cc-tell)`).append(' Esc again to leave.');
+      return;
+    }
+    location.hash = $('#play').hidden ? '#/' : songFrom;
+  }
 });
 $('#share').addEventListener('click', () => { closeInfo(); if (song) shareLink(location.href, song.title, `${song.title}, on the piano`); });
 // A link: to the share sheet, or else copied.
@@ -2144,7 +2155,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) deaf(
 // game waits for, heard, is a key struck; another, only if that one isn't
 // heard in the moment after: a stray sound isn't a mistake.
 let gameEar = store.get('gameListen', false), earOpening = false, wrongNote = 0;
-const gameNow = () => spaceOn() && !space.paused ? space : copyOn() ? copy : null;
+const gameNow = () => spaceOn() && !space.paused ? space : copyOn() && !copy.paused ? copy : null;
 const cantHear = e => {
   gameEar = false;
   store.set('gameListen', false);
