@@ -88,6 +88,9 @@ for the mouse.
   Below it the view, then the keyboard; nothing floats over the music.
   Made for a tablet in landscape.
   Held upright, the switches go to a row of their own under the bar.
+  A song whose keys come out as slivers there (Für Elise's, 11px) says to
+  turn the phone sideways, twice at most: not that a tablet's better,
+  which About says, as nobody can do anything about it mid-song.
 
 ## The player
 

@@ -1214,6 +1214,24 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // A phone held upright, a wide song: a hint to turn it, twice at most; none for a narrow one, or held sideways.
+  const size = (width, height) => b.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+  const hint = id => b.js(`
+    document.querySelector('#toast').hidden = true; document.querySelector('#toast').textContent = '';
+    location.hash = '#/'; await new Promise(r => setTimeout(r, 200));
+    location.hash = '#/play/${id}'; await new Promise(r => setTimeout(r, 1200));
+    return /sideways/.test(document.querySelector('#toast').textContent) && !document.querySelector('#toast').hidden;`);
+  await b.js(`localStorage.removeItem('hannah.turnHints')`);
+  await size(844, 390);
+  const got = [await hint('fur-elise')];
+  await size(390, 844);
+  for (const id of ['twinkle-twinkle', 'fur-elise', 'maple-leaf-rag', 'fur-elise']) got.push(await hint(id));
+  await size(1180, 820);
+  got.join() === 'false,false,true,true,false' ? ok('a phone upright, its keys slivers: a hint to turn it, twice') : fail(`the hint to turn the phone: ${got.join()}`);
+  checkErrors('the hint to turn the phone');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // A MIDI keyboard (a pretend one, as Linux names them): connected in
   // Settings, its keys play the song and the piano; its buttons' port and
   // Linux's own are left alone.

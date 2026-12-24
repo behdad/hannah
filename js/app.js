@@ -1177,6 +1177,17 @@ function openSong(id) {
   $('#seek').value = 0;
   syncPlaying();
   syncButtons();
+  clearTimeout(turnTimer);
+  turnTimer = setTimeout(hintTurn, 900);   // (once the page has opened)
+}
+// On a phone held upright, a song so wide that its keys are slivers: a
+// hint to turn it, twice at most.
+let turnTimer = 0;
+function hintTurn() {
+  const seen = store.get('turnHints', 0), key = keyboard.geometry?.whiteWidth;
+  if (seen >= 2 || $('#play').hidden || !(key < 20) || innerWidth > 500 || innerWidth > innerHeight || !matchMedia('(pointer: coarse)').matches) return;
+  store.set('turnHints', seen + 1);
+  toast('Turn your phone sideways for bigger keys', 4000);
 }
 
 // The count-in: the three beats before the first note, counted down
@@ -1322,7 +1333,7 @@ for (const grip of document.querySelectorAll('#seek-loop .grip')) {
 // one, else copied, saying so.  (share() straight from the tap: Safari
 // wants it there.)
 let toastTimer;
-function toast(text) {
+function toast(text, ms = 1600) {
   const t = $('#toast');
   // (Over the song, or over the piano: wherever it's seen.)
   const host = $('#piano').hidden ? $('#play .stage') : $('.piano-stage');
@@ -1331,7 +1342,7 @@ function toast(text) {
   t.hidden = false;
   t.classList.remove('gone'); void t.offsetWidth;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add('gone'), 1600);
+  toastTimer = setTimeout(() => t.classList.add('gone'), ms);
 }
 $('#toast').addEventListener('transitionend', e => { if (e.target.classList.contains('gone')) e.target.hidden = true; });
 // About the song: under its title, tapped; away with a tap anywhere else.
