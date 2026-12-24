@@ -19,7 +19,7 @@ const BELOW = 6 * S;           // room below the bass staff
 const WORDS = 2.6 * S;         // more between the staves, for the words
 const LYRIC_Y = 3.5 * S;       // the words' baseline, under the treble staff
 const MARGIN = 1.5 * S;
-const LINE_GAP = 3.5 * S;      // between one line of music and the next
+const LINE_GAP = 2.5 * S;      // between one line of music and the next
 
 // The music's glyphs are Bravura's, the SMuFL reference font (subset as
 // "Hannah Music": fonts/), placed as SMuFL has it: four staff spaces to

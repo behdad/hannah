@@ -78,7 +78,8 @@ for the mouse.
   its meaning, who wrote it, where a tap searches the songs for them when
   there are others, its level, and Share); play (play/pause, and where the song is: dragged back to
   the start to start over; played to the end, Play starts over)
-  in the middle, centred when the sides leave room; the switches (sound,
+  in the middle, centred when the sides leave room; the switches (44px high on a
+  tablet or bigger, for fingers; sound,
   wait and listen, view, beat and tempo), icons only, each with its title: she learns them.
   Back is the logo (HANNAH over its keys, small) after a chevron, one
   button, as on the piano and Settings: the way home looks the same
@@ -567,6 +568,12 @@ every frame: over half the time of each). By each note, its finger and its name,
 at most 1200px wide, centred: a line of music across a wide screen is
 hard to follow. While it plays, the line being played is kept at the
 top, the next in view below.
+On a screen wider than that it's a sheet of paper: white, a soft shadow,
+the app's pink on both sides; on a tablet or a phone, from edge to edge,
+the notes as big as they can be. The keys are lower than under the
+falling notes (15% of the screen's height, not 27%), as they're only for
+reference here: on a tablet held sideways the line after the one being
+played is then seen whole, for most songs.
 
 ## Sharing
 
