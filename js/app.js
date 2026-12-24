@@ -1809,47 +1809,81 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(() => { layoutPlayer(); layoutPiano(); }, 120);
 });
 window.addEventListener('hashchange', () => {
-  const from = document.querySelector('.screen:not([hidden])')?.id;
   growing?.();
+  const from = shown();
+  // (Kept drawn, over the page come to, till it has faded away: grow.)
+  if (from) from.classList.add('leaving');
+  if (from?.id === 'play') lastSong = song?.id;
   route();
-  growPiano(from);
+  grow(from, shown());
 });
 
-// The front page's piano card and the piano: the one's keys grow into the
-// other's, and back.  The big keys start as the card's same ones, in their
-// place and size (it draws more of them, smaller), as the page left fades
-// away over the one come to; they can be played all the while.
+// From the front page's cards to their pages, and back.  The piano's
+// card: its keys grow into the piano's.  A song's: it opens into the
+// song's page, its name going up to the corner.  The page left fades away
+// meanwhile; the one come to can be used all the while.
+const shown = () => document.querySelector('.screen:not([hidden])');
+const box = el => el.getBoundingClientRect();
 let growing = null;   // (ends one under way)
-function growPiano(from) {
-  const to = document.querySelector('.screen:not([hidden])')?.id;
-  if (![from, to].includes('home') || ![from, to].includes('piano') || from === to) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const left = $('#' + from), wrap = $('#piano .piano-keys'), svg = $('.piano-link svg');
-  left.classList.add('leaving');
-  const end = () => { left.classList.remove('leaving'); for (const a of anims) a.cancel(); growing = null; };
-  const anims = [];
-  const box = el => el.getBoundingClientRect();
+function grow(from, to) {
+  const page = to?.id === 'home' ? from : to;   // the piano, or the song's
+  let anims = null;
+  if (from && from !== to && (from.id === 'home' || to.id === 'home') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    anims = page.id === 'piano' ? growPiano(to === page) : page.id === 'play' ? growSong(to === page) : null;
+  }
+  if (!anims) { from?.classList.remove('leaving'); return; }
+  if (to === page) anims.push(from.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out', fill: 'both' }));
+  const end = growing = () => { growing = null; from.classList.remove('leaving'); for (const a of anims) a.cancel(); };
+  anims[0].finished.then(() => { if (growing === end) end(); }, () => {});
+}
+const GROW = { duration: 420, easing: 'cubic-bezier(.3, 0, .15, 1)', fill: 'both' };
+// Small to full, or (going back) full to small.
+const growth = (el, small, full, open) => el.animate(open ? [small, full] : [full, small], GROW);
+const outOfSight = r => r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth;
+
+// The big keys start as the card's same ones, in their place and size (it
+// draws more of them, smaller).
+function growPiano(open) {
+  const wrap = $('#piano .piano-keys'), svg = $('.piano-link svg');
   const card = box(svg), w = box(wrap);
   const big = wrap.querySelector(`[data-midi="${pianoLow}"]`);
   let small = svg.querySelector(`[data-midi="${pianoLow}"]`);
   if (!small || box(small).right > card.right) small = svg.querySelector('[data-midi="48"]');
   // (The card scrolled away: nothing to grow from, or go back to.)
-  if (!big || card.bottom < 0 || card.top > innerHeight) return end();
+  if (!big || outOfSight(card)) return null;
   const b = box(big), s = box(small), x = s.width / b.width, y = s.height / b.height;
-  const tiny = { transform: `translate(${s.left - w.left - (b.left - w.left) * x}px, ${s.top - w.top - (b.top - w.top) * y}px) scale(${x}, ${y})` };
-  const full = { transform: 'none' };
-  const time = { duration: 420, easing: 'cubic-bezier(.3, 0, .15, 1)', fill: 'both' };
-  if (to === 'piano') {
-    anims.push(wrap.animate([tiny, full], time));
-    anims.push(left.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out', fill: 'both' }));
-  } else {
-    anims.push(wrap.animate([full, tiny], time));
-    anims.push(wrap.animate({ opacity: [1, 1, 0] }, { ...time, easing: 'linear' }));
-    for (const el of left.children) if (el !== wrap) anims.push(el.animate({ opacity: [1, 0] }, { duration: 200, fill: 'both' }));
+  const anims = [growth(wrap, { transform: `translate(${s.left - w.left - (b.left - w.left) * x}px, ${s.top - w.top - (b.top - w.top) * y}px) scale(${x}, ${y})` }, { transform: 'none' }, open)];
+  if (!open) {
+    anims.push(wrap.animate({ opacity: [1, 1, 0] }, { ...GROW, easing: 'linear' }));
+    for (const el of $('#piano').children) if (el !== wrap) anims.push(el.animate({ opacity: [1, 0] }, { duration: 200, fill: 'both' }));
   }
-  growing = end;
-  anims[0].finished.then(() => { if (growing === end) end(); }, () => {});
+  return anims;
 }
+
+// The song's page, cut to its card's shape and in its colour (a sheet of it
+// over all but the bar, thinning out), opens to the whole screen.  A
+// song may have two cards (in Keep playing, and in its level): the one
+// tapped, or, going back, the one nearest to where that was.
+let tappedCard = { left: 0, top: 0 };
+$('#home').addEventListener('click', e => { const c = e.target.closest('.song'); if (c) tappedCard = box(c); }, true);
+function growSong(open) {
+  const id = open ? song?.id : lastSong;
+  const far = c => Math.hypot(box(c).left - tappedCard.left, box(c).top - tappedCard.top);
+  const card = [...document.querySelectorAll(`#home .song[href="#/play/${id}"]`)].filter(c => !outOfSight(box(c))).sort((a, b) => far(a) - far(b))[0];
+  if (!card) return null;
+  const page = $('#play'), title = $('#song-title'), name = card.querySelector('.t');
+  const p = box(page), c = box(card), t = box(title), n = box(name);
+  const size = el => parseFloat(getComputedStyle(el).fontSize);
+  const k = size(name) / size(title);
+  page.style.setProperty('--card', getComputedStyle(card).backgroundColor);
+  return [
+    growth(page, { clipPath: `inset(${c.top - p.top}px ${p.right - c.right}px ${p.bottom - c.bottom}px ${c.left - p.left}px round 8px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, open),
+    growth(title, { transform: `translate(${n.left - t.left}px, ${n.top - t.top}px) scale(${k})` }, { transform: 'none' }, open),
+    page.animate({ opacity: open ? [0, 1, 1, 1, 1] : [1, 1, 1, 1, 0] }, { ...GROW, easing: 'linear' }),
+    page.animate({ opacity: open ? [1, 1, 0] : [0, 1, 1] }, { ...GROW, easing: 'linear', pseudoElement: '::after' }),
+  ];
+}
+let lastSong = null;   // (the one left: put away by the time its page closes)
 
 syncButtons();
 syncView();

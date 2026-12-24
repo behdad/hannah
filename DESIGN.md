@@ -263,6 +263,14 @@ back to it as it is, where it is; space plays and pauses it there too
 (not while typing a search). Left paused, a song is put away, and so is
 one played to the end away from it.
 
+**A card opens into its page.** A song's card on the front page grows into
+the song's page, in the card's color till it's nearly there, its name
+going up to its place in the bar's corner; the piano's keys grow into the
+piano's. Going back, each folds into its card. So it's seen where a page
+came from and how to get back. Under half a second, and the page can be
+used meanwhile; plainly, with no animation, when the card's out of sight
+or with reduced motion.
+
 ## Just a piano
 
 The title's keys on the front page are a palindrome, as the name is, and
@@ -275,9 +283,7 @@ song back.
 The Piano card on the front page, or a key on it (played, then opened),
 opens a piano with no song (`#/piano`; a finger slid along its keys
 plays them, just for fun, a trail of them fading behind it, and opens
-nothing; opened, the card's keys grow into the piano's, and shrink back
-on the way home, so it's seen to be the same piano: not if the card's
-scrolled away, nor with reduced motion),
+nothing),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px; two on a phone held sideways too, narrower, the keys most of the

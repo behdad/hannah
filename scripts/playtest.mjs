@@ -581,6 +581,25 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     return { start, full, back, done: !document.querySelector('.leaving') && document.querySelector('#piano').hidden && !document.querySelector('#home').hidden };`);
   Object.values(grew).every(Boolean) ? ok("the card's keys grow into the piano's, and back") : fail("the card's keys growing went wrong: " + JSON.stringify(grew));
 
+  // A song's card opens into its page, and back: starting in the card's place, its name over the card's.
+  const opens = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const go = h => new Promise(r => { addEventListener('hashchange', r, { once: true }); location.hash = h; });
+    const at = el => { const r = el.getBoundingClientRect(); return [r.left, r.top]; };
+    const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 60;
+    location.hash = '#/'; await wait(600); document.querySelector('#home').scrollTop = 0;
+    const card = [...document.querySelectorAll('#home .song[href^="#/play/"]')].find(c => c.getBoundingClientRect().left >= 0);
+    const name = at(card.querySelector('.t')), play = document.querySelector('#play'), title = document.querySelector('#song-title');
+    await go(card.getAttribute('href'));
+    const start = near(at(title), name) && getComputedStyle(play).clipPath !== 'none';
+    await wait(700);
+    const full = getComputedStyle(play).clipPath === 'none' && !near(at(title), name) && !document.querySelector('.leaving');
+    await go('#/');
+    const back = play.classList.contains('leaving');
+    await wait(700);
+    return { start, full, back, done: !document.querySelector('.leaving') && play.hidden };`);
+  Object.values(opens).every(Boolean) ? ok("a song's card opens into its page, and back") : fail("a song's card opening went wrong: " + JSON.stringify(opens));
+
   // Esc: back to the songs, from a song (its About closed first), the piano (the songbook first) and Settings.
   const esc = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
