@@ -514,21 +514,23 @@ A game (`#/walk`, catwalk.js) of rhythm: Space Cats is which note, read,
 Copycat which note, heard; this is when.
 
 - A cat runs along a garden wall and flowerpots come at it, one for each
-  note of a rhythm written above, two bars of 4/4: how long each is, on one
+  note of a rhythm written above, two bars: how long each is, on one
   line, no pitches. A tap is a jump: any key, the space bar, or
   anywhere on the garden. A rest is clear wall: no jump. The keys, though any will do:
   rhythm is practised at a piano. The garden's hills and sky are after
   Windows XP's.
-- The beat (80) clicks from the start of a round to its end, whatever is
-  missed: going on is part of it. A rhythm has two bars to be read in, the
-  second counted, 1 2 3 4.
+- The beat (80; 60 in 6/8) clicks from the start of a round to its end, whatever is
+  missed: going on is part of it. A rhythm has six seconds to be read in, the
+  last bar counted, 1 2 3 4.
 - The pots come in time, so they can be jumped by eye, without reading.
   So a stage is played first with them in sight, and the count written under
   the notes (1 2 & 3 4); then in *Fog*: they come out of it too late to
   jump by, there's no count, and the notes have to say. No line moves
   along the notes, for the same reason: a note is coloured once it's jumped.
-- Three stages, chosen on the card, and Fog by them: quarters and halves;
-  rests; eighths. At least four of a round's five rhythms right at the
+- Four stages, chosen on the card, and Fog by them: quarters and halves;
+  rests; eighths; and 6/8, as many Iranian songs are. That one is counted
+  to six, every eighth clicked, the first and the fourth stronger, a
+  dotted quarter a second. At least four of a round's five rhythms right at the
   first try, and the next round is in fog, or the next stage.
 - On the beat is within 0.13 s. Within 0.3 (less between eighths) it's
   still that note's jump, and *Early!* or *Late!* comes up, big, under the notes, where she's
@@ -539,6 +541,9 @@ Copycat which note, heard; this is when.
 - A rhythm not right: the cat shows how it goes, sounded, and she has it
   once more; then on, right or not. A flower in the bar for each, in full
   for the first try, faint for the second. The five cats take a rhythm each.
+- The last rhythm of a round is a song's: the first two bars of its tune, near the start, with only what the
+  stage has. The card then tells which song, and plays four bars of it,
+  with a way to the song, as Copycat has.
 - It runs on the audio's clock, less the speaker's delay as the browser
   tells it, so what's seen goes with what's heard. What's left of a delay
   (a tablet's screen, a Bluetooth speaker the browser says nothing of) shows

@@ -1068,7 +1068,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-trail .on svg { animation: thing-hop .45s cubic-bezier(.3, .7, .4, 1); }
 @media (max-width: 700px) { .cc-trail { gap: 1px; justify-content: flex-end; padding-right: 8px; } .cc-trail i { width: clamp(12px, 4.6vw, 22px); } .cc-trail i.dot::before { width: 5px; height: 5px; } #copy .bar > span { display: none; } }
 .cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
-#copy-song, #copy-retry { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
+#copy-song, #copy-retry, #walk-song { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
 #copy-card h3 span { display: inline-block; }
 @media (max-height: 500px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
 @media (max-width: 599px) { .cc-buttons { gap: 10px 8px; } .cc-buttons > * { padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; } }
@@ -1080,7 +1080,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (max-height: 500px) { .cc-steps { margin-bottom: 4px; line-height: 1.4; } }
 .cc-tell { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
 @media (max-height: 500px) { .cc-tell { margin: 0; font-size: 16px; } }
-#copy-card .fa { display: block; font: 700 22px/1.6 'Vazirmatn', var(--sans); color: var(--accent-dark); }
+#copy-card .fa, #walk-card .fa { display: block; font: 700 22px/1.6 'Vazirmatn', var(--sans); color: var(--accent-dark); }
 @media (prefers-reduced-motion: reduce) { .cc-cats span, .cc-trail svg { animation: none !important; } .cc-cats .sings .mouth { animation: cc-mouth .5s step-end !important; } }
 /* ---- Catwalk (catwalk.js) ---- */
 /* The garden: a blue sky, green hills (as Windows XP's), the wall; the cat runs in its place, and the wall
@@ -1116,7 +1116,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .rhythm text { font: 40px/1 var(--music); fill: var(--note); }
 .rhythm .stem, .rhythm .barline, .rhythm .line { stroke: var(--note); stroke-width: 1.2; }
 .rhythm .barline, .rhythm .line { stroke: #6f676a; }
-.rhythm .beam { fill: var(--note); }
+.rhythm .beam, .rhythm .dot { fill: var(--note); }
 .rhythm .count { font: 700 13px var(--sans); fill: #9a8f93; text-anchor: middle; }
 .rhythm .on { --note: var(--accent); }
 .rhythm .near { --note: #dc9a9a; }
@@ -1125,6 +1125,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cw-count { position: absolute; left: 50%; bottom: 21cqh; transform: translateX(-50%); color: #fff; font: 400 clamp(60px, 27cqh, 150px)/1 var(--title); text-shadow: 0 3px 16px rgba(15, 40, 95, .75); pointer-events: none; }
 [data-state=over] .cw-top, [data-state=over] .cw-fog { visibility: hidden; }
 [data-walk-stage] svg { height: 32px; }
+#walk .hands-choice button { min-width: 68px; padding: 0 6px; }
+@media (max-width: 599px) { #walk .hands-choice button { min-width: 58px; } }
 [data-walk-stage] .rhythm { --note: var(--muted); }
 [data-walk-stage].on .rhythm { --note: #fff; }
 /* Listen, in the games: on their cards, and small in the corner in a round. */
@@ -1246,6 +1248,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space-map .win::before, #space-map .win::after { display: none; }
 @media (max-width: 960px) { #space-map.many { width: 230px; } }
 @media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar, #walk .bar { grid-template-columns: auto minmax(0, 1fr); } #walk .bar > span { display: none; } .space-row { justify-self: end; padding-right: 6px; } }
+.from-song { display: block; }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
 @media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */

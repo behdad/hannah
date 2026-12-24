@@ -12,7 +12,11 @@
 import { catSvg, catFor } from './cats.js';
 
 export const BEAT = 60 / 80;
-const BAR = 4;                 // beats
+// Lengths are in quarter notes.  A bar's; a quarter's in seconds; how many
+// clicks in a bar (as it's counted), and which are strong: 6/8 is counted
+// in eighths, felt in two, a dotted quarter each.
+const FOUR = { time: [4, 4], bar: 4, quarter: BEAT, clicks: 4, strong: 1, group: 1 };
+const SIX = { time: [6, 8], bar: 3, quarter: 2 / 3, clicks: 6, strong: 3, group: 1.5 };
 const WALKS = 5;               // in a round: each of the cats' turn
 const GOOD = 0.13;             // seconds off, and still on the beat
 const NEAR = 0.3;              // and still that note's jump, early or late (less between quick ones)
@@ -23,23 +27,25 @@ const PER_SECOND = 0.325;      // how much of the stage goes by
 const CAT_AT = 0.2;            // where on it the cat is
 
 // The stages, each with something new: its bars, of quarters and halves (q,
-// h), a quarter's rest (r) and eighths (e).
+// h), a quarter's rest (r) and eighths (e); in 6/8, a dotted quarter and a
+// dotted half too (d, D).  `next`: what's said of it, come to.
 export const STAGES = [
-  { bars: ['q q q q', 'q q h', 'h q q', 'h h'], has: 'h', icon: 'q h' },
-  { bars: ['q q q r', 'q r q r', 'q r q q', 'h q r', 'q q r q', 'h r q', 'q r h', 'q q h'], has: 'r', icon: 'q r' },
-  { bars: ['e e q q q', 'q q e e q', 'q e e h', 'e e e e h', 'q e e q r', 'e e q e e q', 'h e e q', 'e e q r q', 'q r e e q', 'q q h'], has: 'e', icon: 'e e' },
+  { meter: FOUR, next: '', bars: ['q q q q', 'q q h', 'h q q', 'h h'], has: 'h', icon: 'q h' },
+  { meter: FOUR, next: 'Next, rests: no pot, no jump!', bars: ['q q q r', 'q r q r', 'q r q q', 'h q r', 'q q r q', 'h r q', 'q r h', 'q q h'], has: 'r', icon: 'q r' },
+  { meter: FOUR, next: 'Next, eighth notes: two jumps in a beat!', bars: ['e e q q q', 'q q e e q', 'q e e h', 'e e e e h', 'q e e q r', 'e e q e e q', 'h e e q', 'e e q r q', 'q r e e q', 'q q h'], has: 'e', icon: 'e e' },
+  { meter: SIX, next: 'Next, 6/8: a beat of three. Count to six!', bars: ['d d', 'e e e d', 'd e e e', 'q e d', 'd q e', 'q e q e', 'e e e q e', 'q e e e e', 'q e e q'], has: 'e', icon: 'e e e' },
 ];
-const LENGTH = { q: 1, h: 2, r: 1, e: 0.5 };
+const LENGTH = { q: 1, h: 2, r: 1, e: 0.5, d: 1.5, D: 3 };
 
 // So many rhythms for a round, two bars each, no two the same, each with
 // what's new in it.
-export function rhythms(stage, count = WALKS, random = Math.random) {
+export function rhythms(stage, count = WALKS, random = Math.random, not = '') {
   const { bars, has } = STAGES[stage], all = [];
-  for (const a of bars) for (const b of bars) if (a !== b && `${a}${b}`.includes(has)) all.push(`${a} | ${b}`);
+  for (const a of bars) for (const b of bars) if (a !== b && `${a}${b}`.includes(has) && `${a} | ${b}` !== not) all.push(`${a} | ${b}`);
   const some = [];
   while (some.length < count) some.push(...all.splice(Math.floor(random() * all.length), 1));
   // (The one with the fewest notes first.)
-  const notes = r => r.replace(/[^qhe]/g, '').length;
+  const notes = r => r.replace(/[^qhedD]/g, '').length;
   return some.sort((a, b) => notes(a) - notes(b));
 }
 // What's in one: [{ kind, at, beats, rest }], at in beats.
@@ -52,24 +58,58 @@ export function parse(rhythm) {
   });
 }
 
+// A song's rhythm for a stage: the first two bars of its tune, near its
+// start, of only what the stage has, its new thing too: { song, rhythm,
+// tune }, or null.  The tune: from there, two bars more, to hear which song
+// it is: [{ midi, at, for }], in seconds, at the song's own tempo.
+export function fromSong(song, stage) {
+  const { meter, has, bars } = STAGES[stage], knows = new Set(bars.join(' '));
+  if (stage === STAGES.length - 1) knows.add('D');
+  if (song.time.join() !== meter.time.join()) return null;
+  const kinds = bar => {
+    let at = 0;
+    const out = bar.right.map(it => {
+      const k = Object.keys(LENGTH).find(x => LENGTH[x] === it.dur && (x === 'r') === it.rest), was = at;
+      at += it.dur;
+      // (Not across a beat: that's harder than any stage.)
+      return k && knows.has(k) && (it.dur >= meter.group || Math.floor(was / meter.group) === Math.floor((at - 1e-6) / meter.group) || k === 'q') && (k !== 'q' || meter === SIX || was % 1 === 0) ? k : null;
+    });
+    return at === meter.bar && !out.includes(null) ? out.join(' ') : null;
+  };
+  for (let i = 0; i < Math.min(8, song.bars.length - 1); i++) {
+    const a = kinds(song.bars[i]), b = a && kinds(song.bars[i + 1]), rhythm = `${a} | ${b}`;
+    if (!b || !rhythm.includes(has) || rhythm.replace(/[^qhedD]/g, '').length < 4) continue;
+    const from = song.bars[i].start, to = from + 4 * meter.bar, beat = 60 / song.tempo;
+    const tune = song.notes.filter(n => n.hand === 'right' && n.t >= from - 1e-6 && n.t < to - 1e-6).map(n => ({ midi: n.midi, at: (n.t - from) * beat, for: n.dur * beat }));
+    return { song, rhythm, tune };
+  }
+  return null;
+}
+
 // Written out, on one line, as SVG: only how long, no notes to name.  Each
 // note a <g data-n>, to colour.  `counts`: how it's counted, under it.
 const S = 10, LINE = 41, STEM = 1.2;   // a staff's space; the line; and as in sheet.js
-export function drawRhythm(rhythm, { bare = false, counts = false } = {}) {
-  const text = (ch, x, y) => `<text x="${x}" y="${y}">${ch}</text>`;
+export function drawRhythm(rhythm, { bare = false, counts = false, meter = FOUR } = {}) {
+  const text = (ch, x, y) => `<text x="${x}" y="${y}">${ch}</text>`, digit = n => String.fromCodePoint(0xE080 + n);
   let x = bare ? 2 : 42, out = '', n = 0;
-  if (!bare) out += text('\uE084', 12, LINE - S) + text('\uE084', 12, LINE + S);
-  const items = parse(rhythm), WIDE = bare ? { q: 24, h: 24, r: 24, e: 24 } : { q: 46, h: 66, r: 46, e: 35 };
+  if (!bare) out += text(digit(meter.time[0]), 12, LINE - S) + text(digit(meter.time[1]), 12, LINE + S);
+  const items = parse(rhythm), WIDE = bare ? { q: 24, h: 24, r: 24, e: 21 } : { q: 46, h: 66, r: 46, e: 35, d: 56, D: 86 };
+  const beatOf = it => Math.floor(it.at / meter.group + 1e-6), short = it => it?.kind === 'e';
   items.forEach((it, i) => {
-    if (i && it.at % BAR === 0) { out += `<path class="barline" d="M${x - 8} ${LINE - 20}v40"/>`; x += 12; }
+    if (i && it.at % meter.bar === 0) { out += `<path class="barline" d="M${x - 8} ${LINE - 20}v40"/>`; x += 12; }
     const { kind } = it, right = x + 11.8 - STEM / 2;
     if (it.rest) out += `<g class="rest">${text('\uE4E5', x, LINE)}</g>`;
     else {
-      const first = kind === 'e' && it.at % 1 === 0;
-      out += `<g data-n="${n++}">${text(kind === 'h' ? '\uE0A3' : '\uE0A4', x, LINE)}<path class="stem" d="M${right} ${LINE - 1.7}V6"/>`
-        + (first ? `<path class="beam" d="M${right - STEM / 2} 6h${WIDE.e + STEM}v5h-${WIDE.e + STEM}z"/>` : '') + '</g>';
+      // (Eighths of one beat are beamed; one alone has its flag.)
+      const joins = o => short(it) && short(o) && beatOf(o) === beatOf(it);
+      out += `<g data-n="${n++}">${text('hD'.includes(kind) ? '\uE0A3' : '\uE0A4', x, LINE)}<path class="stem" d="M${right} ${LINE - 1.7}V6"/>`
+        + ('dD'.includes(kind) ? `<circle class="dot" cx="${x + 17.5}" cy="${LINE - 5}" r="2.1"/>` : '')
+        + (joins(items[i + 1]) ? `<path class="beam" d="M${right - STEM / 2} 6h${WIDE.e + STEM}v5h-${WIDE.e + STEM}z"/>` : short(it) && !joins(items[i - 1]) ? text('\uE240', right - STEM / 2, 6) : '') + '</g>';
     }
-    if (counts) out += `<text class="count" x="${x + 6}" y="${LINE + 33}">${it.at % 1 ? '&amp;' : it.at % BAR + 1}</text>`;
+    if (counts) {
+      const c = it.at % meter.bar / (meter.bar / meter.clicks);
+      out += `<text class="count" x="${x + 6}" y="${LINE + 33}">${c % 1 ? '&amp;' : c + 1}</text>`;
+    }
     x += WIDE[kind];
   });
   const width = bare ? x - 9 : x + 4, height = bare ? 50 : LINE + (counts ? 39 : 24);
@@ -81,7 +121,8 @@ const POT = '<svg viewBox="0 0 40 46"><path d="M20 20Q11 17 9 8Q18 9 20 20Q22 6 
 const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
-// `sky`: what it's drawn in; now(): the clock; click(at, first), sound(at,
+// `sky`: what it's drawn in; now(): the clock; click(at, how strong: 2 a bar's
+// first, 1 a beat, 0 between), sound(at,
 // seconds): set a click, a note, for that time, and give what stops it;
 // lag: how late her taps come, kept (keepLag); onChange: any change of state.
 export class Catwalk {
@@ -90,9 +131,12 @@ export class Catwalk {
   }
   get on() { return this.state !== 'ready' && this.state !== 'over'; }
 
-  start(stage, fog, some = rhythms(stage)) {
+  // `song`: the last rhythm's (fromSong), told after.
+  start(stage, fog, some = null, song = null) {
     this.stop();
-    Object.assign(this, { stage, fog, rhythms: some, done: [], early: 0, late: 0, offs: [], result: null });
+    this.meter = STAGES[stage].meter;
+    some ||= song ? [...rhythms(stage, WALKS - 1, Math.random, song.rhythm), song.rhythm] : rhythms(stage);
+    Object.assign(this, { stage, fog, song, rhythms: some, done: [], early: 0, late: 0, offs: [], result: null });
     this.sky.innerHTML = '<div class="cw-wall"></div><div class="cw-pots"></div><div class="cw-cat"></div><div class="cw-fog"></div><div class="cw-top"><div class="cw-paper"></div><b class="cw-say"></b></div><b class="cw-count"></b>';
     for (const k of ['wall', 'pots', 'cat', 'fog', 'paper', 'say', 'count']) this[k + 'El'] = this.sky.querySelector(`.cw-${k}`);
     this.measure();
@@ -148,11 +192,13 @@ export class Catwalk {
     this.potWidth = clamp(24, this.width * 0.045, 50);
   }
 
+  get bar() { return this.meter.bar * this.meter.quarter; }   // seconds
+  bars(seconds) { return Math.ceil(seconds / this.bar - 1e-6); }
   // What's going on, from when, for so many bars.
   to(state, at, bars, say = '') {
     this.state = state;
     this.at = at;
-    this.end = at + bars * BAR * BEAT;
+    this.end = at + bars * this.bar;
     this.sky.dataset.state = state;
     this.sayEl.textContent = say;
     this.sky.classList.toggle('foggy', this.fog && state !== 'show');
@@ -163,7 +209,7 @@ export class Catwalk {
     this.faults = { missed: 0, extra: 0, near: 0 };
     const items = parse(this.rhythms[this.i]);
     this.items = items;
-    this.notes = items.filter(it => !it.rest).map(it => ({ t: at + it.at * BEAT, beats: it.beats, hit: null }));
+    this.notes = items.filter(it => !it.rest).map(it => ({ t: at + it.at * this.meter.quarter, beats: it.beats, hit: null }));
     this.notes.forEach((n, i) => {
       // (So early, and so late: up to halfway to the next.)
       const near = o => o ? Math.min(NEAR, 0.49 * Math.abs(o.t - n.t)) : NEAR;
@@ -174,12 +220,12 @@ export class Catwalk {
     for (const g of this.paperEl.querySelectorAll('[data-n]')) g.removeAttribute('class');
   }
   read(at) {
-    const again = this.again, bars = again ? 1 : 2;
+    const again = this.again, bars = this.bars(again ? 3 : 6), last = this.song && this.i === WALKS - 1;
     if (!again) {
-      this.paperEl.innerHTML = drawRhythm(this.rhythms[this.i], { counts: !this.fog });
+      this.paperEl.innerHTML = drawRhythm(this.rhythms[this.i], { counts: !this.fog, meter: this.meter });
       this.catEl.innerHTML = catSvg(catFor(this.i % 5 + 1));
     }
-    this.to('read', at, bars, again ? 'Now you!' : this.fog ? 'Fog! Read the notes…' : 'Read the rhythm…');
+    this.to('read', at, bars, again ? 'Now you!' : last ? 'This one’s from a song…' : this.fog ? 'Fog! Read the notes…' : 'Read the rhythm…');
     this.walkAt(this.end);
   }
 
@@ -191,12 +237,12 @@ export class Catwalk {
     // The beat, set a little ahead.
     while (this.beatAt(this.beat) < this.time + AHEAD) {
       const at = this.beatAt(this.beat);
-      if (at > this.time - 0.05) this.stops.push(this.click(at, this.beat % BAR === 0));
+      if (at > this.time - 0.05) this.stops.push(this.click(at, this.beat % this.meter.clicks === 0 ? 2 : this.beat % this.meter.strong === 0 ? 1 : 0));
       this.beat++;
     }
     if (this.stops.length > 60) this.stops.splice(0, 30);
     if (this.state === 'show') for (const n of this.notes) {
-      if (!n.set && n.t < this.time + AHEAD) { n.set = true; this.stops.push(this.sound(n.t, n.beats * BEAT * 0.9)); }
+      if (!n.set && n.t < this.time + AHEAD) { n.set = true; this.stops.push(this.sound(n.t, n.beats * this.meter.quarter * 0.9)); }
       if (n.hit === null && this.time >= n.t) { n.hit = 0; this.jump(n.t, n); this.mark(n, 'on'); }
     }
     if (this.state === 'walk' || this.state === 'read') this.passed();
@@ -204,7 +250,7 @@ export class Catwalk {
     while (this.on && this.time >= this.end + (this.state === 'walk' ? Math.max(0, this.lag) : 0)) this.next();
     if (this.on) this.draw();
   }
-  beatAt(i) { return 0.5 + i * BEAT; }
+  beatAt(i) { return 0.5 + i * this.bar / this.meter.clicks; }
 
   // The notes gone by with no jump.
   passed(all = false) {
@@ -224,9 +270,9 @@ export class Catwalk {
       this.learnLag();
       if (right || this.again) {
         this.done.push({ cat: this.i % 5 + 1, right, first: right && !this.again });
-        this.to('cheer', at, 1, right ? near ? 'You did it!' : 'Purrfect!' : 'Good try! On we go…');
+        this.to('cheer', at, this.bars(2.5), right ? near ? 'You did it!' : 'Purrfect!' : 'Good try! On we go…');
         this.catEl.classList.toggle('joy', right);
-      } else this.to('cheer', at, 1, 'Nearly! Watch how it goes…');
+      } else this.to('cheer', at, this.bars(2.5), 'Nearly! Watch how it goes…');
       this.onChange?.();
     } else if (this.state === 'cheer') {
       this.catEl.classList.remove('joy');
@@ -239,7 +285,7 @@ export class Catwalk {
   }
   finish() {
     const good = this.done.filter(d => d.first).length;
-    this.result = { good, right: this.done.filter(d => d.right).length, early: this.early, late: this.late, up: good >= WALKS - 1 };
+    this.result = { song: this.song, good, right: this.done.filter(d => d.right).length, early: this.early, late: this.late, up: good >= WALKS - 1 };
     this.run = null;
     this.hush();
     this.state = 'over';
@@ -268,10 +314,10 @@ export class Catwalk {
       this[off < 0 ? 'early' : 'late']++;
       this.mark(n, 'near');
       this.tell(off < 0 ? 'Early!' : 'Late!');
-    } else if (t > this.walkFrom && t < this.walkFrom + 2 * BAR * BEAT) {
+    } else if (t > this.walkFrom && t < this.walkFrom + 2 * this.bar) {
       this.faults.extra++;
-      const at = (t - this.walkFrom) / BEAT, it = this.items.findLast(o => o.at <= at);
-      this.tell(it.rest ? 'Shh! A rest' : it.kind === 'h' ? 'Hold it: 2 beats' : 'One jump a note');
+      const at = (t - this.walkFrom) / this.meter.quarter, it = this.items.findLast(o => o.at <= at);
+      this.tell(it.rest ? 'Shh! A rest' : it.kind === 'h' ? 'Hold it: 2 beats' : 'dD'.includes(it.kind) ? 'Hold it!' : 'One jump a note');
     }
   }
   // Late by the same each time, it's the tablet or its speaker, not her:
@@ -321,10 +367,10 @@ export class Catwalk {
       if (n.hit === null && time - Math.max(0, this.lag) > n.t + 0.2) this.tip(n);
     });
     const u = (time - this.jumped) / this.air, up = u >= 0 && u < 1;
-    const run = Math.abs(Math.sin(Math.PI * (time - 0.5) / (BEAT / 2)));   // (little hops, two a beat)
+    const run = Math.abs(Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2)));   // (little hops, two a beat)
     this.catEl.style.setProperty('--up', (up ? 4 * u * (1 - u) : run * 0.05).toFixed(3));
-    this.catEl.style.setProperty('--tilt', `${(up ? 14 * (2 * u - 1) : 3 * Math.sin(Math.PI * (time - 0.5) / (BEAT / 2))).toFixed(1)}deg`);
-    const left = Math.ceil((this.end - time) / BEAT - 1e-6), count = this.state === 'read' && left <= BAR && time >= this.at ? String(BAR + 1 - left) : '';
+    this.catEl.style.setProperty('--tilt', `${(up ? 14 * (2 * u - 1) : 3 * Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2))).toFixed(1)}deg`);
+    const { clicks } = this.meter, left = Math.ceil((this.end - time) / (this.bar / clicks) - 1e-6), count = this.state === 'read' && left <= clicks && time >= this.at ? String(clicks + 1 - left) : '';
     if (this.countEl.textContent !== count) this.countEl.textContent = count;
   }
 }

@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 18:54Z">
+  <meta name="hannah-built" content="2026-12-24 19:04Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=867bf75ef5">
+  <link rel="stylesheet" href="css/app.css?v=e1e869c4c0">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -306,10 +306,10 @@
           <div class="say"><h3></h3><p></p><ol class="cc-steps"></ol></div>
           <div>
             <div id="walk-choice" class="space-picks">
-              <div class="hands-choice keys-choice"><button type="button" data-walk-stage="0" title="Quarter and half notes"></button><button type="button" data-walk-stage="1" title="With rests"></button><button type="button" data-walk-stage="2" title="With eighth notes"></button></div>
+              <div class="hands-choice keys-choice"><button type="button" data-walk-stage="0" title="Quarter and half notes"></button><button type="button" data-walk-stage="1" title="With rests"></button><button type="button" data-walk-stage="2" title="With eighth notes"></button><button type="button" data-walk-stage="3" title="6/8: a beat of three"></button></div>
               <div class="hands-choice keys-choice"><button type="button" id="walk-fog" title="The pots hidden in fog: only the notes say when">Fog</button></div>
             </div>
-            <div class="cc-buttons"><button type="button" id="walk-play">Play</button></div>
+            <div class="cc-buttons"><a id="walk-song" hidden>Play the song</a><button type="button" id="walk-play">Play</button></div>
           </div>
         </div>
       </div>
@@ -473,7 +473,7 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=0731f274c6",
-      "./js/catwalk.js": "./js/catwalk.js?v=0059e6dd0f",
+      "./js/catwalk.js": "./js/catwalk.js?v=74082904f2",
       "./js/celebrate.js": "./js/celebrate.js?v=17d993af1c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
       "./js/copycat.js": "./js/copycat.js?v=a6017cde8d",
@@ -495,7 +495,7 @@
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=0731f274c6">
-  <link rel="modulepreload" href="js/catwalk.js?v=0059e6dd0f">
+  <link rel="modulepreload" href="js/catwalk.js?v=74082904f2">
   <link rel="modulepreload" href="js/celebrate.js?v=17d993af1c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
   <link rel="modulepreload" href="js/copycat.js?v=a6017cde8d">
@@ -514,6 +514,6 @@
   <link rel="modulepreload" href="js/space.js?v=ab746be579">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=48972b7799"></script>
+  <script type="module" src="js/app.js?v=9a63a90823"></script>
 </body>
 </html>

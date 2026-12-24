@@ -1860,8 +1860,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {};
     location.hash = '#/'; await wait(300);
     $('.walk-link').click(); await wait(300);
-    const w = window.__hannah.walk, { rhythms, parse, BEAT } = await import('./js/catwalk.js');
-    r.bars = [0, 1, 2].every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === 4))) return false; } return true; });
+    const w = window.__hannah.walk, { rhythms, parse, BEAT, STAGES, fromSong } = await import('./js/catwalk.js'), { SONGS } = await import('./js/songs.js'), { prepare } = await import('./js/music.js');
+    r.bars = [0, 1, 2, 3].every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === STAGES[k].meter.bar))) return false; } return true; });
     const Q = 'q q q r | e e q h', begin = (fog = false) => { w.lag = 0; w.start(2, fog, [Q, Q, Q, Q, Q]); w.manual = true; };
     const until = is => { for (let i = 0; i < 4000 && !is(); i++) w.step(0.01); return is(); };
     const to = t => { while (w.time < t - 1e-9) w.step(Math.min(0.01, t - w.time)); };
@@ -1895,6 +1895,17 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     $('#walk-play').click(); w.lag = 0; w.manual = true; r.fog = w.fog && $('#walk-sky').classList.contains('foggy') && !$('.cw-paper .count');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
     until(() => w.state === 'over'); r.stageNext = $('[data-walk-stage="1"]').classList.contains('on') && !$('#walk-fog').classList.contains('on');
+    // Songs' rhythms: some for each stage, each two bars of its tune, Iranian ones too.
+    const songs = STAGES.map((_, k) => SONGS.map(s => fromSong(prepare(s), k)).filter(Boolean));
+    r.songs = songs.every((all, k) => all.length >= 5 && all.every(s => { const ns = parse(s.rhythm).filter(n => !n.rest); return s.rhythm.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === STAGES[k].meter.bar)
+      && ns.length <= new Set(s.tune.map(t => t.at)).size && ns.every(n => s.tune.some(t => Math.abs(t.at - (n.at - ns[0].at + s.tune[0].at) * 60 / s.song.tempo) < 1e-6 || ns[0].at > 0)); })) && songs.flat().some(s => s.song.origin === 'iranian');
+    // 6/8: counted to six, jumped, and the last one's song told, played, and come back from.
+    $('[data-walk-stage="3"]').click(); $('#walk-play').click(); w.manual = true; w.lag = 0;
+    r.six = w.song && w.rhythms[4] === w.song.rhythm && until(() => $('.cw-count').textContent === '6') && !$('.cw-paper .count')?.textContent.includes('&');
+    for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
+    r.told = until(() => w.state === 'over') && w.result.good === 5 && $('#walk-card').textContent.includes('The last one was from ' + w.song.song.title) && !$('#walk-song').hidden && $('#walk-song').getAttribute('href') === '#/play/' + w.song.song.id;
+    $('#walk-song').click(); await wait(300); r.toSong = !$('#play').hidden && $('#back').title === 'Catwalk';
+    $('#back').click(); await wait(300); r.fromSong = !$('#walk').hidden && $('#walk-card h3').textContent === 'Perfect walk!' && !$('#walk-song').hidden;
     // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps; the button and Enter pause.
     begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
     r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';
@@ -1927,8 +1938,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     for (let i = 0; i < 9; i++) { await wait(800); const ctx = audioContext(), late = Math.min(0.35, ctx.outputLatency || ctx.baseLatency || 0); seen.push(ctx.currentTime - late - (w.time + w.from)); }
     AudioContext.prototype.createBufferSource = make; w.click = was;
     const gaps = set.slice(1).map((s, i) => s[1] - set[i][1]);
+    const gap = Math.max(...gaps.map(g => Math.abs(g - w.bar / w.meter.clicks)));
     location.hash = '#/'; await wait(200);
-    return { clicks: set.length, gap: Math.max(...gaps.map(g => Math.abs(g - 0.75))), off: Math.max(...seen.map(Math.abs)), seen };`);
+    return { clicks: set.length, gap, off: Math.max(...seen.map(Math.abs)), seen };`);
   real.clicks >= 9 && real.gap < 0.012 && real.off < 0.05 ? ok(`Catwalk for real: ${real.clicks} clicks, even to ${(real.gap * 1000).toFixed(1)} ms, and what's seen with them`) : fail('Catwalk for real: ' + JSON.stringify(real));
   checkErrors('Catwalk');
 });
