@@ -1054,13 +1054,10 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .count { margin: 12px 0 10px; font-size: 17px; }
 .space-picks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-bottom: 12px; }
 .space-picks .count { margin: 0; }
-/* The keys: white and black, as on a piano. */
-.keys-choice { border: 1.5px solid #2f282b; gap: 0; }
-.keys-choice button { min-width: 78px; height: 43px; padding: 0 14px; }
-.keys-choice .on[data-space-keys=whites] { background: #fff; color: #2f282b; }
-.keys-choice .on[data-space-keys=blacks] { background: #2f282b; color: #fff; }
-html.dark .keys-choice { border-color: #8d8488; }
-html.dark .keys-choice .on[data-space-keys=blacks] { background: #000; }
+/* The keys, as the hands: filled is on.  (Not white and black themselves:
+   which was on couldn't be told.) */
+.keys-choice button { min-width: 78px; padding: 0 14px; }
+.keys-choice .on { background: var(--accent); }
 .keys-choice span { font-size: 20px; letter-spacing: 1px; }
 /* The hand's notes, a small piano, and a window over those chosen. */
 .space-range { position: relative; display: flex; height: 76px; margin: 0 6px; touch-action: none; cursor: grab; }
@@ -1098,7 +1095,7 @@ html.dark .keys-choice .on[data-space-keys=blacks] { background: #000; }
   .space-choice { width: min(500px, 60vw); margin-bottom: 12px; }
   .space-picks { gap: 8px 12px; margin-bottom: 10px; }
   .count { font-size: 15px; }
-  .keys-choice button { min-width: 62px; height: 39px; padding: 0 9px; }
+  .keys-choice button { min-width: 62px; padding: 0 10px; }
   .hands-choice button { min-width: 108px; height: 42px; padding: 0 12px; font-size: 15px; }
   .space-range { height: 62px; }
 }
