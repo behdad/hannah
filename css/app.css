@@ -1650,8 +1650,7 @@ a.icon { color: inherit; }
   border-left: 5px solid var(--accent);
 }
 .feast[hidden] { display: none; }
-.feast[data-feast=nowruz] { border-left-color: #5aa845; }
-.feast[data-feast=winter] { border-left-color: #4a7fc1; }
+.practice .feast { border-left-color: #5aa845; }   /* (green: Yalda's watermelon, the holidays' tree, Nowruz's sabzeh) */
 .feast .things { display: flex; gap: 4px; flex: none; }
 .feast .thing { width: 64px; height: 64px; cursor: pointer; overflow: visible; }
 .feast .thing.hop { animation: thing-hop .5s cubic-bezier(.3, .7, .4, 1); }
