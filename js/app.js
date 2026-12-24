@@ -1977,10 +1977,35 @@ function fitScreen() {
   const main = $('main'), was = main.offsetHeight, v = window.visualViewport;
   main.style.height = '';
   const seen = Math.floor(Math.min(innerHeight, document.documentElement.clientHeight, v ? v.height * v.scale + 1 : Infinity));
-  if (seen > 0 && main.offsetHeight > seen + 2) main.style.height = `${seen}px`;
+  const told = main.offsetHeight;
+  if (seen > 0 && told > seen + 2) main.style.height = `${seen}px`;
+  noteScreen(told, main.offsetHeight);
   if (Math.abs(main.offsetHeight - was) > 1) relayout();
 }
-const fitSoon = () => { for (const ms of [0, 300, 1000, 3000]) setTimeout(fitScreen, ms); };
+const fitSoon = () => { for (const ms of [0, 100, 300, 600, 1000, 2000, 3000, 5000, 8000]) setTimeout(fitScreen, ms); };
+// The heights told since the page was loaded, each as it changes: kept on
+// this device only, the last three loads', and shown at the end of
+// Settings where one changed with the width the same, to find out why.
+const screens = [];
+let touches = 0;
+function noteScreen(told, used) {
+  const v = window.visualViewport;
+  const now = [innerWidth, told, innerHeight, document.documentElement.clientHeight, v ? Math.round(v.height) : 0, outerHeight, screen.availHeight, used].join(' ');
+  if (screens.at(-1)?.now === now || screens.length >= 12) return;
+  screens.push({ at: Math.round(performance.now()), touches, now });
+  store.set('screens', [screens, ...kept].slice(0, 3));
+}
+const kept = store.get('screens', []);
+const changed = load => load.some((s, i) => i && s.now.split(' ')[0] === load[i - 1].now.split(' ')[0]);
+function showScreens() {
+  const loads = store.get('screens', []), p = $('#screens');
+  p.hidden = !loads.some(changed);
+  p.textContent = 'Screen sizes, to find a bug (width; heights: page, inner, client, visual, outer, screen, used)\n'
+    + loads.map(l => l.map(s => `${(s.at / 1000).toFixed(1)}s, ${s.touches} touches: ${s.now}`).join('\n')).join('\n—\n');
+}
+window.addEventListener('hashchange', showScreens);
+showScreens();
+window.addEventListener('pointerdown', () => { touches++; fitScreen(); setTimeout(fitScreen, 150); }, true);
 fitSoon();
 window.addEventListener('resize', fitSoon);
 window.visualViewport?.addEventListener('resize', fitSoon);

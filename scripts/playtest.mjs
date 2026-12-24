@@ -1289,11 +1289,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const bottom = () => Math.round(document.querySelector('.piano-keys').getBoundingClientRect().bottom), whole = innerHeight, r = [bottom() === whole];
     Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => whole - 58 });
     window.dispatchEvent(new Event('resize')); await wait(500); r.push(bottom() === whole - 58);
+    location.hash = '#/settings'; await wait(300); r.push(!document.querySelector('#screens').hidden); location.hash = '#/piano'; await wait(700);
     delete window.innerHeight; Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => whole });
     window.dispatchEvent(new Event('resize')); await wait(500); r.push(bottom() === whole);
     location.hash = '#/'; await wait(300);
     return r.join();`);
-  fit === 'true,true,true' ? ok('the page fits the screen as seen') : fail('fitting the screen went wrong: ' + fit);
+  fit === 'true,true,true,true' ? ok('the page fits the screen as seen') : fail('fitting the screen went wrong: ' + fit);
   checkErrors('fitting the screen');
 });
 
