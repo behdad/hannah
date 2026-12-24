@@ -446,7 +446,7 @@ export class Catwalk {
 export function after(choice, fog, up) {
   const { time, notes, rests } = choice, to = (more, say) => ({ choice: { ...choice, ...more }, fog: false, say });
   if (!up) return { choice, fog, say: '' };
-  if (!fog) return { choice, fog: true, say: 'Next, fog: the notes tell you when to jump.' };
+  if (!fog) return { choice, fog: true, say: 'Next, fog hides the pots: the notes tell you when to jump.' };
   if (!rests) return to({ rests: true }, RESTS_NEXT);
   if (TIMES[time].notes[notes + 1]) return to({ notes: notes + 1, rests: false }, TIMES[time].notes[notes + 1].next);
   if (TIMES[time + 1]) return to({ time: time + 1, notes: 0, rests: false }, TIMES[time + 1].next);
