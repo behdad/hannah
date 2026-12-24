@@ -1014,15 +1014,12 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
 .sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
-.space-row { display: grid; grid-template-columns: repeat(5, 29px); grid-auto-rows: 25px; margin: -4px 0; }   /* (two rows, a hand each, in the bar's height) */
+.space-row { display: grid; grid-template-columns: repeat(5, 28px); grid-auto-rows: 27px; margin: -4px 0; }   /* (two rows, a hand each, in the bar's height) */
 .space-row i { display: grid; place-items: center; }
 .space-row i:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-border); }
-.space-row i { position: relative; }
-.space-row .star { position: absolute; right: -3px; bottom: -2px; width: 13px; margin: 0; }
+.space-row .faint svg { opacity: .38; }
 .space-row .new svg { animation: thing-hop .5s cubic-bezier(.3, .7, .4, 1); }
-.space-row .new .star { animation: star-in .7s cubic-bezier(.2, .8, .3, 1.4) both; }
-@keyframes star-in { from { transform: scale(5) rotate(-160deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .space-row .new svg, .space-row .new .star { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .space-row .new svg { animation: none; } }
 /* A perfect round: they all jump. */
 .space-party { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; align-items: flex-end; gap: clamp(4px, 1.6vw, 26px); animation: party 7s both; }
 .space-party span { position: relative; width: clamp(34px, 7vw, 84px); animation: party-jump .42s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
@@ -1032,8 +1029,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @keyframes party { from { opacity: 0; transform: translateY(100%); } 7%, 92% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(100%); } }
 @keyframes party-jump { from { transform: none; } to { transform: translateY(-45%) rotate(5deg); } }
 .space-row i.done:empty::before { background: var(--muted); }
-.space-row svg { display: block; width: 26px; margin: 0 -1px; }
-@media (max-width: 760px), (max-height: 500px) { .space-row { grid-template-columns: repeat(5, 24px); grid-auto-rows: 21px; } .space-row svg { width: 22px; margin: 0 -1px; } .space-row .star { width: 12px; margin: 0; } .space-row i:empty::before { width: 6px; height: 6px; } }
+.space-row svg { display: block; width: 25px; }
+@media (max-width: 760px), (max-height: 500px) { .space-row { grid-template-columns: repeat(5, 24px); grid-auto-rows: 23px; } .space-row svg { width: 21px; } .space-row i:empty::before { width: 6px; height: 6px; } }
 .space-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: min(560px, calc(100% - 24px)); box-sizing: border-box; padding: 22px 24px 24px; border-radius: 16px; text-align: center; background: var(--surface); box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
 .space-card h3 { text-wrap: balance; margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
 .space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
@@ -1041,12 +1038,30 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
 /* Before a round: which hand's notes, and which of them. */
 .space-choice { margin: 0 0 16px; }
-.hands-choice { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--accent-surface); }
-.hands-choice button { border: 0; border-radius: 999px; background: none; padding: 9px 16px; font: 700 16px var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap; }
-.hands-choice .on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.hands-choice { display: inline-flex; gap: 2px; border-radius: 999px; overflow: hidden; }
+.hands-choice button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-sizing: border-box; min-width: 128px; height: 46px; padding: 0 16px; border: 0; background: var(--accent-surface); font: 700 17px var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+.hands-choice .on { color: #fff; }
+.hands-choice .on[data-space-hand=left] { background: var(--left); }
+.hands-choice .on[data-space-hand=right] { background: var(--right); }
+.hands-choice svg { display: block; overflow: visible; }
+.hands-choice .hand-of { width: 20px; height: 22px; fill: currentColor; stroke: var(--accent-surface); stroke-width: 1.2; stroke-linejoin: round; }
+.hands-choice .on .hand-of.left { stroke: var(--left); }
+.hands-choice .on .hand-of.right { stroke: var(--right); }
+.hands-choice .hand-of.left { transform: scaleX(-1); }
+.hands-choice .clef { height: 19px; }
+.hands-choice .clef.treble { height: 32px; margin: -5px 0; }
+.hands-choice .clef text { font: 40px/1 var(--music); fill: currentColor; }
 .count { margin: 12px 0 10px; font-size: 17px; }
-#space-blacks { margin-left: 10px; border: 1px solid var(--accent-border); border-radius: 999px; background: none; padding: 7px 14px 7px 11px; font: 700 15px var(--sans); color: var(--muted); cursor: pointer; }
-#space-blacks.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.space-picks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-bottom: 12px; }
+.space-picks .count { margin: 0; }
+/* The keys: white and black, as on a piano. */
+.keys-choice { border: 1.5px solid #2f282b; gap: 0; }
+.keys-choice button { min-width: 78px; height: 43px; padding: 0 14px; }
+.keys-choice .on[data-space-keys=whites] { background: #fff; color: #2f282b; }
+.keys-choice .on[data-space-keys=blacks] { background: #2f282b; color: #fff; }
+html.dark .keys-choice { border-color: #8d8488; }
+html.dark .keys-choice .on[data-space-keys=blacks] { background: #000; }
+.keys-choice span { font-size: 20px; letter-spacing: 1px; }
 /* The hand's notes, a small piano, and a window over those chosen. */
 .space-range { position: relative; display: flex; height: 76px; margin: 0 6px; touch-action: none; cursor: grab; }
 .space-range:active { cursor: grabbing; }
@@ -1067,13 +1082,13 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space-map { justify-self: end; width: 168px; height: 36px; margin: 0; pointer-events: none; cursor: pointer; touch-action: manipulation; opacity: 0; transition: opacity .3s; }
 #space-map.many { width: 276px; }
 #space-map.shown { opacity: 1; pointer-events: auto; }
-.space-card.mid .hands-choice { display: none; }
+.space-card.mid .hands-choice:not(.keys-choice) { display: none; }
 #space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
 #space-map .win::before, #space-map .win::after { display: none; }
 @media (max-width: 960px) { #space-map.many { width: 230px; } }
 @media (max-width: 700px) { #space-map { display: none; } #space .bar { grid-template-columns: auto minmax(0, 1fr); } .space-row { justify-self: end; padding-right: 6px; } }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
-@media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .hands-choice button { padding: 9px 12px; } .space-range.many .w span { display: none; } }
+@media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */
 @media (max-height: 500px) {
   .space-card { display: flex; align-items: center; gap: 20px; width: min(770px, calc(100% - 20px)); padding: 12px 18px; }
@@ -1081,9 +1096,10 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   .space-card h3 { font-size: 27px; }
   .space-card p { margin: 0; font-size: 16px; }
   .space-choice { width: min(500px, 60vw); margin-bottom: 12px; }
-  .count { display: inline-block; margin: 0 0 10px 8px; font-size: 15px; }
-  #space-blacks { margin-left: 4px; padding: 7px 10px; }
-  .hands-choice button { padding: 8px 10px; font-size: 15px; }
+  .space-picks { gap: 8px 12px; margin-bottom: 10px; }
+  .count { font-size: 15px; }
+  .keys-choice button { min-width: 62px; height: 39px; padding: 0 9px; }
+  .hands-choice button { min-width: 108px; height: 42px; padding: 0 12px; font-size: 15px; }
   .space-range { height: 62px; }
 }
 /* Just a piano: the keys big (most of the screen), the note played named

@@ -98,6 +98,7 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 export class SpaceCats {
   constructor({ sky, kb, onChange, show, name, random = Math.random }) {
     Object.assign(this, { sky, kb, onChange, show, name, random, state: 'ready', manual: false });
+    this.whites = true;   // (one of the two, at least)
     this.blacks = false;
     this.weights = new Map();   // note → how often it comes, 1 if not here
     this.choose(NOTES.right);
@@ -118,12 +119,21 @@ export class SpaceCats {
     this.chosen = this.notes.slice(this.from, this.to + 1);
   }
   // What may come: those, and with the black keys, the ones among them.
-  get pool() { return this.blacks ? this.chosen.flatMap((n, i, all) => i ? [...between(all[i - 1], n), n] : [n]) : this.chosen; }
-  // One more, on the side with more notes left.
+  // (Only the black ones, and none among them, as from E to F: the white.)
+  get pool() {
+    if (!this.blacks) return this.chosen;
+    const all = this.chosen.flatMap((n, i, all) => i ? [...between(all[i - 1], n), n] : [n]), some = this.whites ? all : all.filter(n => n.alter);
+    return some.length ? some : all;
+  }
+  // One more, on the side with more notes left (of only black ones, as far
+  // as the next of them); returns what's new.
   grow() {
-    const was = this.chosen, below = this.from, above = this.notes.length - 1 - this.to;
-    if (below > above) this.range(this.from - 1, this.to); else this.range(this.from, this.to + 1);
-    return this.chosen.filter(n => !was.includes(n));
+    const was = this.pool;
+    for (let i = 0; i < 3 && this.pool.length <= was.length; i++) {
+      const below = this.from, above = this.notes.length - 1 - this.to;
+      if (below > above) this.range(this.from - 1, this.to); else this.range(this.from, this.to + 1);
+    }
+    return this.pool.filter(n => !was.includes(n) && (this.blacks && !this.whites || !n.alter));
   }
 
   // Paused, or on with it.

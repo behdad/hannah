@@ -890,6 +890,7 @@ const spaceRange = hand => $('#space-keyboard').clientWidth >= 700
   ? { right: [55, 84], left: [36, 65], both: [41, 79] }[hand] : { right: [60, 79], left: [41, 60], both: [48, 67] }[hand];
 let spaceKeys = null;
 space.blacks = store.get('spaceBlacks', false);
+space.whites = store.get('spaceWhites', true) || !space.blacks;
 function layoutSpace() {
   if ($('#space').hidden) return;
   // (In a round, the same keys, though the screen's turned.)
@@ -907,13 +908,13 @@ function layoutSpace() {
 // The hand's notes as a small piano, the window over those chosen: on the
 // card, and smaller, in the bar, while a round's on.
 function drawRange(el, named = true) {
-  const { notes, chosen, from, to, blacks } = space, n = notes.length, lang = settings.names === 'persian' ? 'fa' : '';
+  const { notes, from, to, blacks, pool } = space, n = notes.length, lang = settings.names === 'persian' ? 'fa' : '';
   const across = `left:${from / n * 100}%;width:${(to - from + 1) / n * 100}%`;
   // (The colour in one piece, and the lines between the keys over it, one
   // drawing: keys with edges of their own left gaps, and uneven lines.)
   el.innerHTML = `<b class="on" style="${across}"></b>`
     + `<svg viewBox="0 0 ${n} 1" preserveAspectRatio="none"><path d="${notes.map((o, i) => i ? `M${i} 0V1` : '').join('')}"/></svg>`
-    + notes.map((o, i) => `<i class="w${chosen.includes(o) ? ' in' : ''}" lang="${lang}"><span>${named ? keyName(o.midi) : ''}</span></i>`).join('')
+    + notes.map((o, i) => `<i class="w${pool.includes(o) ? ' in' : ''}" lang="${lang}"><span>${named ? keyName(o.midi) : ''}</span></i>`).join('')
     + notes.map((o, i) => i + 1 < n && notes[i + 1].midi - o.midi === 2 ? `<i class="b${blacks && i >= from && i < to ? ' in' : ''}" style="left:${(i + 1) / n * 100}%"></i>` : '').join('')
     + `<b class="win" style="${across}"></b>`;
   el.style.setProperty('--n', n);
@@ -922,13 +923,21 @@ function drawRange(el, named = true) {
 // The card's choices: the hand; and on a small piano of its notes, a
 // window over those to practise.
 function syncChoice() {
-  for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', b.dataset.spaceHand === spaceHand);
+  for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', spaceHand === 'both' || b.dataset.spaceHand === spaceHand);
   drawRange($('#space-range'));
   if (spaceOn()) drawRange($('#space-map'), false);
   $('#space-count').textContent = `${new Set(space.pool.map(o => o.midi)).size} notes`;
-  $('#space-blacks').classList.toggle('on', space.blacks);
+  for (const b of document.querySelectorAll('[data-space-keys]')) b.classList.toggle('on', space[b.dataset.spaceKeys]);
 }
-$('#space-blacks').addEventListener('click', () => { space.blacks = !space.blacks; store.set('spaceBlacks', space.blacks); syncChoice(); });
+// (As the hands: the only one on, tapped, is the other's turn.)
+for (const b of document.querySelectorAll('[data-space-keys]')) b.addEventListener('click', () => {
+  const k = b.dataset.spaceKeys, other = k === 'whites' ? 'blacks' : 'whites';
+  space[k] = !space[k];
+  if (!space[k]) space[other] = true;
+  store.set('spaceWhites', space.whites);
+  store.set('spaceBlacks', space.blacks);
+  syncChoice();
+});
 // The window: dragged by its middle it slides, by an end that end moves; a
 // tap beside it brings it there.
 {
@@ -959,12 +968,22 @@ $('#space-blacks').addEventListener('click', () => { space.blacks = !space.black
   el.addEventListener('pointermove', move);
   for (const type of ['pointerup', 'pointercancel']) el.addEventListener(type, e => { if (drag?.id === e.pointerId) { drag = null; keepSpace(); } });
 }
-for (const b of document.querySelectorAll('[data-space-hand]')) b.addEventListener('click', () => { spaceHand = b.dataset.spaceHand; chooseSpace(); keepSpace(); layoutSpace(); });
+// (Each hand with its clef: what it reads.)
+for (const b of document.querySelectorAll('[data-space-hand]')) {
+  const h = b.dataset.spaceHand, hand = h => `<svg class="hand-of ${h}" viewBox="2 2 19 21">${HAND}</svg>`;
+  const clef = { left: '<svg class="clef" viewBox="0 -12 28 40"><text>\uE062</text></svg>', right: '<svg class="clef treble" viewBox="0 -46 28 74"><text>\uE050</text></svg>' };
+  b.innerHTML = h === 'left' ? `${clef.left}${hand(h)}<span>Left</span>` : `<span>Right</span>${hand(h)}${clef.right}`;
+}
+for (const b of document.querySelectorAll('[data-space-hand]')) b.addEventListener('click', () => {
+  // (Each on or off, but never both off: the only one on, tapped, is the other's turn.)
+  const h = b.dataset.spaceHand, other = h === 'left' ? 'right' : 'left';
+  spaceHand = spaceHand === 'both' || spaceHand === h ? other : 'both';
+  chooseSpace(); keepSpace(); layoutSpace(); });
 const STAR = '<path d="M0-11 3.2-3.8 11-3 5.2 2.3 6.8 10 0 6-6.8 10-5.2 2.3-11-3-3.2-3.8Z" fill="#ffc93c" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>';
 function syncSpace() {
   const on = spaceOn(), done = on || space.state === 'over' ? space.done : [];
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
-    `<i class="${done[i] ? 'done' : ''}${space.state === 'caught' && !space.paused && i === done.length - 1 ? ' new' : ''}">${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}${done[i]?.first ? `<svg class="star" viewBox="-13 -13 26 26">${STAR}</svg>` : ''}</i>`).join('');   // (a gold star: at the first key)
+    `<i class="${done[i] ? done[i].caught && !done[i].first ? 'done faint' : 'done' : ''}${space.state === 'caught' && !space.paused && i === done.length - 1 ? ' new' : ''}">${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');   // (faint: caught, but not at the first key)
   $('#space-card').hidden = on && !space.paused;
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)

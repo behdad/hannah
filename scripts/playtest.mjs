@@ -1654,7 +1654,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const after = []; r.away = true;
     while (s.state !== 'over') { r.away = r.away && away(); after.push(s.cat.note); press(s.cat.note.midi); until(() => s.state !== 'caught'); }
     r.back = after.indexOf(missed) === 2; r.faster = s.pace > 0.5; r.same = s.chosen.length === 5 && !s.result.fresh.length;
-    r.over = s.done.length === 10 && document.querySelectorAll('.space-row .star').length === 7 && /^9 of 10/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
+    r.over = s.done.length === 10 && document.querySelectorAll('.space-row .faint svg').length === 2 && document.querySelectorAll('.space-row svg').length === 9 && /^9 of 10/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
     document.querySelector('#space-play').click(); r.again = s.done.length === 0 && document.querySelectorAll('.faller').length === 1;
     // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
     const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
@@ -1695,17 +1695,20 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     drag(7, 9); r.end = ids() === 'E5 F5 G5' && document.querySelector('#space-count').textContent === '3 notes'; drag(9, 14); r.least = ids() === 'F5 G5'; drag(10, 9);
     location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.kept = ids() === 'E5 F5 G5';
     s.weights.clear(); tap('#space-play'); s.manual = true; const came = new Set(); while (s.state !== 'over') { if (s.state === 'falling') { came.add(s.cat.note.id); press(s.cat.note.midi); } s.step(0.05); }
-    r.perfect = s.result.perfect && document.querySelector('#space-card h3').textContent === 'Perfect round!' && document.querySelectorAll('.space-row .star').length === 10 && document.querySelectorAll('.space-party span').length === 7;
+    r.perfect = s.result.perfect && document.querySelector('#space-card h3').textContent === 'Perfect round!' && document.querySelectorAll('.space-row i:not(.faint) svg').length === 10 && document.querySelectorAll('.space-party span').length === 7;
     r.onlyHigh = [...came].sort().join() === 'E5,F5,G5' && ids() === 'D5 E5 F5 G5' && s.weight(s.notes[11]) < 1;
     // The left hand's, on the bass staff; known, two more; both hands'.
-    tap('[data-space-hand=left]'); r.left = ids() === 'F3 G3 A3 B3 C4' && all(); tap('#space-play'); s.manual = true;
+    tap('[data-space-hand=right]'); r.left = ids() === 'F3 G3 A3 B3 C4' && all(); tap('#space-play'); s.manual = true;
     r.bassClef = document.querySelector('.faller .staff').textContent.includes('\uE062');
     while (s.state !== 'over') { if (s.state === 'falling') press(s.cat.note.midi); s.step(0.05); }
     r.grows = ids() === 'E3 F3 G3 A3 B3 C4' && /New next time: E$/.test(document.querySelector('#space-card p').textContent);
-    tap('[data-space-hand=both]'); const two = ids(); s.grow(); s.grow(); r.bothGrow = ids() === 'G3 A3 B3 C4 D4 E4 F4'; s.choose(notes.both); r.both = two === 'A3 B3 C4 D4 E4' && s.notes.length === 23 && all(); drag(2, 2); r.beside = s.from === 0 && s.chosen.length === 5;
-    tap('[data-space-hand=right]'); r.eachHand = ids() === 'D5 E5 F5 G5';
+    tap('[data-space-hand=right]'); const two = ids(); s.grow(); s.grow(); r.bothGrow = ids() === 'G3 A3 B3 C4 D4 E4 F4'; s.choose(notes.both); r.both = two === 'A3 B3 C4 D4 E4' && s.notes.length === 23 && all(); drag(2, 2); r.beside = s.from === 0 && s.chosen.length === 5;
+    r.twoOn = document.querySelectorAll('[data-space-hand].on').length === 2; tap('[data-space-hand=left]'); r.eachHand = document.querySelectorAll('[data-space-hand].on').length === 1 && ids() === 'D5 E5 F5 G5';
     // The black keys among them, as sharps and as flats, named as written.
-    s.range(0, 4); tap('#space-blacks'); r.blacks = s.pool.map(n => n.id + ':' + n.midi).join() === 'C4:60,C#4:61,Db4:61,D4:62,D#4:63,Eb4:63,E4:64,F4:65,F#4:66,Gb4:66,G4:67' && document.querySelector('#space-count').textContent === '8 notes';
+    s.range(0, 4); tap('[data-space-keys=blacks]'); r.blacks = s.pool.map(n => n.id + ':' + n.midi).join() === 'C4:60,C#4:61,Db4:61,D4:62,D#4:63,Eb4:63,E4:64,F4:65,F#4:66,Gb4:66,G4:67' && document.querySelector('#space-count').textContent === '8 notes';
+    // Only the black ones: no white; none among them, the white after all; never both off.
+    tap('[data-space-keys=whites]'); r.onlyBlacks = s.pool.every(n => n.alter) && s.pool.length === 6 && document.querySelector('#space-count').textContent === '3 notes'; s.range(2, 3); r.noBlacks = s.pool.map(n => n.id).join() === 'E4,F4';
+    s.range(0, 4); r.growBlack = s.grow().map(n => n.id).join() === 'G#4,Ab4'; s.range(0, 4); tap('[data-space-keys=blacks]'); r.neverNone = s.whites && !s.blacks; tap('[data-space-keys=blacks]'); r.bothKeys = s.whites && s.blacks;
     const random = s.random; s.random = () => 0.999; s.choose(notes.right, ['F4', 'G4']); tap('#space-play'); s.manual = true;
     for (let i = 0; i < 40 && !s.cat?.note.alter; i++) { s.random = random; if (s.state === 'falling') press(s.cat.note.midi); s.step(0.7); if (s.state === 'over') tap('#space-play'); }
     const acc = s.cat.note, sign = document.querySelector('.faller:last-of-type .acc') || [...document.querySelectorAll('.faller .acc')].at(-1); press(acc.midi);
@@ -1718,7 +1721,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       until(() => s.state === 'landed'); r.persian = rtl(document.querySelector('.its-name')) && rtl(s.kb.keys[66].querySelector('.name'));
       location.hash = '#/play/fur-elise?view=sheet&names=persian&fingers=off'; await wait(900); r.persianSheet = rtl([...document.querySelectorAll('.score .finger.name')].find(e => /[♭♯]/.test(e.textContent)));
       location.hash = '#/settings'; await wait(100); tap('[data-names=' + was + ']'); }
-    location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.blacksKept = s.blacks; tap('#space-blacks'); r.blacksOff = !s.blacks; location.hash = '#/'; await wait(200);
+    location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.blacksKept = s.blacks; tap('[data-space-keys=blacks]'); r.blacksOff = !s.blacks; location.hash = '#/'; await wait(200);
     // (By itself, on the real clock.)
     location.hash = '#/space'; await wait(200); s.manual = false; enter(); await wait(600); r.moves = s.cat.at > 0.01;
     location.hash = '#/'; await wait(100);

@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 08:40Z">
+  <meta name="hannah-built" content="2026-12-24 08:46Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=de6d7e08d5">
+  <link rel="stylesheet" href="css/app.css?v=33c9d7d3be">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -228,8 +228,11 @@
           <div class="say"><h3></h3><p></p></div>
           <div>
             <div id="space-choice" class="space-choice">
-              <div class="hands-choice"><button type="button" data-space-hand="left">Left hand</button><button type="button" data-space-hand="right">Right hand</button><button type="button" data-space-hand="both">Both</button></div>
-              <div class="count">Practice <b id="space-count"></b> <button type="button" id="space-blacks" title="The black keys too: sharps and flats"><span>♯♭</span> Black keys</button></div>
+              <div class="space-picks">
+                <div class="hands-choice"><button type="button" data-space-hand="left">Left</button><button type="button" data-space-hand="right">Right</button></div>
+                <div class="hands-choice keys-choice"><button type="button" data-space-keys="whites" title="White keys">White</button><button type="button" data-space-keys="blacks" title="Black keys: sharps and flats">Black <span>♯♭</span></button></div>
+                <div class="count">Practice <b id="space-count"></b></div>
+              </div>
               <div id="space-range" class="space-range" title="Drag it, or its ends, to choose the notes"></div>
             </div>
             <button type="button" id="space-play">Play</button>
@@ -410,7 +413,7 @@
       "./js/sheet.js": "./js/sheet.js?v=0210ab1623",
       "./js/songs.js": "./js/songs.js?v=15cb7c34c4",
       "./js/sound.js": "./js/sound.js?v=3ecc98f4e7",
-      "./js/space.js": "./js/space.js?v=d09e9f20a0"
+      "./js/space.js": "./js/space.js?v=09566fc5e8"
     }
   }
   </script>
@@ -429,8 +432,8 @@
   <link rel="modulepreload" href="js/sheet.js?v=0210ab1623">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=3ecc98f4e7">
-  <link rel="modulepreload" href="js/space.js?v=d09e9f20a0">
+  <link rel="modulepreload" href="js/space.js?v=09566fc5e8">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=cee2c2f90e"></script>
+  <script type="module" src="js/app.js?v=b0589b8f7d"></script>
 </body>
 </html>

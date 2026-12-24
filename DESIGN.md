@@ -382,7 +382,8 @@ note and finding its key fast, where the falling notes show her which.
   it, and the dogs follow the cat. The octave counts: its note in
   another one, and the cat says *Higher* or *Lower*, with an arrow along
   the keys, a length for each octave (the key keeps its own sound: the ear learns too).
-- Before a round she chooses the hand (left, right or both), and on a
+- Before a round she chooses the hands, a pill of two halves, each on or
+  off (one at least), with its clef: what it reads. And on a
   small piano of its notes, a window over those to practise: dragged by
   its middle it slides, by an end it's wider or narrower (two at least).
   No "how hard": which notes, she and her teacher can tell, and the high
@@ -394,16 +395,17 @@ note and finding its key fast, where the falling notes show her which.
   (not on a phone held upright: no room). A tap on it pauses, and the
   card then has the window, to change them from the next cat on; the hand
   is changed only between rounds, as the keys go with it.
-- *Black keys*, a switch by it: those in the window come too, each as
-  the lower key's sharp or the upper's flat, to be read both ways.
+- The keys, a pill by it as the hands': *White*, *Black ♯♭*, or both. The
+  black ones in the window come each as the lower key's sharp or the
+  upper's flat, to be read both ways; alone, to practise those.
 - A round is those notes, no more. Nine of its ten found at the
   first key struck, and the window is a note wider for the next, on
   the side with more room; the card says which, and she can drag it
   back.
-- A cat caught at the first key has a gold star on its flower in the
-  bar; one after other keys, the flower alone: a wrong key takes nothing
-  away. Ten stars are a *Perfect round!*: gold stars among the
-  flowers, and the cats and the dogs all jump for joy on the keys.
+- A cat caught at the first key has its flower in the bar in full; one
+  after other keys, a faint one: she found it, but not at once. Ten in
+  full are a *Perfect round!*: gold stars among the flowers that fly, and
+  the cats and the dogs all jump for joy on the keys.
 - One found at once comes less often from then on; one missed, more.
 - Each cat caught, the next comes down a little faster (11 seconds at
   first, 4 at the fastest), so a round builds; one landing slows it. A
