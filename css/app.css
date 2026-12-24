@@ -1139,7 +1139,6 @@ a.icon { color: inherit; }
 .score-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 6px; }
 .score-tempo { font: 700 15px/1 var(--sans); color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer; white-space: nowrap; }
 .score-tempo .q { font-family: var(--music); font-size: 20px; line-height: 0; vertical-align: -2px; margin-right: 4px; }
-.score-tempo.changed { color: var(--accent); }
 .score-by { font: italic 400 15px/1.3 var(--sans); text-align: right; }
 .score { display: block; margin: 0 auto; overflow: visible; cursor: pointer; touch-action: pan-y; }   /* tapped: the song goes there; dragged along: measures to loop */
 .loop-band path { fill: color-mix(in srgb, var(--accent) 11%, var(--surface)); }

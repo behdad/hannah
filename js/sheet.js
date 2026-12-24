@@ -267,21 +267,14 @@ export class Sheet {
     if (song.titleFa) Object.assign(add('div', 'score-fa', song.titleFa), { lang: 'fa', dir: 'rtl' });
     if (song.meaning) add('div', 'score-meaning', `“${song.meaning}”`);
     const row = add('div', 'score-row');
-    this.tempo = add('button', 'score-tempo', undefined, row);
-    this.tempo.type = 'button';
-    this.tempo.addEventListener('click', () => this.onTempo?.());
+    // The song's own tempo, as printed, whatever it's played at (the bar says that).
+    const tempo = add('button', 'score-tempo', undefined, row);
+    tempo.type = 'button';
+    tempo.title = 'The song’s own tempo (tap: play at it)';
+    tempo.innerHTML = '<span class="q">\u2669</span> = ' + song.tempo;
+    tempo.addEventListener('click', () => this.onTempo?.());
     add('div', 'score-by', song.composer || '', row);
-    this.setTempo(this.bpm ?? song.tempo);
     return h;
-  }
-  // The tempo it says (beats a minute), changed from the song's own or not.
-  setTempo(bpm) {
-    this.bpm = bpm;
-    if (!this.tempo || !this.song) return;
-    const own = bpm === this.song.tempo;
-    this.tempo.innerHTML = '<span class="q">\u2669</span> = ' + bpm;
-    this.tempo.classList.toggle('changed', !own);
-    this.tempo.title = own ? 'The song’s own tempo' : `The song’s own tempo is ${this.song.tempo} (tap: back to it)`;
   }
 
   // The lines, stacked by what each really holds (labels above and below,

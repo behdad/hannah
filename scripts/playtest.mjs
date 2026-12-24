@@ -1307,6 +1307,17 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // The sheet music says the song's own tempo, whatever it's played at;
+  // tapped, it's played at it.
+  await b.go('#/play/fur-elise?view=sheet&tempo=40'); await sleep(500);
+  const tempo = await b.js(`const { player, song } = window.__hannah, t = document.querySelector('.score-tempo');
+    const own = player.song.tempo, said = t.textContent, slow = Math.round(player.bpm), mid = document.querySelector('#tempo .mid')?.textContent; t.click(); await new Promise(r => setTimeout(r, 300));
+    return { own, said, slow, mid, after: Math.round(player.bpm), still: t.isConnected ? t.textContent : document.querySelector('.score-tempo').textContent };`);
+  tempo.said.endsWith('= ' + tempo.own) && tempo.slow === 40 && tempo.mid === '40' && tempo.after === tempo.own && tempo.still === tempo.said ? ok('the sheet music says the song’s own tempo; tapped, it plays at it') : fail('the sheet music’s tempo: ' + JSON.stringify(tempo));
+  checkErrors('the sheet music’s tempo');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // The sheet music's line: on each note just as it's played, and never
   // going back, nor changing speed at once, though the notes are unevenly
   // spaced (Für Elise's are).

@@ -1665,6 +1665,7 @@ function buildDrum() {
   // The nearest number to the tempo carried over.
   const near = drumValues.reduce((a, v) => Math.abs(v - bpm()) < Math.abs(a - bpm()) ? v : a);
   setBpm(near, 'instant');
+  markDrum();   // (at the first number nothing scrolls)
 }
 function setBpm(b, behavior = 'smooth') {
   if (!song) return;
@@ -1681,10 +1682,13 @@ function setBpm(b, behavior = 'smooth') {
     drumTimer = setTimeout(() => { drumQuiet = false; }, behavior === 'instant' ? 50 : 500);
   }
 }
-// Flicked or scrolled: once it settles, the number in the middle.
-drum.addEventListener('scroll', () => {
+function markDrum() {
   const i = Math.max(0, Math.min(drumValues.length - 1, Math.round(drum.scrollTop / itemHeight())));
   for (const [k, el] of [...drum.children].entries()) el.classList.toggle('mid', k === i);
+}
+// Flicked or scrolled: once it settles, the number in the middle.
+drum.addEventListener('scroll', () => {
+  markDrum();
   if (drumQuiet) return;
   clearTimeout(drumTimer);
   drumTimer = setTimeout(() => {
@@ -1740,7 +1744,6 @@ function syncButtons() {
   $('#wait').classList.toggle('on', settings.wait);
   $('#listen').classList.toggle('on', settings.listen);
   $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
-  if (song) sheet.setTempo(bpm());
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.
 }
 

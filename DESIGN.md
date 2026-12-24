@@ -509,9 +509,9 @@ from a tap (iPad Safari requires it).
 
 Headed as printed music is (HTML, over the SVG): the title centred, in
 the headings' font; an Iranian song's Persian title and its meaning in
-English under it; the tempo on the left (♩ = 96: the tempo it plays at,
-in the accent colour when not the song's own; tapped, back to the
-song's own), the composer on the right. It scrolls away with the music
+English under it; the tempo on the left (♩ = 96: the song's own,
+as printed, whatever tempo it plays at, which the bar says; tapped, it
+plays at it), the composer on the right. It scrolls away with the music
 once the second line is played, and is back at the top.
 
 Drawn as SVG by `js/sheet.js`. Its music glyphs (clefs, note heads,
