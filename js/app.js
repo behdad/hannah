@@ -2145,8 +2145,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const BUILT = $('meta[name=hannah-built]')?.content;
   let newer = false, asked = 0;
   const check = async () => {
-    if (newer || document.hidden || !navigator.onLine || Date.now() - asked < 60e3) return;
-    asked = Date.now();
+    if (newer || document.hidden || !navigator.onLine || Date.now() - asked < 5000) return;
+    asked = Date.now();   // (coming back fires more than one of the events below)
     try {
       const page = await (await fetch('index.html', { cache: 'no-store' })).text();
       const built = /<meta name="hannah-built" content="([^"]*)">/.exec(page)?.[1];
@@ -2162,6 +2162,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   document.addEventListener('visibilitychange', look);
   window.addEventListener('focus', look);
   window.addEventListener('hashchange', look);
+  window.addEventListener('online', look);   // (a phone waking: its network comes back a moment later)
   setTimeout(check, 2000);   // (opened: the page may have come from the copy, on a slow connection)
   // "Updated", the first time a newer build is seen here, however it came
   // (by itself, or the page loaded again); not on a first visit.
