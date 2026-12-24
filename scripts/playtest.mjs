@@ -1695,6 +1695,14 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     for (let i = 0; i < 40 && !s.cat?.note.alter; i++) { s.random = random; if (s.state === 'falling') press(s.cat.note.midi); s.step(0.7); if (s.state === 'over') tap('#space-play'); }
     const acc = s.cat.note, sign = document.querySelector('.faller:last-of-type .acc') || [...document.querySelectorAll('.faller .acc')].at(-1); press(acc.midi);
     r.accidental = acc.midi === 66 && s.state === 'caught' && sign.textContent === (acc.alter > 0 ? '\uE262' : '\uE260') && said() === (acc.alter > 0 ? 'F♯' : 'G♭'); s.random = random;
+    // A Persian name with its sign: right to left, in the sky, on the key and on the sheet music.
+    { const h = window.__hannah, was = h.settings.names, rtl = e => /[♭♯]/.test(e?.textContent) && getComputedStyle(e).direction === 'rtl';
+      location.hash = '#/settings'; await wait(100); tap('[data-names=persian]'); location.hash = '#/space'; await wait(200);
+      s.choose(notes.right, ['F4', 'G4']); tap('#space-play'); s.manual = true;
+      for (let i = 0; i < 40 && !s.cat?.note.alter; i++) { if (s.state === 'falling') press(s.cat.note.midi); s.step(0.7); if (s.state === 'over') tap('#space-play'); }
+      until(() => s.state === 'landed'); r.persian = rtl(document.querySelector('.its-name')) && rtl(s.kb.keys[66].querySelector('.name'));
+      location.hash = '#/play/fur-elise?view=sheet&names=persian&fingers=off'; await wait(900); r.persianSheet = rtl([...document.querySelectorAll('.score .finger.name')].find(e => /[♭♯]/.test(e.textContent)));
+      location.hash = '#/settings'; await wait(100); tap('[data-names=' + was + ']'); }
     location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.blacksKept = s.blacks; tap('#space-blacks'); r.blacksOff = !s.blacks; location.hash = '#/'; await wait(200);
     // (By itself, on the real clock.)
     location.hash = '#/space'; await wait(200); s.manual = false; enter(); await wait(600); r.moves = s.cat.at > 0.01;

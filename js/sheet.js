@@ -704,7 +704,7 @@ export class Sheet {
       if (named) {
         order.forEach((p, i) => {
           const k = up ? i : n - 1 - i;
-          this.text(l.ng, labelFor({ pitch: p }, names), l.x, at + dir * k * nstep, 'finger name');
+          this.text(l.ng, labelFor({ pitch: p }, names), l.x, at + dir * k * nstep, names === 'persian' ? 'finger name fa' : 'finger name');
         });
       }
     }
