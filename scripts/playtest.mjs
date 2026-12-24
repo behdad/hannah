@@ -1107,13 +1107,18 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.plain = await open('#/play/jingle-bells?view=sheet&loop=2-3');   // (measures 1 and 2, from 0)
     document.querySelector('#loop').click(); r.off = loop();
     document.querySelector('#loop').click(); r.on = loop();
+    // Turned on again with the song still in it, the same; elsewhere, there.
+    r.reopened = await open('#/') && await open('#/play/jingle-bells?loop=2-5');
+    const tap = () => document.querySelector('#loop').click(), p = window.__hannah.player;
+    tap(); p.seek(12); tap(); r.again = loop();
+    tap(); p.seek(28); tap(); r.elsewhere = loop();
     r.next = await open('#/play/hot-cross-buns');
     r.pickup = await open('#/play/fur-elise?loop=1-4');
     await open('#/'); r.long = await open('#/play/hot-cross-buns?loop=3-999');
     const n = window.__hannah.song.bars.length; r.long = r.long === '2,' + (n - 1) + ' 3-' + n;
     await open('#/'); r.bad = await open('#/play/jingle-bells?loop=9-2');
     await open('#/'); return r;`);
-  const looks = { plain: '1,2 2-3', off: 'none null', on: '1,2 2-3', next: 'none null', pickup: '1,4 1-4', long: true, bad: 'none null' };
+  const looks = { plain: '1,2 2-3', off: 'none null', on: '1,2 2-3', reopened: '1,4 2-5', again: '1,4 2-5', elsewhere: '7,8 8-9', next: 'none null', pickup: '1,4 1-4', long: true, bad: 'none null' };
   JSON.stringify(looped) === JSON.stringify(looks) ? ok('a loop is in the address, by its measures’ numbers, and opens from it') : fail('a loop in the address: ' + JSON.stringify(looped));
   checkErrors('a loop in the address');
 });

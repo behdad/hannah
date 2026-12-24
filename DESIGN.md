@@ -144,7 +144,8 @@ for the mouse.
   the sheet music by a finger drawn along it (whole measures, and once
   along, down to more lines; straight up or down still scrolls, a tap
   still goes there), or by the button at the end of the song's line,
-  which works in both views: the measure the song's at and the next. They're
+  which works in both views: the measure the song's at and the next, or,
+  turned off and on again with the song still in it, the same loop as before. They're
   on a faint pink band, behind the notes, with a handle at each end to
   change it and an × to stop; a handle goes with the finger, and,
   let go, to the bar line nearest (so a measure is taken in, or let go,

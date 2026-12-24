@@ -1235,7 +1235,7 @@ function openSong(id) {
   $('.falling-view').hidden = settings.view !== 'falling';
   $('.sheet-view').hidden = settings.view !== 'sheet';
   player.setSong(song);
-  loop = null;
+  loop = lastLoop = null;
   syncLoop();
   lyricLine.build();
   chordLine.build();
@@ -1345,9 +1345,11 @@ $('#seek').addEventListener('change', () => { seeking = false; });
 // song's at and the next); then a handle at each end, on the music and
 // on the song's line here.  The song's only: another starts with none.
 let loop = null;   // { a, b }: the first measure and the last (indices)
+let lastLoop = null;   // this song's last: turned on again while still in it, the same
 function setLoop(to) {
   if (!song) return;
   loop = to;
+  if (to) lastLoop = to;
   rounds = 0;
   const last = to && song.bars[to.b];
   player.setLoop(to && { from: song.bars[to.a].start, to: last.start + last.len });
@@ -1380,6 +1382,7 @@ $('#loop').addEventListener('click', () => {
   if (!song) return;
   if (loop) { setLoop(null); return; }
   const at = song.bars.findLastIndex(b => b.start <= player.beat + 1e-6), last = song.bars.length - 1;
+  if (lastLoop && at >= lastLoop.a && at <= lastLoop.b) { setLoop(lastLoop); return; }
   // (At the song's end: its last two.)
   const a = Math.max(0, Math.min(at, last - 1));
   setLoop({ a, b: Math.min(a + 1, last) });
