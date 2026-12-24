@@ -19,6 +19,9 @@ import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
 const $ = s => document.querySelector(s);
+// (Been here before: something's kept.  Asked before anything's kept now.)
+let visited = false;
+try { visited = Object.keys(localStorage).some(k => k.startsWith('hannah.')); } catch {}
 const store = {
   get(k, d) { try { const v = localStorage.getItem('hannah.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('hannah.' + k, JSON.stringify(v)); } catch {} },
@@ -1335,8 +1338,8 @@ for (const grip of document.querySelectorAll('#seek-loop .grip')) {
 let toastTimer;
 function toast(text, ms = 1600) {
   const t = $('#toast');
-  // (Over the song, or over the piano: wherever it's seen.)
-  const host = $('#piano').hidden ? $('#play .stage') : $('.piano-stage');
+  // (Over the song, or over the piano; on the other pages, over the page.)
+  const host = !$('#piano').hidden ? $('.piano-stage') : !$('#play').hidden ? $('#play .stage') : document.body;
   if (t.parentElement !== host) host.append(t);
   t.textContent = text;
   t.hidden = false;
@@ -2062,39 +2065,44 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
     else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
   }).catch(() => {});
+}
 
-  // Updating itself.  Installed, the app is rarely opened afresh (it comes
-  // back as it was): so, opened and coming back to it, it asks whether
-  // there's a newer build (index.html's
-  // hannah-built), and, if there is, loads it at a quiet moment: nothing
-  // playing or recording, no word being typed, no song part-way through
-  // (the address keeps the rest: the song, its settings): coming back,
-  // going to another page, or as soon as it's found.  "Updated", once it
-  // has.
+// Updating itself.  Installed, or in a tab left open, the app is rarely
+// opened afresh: so, opened, come back to, going to another page, and
+// every few minutes, it asks whether there's a newer build (index.html's
+// hannah-built), and, if there is, loads it at a quiet moment: nothing
+// playing or recording, no word being typed, no song part-way through
+// (the address keeps the rest: the song, its settings).
+{
   const BUILT = $('meta[name=hannah-built]')?.content;
   let newer = false, asked = 0;
   const check = async () => {
-    if (newer || !navigator.onLine || Date.now() - asked < 60e3) return;
+    if (newer || document.hidden || !navigator.onLine || Date.now() - asked < 60e3) return;
     asked = Date.now();
     try {
       const page = await (await fetch('index.html', { cache: 'no-store' })).text();
       const built = /<meta name="hannah-built" content="([^"]*)">/.exec(page)?.[1];
-      if (built && BUILT && built !== BUILT) { newer = true; navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}); }
+      if (built && BUILT && built !== BUILT) { newer = true; navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); }
     } catch {}
     update();
   };
-  const quiet = () => !player.playing && !away && !recorder.busy && !listener?.on
+  const quiet = () => !player.playing && !away && !recorder.busy && !listener?.on && !held.size && !pianoHeld.size
     && !document.activeElement?.closest?.('input, textarea, select')
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
-  const update = () => {
-    if (!newer || document.hidden || !quiet()) return;
-    try { sessionStorage.setItem('hannah.updated', '1'); } catch {}
-    location.reload();
-  };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); update(); } });
+  const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };
+  const look = () => { check(); update(); };
+  document.addEventListener('visibilitychange', look);
+  window.addEventListener('focus', look);
+  window.addEventListener('hashchange', look);
   setTimeout(check, 2000);   // (opened: the page may have come from the copy, on a slow connection)
-  addEventListener('hashchange', () => update());
-  try { if (sessionStorage.getItem('hannah.updated')) { sessionStorage.removeItem('hannah.updated'); setTimeout(() => toast('Updated'), 600); } } catch {}
+  setInterval(look, 5 * 60e3);
+  // "Updated", the first time a newer build is seen here, however it came
+  // (by itself, or the page loaded again); not on a first visit.
+  if (BUILT) {
+    const last = store.get('built', visited ? '' : BUILT);
+    if (BUILT > last) setTimeout(() => toast('Updated'), 600);
+    if (BUILT !== last || !visited) store.set('built', BUILT);
+  }
 }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installEvent = null;

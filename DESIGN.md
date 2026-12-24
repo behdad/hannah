@@ -575,11 +575,13 @@ icons, the sheet music's font, the text fonts' Latin, accented Latin
 and Persian files, About, Privacy, Terms), so a song first opened
 offline, in either view, is all there.
 
-It updates itself. Installed, it's rarely opened afresh (it comes back
-as it was), so each time it's opened or come back to, it asks whether there's a newer build (index.html's
-`hannah-built`) and loads it at a quiet moment: nothing playing or
+It updates itself. Installed, or in a tab left open, it's rarely opened
+afresh, so when it's opened or come back to, on going to another page,
+and every five minutes, it asks whether there's a newer build
+(index.html's `hannah-built`) and loads it at a quiet moment: nothing playing or
 recording, no word being typed, no song part-way through (the address
-keeps the song and its settings). Then it says *Updated*. Chrome on Android
+keeps the song and its settings). The first time a newer build is seen
+on a device, by itself or loaded again, it says *Updated*. Chrome on Android
 then offers to install it: the song list shows an *Install app* button
 when the browser allows it, on a touch screen only (on a computer it's
 just the same page in a window of its own). iPad Safari has no such offer, so a one-time

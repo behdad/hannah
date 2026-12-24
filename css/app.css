@@ -625,6 +625,8 @@ button.title.open svg { rotate: 180deg; }
   box-shadow: var(--shadow); pointer-events: none; transition: opacity .4s;
 }
 .toast.gone { opacity: 0; }
+body > .toast { position: fixed; bottom: 28px; z-index: 30; }
+body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing on) */
 /* Wait for me, and Listen (waiting for her own piano, heard); the falling
    notes, and the sheet: each two the halves of a pill, red when on. */
 .pair { gap: 0; }

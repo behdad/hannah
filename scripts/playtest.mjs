@@ -1232,6 +1232,30 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // Updating itself: a newer build found is loaded, though not in the
+  // middle of a song; "Updated", seen, the first time a build is, and
+  // not on a first visit.
+  const said = () => b.js(`await new Promise(r => setTimeout(r, 900));
+    const t = document.querySelector('#toast'), r = t.getBoundingClientRect();
+    return !t.hidden && t.textContent === 'Updated' && r.width > 0 && r.top > 0 && r.bottom <= innerHeight;`);
+  const load = async before => { await b.js(before); await b.send('Page.reload'); await sleep(500); };
+  const got = {};
+  await load(`localStorage.clear();`); got.first = !await said();
+  await load(''); got.same = !await said();
+  await load(`localStorage.setItem('hannah.built', '"2026-01-01 00:00Z"'); location.hash = '#/';`); got.home = await said();
+  await load(`localStorage.setItem('hannah.built', '"2026-01-01 00:00Z"'); location.hash = '#/settings';`); got.settings = await said();
+  // (An older one's kept nothing of it.)
+  await load(`localStorage.removeItem('hannah.built'); localStorage.setItem('hannah.cats', 'true');`); got.old = await said();
+  const newer = `window.__old = true; const real = window.fetch; window.fetch = (u, o) => u === 'index.html' ? Promise.resolve(new Response('<meta name="hannah-built" content="2099-01-01 00:00Z">')) : real(u, o);`;
+  await load(`location.hash = '#/';`); await b.js(newer); await sleep(2600); got.loaded = await b.js('return !window.__old;');
+  await load(`location.hash = '#/play/hot-cross-buns';`);
+  await b.js(newer + `const p = window.__hannah.player; p.seek(4);`); await sleep(2600); got.midsong = await b.js('return !!window.__old;');
+  await b.js(`location.hash = '#/';`); await sleep(1200); got.after = await b.js('return !window.__old;');
+  Object.values(got).every(Boolean) ? ok('it updates itself, at a quiet moment, and says so') : fail('updating itself went wrong: ' + JSON.stringify(got));
+  checkErrors('updating itself');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // A MIDI keyboard (a pretend one, as Linux names them): connected in
   // Settings, its keys play the song and the piano; its buttons' port and
   // Linux's own are left alone.
