@@ -298,7 +298,39 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
 });
 
 // The piano's card: its keys too (a tap, not a scroll that starts there).
+// Slid along, just for fun, each plays as it's crossed, and the piano
+// stays shut.  (Up or down is still a scroll: app.css.)
+{
+  const card = $('.piano-link'), keyAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.piano-link [data-midi]');
+  const play = key => {
+    unlock();
+    playNote(+key.dataset.midi, 0, 0.6);
+    key.classList.add('on');
+    setTimeout(() => key.classList.remove('on'), 250);
+  };
+  let id = null, at = null;
+  card.addEventListener('pointerdown', e => {
+    if (id !== null && e.isPrimary === false) return;
+    card.slid = false;
+    at = e.target.closest('[data-midi]');
+    id = at && e.button === 0 ? e.pointerId : null;
+  });
+  window.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    // (Every point on the way, not only the last: a fast slide skips none.)
+    for (const p of [...(e.getCoalescedEvents?.() || []), e]) {
+      const key = keyAt(p);
+      if (!key || key === at) continue;
+      if (!card.slid) play(at);
+      card.slid = true;
+      play(at = key);
+    }
+  });
+  for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => { if (e.pointerId === id) id = null; });
+  card.addEventListener('dragstart', e => e.preventDefault());   // (a link: not dragged off as one)
+}
 $('.piano-link').addEventListener('click', e => {
+  if (e.currentTarget.slid) { e.preventDefault(); return; }
   const key = e.target.closest('[data-midi]');
   if (!key) return;
   e.preventDefault();

@@ -549,6 +549,25 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/'; await wait(300);
     return lit && piano && lit2 && piano2;`);
   titleKey ? ok("the title's keys play, and the piano card's: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
+  // Slid along, the card's keys play and the piano stays shut: with a finger, and a mouse.
+  const ends = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
+    window.__lit = new Set();
+    new MutationObserver(l => { for (const m of l) if (m.target.classList.contains('on')) window.__lit.add(m.target.dataset.midi); })
+      .observe(document.querySelector('.piano-link svg'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    return [48, 53].map(m => { const r = document.querySelector('.piano-link [data-midi="' + m + '"]').getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 12]; });`);
+  const slid = [];
+  for (const finger of [true, false]) {
+    const at = i => ({ x: ends[0][0] + (ends[1][0] - ends[0][0]) * i / 12, y: ends[0][1] });
+    const send = (step, i) => finger
+      ? b.send('Input.dispatchTouchEvent', { type: ['touchStart', 'touchMove', 'touchEnd'][step], touchPoints: step === 2 ? [] : [at(i)] })
+      : b.send('Input.dispatchMouseEvent', { type: ['mousePressed', 'mouseMoved', 'mouseReleased'][step], ...at(i), button: 'left', buttons: step === 2 ? 0 : 1, clickCount: 1 });
+    await b.js('window.__lit.clear();');
+    await send(0, 0);
+    for (let i = 1; i <= 12; i++) await send(1, i);
+    await send(2, 12);
+    slid.push(await b.js(`await new Promise(r => setTimeout(r, 500)); return [...window.__lit].join() + ' ' + (document.querySelector('#piano').hidden && location.hash === '#/' ? 'shut' : 'open');`));
+  }
+  slid.every(x => x === '48,50,52,53 shut') ? ok("slid along, the piano card's keys play and the piano stays shut") : fail(`the card's keys slid along went wrong: ${JSON.stringify(slid)}`);
   // The cats' switch, seen: the Piano card's cat jumps off, and another on.
   const cardCat = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
