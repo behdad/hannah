@@ -492,7 +492,8 @@ dots make room). Accidentals (where they differ from the key signature
 or an earlier one in the bar) stand a quarter space left of the
 chord's heads, in columns where they'd overlap, the top one nearest; the time signature's numbers are each two
 spaces tall, centred on the second and fourth lines. A bar's first note
-stands about 1.3 spaces clear of the bar line. Every bar is the
+stands 1.3 spaces or more clear of the bar line, taking some of the room
+after the last one, so a bar looks balanced. Every bar is the
 same width all through a song, so the line following the song moves at a
 steady pace, as the falling notes do: as many to a line as the busiest
 bar leaves room for, the lines flush to the width (each keeps the first

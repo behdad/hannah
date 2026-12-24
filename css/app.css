@@ -519,9 +519,9 @@ html.dark .piano-link .b { fill: #2a2326; }
    (joined to the red hands, straight-edged); gray and crossed out when
    none does. */
 .plays { gap: 0; }
-.plays [data-plays=left] { border-radius: 999px 0 0 999px; padding-right: 5px; }
-.plays [data-plays=right] { border-radius: 0 999px 999px 0; padding-left: 5px; }
-.plays #sound { padding: 7px 5px; color: var(--muted); border-radius: 0; }
+.controls .plays [data-plays=left] { border-radius: 999px 0 0 999px; padding-right: 4px; }
+.controls .plays [data-plays=right] { border-radius: 0 999px 999px 0; padding-left: 4px; }
+.plays #sound { padding: 7px 4px; color: var(--muted); border-radius: 0; }
 /* (A song for one hand has no button for the other: the speaker is that
    end of the pill, and round.) */
 .plays [data-plays=left][hidden] + #sound { border-radius: 999px 0 0 999px; padding-left: 12px; }
@@ -598,8 +598,8 @@ button.title.open svg { rotate: 180deg; }
 /* Wait for me, and Listen (waiting for her own piano, heard); the falling
    notes, and the sheet: each two the halves of a pill, red when on. */
 .pair { gap: 0; }
-.controls .pair button:first-child { border-radius: 999px 0 0 999px; padding: 7px 8px 7px 12px; }
-.controls .pair button:last-child { border-radius: 0 999px 999px 0; padding: 7px 12px 7px 8px; }
+.controls .pair button:first-child { border-radius: 999px 0 0 999px; padding: 7px 6px 7px 12px; }
+.controls .pair button:last-child { border-radius: 0 999px 999px 0; padding: 7px 12px 7px 6px; }
 .waits button:not(.on) { color: var(--muted); }
 /* Listening: under the microphone, how loud it hears (while it's open). */
 .waits #listen { position: relative; }

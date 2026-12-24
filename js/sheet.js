@@ -167,7 +167,12 @@ export class Sheet {
       const notes = 0.3 * S + list.reduce((a, o) => a + o.w, 0);
       // (`least`: how narrow it may get, a little under what it wants,
       // rather than lose a bar from every line.)
-      return { bar, onsets: list, lead, w: notes + lead, least: notes + Math.max(1.2 * S, word) };
+      // (Some of the room after the last note, for its length, goes before
+      // the first, so the bar looks balanced; its word keeps its half.)
+      const last = list.at(-1), lastWord = last ? wordW(bar.right.find(it => it.t === last.t)) / 2 : 0;
+      const shift = last ? Math.max(0, Math.min(0.2 * last.w, S, last.w - (last.acc ? 1.6 * S : 0) - lastWord - 0.2 * S)) : 0;
+      const start = Math.max((list[0]?.acc ? 1.5 : 1.9) * S + shift, word);
+      return { bar, onsets: list, lead: start, w: notes + lead, least: notes + Math.max(1.2 * S, word) };
     });
 
     // Every bar the same width, all through the song (so the line that
