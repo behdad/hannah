@@ -1245,6 +1245,7 @@ function openSong(id) {
   const toLoop = loopFrom(query().get('loop'));
   fromUrl(s);
   $('#song-title').textContent = s.title;
+  $('#song-fa').textContent = s.titleFa || '';
   // Its title tapped: its Persian title (an Iranian song), its meaning, its composer, a line each; its level.
   closeInfo();
   $('#info-title').textContent = s.title;

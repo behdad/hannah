@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 06:26Z">
+  <meta name="hannah-built" content="2026-12-24 06:45Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=90097150cf">
+  <link rel="stylesheet" href="css/app.css?v=329fae3241">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -271,7 +271,7 @@
           <!-- The title: tapped, the rest about the song, and Share (app.js). -->
           <div class="about">
             <button type="button" id="song-about" class="title" title="About this song">
-              <span id="song-title"></span>
+              <span class="names"><span id="song-title"></span><span id="song-fa" lang="fa" dir="rtl"></span></span>
               <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
             </button>
             <div id="song-info" class="song-info" hidden>
@@ -387,6 +387,6 @@
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=3ecc98f4e7">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=1a6d91a789"></script>
+  <script type="module" src="js/app.js?v=2e6deeeb78"></script>
 </body>
 </html>

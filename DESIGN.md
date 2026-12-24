@@ -72,7 +72,8 @@ for the mouse.
   cache-busted: they change seldom, and the service worker fetches an
   unversioned file from the network first.
 - **Player** (`#/play/<id>`): one bar on top, in three parts: back and
-  the song's title (two lines if it needs them; a small chevron by it: a
+  the song's title (two lines if it needs them; an Iranian song's
+  Persian title under it, small and grey; a small chevron by it: a
   tap opens a card with all the rest about the song: its Persian title,
   its meaning, who wrote it, where a tap searches the songs for them when
   there are others, its level, and Share); play (play/pause, and where the song is: dragged back to

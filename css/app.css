@@ -607,7 +607,11 @@ button.title:hover, button.title.open { background: var(--accent-surface); }
   font: 700 18px/1.2 var(--heading); padding-bottom: 2px; color: var(--accent-dark);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
-button.title svg { width: 16px; height: 16px; color: var(--accent); stroke-width: 2.6; transition: rotate .15s; }
+/* (An Iranian song's Persian title, under it.) */
+button.title .names { min-width: 0; }
+#song-fa { display: block; font: 400 14px/1.4 'Vazirmatn', var(--sans); color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#song-fa:empty { display: none; }
+button.title svg { flex: none; width: 16px; height: 16px; color: var(--accent); stroke-width: 2.6; transition: rotate .15s; }
 button.title.open svg { rotate: 180deg; }
 .song-info {
   position: absolute; top: calc(100% + 10px); left: 0; z-index: 10;
@@ -1212,6 +1216,8 @@ a.icon { color: inherit; }
   .transport { width: 250px; }
   #play .home-link { gap: 0; padding-right: 0; }
   #play .logo b { font-size: 16px; letter-spacing: 1.5px; margin-right: -1.5px; }
+  /* (With its Persian title under it, on one line: the bar no taller.) */
+  #song-title:has(+ #song-fa:not(:empty)) { font-size: 15px; }
 }
 /* Too narrow for the switches beside play (a phone or a tablet held
    upright; not a phone sideways, too short for it): they go to a row of

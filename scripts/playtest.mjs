@@ -689,7 +689,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // A song's composer: their other songs (a search, in every style); "/" to the search.
   const composer = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
+    // (An Iranian song's Persian title under its own; no other's, and the bar no taller.)
+    const fa = document.querySelector('#song-fa'), tall = () => document.querySelector('#play .bar').offsetHeight;
+    location.hash = '#/play/arusak-e-ghashang-e-man'; await wait(400);
+    const persian = fa.offsetHeight > 0 && fa.textContent === 'عروسک قشنگ من', high = tall();
     location.hash = '#/play/happy-farmer'; await wait(400);
+    const bar = persian && fa.offsetHeight === 0 && tall() === high;
     const info = document.querySelector('#song-info'), shut = info.hidden;
     document.querySelector('#song-about').click();
     const about = shut && !info.hidden && info.innerText;
@@ -702,9 +707,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
     const focused = document.activeElement === document.querySelector('#search');
     document.activeElement.blur();
-    return { n, q, focused, about, away };`);
-  composer.q === 'Robert Schumann' && composer.n === 5 && composer.focused && /Robert Schumann/.test(composer.about) && /★/.test(composer.about) && composer.away
-    ? ok("the title tapped tells about the song, a tap elsewhere shuts it; its composer finds their songs (Schumann: 5); \"/\" goes to the search")
+    return { n, q, focused, about, away, bar };`);
+  composer.bar && composer.q === 'Robert Schumann' && composer.n === 5 && composer.focused && /Robert Schumann/.test(composer.about) && /★/.test(composer.about) && composer.away
+    ? ok("an Iranian song's Persian title in the bar; the title tapped tells about the song, a tap elsewhere shuts it; its composer finds their songs (Schumann: 5); \"/\" goes to the search")
     : fail(`the composer's link or "/": ${JSON.stringify(composer)}`);
   checkErrors("the composer's link");
 });
