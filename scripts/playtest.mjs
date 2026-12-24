@@ -1390,6 +1390,26 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // The hands' fingers, tapped: as the song waits, the lit one strikes its
+  // key and the song goes on; an unlit one does nothing; paused, it only sounds.
+  const fingers = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms)), r = {};
+    location.hash = '#/play/fur-elise?wait=on&plays=none&view=falling&fingers=on&cats=on&tempo=60'; await wait(700);
+    const p = window.__hannah.player, tap = async d => { for (const type of ['pointerdown', 'pointerup']) { d.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, isPrimary: true })); await wait(30); } };
+    const lit = () => document.querySelector('#hands .digit.on'), gate = () => p.gate;
+    p.seek(0); await p.play(); await wait(200);
+    r.first = lit().dataset.f === String(p.gates[0].notes[0].finger);
+    await tap(document.querySelector('#hands .hand[data-hand=left] .digit:not(.on)')); r.unlit = gate();
+    for (let i = 0; i < 4; i++) { for (let k = 0; k < 40 && !p.pending(); k++) await wait(30); await tap(lit()); }
+    r.four = gate(); r.up = !document.querySelector('#keyboard .key.wrong');
+    for (let k = 0; k < 40 && !p.pending(); k++) await wait(30);
+    p.pause(); const at = gate(); await tap(lit()); r.paused = gate() - at;
+    location.hash = '#/'; await wait(200); return r;`);
+  JSON.stringify(fingers) === JSON.stringify({ first: true, unlit: 0, four: 4, up: true, paused: 0 }) ? ok('the finger the song waits for, tapped on the hands, strikes its key, and it goes on') : fail('fingers tapped: ' + JSON.stringify(fingers));
+  checkErrors('fingers tapped');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Petals: a note of hers struck as the song waits, its finger's flowers
   // up from its key, then gone; not for a wrong key, nor with the cats off.
   const petals = await b.js(`

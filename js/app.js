@@ -553,12 +553,26 @@ const clearCats = () => songCats.clear();
 // The two hands, their fingers lit as they play (with the fingers on).
 const hands = new Hands($('#hand-left'), $('#hand-right'));
 // Paused, a lit finger tapped on the hands plays its note(s) and hops:
-// to hear what each finger is holding down.
+// to hear what each finger is holding down.  While the song waits for her,
+// the finger it waits for strikes its key, held as long as the tap, and
+// the song goes on.
 $('#hands').addEventListener('pointerdown', e => {
   const d = e.target.closest('.digit.on');
-  if (!d || player.playing) return;
+  const need = player.pending();
+  if (!d || (player.playing && !need)) return;
   e.preventDefault();
   const hand = d.closest('.hand').dataset.hand, f = +d.dataset.f;
+  const hers = need ? player.gates[player.gate].notes.filter(n => n.hand === hand && n.finger === f && need.has(n.midi)).map(n => n.midi) : [];
+  if (hers.length) {
+    for (const m of hers) press(m);
+    const up = u => {
+      if (u.pointerId !== e.pointerId) return;
+      for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, up);
+      for (const m of hers) release(m);
+    };
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, up);
+    return;
+  }
   const notes = [...player.on].filter(n => n.hand === hand && n.finger === f);
   if (!notes.length) return;
   unlock();

@@ -400,7 +400,8 @@ their cats, to look at how they're played. Moved to while paused (the
 slider), the notes there light up instead, so a passage can be gone
 through a moment at a time. Between notes, nothing is lit.
 Paused, a lit finger on the hands plays its note when tapped, to
-hear what each finger holds down.
+hear what each finger holds down. While the song waits for her (Wait for
+me), the finger it waits for, tapped, strikes its key, and the song goes on.
 
 ## Surprises
 
