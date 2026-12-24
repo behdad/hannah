@@ -1947,6 +1947,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     $('#walk-pause').click(); await wait(100); scroll(-3); await wait(900); r.scrolled = tempo() === '69' && localStorage.getItem('hannah.walkTempo').includes('69');
     D.querySelector('[data-bpm="76"]').click(); await wait(600); r.tapped = tempo() === '76' && localStorage.getItem('hannah.walkTempo').includes('76');
     location.hash = '#/'; await wait(300); location.hash = '#/walk'; await wait(400); r.keptTempo = tempo() === '76';
+    $('[data-walk-time="1"]').click(); await wait(100); r.usual = tempo() === '80' && !localStorage.getItem('hannah.walkTempo').includes('76') && chosen()[0] === '1';
     pick(2, 1, false); r.sixTempo = (await wait(100), tempo() === '48'); $('#walk-play').click(); w.manual = true; w.lag = 0;
     r.six = w.song && w.rhythms[4] === w.song.rhythm && until(() => $('.cw-count').textContent === '6') && !$('.cw-paper .count')?.textContent.includes('&');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }

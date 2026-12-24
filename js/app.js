@@ -1346,7 +1346,14 @@ walkDrum.addEventListener('scroll', () => {
 walkDrum.addEventListener('click', e => setWalkTempo(+e.target.dataset.bpm));
 for (const [id, by] of [['#walk-slower', -1], ['#walk-faster', 1]]) $(id).addEventListener('click', () => { settleWalkDrum(); const paces = walkPaces(); setWalkTempo(paces[paces.indexOf(walkTempo()) + by]); });
 $('#walk-times').innerHTML = TIMES.map((t, i) => `<button type="button" data-walk-time="${i}">${t.meter.time.join('/')}</button>`).join('');
-$('#walk-times').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ time: +b.dataset.walkTime }); });
+// (A time tapped, the one chosen too: at its usual tempo.)
+$('#walk-times').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  delete walkTempos[TIMES[b.dataset.walkTime].meter.group];
+  store.set('walkTempo', walkTempos);
+  chooseWalk({ time: +b.dataset.walkTime });
+});
 $('#walk-notes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ notes: +b.dataset.walkNotes }); });
 $('#walk-rests').innerHTML = walkIcon('r');
 $('#walk-rests').addEventListener('click', () => chooseWalk({ rests: !walkChoice.rests }));

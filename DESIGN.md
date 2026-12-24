@@ -526,7 +526,8 @@ Copycat which note, heard; this is when.
 - The tempo is on the card, on a drum as a song's is, with − and + by it
   for a number at a time, before a round and when it's paused: beats a
   minute, a quarter's (80 to start with) or, in 6/8, a dotted quarter's (48),
-  each kept.
+  each kept. Tapping a time, the one
+  chosen too, sets its usual tempo; a round's end, moving her on, keeps hers.
 - The beat clicks, softly (it's not played on a real piano, to be heard over), from the start of a round to its end, whatever is
   missed: going on is part of it. With eighths or dotted notes chosen,
   and in 6/8, the eighths between the beats click too, fainter, 1 & 2 & 3 & 4 &;
