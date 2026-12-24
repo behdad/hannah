@@ -7,10 +7,10 @@
 // CHROME=/path/to/chrome to use another browser.
 
 import { createServer } from 'node:http';
-import { readFile, mkdtemp, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { join, extname, normalize } from 'node:path';
-import { tmpdir } from 'node:os';
+import { throwaway, using, tidy } from './throwaway.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
@@ -32,9 +32,9 @@ export async function open({ width = 1180, height = 820, scale = 2, flags = [] }
 
   // (Port 0: Chrome picks a free one and writes it in its profile, so
   // several can run at once.)
-  const profile = await mkdtemp(join(tmpdir(), 'hannah-'));
-  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=0',
-    `--user-data-dir=${profile}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', ...flags, 'about:blank'], { stdio: 'ignore' });
+  const profile = throwaway('hannah-');
+  using(profile, spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', ...flags, 'about:blank'], { stdio: 'ignore', detached: true, env: { ...process.env, TMPDIR: profile } }));
   let targets;
   for (let i = 0; i < 100 && !targets; i++) {
     try {
@@ -42,7 +42,7 @@ export async function open({ width = 1180, height = 820, scale = 2, flags = [] }
       targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
     } catch { await sleep(100); }
   }
-  if (!targets) { chrome.kill(); server.close(); throw new Error(`no Chrome at ${CHROME}`); }
+  if (!targets) { tidy(profile); server.close(); throw new Error(`no Chrome at ${CHROME}`); }
   const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
   await new Promise(r => { ws.onopen = r; });
   let seq = 0;
@@ -78,7 +78,7 @@ export async function open({ width = 1180, height = 820, scale = 2, flags = [] }
       const r = await send('Page.captureScreenshot', { format: 'png' });
       await writeFile(file, Buffer.from(r.result.data, 'base64'));
     },
-    close() { try { ws.close(); } catch {} chrome.kill(); server.close(); },
+    close() { try { ws.close(); } catch {} tidy(profile); server.close(); },
   };
   return b;
 }

@@ -54,6 +54,7 @@ tail -1 "$log"
 if ! grep -q '^All good' "$log" || grep -q problem "$log"; then
   echo 'Not shipped.' >&2; exit 1
 fi
+rm -f "$log"   # (kept only when it says what went wrong)
 
 git add -A
 git commit -q -m "$msg"
