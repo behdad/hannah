@@ -1009,10 +1009,13 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* The hand's notes, a small piano, and a window over those chosen. */
 .space-range { position: relative; display: flex; height: 76px; margin: 0 6px; touch-action: none; cursor: grab; }
 .space-range:active { cursor: grabbing; }
-.space-range .w { flex: 1; min-width: 0; display: grid; place-items: end center; padding-bottom: 5px; border: 1px solid #cdbcbc; border-left-width: 0; border-radius: 0 0 5px 5px; background: var(--white-key); color: #8d8588; font: 700 15px/1.2 var(--sans); }
-.space-range .w:first-child { border-left-width: 1px; }
+.space-range { background: var(--white-key); box-shadow: 0 0 0 1px #c49a9a; border-radius: 0 0 5px 5px; }
+.space-range .on { position: absolute; top: 0; bottom: 0; background: #fbdcdc; }
+.space-range svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.space-range path { stroke: #c08a8a; stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.space-range .w { position: relative; flex: 1; min-width: 0; display: grid; place-items: end center; padding-bottom: 5px; color: #8d8588; font: 700 15px/1.2 var(--sans); }
 .space-range .w[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
-.space-range .w.in { background: #fbdcdc; border-color: #d49a9a; color: #a53b3b; }
+.space-range .w.in { color: #a53b3b; }
 .space-range .b { position: absolute; top: 0; width: calc(56% / var(--n)); height: 52%; transform: translateX(-50%); border-radius: 0 0 3px 3px; background: #2b2427; }
 .space-range .b.in { background: var(--accent); }
 .space-range .win { position: absolute; top: -4px; bottom: -4px; border: 3px solid var(--accent); border-radius: 9px; }
@@ -1024,7 +1027,6 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space-map.many { width: 276px; }
 #space-map.shown { opacity: 1; pointer-events: auto; }
 .space-card.mid .hands-choice { display: none; }
-#space-map .w { border-radius: 0 0 3px 3px; }
 #space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
 #space-map .win::before, #space-map .win::after { display: none; }
 @media (max-width: 960px) { #space-map.many { width: 230px; } }

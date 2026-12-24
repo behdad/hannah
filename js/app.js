@@ -908,9 +908,14 @@ function layoutSpace() {
 // card, and smaller, in the bar, while a round's on.
 function drawRange(el, named = true) {
   const { notes, chosen, from, to, blacks } = space, n = notes.length, lang = settings.names === 'persian' ? 'fa' : '';
-  el.innerHTML = notes.map((o, i) => `<i class="w${chosen.includes(o) ? ' in' : ''}" lang="${lang}"><span>${named ? keyName(o.midi) : ''}</span></i>`
-    + (i + 1 < n && notes[i + 1].midi - o.midi === 2 ? `<i class="b${blacks && i >= from && i < to ? ' in' : ''}" style="left:${(i + 1) / n * 100}%"></i>` : '')).join('')
-    + `<b class="win" style="left:${from / n * 100}%;width:${(to - from + 1) / n * 100}%"></b>`;
+  const across = `left:${from / n * 100}%;width:${(to - from + 1) / n * 100}%`;
+  // (The colour in one piece, and the lines between the keys over it, one
+  // drawing: keys with edges of their own left gaps, and uneven lines.)
+  el.innerHTML = `<b class="on" style="${across}"></b>`
+    + `<svg viewBox="0 0 ${n} 1" preserveAspectRatio="none"><path d="${notes.map((o, i) => i ? `M${i} 0V1` : '').join('')}"/></svg>`
+    + notes.map((o, i) => `<i class="w${chosen.includes(o) ? ' in' : ''}" lang="${lang}"><span>${named ? keyName(o.midi) : ''}</span></i>`).join('')
+    + notes.map((o, i) => i + 1 < n && notes[i + 1].midi - o.midi === 2 ? `<i class="b${blacks && i >= from && i < to ? ' in' : ''}" style="left:${(i + 1) / n * 100}%"></i>` : '').join('')
+    + `<b class="win" style="${across}"></b>`;
   el.style.setProperty('--n', n);
   el.classList.toggle('many', n > 12);
 }
