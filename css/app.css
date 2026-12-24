@@ -819,24 +819,21 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .big.playing .when-playing { display: block; }
 .seek-line { flex: 1; min-width: 60px; position: relative; display: flex; align-items: center; }
 #seek { flex: 1; min-width: 0; width: 100%; margin: 0; }
-/* The loop (app.js), on the song's line: its stretch, and a grip hanging
-   from each end, reaching outward, so two close together stay apart.
-   (The line's ends are half its thumb in: 8px.) */
+/* The loop (app.js), under the song's line, clear of its thumb: a capsule,
+   its stretch tinted, and at each end a grip, reaching outward, so two
+   close together stay apart.  (The line's ends are half its thumb in: 8px.) */
 #seek-loop { position: absolute; left: 8px; right: 8px; top: 50%; height: 0; pointer-events: none; }
 #seek-loop .stretch {
-  position: absolute; top: -6px; height: 12px; border-radius: 6px;
-  left: calc(var(--from) * 100%); width: calc((var(--to) - var(--from)) * 100%); min-width: 4px;
-  background: color-mix(in srgb, var(--accent) 32%, transparent);
+  position: absolute; top: 11px; height: 10px;
+  left: calc(var(--from) * 100%); width: calc((var(--to) - var(--from)) * 100%);
+  background: color-mix(in srgb, var(--accent) 28%, var(--surface));
 }
 #seek-loop .grip { position: absolute; top: 4px; width: 26px; height: 24px; pointer-events: auto; touch-action: none; cursor: ew-resize; }
 #seek-loop .grip[data-end=a] { right: calc((1 - var(--from)) * 100%); }
 #seek-loop .grip[data-end=b] { left: calc(var(--to) * 100%); }
-#seek-loop .grip::before { content: ''; position: absolute; top: -10px; height: 18px; width: 2px; background: var(--accent); }
-#seek-loop .grip::after { content: ''; position: absolute; top: 6px; width: 10px; height: 10px; background: var(--accent); }
-#seek-loop .grip[data-end=a]::before, #seek-loop .grip[data-end=a]::after { right: 0; }
-#seek-loop .grip[data-end=b]::before, #seek-loop .grip[data-end=b]::after { left: 0; }
-#seek-loop .grip[data-end=a]::after { border-radius: 50% 0 50% 50%; }
-#seek-loop .grip[data-end=b]::after { border-radius: 0 50% 50% 50%; }
+#seek-loop .grip::after { content: ''; position: absolute; top: 7px; width: 9px; height: 10px; background: var(--accent); }
+#seek-loop .grip[data-end=a]::after { right: 0; border-radius: 5px 0 0 5px; }
+#seek-loop .grip[data-end=b]::after { left: 0; border-radius: 0 5px 5px 0; }
 #loop.on { background: var(--accent); color: var(--on-accent); }
 .transport .icon { flex: none; }
 /* Sound: the speaker, on (the app plays) or crossed out (she plays). */
