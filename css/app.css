@@ -151,7 +151,10 @@ h1 .name {
   letter-spacing: 6px;
   margin-right: -6px;          /* (no spacing after the last letter: the keys end where the H does) */
 }
-h1 .mirror-keys { width: 0; min-width: 100%; height: auto; aspect-ratio: 70 / 15; display: block; }  /* (its own width: not counted, the name sets it) */
+/* (Its own width isn't counted: the name sets it. A little past the name
+   on each side: a thin outline ending where heavy letters do looks
+   narrower than they are.) */
+h1 .mirror-keys, .logo svg { width: 0; min-width: 103.2%; margin: 0 -1.6%; height: auto; aspect-ratio: 70 / 15; display: block; }
 h1 .mirror-keys * { vector-effect: non-scaling-stroke; }
 h1 .mirror-keys .w { fill: var(--white-key); stroke: var(--accent); stroke-width: 1; }
 h1 .mirror-keys .gap { stroke: var(--accent-border); stroke-width: 1; }
@@ -538,7 +541,6 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 .home-link > svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .logo { display: inline-flex; flex-direction: column; gap: 3px; }
 .logo b { font: 400 20px/1 var(--title); text-transform: uppercase; letter-spacing: 2px; margin-right: -2px; }
-.logo svg { width: 0; min-width: 100%; height: auto; aspect-ratio: 70 / 15; display: block; }
 .logo-w { fill: var(--white-key); stroke: var(--accent); stroke-width: 1.5; }
 .logo-gap { stroke: var(--accent-border); stroke-width: 1; }
 .logo-b { fill: var(--accent-dark); stroke: none; }
