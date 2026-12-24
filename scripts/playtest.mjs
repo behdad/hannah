@@ -297,7 +297,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const after = document.querySelectorAll('.hand .digit.on').length - new Set([...p.on].map(n => n.hand + n.finger)).size;
     // (Each in its corner, the middle left to the notes.)
     const l = document.querySelector('#hand-left').getBoundingClientRect(), r = document.querySelector('#hand-right').getBoundingClientRect();
-    const shown = l.width > 0 && l.left < 20 && r.right > innerWidth - 20 && getComputedStyle(document.querySelector('.overhead')).maxWidth === '1160px';
+    // (The chord by the left hand.)
+    const chord = document.querySelector("#chord-line").getBoundingClientRect(), by = !chord.width || (chord.left >= l.right - 2 && chord.left < l.right + 20);
+    const shown = by && l.width > 0 && l.left < 20 && r.right > innerWidth - 20 && getComputedStyle(document.querySelector('.overhead')).maxWidth === '1160px';
     // The next finger, tinted ahead: at each strike the one after it, but not in a fast run, nor past a loop's end.
     const next = () => [...document.querySelectorAll('.hand[data-hand=right] .digit.next')].map(d => d.dataset.f).join('');
     location.hash = '#/play/hot-cross-buns?view=falling&fingers=on&wait=off&tempo=60'; await new Promise(r => setTimeout(r, 400));

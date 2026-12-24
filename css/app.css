@@ -723,9 +723,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   pointer-events: none;
 }
 .overhead > * { grid-area: 1 / 1; min-width: 0; }
-.with-hands .overhead .lines { margin: 0 calc(var(--hand) + 28px); }
+.with-hands .overhead .lines { margin: 0 calc(var(--hand) + 6px); }
 #lyric-line {
-  flex: 0 1 560px;
   min-width: 0;
   margin: 0;
   padding: 0 14px;
@@ -755,24 +754,25 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   will-change: transform;
 }
 #lyric-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
-/* The chord now, beside the words (or alone), the next one smaller. */
-.overhead .lines { display: flex; gap: 8px; align-items: center; justify-content: center; align-self: start; }
-/* (With words: they stay in the middle, whatever the chord's width; on a
-   narrow screen, beside the chord; on a phone held upright, under it and
-   the hands.) */
-@media (min-width: 1100px) {
-  .overhead .lines.with-words { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; }
-  .with-words #chord-line { grid-column: 1; justify-self: end; }
-  .with-words #lyric-line { grid-column: 2; }
+/* The chord now, the next one smaller, by the left hand, which mostly
+   plays it, whether there are words or not; the words in the middle.  On
+   a narrower screen they take all the room left; on a phone held upright,
+   a line of their own under the hands. */
+.overhead .lines { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; gap: 8px; align-items: center; align-self: start; }
+#chord-line { grid-column: 1; justify-self: start; }
+#lyric-line { grid-column: 2; }
+@media (max-width: 1099px) {
+  /* (The chord's room the same whatever its name: the words stay still.) */
+  .overhead .lines { grid-template-columns: 150px minmax(0, 1fr); }
 }
 @media (max-width: 599px) {
   .overhead .lines.with-words { display: contents; }
-  .with-words #chord-line { grid-area: 1 / 1; justify-self: center; align-self: start; }
-  .with-words #lyric-line { grid-row: 2; min-width: 0; }
+  .with-words #chord-line { grid-area: 1 / 1; align-self: start; }
+  .with-hands .with-words #chord-line { margin-left: calc(var(--hand) + 6px); }
+  .with-words #lyric-line { grid-area: 2 / 1; min-width: 0; }
 }
-@media (min-width: 600px) and (max-width: 1099px) {
-  .with-words #chord-line { min-width: 8em; box-sizing: border-box; justify-content: center; }
-}
+/* (No left hand: the chord in its corner.) */
+.with-hands .overhead:has(#hand-left.unused) #chord-line { margin-left: calc(-1 * (var(--hand) + 6px)); }
 #chord-line {
   flex: none;
   margin: 0;
