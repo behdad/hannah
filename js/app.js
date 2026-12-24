@@ -595,6 +595,8 @@ const player = new Player({
 player.speed = settings.speed;
 // A note sounds when the app plays its hand.
 player.soundFor = n => appPlays(n.hand);
+// (The beat's clicks: soft with the app playing both hands; full once she plays, on her own piano.)
+player.softClicks = () => settings.plays === 'both';
 // Wait for me: the song waits for her notes, those of the hands the app
 // doesn't play.  (Again whenever the hands change.)
 const applyWait = () => player.setWait(settings.wait ? n => !appPlays(n.hand) : null);

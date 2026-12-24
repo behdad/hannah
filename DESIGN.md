@@ -133,7 +133,9 @@ for the mouse.
   that starts with a pickup clicks it as the end of a bar, the count-in
   falling on the same beats. It clicks whether the app plays the notes
   or not: with the sound off, playing on her own piano, is when she most
-  needs it to keep time.
+  needs it to keep time, and it's at its loudest there, or with a hand
+  left to her. With the app playing both, it's about half as strong,
+  behind the notes, a bar's first only a little more than the rest.
 - **Loop**: a few measures again and again, to practise them. Chosen on
   the sheet music by a finger drawn along it (whole measures, and once
   along, down to more lines; straight up or down still scrolls, a tap

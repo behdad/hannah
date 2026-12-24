@@ -330,7 +330,7 @@ export class Player {
     const ahead = Math.min(beat + AHEAD * this.bpm / 60, this.stop);
     // (The next round's first click falls just at this one's end: sent
     // ahead too, to be in time.)
-    if (loop && this.beatOn && !this.nextRound && ahead >= loop.to && audioContext()) this.nextRound = playClick(this.audioTimeOf(loop.to), false);
+    if (loop && this.beatOn && !this.nextRound && ahead >= loop.to && audioContext()) this.nextRound = playClick(this.audioTimeOf(loop.to), false, this.softClicks?.());
     while (this.scheduled < notes.length && notes[this.scheduled].t < ahead && (!loop || notes[this.scheduled].t < loop.to - 1e-6)) {
       const n = notes[this.scheduled++];
       // (A note already late is left out, never sounded all at once with others.)
@@ -343,7 +343,7 @@ export class Player {
     while (this.clicked < clicks.length && clicks[this.clicked].t < ahead) {
       const c = clicks[this.clicked++];
       if (this.beatOn && audioContext() && this.audioTimeOf(c.t) > audioContext().currentTime - LATE) {
-        this.clickStops.set(c, playClick(this.audioTimeOf(c.t), c.accent));
+        this.clickStops.set(c, playClick(this.audioTimeOf(c.t), c.accent, this.softClicks?.()));
       }
     }
     for (const c of this.clickStops.keys()) if (beat > c.t + 0.5) this.clickStops.delete(c);

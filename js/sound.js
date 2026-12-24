@@ -92,9 +92,11 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
 // A beat's click: a short burst of noise, filtered, like a wood block,
 // brighter on a bar's first beat.  Noise, not a tone, so a microphone
 // listening for her notes doesn't take it for one.  From `when` (audio
-// clock).  Returns a function that stops it.
+// clock).  Soft, behind the app's own notes (at full strength a bar's
+// first is as loud as one of them, and sharper); else full, to be heard
+// over a real piano.  Returns a function that stops it.
 let noise;
-export function playClick(when = 0, accent = false) {
+export function playClick(when = 0, accent = false, soft = false) {
   if (!ctx) return () => {};
   if (!noise) {
     noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.05), ctx.sampleRate);
@@ -108,7 +110,7 @@ export function playClick(when = 0, accent = false) {
   bp.frequency.value = accent ? 3200 : 2200;
   bp.Q.value = 1.2;
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(accent ? 1.6 : 1.1, t0 + 0.001);
+  g.gain.exponentialRampToValueAtTime(soft ? (accent ? 0.7 : 0.55) : accent ? 1.6 : 1.1, t0 + 0.001);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035);
   src.connect(bp).connect(g).connect(master);
   src.start(t0);
