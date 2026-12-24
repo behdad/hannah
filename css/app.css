@@ -960,7 +960,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* ---- Space Cats (space.js) ---- */
 #space .stage, #copy .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 #space .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
-#copy .bar { grid-template-columns: minmax(0, 1fr); }
+#copy .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); }
 .sky { position: absolute; inset: 0; touch-action: manipulation; overflow: hidden; container-type: size; }
 /* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
 .faller { position: absolute; left: 0; top: 0; width: 13em; font-size: clamp(8.2px, min(3cqh, 3.4cqw), 17px); will-change: transform; transform-origin: 50% 0; }
@@ -1008,7 +1008,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-town svg { position: absolute; left: 50%; bottom: 9cqh; width: 760cqh; height: 38cqh; transform: translateX(-50%); }   /* (its houses over and over, to any width) */
 .cc-town i { position: absolute; left: 0; right: 0; bottom: 0; height: 11cqh; background: var(--tiles); border-top: 5px solid #a55f68; }
 .cc-cats { position: absolute; left: 0; right: 0; bottom: calc(11cqh - 1px); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 4cqw, 46px); pointer-events: none; }
-.cc-cats span { position: relative; width: clamp(38px, min(19cqh, 13cqw), 104px); transform-origin: 50% 100%; transition: transform .2s; }
+.cc-cats span { position: relative; width: clamp(38px, min(28cqh, 14cqw), 150px); transform-origin: 50% 100%; transition: transform .2s; }
 .cc-cats svg { display: block; width: 100%; overflow: visible; }
 .cc-cats .mouth { position: absolute; inset: 0; opacity: 0; }
 .cc-cats .sings { animation: cc-sing .5s cubic-bezier(.3, .7, .4, 1); }
@@ -1018,7 +1018,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 [data-state=wrong] .cc-cats span { animation: cc-tilt .8s ease-in-out; }
 @keyframes cc-tilt { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-9deg); } }
 [data-state=right] .cc-cats span, [data-state=over] .cc-cats span { animation: party-jump .3s cubic-bezier(.3, 0, .4, 1) 2 alternate; }
-[data-state=over] .cc-cats span { animation-iteration-count: 14; }
+[data-state=over] .cc-cats span { animation-iteration-count: 14; width: clamp(38px, min(19cqh, 13cqw), 104px); }   /* (under the card) */
 .cc-cats span:nth-child(even) { animation-delay: .08s !important; }
 .cc-cats .sings { animation-delay: 0s !important; }
 .cc-cats span:has(.nearly) { z-index: 2; }
@@ -1030,14 +1030,16 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-again { border: 1.5px solid rgba(255, 255, 255, .55); border-radius: 999px; background: rgba(20, 25, 60, .45); padding: .45em 1em; font: 700 16px/1 var(--sans); white-space: nowrap; color: #fff; cursor: pointer; }
 [data-state=sing] .cc-again, [data-state=right] .cc-again, [data-state=wrong] .cc-again { display: none; }
 [data-state=over] .cc-say { visibility: hidden; }
-/* The tune so far: a flower for each note, as high as it is. */
-.cc-trail { position: absolute; left: 50%; width: min(80%, 760px); transform: translateX(-50%); top: 23cqh; bottom: calc(11cqh + clamp(38px, min(19cqh, 13cqw), 104px) * 1.1 + 9cqh); pointer-events: none; }
-.cc-trail i { position: absolute; width: clamp(26px, min(9cqh, 7cqw), 48px); aspect-ratio: 1; transform: translate(-50%, 50%); opacity: .28; transition: opacity .2s; }
+/* The tune so far, in the bar (over the cats it looked like theirs): a flower
+   for each note, dots for those to come. */
+.cc-trail { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.cc-trail i { width: 27px; aspect-ratio: 1; opacity: .3; transition: opacity .2s; }
 .cc-trail i.on { opacity: 1; }
-.cc-trail i.dot { bottom: 50%; width: 7px; border-radius: 50%; background: #fff; opacity: .4; }
+.cc-trail i.dot { display: grid; place-items: center; opacity: 1; }
+.cc-trail i.dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-border); }
 .cc-trail svg { display: block; width: 100%; overflow: visible; }
 .cc-trail .on svg { animation: thing-hop .45s cubic-bezier(.3, .7, .4, 1); }
-[data-state=over] .cc-trail { visibility: hidden; }
+@media (max-width: 700px) { .cc-trail { gap: 1px; justify-content: flex-end; padding-right: 8px; } .cc-trail i { width: clamp(12px, 4.6vw, 22px); } .cc-trail i.dot::before { width: 5px; height: 5px; } #copy .bar > span { display: none; } }
 .cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
 #copy-song, #copy-retry { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
 #copy-card h3 span { display: inline-block; }
@@ -1152,7 +1154,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
 #space-map .win::before, #space-map .win::after { display: none; }
 @media (max-width: 960px) { #space-map.many { width: 230px; } }
-@media (max-width: 700px) { #space-map { display: none; } #space .bar { grid-template-columns: auto minmax(0, 1fr); } .space-row { justify-self: end; padding-right: 6px; } }
+@media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar { grid-template-columns: auto minmax(0, 1fr); } .space-row { justify-self: end; padding-right: 6px; } }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
 @media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */

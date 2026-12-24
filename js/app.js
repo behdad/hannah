@@ -1085,7 +1085,7 @@ twinkle($('.copy-link .night'), 5, 2);
 const copyKb = new Keyboard($('#copy-keyboard'), { slides: false });
 const copyHeld = new Map();
 const copy = new Copycat({
-  sky: $('#copy-sky'), onChange: syncCopy,
+  sky: $('#copy-sky'), trail: $('#copy-trail'), onChange: syncCopy,
   sing: (midi, seconds) => playNote(midi, 0, seconds * 0.95, 0.85),
   light(note, on) {
     const { midi } = note;

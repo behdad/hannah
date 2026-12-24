@@ -457,8 +457,9 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   turn after). The right note in another octave is no
   miss: "Higher" or "Lower". *Again*, the space bar or a tap on the sky:
   sung again, any time in her turn, at no cost.
-- A flower for each note stands in the sky as high as the note is, so the
-  tune has a shape; dots for the notes to come.
+- The tune so far is a row of flowers in the bar, one for each note, dots
+  for those to come: not over the cats, where they look like theirs (five
+  cats for five fingers, not for five notes).
 - An opening ends where a long note ends a phrase, 6 to 10 notes in. Its
   long notes are cut short and its fast ones slowed, as it's heard many
   times. Left out: those over an octave wide, too fast, or all one note.

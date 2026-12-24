@@ -59,11 +59,11 @@ export function rangeFor(tune, wide) {
 
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
-// `sky`: over the keys, where it's drawn; sing(midi, seconds): a note
+// `sky`: over the keys, where it's drawn; `trail`: the tune's notes, in a row; sing(midi, seconds): a note
 // sounded; light(midi, on): its key; onChange: any change of state.
 export class Copycat {
-  constructor({ sky, sing, light, onChange }) {
-    Object.assign(this, { sky, sound: sing, light, onChange, state: 'ready', manual: false });
+  constructor({ sky, trail, sing, light, onChange }) {
+    Object.assign(this, { sky, trail, sound: sing, light, onChange, state: 'ready', manual: false });
   }
 
   // `show`: each key lit as it's sung, to see how it's played.
@@ -74,11 +74,10 @@ export class Copycat {
     this.count = START;
     this.missed = tune.notes.map(() => 0);   // at each note, since she last found it
     this.misses = 0;
-    this.sky.innerHTML = '<div class="cc-say"><b></b><button type="button" class="cc-again" title="Hear it again">♪ Again</button></div><div class="cc-trail"></div><div class="cc-cats">'
+    this.sky.innerHTML = '<div class="cc-say"><b></b><button type="button" class="cc-again" title="Hear it again">♪ Again</button></div><div class="cc-cats">'
       + [1, 2, 3, 4, 5].map(k => `<span data-finger="${k}">${catSvg(catFor(k))}<svg class="mouth" viewBox="0 0 100 110"><ellipse cx="50" cy="58" rx="5" ry="6.5" fill="#7a2438"/><ellipse cx="50" cy="61.5" rx="3" ry="2.4" fill="#f08a9c"/></svg></span>`).join('') + '</div>';
-    this.trail = this.sky.querySelector('.cc-trail');
     // (A dot for each note to come: how long the tune is.)
-    this.trail.innerHTML = tune.notes.map((_, i) => `<i class="dot" style="left:${100 * (i + 0.5) / tune.notes.length}%"></i>`).join('');
+    this.trail.innerHTML = tune.notes.map(() => '<i class="dot"></i>').join('');
     this.sing(0.7, 'Listen to the cats…');
     let was = performance.now();
     const frame = now => {
@@ -97,6 +96,7 @@ export class Copycat {
     this.hush?.();
     this.hush = null;
     this.sky.replaceChildren();
+    this.trail.replaceChildren();
     this.state = 'ready';
   }
 
@@ -184,19 +184,14 @@ export class Copycat {
     }
   }
 
-  // Its cat leaps and sings, and its flower shows on the trail, as high as
-  // the note is: the shape of the tune.
+  // Its cat leaps and sings, and its flower shows on the trail.
   perform(i) {
     const n = this.tune.notes[i], cat = this.sky.querySelector(`.cc-cats [data-finger="${n.finger}"]`);
     cat.classList.remove('sings');
     void cat.offsetWidth;   // (again, though it's just sung)
     cat.classList.add('sings');
     const f = this.trail.children[i];
-    if (!f.innerHTML) {
-      const midis = this.tune.notes.map(o => o.midi), lo = Math.min(...midis), hi = Math.max(...midis);
-      f.innerHTML = `<svg viewBox="-13 -13 26 26">${flowerSvg(n.finger)}</svg>`;
-      f.style.bottom = `${100 * (n.midi - lo) / (hi - lo)}%`;
-    }
+    if (!f.innerHTML) f.innerHTML = `<svg viewBox="-13 -13 26 26">${flowerSvg(n.finger)}</svg>`;
     f.className = '';
     void f.offsetWidth;
     f.className = 'on';
