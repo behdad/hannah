@@ -987,35 +987,52 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
 .sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
-.space-row { justify-self: end; display: grid; grid-template-columns: repeat(20, minmax(0, 19px)); width: 100%; justify-content: end; padding-right: 6px; }
+.space-row { justify-self: end; display: grid; grid-template-columns: repeat(12, minmax(0, 22px)); width: 100%; justify-content: end; padding-right: 6px; }
 .space-row i { aspect-ratio: 1; display: grid; place-items: center; }
 .space-row i:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-border); }
 .space-row i.done:empty::before { background: var(--muted); }
-.space-row svg { display: block; width: 24px; margin: 0 -3px; }
-@media (max-width: 760px) { .space-row { grid-template-columns: repeat(10, 14px); row-gap: 2px; } .space-row svg { width: 16px; margin: 0 -1px; } .space-row i:empty::before { width: 6px; height: 6px; } }
-.space-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: min(430px, calc(100% - 32px)); box-sizing: border-box; padding: 22px 24px 24px; border-radius: 16px; text-align: center; background: var(--surface); box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
+.space-row svg { display: block; width: 28px; margin: 0 -3px; }
+@media (max-width: 760px) { .space-row { grid-template-columns: repeat(6, 18px); row-gap: 2px; } .space-row svg { width: 20px; margin: 0 -1px; } .space-row i:empty::before { width: 6px; height: 6px; } }
+.space-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: min(560px, calc(100% - 24px)); box-sizing: border-box; padding: 22px 24px 24px; border-radius: 16px; text-align: center; background: var(--surface); box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
 .space-card h3 { margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
 .space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
 .space-card [lang=fa] { font-family: 'Vazirmatn', var(--sans); }
 #space-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
-/* Before a round: which hand's notes, and how many to start with. */
+/* Before a round: which hand's notes, and which of them. */
 .space-choice { margin: 0 0 16px; }
 .hands-choice { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--accent-surface); }
 .hands-choice button { border: 0; border-radius: 999px; background: none; padding: 9px 16px; font: 700 16px var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap; }
 .hands-choice .on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
-.count { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 17px; }
-.count b { min-width: 74px; }
-.count button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--accent-border); background: var(--surface); color: var(--accent); font: 700 24px/1 var(--sans); cursor: pointer; }
-.count button:disabled { opacity: .35; cursor: default; }
-.names-chosen { min-height: 1.4em; margin-top: 6px; color: var(--muted); font-size: 16px; word-spacing: 3px; }
+.count { margin: 12px 0 10px; font-size: 17px; }
+#space-blacks { margin-left: 10px; border: 1px solid var(--accent-border); border-radius: 999px; background: none; padding: 7px 14px 7px 11px; font: 700 15px var(--sans); color: var(--muted); cursor: pointer; }
+#space-blacks.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* The hand's notes, a small piano, and a window over those chosen. */
+.space-range { position: relative; display: flex; height: 76px; margin: 0 6px; touch-action: none; cursor: grab; }
+.space-range:active { cursor: grabbing; }
+.space-range .w { flex: 1; min-width: 0; display: grid; place-items: end center; padding-bottom: 5px; border: 1px solid var(--accent-border); border-left-width: 0; border-radius: 0 0 5px 5px; background: var(--white-key); color: #8d8588; font: 700 15px/1.2 var(--sans); }
+.space-range .w:first-child { border-left-width: 1px; }
+.space-range .w[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
+.space-range .w.in { background: #fbdcdc; color: #a53b3b; }
+.space-range .b { position: absolute; top: 0; width: calc(56% / var(--n)); height: 52%; transform: translateX(-50%); border-radius: 0 0 3px 3px; background: #2b2427; }
+.space-range .b.in { background: var(--accent); }
+.space-range .win { position: absolute; top: -4px; bottom: -4px; border: 3px solid var(--accent); border-radius: 9px; }
+.space-range .win::before, .space-range .win::after { content: ''; position: absolute; top: 50%; width: 13px; height: 30px; margin-top: -15px; border-radius: 7px; background: var(--accent); border: 2px solid var(--surface); box-sizing: border-box; }
+.space-range .win::before { left: -8px; }
+.space-range .win::after { right: -8px; }
+.space-range.many .w { font-size: 12px; }
+.space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
+@media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .hands-choice button { padding: 9px 12px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */
 @media (max-height: 500px) {
-  .space-card { display: flex; align-items: center; gap: 24px; width: min(640px, calc(100% - 24px)); padding: 14px 24px; }
+  .space-card { display: flex; align-items: center; gap: 20px; width: min(770px, calc(100% - 20px)); padding: 12px 18px; }
   .space-card .say { flex: 1; }
-  .space-card p { margin: 0; }
-  .space-choice { margin-bottom: 8px; }
-  .count { margin-top: 6px; }
-  .names-chosen { margin-top: 2px; font-size: 14px; }
+  .space-card h3 { font-size: 27px; }
+  .space-card p { margin: 0; font-size: 16px; }
+  .space-choice { width: min(500px, 60vw); margin-bottom: 12px; }
+  .count { display: inline-block; margin: 0 0 10px 8px; font-size: 15px; }
+  #space-blacks { margin-left: 4px; padding: 7px 10px; }
+  .hands-choice button { padding: 8px 10px; font-size: 15px; }
+  .space-range { height: 62px; }
 }
 /* Just a piano: the keys big (most of the screen), the note played named
    above them, big, as it's struck. */

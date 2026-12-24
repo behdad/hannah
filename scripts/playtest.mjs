@@ -1628,9 +1628,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.staff = notes.right.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79' && notes.right.every(n => s.kb.keys[n.midi]);
     r.bass = notes.left.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,B3:59,A3:57,G3:55,F3:53,E3:52,D3:50,C3:48,B2:47,A2:45,G2:43,F2:41' && notes.both.length === 23;
     document.querySelector('#space-play').click(); s.manual = true;
-    r.starts = s.state === 'falling' && s.known === 3 && document.querySelector('#space-card').hidden;
+    r.starts = s.state === 'falling' && s.chosen.map(n => n.id).join() === 'C4,D4,E4,F4,G4' && document.querySelector('#space-card').hidden;
     // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
-    press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling' && s.streak === 0;
+    press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling';
     press(s.cat.note.midi); const said = () => document.querySelector('.its-name')?.textContent; const nb = document.querySelector('.its-name').getBoundingClientRect(), cb = document.querySelector('.faller .chute').getBoundingClientRect(); r.name = said() === s.cat.note.step && Math.abs(nb.left + nb.width / 2 - cb.left - cb.width / 2) < 60 && nb.top < cb.bottom; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
     press(60); r.once = s.done.length === 1;
     // A finger slid along the keys: only its first.  Hands on all the keys: none of it counts.
@@ -1639,7 +1639,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       const at = (type, m) => { const b = s.kb.keys[m].getBoundingClientRect(); s.kb.keys[m].dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX: b.left + b.width / 2, clientY: b.bottom - 10 })); };
       at('pointerdown', 72); at('pointermove', 74); at('pointermove', 76); const held = s.kb.keys[72].classList.contains('pressed'); at('pointerup', 76); s.kb.onPress = was;
       r.noSlide = got.join() === '72' && held && !s.kb.keys[72].classList.contains('pressed'); }
-    const known = s.known; if (s.cat.note.midi === 55) r.never = 1; for (let m = 55; m <= 84; m++) press(m); r.slid = s.done.length === 2 && s.known === known && s.found.size === 0;
+    for (let m = 55; m <= 84; m++) press(m); r.slid = s.done.length === 2 && s.found.size === 0 && s.atOnce === 0;
     // One lands: its key lit; the note back after two others.
     until(() => s.state === 'falling'); const missed = s.cat.note;
     r.lands = until(() => s.state === 'landed') && s.kb.keys[missed.midi].dataset.hand === 'right' && !s.done[2].caught;
@@ -1648,9 +1648,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     until(() => s.state === 'falling'); r.unlit = !document.querySelector('#space-keyboard [data-hand]');
     const after = []; r.away = true;
     while (s.state !== 'over') { r.away = r.away && away(); after.push(s.cat.note); press(s.cat.note.midi); until(() => s.state !== 'caught'); }
-    r.back = after.indexOf(missed) === 2; r.grows = s.known > 3 && s.pace > 0;
-    r.over = s.done.length === 20 && /^19 of 20/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
-    document.querySelector('#space-play').click(); r.again = s.done.length === 0 && s.known > 3 && document.querySelectorAll('.faller').length === 1;
+    r.back = after.indexOf(missed) === 2; r.faster = s.pace > 0.5; r.same = s.chosen.length === 5 && !s.result.fresh.length;
+    r.over = s.done.length === 12 && /^11 of 12/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
+    document.querySelector('#space-play').click(); r.again = s.done.length === 0 && document.querySelectorAll('.faller').length === 1;
     // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
     const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
     space(); const at = s.cat.at; s.step(1); press(s.cat.note.midi); r.paused = s.paused && card() && s.cat.at === at && s.state === 'falling';
@@ -1672,22 +1672,35 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const bar = () => !document.querySelector('#now-playing').hidden, p = window.__hannah.player;
     location.hash = '#/play/hot-cross-buns?sound=off'; await wait(400); p.seek(0); await p.play(); location.hash = '#/'; await wait(200); r.bar = bar();
     location.hash = '#/space'; await wait(200); r.noBar = !bar() && !p.playing; location.hash = '#/piano'; await wait(200); r.noBar2 = !bar(); location.hash = '#/'; await wait(200); r.barBack = bar();
-    // The left hand's, two of them, then both hands': their keys there, kept.
+    // The window on the small piano: slid, an end dragged, two at least, a tap beside; each hand's kept.
     location.hash = '#/space'; await wait(200);
-    const tap = q => document.querySelector(q).click(), all = () => s.notes.every(n => s.kb.keys[n.midi]);
-    tap('[data-space-hand=left]'); const three = s.known === 3; tap('#space-fewer'); tap('#space-fewer');
-    r.two = three && s.known === 2 && document.querySelector('#space-names').textContent === 'B C' && all() && s.notes.length === 12;
-    tap('#space-play'); s.manual = true; const seen = new Set();
-    for (let i = 0; i < 8; i++) { until(() => s.state === 'falling'); seen.add(s.cat.note.midi); press(100); press(s.cat.note.midi); }
-    r.left = [...seen].sort().join() === '59,60' && document.querySelector('.faller .staff').textContent.includes('\uE062');
-    location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.kept = s.known === 2 && document.querySelector('[data-space-hand=left]').classList.contains('on');
-    tap('[data-space-hand=both]'); for (let i = 0; i < 30; i++) tap('#space-more'); r.both = s.known === 23 && all();
-    tap('[data-space-hand=right]'); r.eachHand = s.known > 3; location.hash = '#/'; await wait(200);
+    const tap = q => document.querySelector(q).click(), all = () => s.notes.every(n => s.kb.keys[n.midi]), ids = () => s.chosen.map(n => n.id).join(' ');
+    const rng = document.querySelector('#space-range');
+    const drag = (a, b) => { const q = rng.getBoundingClientRect(), w = q.width / s.notes.length, ev = (type, x) => rng.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientX: q.left + x * w, clientY: q.top + 30 })); rng.setPointerCapture = () => {}; ev('pointerdown', a); ev('pointermove', (a + b) / 2); ev('pointermove', b); ev('pointerup', b); };
+    drag(2.5, 6.5); r.slides = ids() === 'G4 A4 B4 C5 D5'; drag(6.5, 30); r.stops = ids() === 'C5 D5 E5 F5 G5';
+    drag(7, 9); r.end = ids() === 'E5 F5 G5' && document.querySelector('#space-count').textContent === '3 notes'; drag(9, 14); r.least = ids() === 'F5 G5'; drag(10, 9);
+    location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.kept = ids() === 'E5 F5 G5';
+    s.weights.clear(); tap('#space-play'); s.manual = true; const came = new Set(); while (s.state !== 'over') { if (s.state === 'falling') { came.add(s.cat.note.id); press(s.cat.note.midi); } s.step(0.05); }
+    r.onlyHigh = [...came].sort().join() === 'E5,F5,G5' && ids() === 'E5 F5 G5' && s.weight(s.notes[11]) < 1;
+    // The left hand's, on the bass staff; known, two more; both hands'.
+    tap('[data-space-hand=left]'); r.left = ids() === 'F3 G3 A3 B3 C4' && all(); tap('#space-play'); s.manual = true;
+    r.bassClef = document.querySelector('.faller .staff').textContent.includes('\uE062');
+    while (s.state !== 'over') { if (s.state === 'falling') press(s.cat.note.midi); s.step(0.05); }
+    r.grows = ids() === 'D3 E3 F3 G3 A3 B3 C4' && /New next time: D, E$/.test(document.querySelector('#space-card p').textContent);
+    tap('[data-space-hand=both]'); r.both = ids() === 'A3 B3 C4 D4 E4' && s.notes.length === 23 && all(); drag(2, 2); r.beside = s.from === 0 && s.chosen.length === 5;
+    tap('[data-space-hand=right]'); r.eachHand = ids() === 'E5 F5 G5';
+    // The black keys among them, as sharps and as flats, named as written.
+    s.range(0, 4); tap('#space-blacks'); r.blacks = s.pool.map(n => n.id + ':' + n.midi).join() === 'C4:60,C#4:61,Db4:61,D4:62,D#4:63,Eb4:63,E4:64,F4:65,F#4:66,Gb4:66,G4:67' && document.querySelector('#space-count').textContent === '8 notes';
+    const random = s.random; s.random = () => 0.999; s.choose(notes.right, ['F4', 'G4']); tap('#space-play'); s.manual = true;
+    for (let i = 0; i < 40 && !s.cat?.note.alter; i++) { s.random = random; if (s.state === 'falling') press(s.cat.note.midi); s.step(0.7); if (s.state === 'over') tap('#space-play'); }
+    const acc = s.cat.note, sign = document.querySelector('.faller:last-of-type .acc') || [...document.querySelectorAll('.faller .acc')].at(-1); press(acc.midi);
+    r.accidental = acc.midi === 66 && s.state === 'caught' && sign.textContent === (acc.alter > 0 ? '\uE262' : '\uE260') && said() === (acc.alter > 0 ? 'F♯' : 'G♭'); s.random = random;
+    location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.blacksKept = s.blacks; tap('#space-blacks'); r.blacksOff = !s.blacks; location.hash = '#/'; await wait(200);
     // (By itself, on the real clock.)
     location.hash = '#/space'; await wait(200); s.manual = false; enter(); await wait(600); r.moves = s.cat.at > 0.01;
     location.hash = '#/'; await wait(100);
     return r;`);
-  Object.values(r).every(Boolean) ? ok('Space Cats: a round of twenty, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));
+  Object.values(r).every(Boolean) ? ok('Space Cats: a round of twelve, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));
   checkErrors('Space Cats');
 });
 

@@ -380,18 +380,25 @@ note and finding its key fast, where the falling notes show her which.
   others.
 - Nothing gives the key away: the cat never comes down over it, or near
   it, and the dogs follow the cat. The octave counts.
-- Before a round she chooses the hand (left, right or both) and how many
-  notes to start with, from two; they're named under it. No "how hard":
-  which notes, and how many, she and her teacher can tell. The right
-  hand's go up from middle C to G5, on the treble staff; the left's down
-  to F2, on the bass; both hands', out from middle C.
-- Three found in a row at once bring another note. Each cat caught, the
-  next comes down a little faster (11 seconds at first, 4 at the
-  fastest), so a round builds; one landing slows it. Only the first key
-  struck for a cat counts for a new note, and a finger slid along the
-  keys plays only its first: else a slide would find any. How many notes she's at, for each hand, is kept, on the
-  device, for the next round.
-- A round is twenty cats, a flower in the bar for each found. Nobody
+- Before a round she chooses the hand (left, right or both), and on a
+  small piano of its notes, a window over those to practise: dragged by
+  its middle it slides, by an end it's wider or narrower (two at least).
+  No "how hard": which notes, she and her teacher can tell, and the high
+  ones can be had without the ones she knows. The right hand's go from
+  middle C to G5, on the treble staff; the left's from F2 to it, on the
+  bass; both hands', from F2 to G5. It starts as the five from middle C.
+  Each hand's is kept, on the device.
+- *Black keys*, a switch by it: those in the window come too, each as
+  the lower key's sharp or the upper's flat, to be read both ways.
+- A round is those notes, no more. Eleven of its twelve found at the
+  first key struck, and the window is two notes wider for the next, out
+  from middle C; the card says which, and she can drag it back.
+- One found at once comes less often from then on; one missed, more.
+- Each cat caught, the next comes down a little faster (11 seconds at
+  first, 4 at the fastest), so a round builds; one landing slows it. A
+  finger slid along the keys plays only its first: else a slide would
+  find any.
+- A round is twelve cats, two minutes at most, a flower in the bar for each found. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
 - The space bar starts a round, pauses it, and goes on (Enter too, but

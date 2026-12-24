@@ -15,7 +15,7 @@ import { catFor, catSvg, flowerSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
-import { SpaceCats, NOTES as SPACE_NOTES, FEWEST } from './space.js';
+import { SpaceCats, NOTES as SPACE_NOTES } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
@@ -852,12 +852,15 @@ pianoKb.onRelease = midi => {
 // after a round; the round so far in the bar, a flower for each cat found.
 const spaceKb = new Keyboard($('#space-keyboard'), { slides: false });   // (a finger slid along them all would find any note)
 const spaceHeld = new Map();
+// (A note's name as it's written there, F sharp or G flat.)
+const spaceName = n => labelFor({ pitch: n }, settings.names === 'none' ? 'letters' : settings.names);
 const space = new SpaceCats({
   sky: $('#sky'), kb: spaceKb, onChange: syncSpace,
-  name: n => ({ text: keyName(n.midi), lang: settings.names === 'persian' ? 'fa' : '' }),
-  show({ midi, hand }, on) {
+  name: n => ({ text: spaceName(n), lang: settings.names === 'persian' ? 'fa' : '' }),
+  show(note, on) {
+    const { midi, hand } = note;
     const k = spaceKb.keys[midi];
-    if (on) spaceKb.light(midi, hand, { name: keyName(midi) }); else spaceKb.unlight(midi);
+    if (on) spaceKb.light(midi, hand, { name: spaceName(note) }); else spaceKb.unlight(midi);
     k?.classList.toggle('await', on);
   },
 });
@@ -869,7 +872,7 @@ spaceKb.onPress = (midi, velocity) => {
   space.strike(midi);
 };
 spaceKb.onRelease = midi => { spaceHeld.get(midi)?.(); spaceHeld.delete(midi); };
-// Which hand's notes, and how many she's at with each (kept).
+// Which hand's notes, and the range of them (kept; once it was how many).
 let spaceHand = store.get('spaceHand', 'right');
 const spaceKnown = (n => typeof n === 'number' ? { right: n } : n)(store.get('spaceNotes', {}));
 function chooseSpace(hand = spaceHand, known = spaceKnown[hand]) {
@@ -877,7 +880,7 @@ function chooseSpace(hand = spaceHand, known = spaceKnown[hand]) {
   space.choose(SPACE_NOTES[hand].filter(n => n.midi >= lo && n.midi <= hi), known);
 }
 function keepSpace() {
-  spaceKnown[spaceHand] = space.known;
+  spaceKnown[spaceHand] = space.chosen.map(n => n.id);
   store.set('spaceNotes', spaceKnown);
   store.set('spaceHand', spaceHand);
 }
@@ -886,12 +889,13 @@ function keepSpace() {
 const spaceRange = hand => $('#space-keyboard').clientWidth >= 700
   ? { right: [55, 84], left: [36, 65], both: [41, 79] }[hand] : { right: [60, 79], left: [41, 60], both: [48, 67] }[hand];
 let spaceKeys = null;
+space.blacks = store.get('spaceBlacks', false);
 function layoutSpace() {
   if ($('#space').hidden) return;
   // (In a round, the same keys, though the screen's turned.)
   if (!spaceOn()) {
     spaceKeys = spaceRange(spaceHand);
-    if (space.state === 'ready') chooseSpace(); else chooseSpace(spaceHand, space.known);
+    if (space.state === 'ready') chooseSpace(); else chooseSpace(spaceHand, space.chosen.map(n => n.id));
   }
   spaceKb.build(spaceKeys, { exact: true });
   spaceKb.setLabels(labels());
@@ -900,18 +904,51 @@ function layoutSpace() {
   space.moved();
   syncChoice();
 }
-// The card's choices: the hand, and how many notes, named.
+// The card's choices: the hand; and on a small piano of its notes, a
+// window over those to practise.
 function syncChoice() {
   for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', b.dataset.spaceHand === spaceHand);
-  $('#space-count').textContent = `${space.known} notes`;
-  $('#space-fewer').disabled = space.known <= FEWEST;
-  $('#space-more').disabled = space.known >= space.notes.length;
-  const names = $('#space-names');
-  names.textContent = space.notes.slice(0, space.known).sort((a, b) => a.midi - b.midi).map(n => keyName(n.midi)).join(' ');
-  names.lang = settings.names === 'persian' ? 'fa' : '';
+  const { notes, chosen, from, to, blacks } = space, n = notes.length, lang = settings.names === 'persian' ? 'fa' : '';
+  $('#space-range').innerHTML = notes.map((o, i) => `<i class="w${chosen.includes(o) ? ' in' : ''}" lang="${lang}"><span>${keyName(o.midi)}</span></i>`
+    + (i + 1 < n && notes[i + 1].midi - o.midi === 2 ? `<i class="b${blacks && i >= from && i < to ? ' in' : ''}" style="left:${(i + 1) / n * 100}%"></i>` : '')).join('')
+    + `<b class="win" style="left:${from / n * 100}%;width:${(to - from + 1) / n * 100}%"></b>`;
+  $('#space-range').style.setProperty('--n', n);
+  $('#space-range').classList.toggle('many', n > 12);
+  $('#space-count').textContent = `${new Set(space.pool.map(o => o.midi)).size} notes`;
+  $('#space-blacks').classList.toggle('on', blacks);
+}
+$('#space-blacks').addEventListener('click', () => { space.blacks = !space.blacks; store.set('spaceBlacks', space.blacks); syncChoice(); });
+// The window: dragged by its middle it slides, by an end that end moves; a
+// tap beside it brings it there.
+{
+  const el = $('#space-range');
+  let drag = null;
+  const at = e => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / r.width * space.notes.length; };
+  const move = e => {
+    if (drag?.id !== e.pointerId) return;
+    const d = Math.round(at(e) - drag.x), { from, to, part } = drag, last = space.notes.length - 1, was = `${space.from} ${space.to}`;
+    if (part === 'start') space.range(Math.min(from + d, to - 1), to);
+    else if (part === 'end') space.range(from, to + d);
+    else { const s = Math.max(-from, Math.min(last - to, d)); space.range(from + s, to + s); }
+    if (was !== `${space.from} ${space.to}`) syncChoice();
+  };
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const key = el.clientWidth / space.notes.length, x = at(e), wide = space.to + 1 - space.from;
+    // (An end's grip: a finger's width out from it, and in, but leaving the middle a half.)
+    const out = 26 / key, inn = Math.min(out, wide / 4), a = x - space.from, z = x - space.to - 1;
+    if (x < space.from - out || x > space.to + 1 + out) {
+      const s = Math.max(0, Math.min(space.notes.length - wide, Math.round(x - wide / 2)));
+      space.range(s, s + wide - 1);
+      syncChoice();
+    }
+    drag = { id: e.pointerId, x, from: space.from, to: space.to, part: a >= -out && a <= inn ? 'start' : z >= -inn && z <= out ? 'end' : 'all' };
+    el.setPointerCapture?.(e.pointerId);
+  });
+  el.addEventListener('pointermove', move);
+  for (const type of ['pointerup', 'pointercancel']) el.addEventListener(type, e => { if (drag?.id === e.pointerId) { drag = null; keepSpace(); } });
 }
 for (const b of document.querySelectorAll('[data-space-hand]')) b.addEventListener('click', () => { spaceHand = b.dataset.spaceHand; chooseSpace(); keepSpace(); layoutSpace(); });
-for (const [id, by] of [['#space-fewer', -1], ['#space-more', 1]]) $(id).addEventListener('click', () => { space.choose(space.notes, space.known + by); keepSpace(); syncChoice(); });
 function syncSpace() {
   const on = spaceOn(), done = on || space.state === 'over' ? space.done : [];
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
@@ -929,13 +966,19 @@ function syncSpace() {
   }
   const { result } = space, over = space.state === 'over';
   $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
-  const say = $('#space-card p'), names = over ? [...new Set(result.found.map(n => keyName(n.midi)))] : [];   // (once, though in two octaves)
+  const say = $('#space-card p'), names = over ? [...new Set(result.found.map(spaceName))] : [];   // (once, though in two octaves)
   say.textContent = !over ? 'Read the note, and play its key before the cat lands!' : names.length ? 'You found: ' : 'Another round?';
   if (names.length) {
     const b = document.createElement('b');
     b.textContent = names.join(settings.names === 'persian' ? '، ' : ', ');
     if (settings.names === 'persian') { b.lang = 'fa'; b.dir = 'rtl'; }
     say.append(b);
+  }
+  if (over && result.fresh.length) {
+    const more = document.createElement('span');
+    more.className = 'fresh';
+    more.textContent = `New next time: ${result.fresh.map(n => keyName(n.midi)).join(settings.names === 'persian' ? '، ' : ', ')}`;
+    say.append(more);
   }
   $('#space-play').textContent = over ? 'Play again' : 'Play';
   syncChoice();

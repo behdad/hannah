@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 07:42Z">
+  <meta name="hannah-built" content="2026-12-24 07:46Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=9284febfc6">
+  <link rel="stylesheet" href="css/app.css?v=db9811c2f2">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -225,8 +225,8 @@
           <div>
             <div id="space-choice" class="space-choice">
               <div class="hands-choice"><button type="button" data-space-hand="left">Left hand</button><button type="button" data-space-hand="right">Right hand</button><button type="button" data-space-hand="both">Both</button></div>
-              <div class="count"><span>Start with</span><button type="button" id="space-fewer" title="Fewer">−</button><b id="space-count"></b><button type="button" id="space-more" title="More">+</button></div>
-              <div id="space-names" class="names-chosen"></div>
+              <div class="count">Practice <b id="space-count"></b> <button type="button" id="space-blacks" title="The black keys too: sharps and flats"><span>♯♭</span> Black keys</button></div>
+              <div id="space-range" class="space-range" title="Drag it, or its ends, to choose the notes"></div>
             </div>
             <button type="button" id="space-play">Play</button>
           </div>
@@ -406,7 +406,7 @@
       "./js/sheet.js": "./js/sheet.js?v=ac0173047a",
       "./js/songs.js": "./js/songs.js?v=15cb7c34c4",
       "./js/sound.js": "./js/sound.js?v=3ecc98f4e7",
-      "./js/space.js": "./js/space.js?v=9e8ed50011"
+      "./js/space.js": "./js/space.js?v=d1b7ae5183"
     }
   }
   </script>
@@ -425,8 +425,8 @@
   <link rel="modulepreload" href="js/sheet.js?v=ac0173047a">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=3ecc98f4e7">
-  <link rel="modulepreload" href="js/space.js?v=9e8ed50011">
+  <link rel="modulepreload" href="js/space.js?v=d1b7ae5183">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=4b316be174"></script>
+  <script type="module" src="js/app.js?v=2f35def3b3"></script>
 </body>
 </html>

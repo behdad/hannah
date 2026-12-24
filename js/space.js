@@ -1,9 +1,9 @@
 // Space Cats: a game of reading notes.  A cat floats down, hung from a
 // note on a staff; its key played, the cat bursts into its flower.  Come
 // down before that, the dogs running about below chase it off, and its key
-// lights up; the note's back soon.  Twenty cats to a round.  Nobody loses:
+// lights up; the note's back soon.  Twelve cats to a round.  Nobody loses:
 // each cat caught, the next comes a little faster, and one landed,
-// slower; more notes join as she knows them.
+// slower; and two more notes for the next round, when she knows these.
 //
 // Where a cat comes down says nothing of its key (never over it), nor do
 // the dogs, who follow the cat.
@@ -16,20 +16,29 @@ import { catSvg, catFor, flowerSvg } from './cats.js';
 // The notes for each hand, in the order they join: from middle C up for
 // the right, on the treble staff, and down for the left, on the bass; for
 // both, out from middle C, one side and the other.
-const notes = (names, hand) => names.split(' ').map(n => ({ ...parsePitch(n), hand }));
+const notes = (names, hand) => names.split(' ').map(n => ({ ...parsePitch(n), hand, id: n }));
 const right = notes('C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5', 'right');
 const left = notes('C4 B3 A3 G3 F3 E3 D3 C3 B2 A2 G2 F2', 'left');
 export const NOTES = { left, right, both: right.flatMap((n, i) => i ? [left[i], n] : [n]) };
 export const FEWEST = 2;
-const FIRST = 3, ROUND = 20;
+// The black key between two of them, both ways it's written: the lower's
+// sharp and the upper's flat (none between B and C, or E and F).
+const blacks = new Map();
+function between(a, b) {
+  if (b.midi - a.midi !== 2) return [];
+  if (!blacks.has(a)) blacks.set(a, [notes(a.id.replace(/\d/, '#$&'), a.hand)[0], notes(b.id.replace(/\d/, 'b$&'), b.hand)[0]]);
+  return blacks.get(a);
+}
+const FIRST = 5, ROUND = 12;
+const KNOWN = 0.9, NEW = 2;   // so many of a round found at once: two more notes in the next
 const SLOW = 11, FAST = 4;          // seconds to come down
-const QUICKER = 0.05, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
+const QUICKER = 0.08, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
 const CAUGHT = 1.3, LANDED = 2.6;   // seconds, till the next cat
 const FLOWERING = 700;              // ms
 
 // A note on its hand's staff, 13 by 10 staff spaces (10 units each; the
 // glyphs as in sheet.js: Bravura's, 40 to the em, a head's origin at its left).
-export function noteSvg({ diatonic, hand }) {
+export function noteSvg({ diatonic, hand, alter }) {
   const S = 10, bottom = 7 * S, x = 8 * S, w = 1.18 * S;
   const low = hand === 'left' ? 18 : 30;   // the bottom line: G2, or E4
   const y = d => bottom - (d - low) * S / 2;
@@ -43,6 +52,7 @@ export function noteSvg({ diatonic, hand }) {
   const clef = hand === 'left' ? `<text x="12" y="${bottom - 3 * S}">\uE062</text>` : `<text x="12" y="${bottom - S}">\uE050</text>`;
   return `<svg class="staff" viewBox="0 0 130 100"><g class="lines">${lines}</g>`
     + `<path class="stem" d="M${sx} ${at + (up ? -1.7 : 1.7)}V${at + (up ? -35 : 35)}"/>`
+    + (alter ? `<text class="acc" x="${x - 2.5 - (alter > 0 ? 9.96 : 9.04)}" y="${at}">${alter > 0 ? '\uE262' : '\uE260'}</text>` : '')
     + `${clef}<text x="${x}" y="${at}">\uE0A4</text></svg>`;
 }
 
@@ -65,14 +75,37 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 export class SpaceCats {
   constructor({ sky, kb, onChange, show, name, random = Math.random }) {
     Object.assign(this, { sky, kb, onChange, show, name, random, state: 'ready', manual: false });
+    this.blacks = false;
+    this.weights = new Map();   // note → how often it comes, 1 if not here
     this.choose(NOTES.right);
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  // The notes to play with, and how many of them to start with.
-  choose(notes, known = FIRST) {
-    this.notes = notes;
-    this.known = clamp(FEWEST, known, notes.length);
+  // The notes there are, and those to play with, a range of them: the
+  // first so many, or from one to another (ids).
+  choose(notes, some = FIRST) {
+    this.notes = [...notes].sort((a, b) => a.midi - b.midi);
+    const of = Array.isArray(some) ? notes.filter(n => some.includes(n.id)) : [];
+    const at = (of.length ? of : notes.slice(0, Array.isArray(some) ? FIRST : some)).map(n => this.notes.indexOf(n));
+    this.range(Math.min(...at), Math.max(...at));
+  }
+  range(from, to) {
+    this.from = clamp(0, from, this.notes.length - FEWEST);
+    this.to = clamp(this.from + FEWEST - 1, to, this.notes.length - 1);
+    this.chosen = this.notes.slice(this.from, this.to + 1);
+  }
+  // What may come: those, and with the black keys, the ones among them.
+  get pool() { return this.blacks ? this.chosen.flatMap((n, i, all) => i ? [...between(all[i - 1], n), n] : [n]) : this.chosen; }
+  // Two more, each the nearest to middle C beyond the range, going out from
+  // it (never the ones nearer, that she left out).
+  grow() {
+    const was = this.chosen, C = 60;
+    for (let i = 0; i < NEW; i++) {
+      const up = this.notes[this.to].midi >= C && this.notes[this.to + 1], down = this.notes[this.from].midi <= C && this.notes[this.from - 1];
+      if (up && !(down && C - down.midi < up.midi - C)) this.range(this.from, this.to + 1);
+      else if (down) this.range(this.from - 1, this.to);
+    }
+    return this.chosen.filter(n => !was.includes(n));
   }
 
   // Paused, or on with it.
@@ -86,11 +119,11 @@ export class SpaceCats {
   start() {
     this.stop();
     this.pace = (this.pace || 0) * 0.4;   // 0 slow … 1 fast (another round: not from the very slowest)
-    this.streak = 0;
+    this.atOnce = 0;          // how many found at the first key struck
     this.done = [];           // the cats so far: { note, finger, caught }
     this.found = new Set();   // the notes whose key she found at once
     this.back = [];           // the ones missed: { note, wait }
-    this.last = this.fresh = null;
+    this.last = null;
     this.dogs = [['#c98d55', '#8f5c30'], ['#e9dccb', '#a98b6b']].map(([coat, dark], i) => {
       const el = document.createElement('div');
       el.className = 'dog';
@@ -123,15 +156,18 @@ export class SpaceCats {
     this.state = 'ready';
   }
 
+  // (A black key's two are as often as one white key's note.)
+  weight(n) { return (this.weights.get(n) ?? 1) * (n.alter ? 0.5 : 1); }
   pick() {
     for (const b of this.back) b.wait--;
     const due = this.back.findIndex(b => b.wait <= 0 && b.note !== this.last);
     if (due >= 0) return this.back.splice(due, 1)[0].note;
-    if (this.fresh) { const n = this.fresh; this.fresh = null; return n; }
     // (Not the same one twice running, but with so few that she'd know the next.)
-    const all = this.notes.slice(0, this.known).filter(n => n !== this.last || this.known < 4);
+    const pool = this.pool, all = pool.filter(n => n.midi !== this.last?.midi || pool.length < 4);
     const some = all.filter(n => !this.back.some(b => b.note === n)), from = some.length ? some : all;
-    return from[Math.floor(this.random() * from.length)];
+    // (One she knows less often.)
+    let r = this.random() * from.reduce((sum, n) => sum + this.weight(n), 0);
+    return from.find(n => (r -= this.weight(n)) < 0) || from.at(-1);
   }
 
   next() {
@@ -154,7 +190,7 @@ export class SpaceCats {
   // Somewhere across the sky, but not over its key, or near it.
   place() {
     const { el, note } = this.cat, W = this.sky.clientWidth, w = el.offsetWidth;
-    const k = this.kb.geometry.keys[note.midi], key = k.x + k.w / 2, off = Math.max(w * 0.35, k.w * 2.5);
+    const k = this.kb.geometry.keys[note.midi], key = k.x + k.w / 2, off = Math.max(w * 0.35, this.kb.geometry.whiteWidth * 2.5);
     const free = [[w / 2 + 6, key - off], [key + off, W - w / 2 - 6]].filter(([a, b]) => b > a);
     let r = this.random() * free.reduce((sum, [a, b]) => sum + b - a, 0);
     this.cat.x = W / 2;
@@ -214,8 +250,12 @@ export class SpaceCats {
     if (this.state !== 'falling' || this.paused) return false;
     const c = this.cat, right = midi === c.note.midi, first = !c.tried;
     c.tried = true;
-    if (!right) { this.streak = 0; return false; }
-    if (first) { this.found.add(c.note); this.learn(); }
+    if (!right) return false;
+    if (first) {
+      this.atOnce++;
+      this.found.add(c.note);
+      this.weights.set(c.note, Math.max(0.25, (this.weights.get(c.note) ?? 1) / 2));
+    }
     this.pace = Math.min(1, this.pace + QUICKER);
     this.flower(c);
     this.say(c);
@@ -223,16 +263,10 @@ export class SpaceCats {
     return true;
   }
 
-  // Three found at once, one after another: another note.
-  learn() {
-    if (++this.streak % 3) return;
-    if (this.known < this.notes.length) this.fresh = this.notes[this.known++];
-  }
-
   land() {
     const c = this.cat;
-    this.streak = 0;
     this.pace = Math.max(0, this.pace - EASIER);
+    this.weights.set(c.note, 2);
     this.back.push({ note: c.note, wait: 3 });   // (after two others)
     c.flyer = c.el.querySelector('.flyer');
     c.el.classList.add('landed');
@@ -284,7 +318,7 @@ export class SpaceCats {
     const { done, found } = this;
     this.stop();
     this.state = 'over';
-    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, found: [...found].sort((a, b) => a.midi - b.midi) };
+    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, found: [...found].sort((a, b) => a.midi - b.midi), fresh: this.atOnce >= ROUND * KNOWN ? this.grow() : [] };
     this.onChange?.();
   }
 
