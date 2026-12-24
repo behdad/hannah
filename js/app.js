@@ -1967,14 +1967,33 @@ function route() {
   }
 }
 
+// The page as tall as the screen (main's 100dvh).  Installed on Android,
+// loaded again as it's come back to, it could be told a height too big, the
+// system's bars not yet there, and the keys ran off the bottom: so it's
+// measured again a few times, and the smallest height told is taken.  (Not
+// while typing: the keyboard on screen isn't to squash the page.)
+function fitScreen() {
+  if (document.hidden || document.activeElement?.closest?.('input, textarea')) return;
+  const main = $('main'), was = main.offsetHeight, v = window.visualViewport;
+  main.style.height = '';
+  const seen = Math.floor(Math.min(innerHeight, document.documentElement.clientHeight, v ? v.height * v.scale + 1 : Infinity));
+  if (seen > 0 && main.offsetHeight > seen + 2) main.style.height = `${seen}px`;
+  if (Math.abs(main.offsetHeight - was) > 1) relayout();
+}
+const fitSoon = () => { for (const ms of [0, 300, 1000, 3000]) setTimeout(fitScreen, ms); };
+fitSoon();
+window.addEventListener('resize', fitSoon);
+window.visualViewport?.addEventListener('resize', fitSoon);
+document.addEventListener('visibilitychange', fitSoon);
 let resizeTimer;
-window.addEventListener('resize', () => {
+window.addEventListener('resize', relayout);
+function relayout() {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     layoutPlayer(); layoutPiano();
     if (!$('#piano').hidden) { $('#piano-note').replaceChildren(); namePiano(); }   // (over the keys where they are now)
   }, 120);
-});
+}
 window.addEventListener('hashchange', () => {
   growing?.();
   const from = shown();
@@ -2150,8 +2169,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
   const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };
   const look = () => { check(); update(); };
-  document.addEventListener('visibilitychange', look);
-  window.addEventListener('focus', look);
+  // (Come back to: a moment later, the screen as it'll be: see fitScreen.)
+  const back = () => setTimeout(look, 1200);
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('focus', back);
   window.addEventListener('hashchange', look);
   setTimeout(check, 2000);   // (opened: the page may have come from the copy, on a slow connection)
   setInterval(look, 5 * 60e3);

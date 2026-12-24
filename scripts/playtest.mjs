@@ -1281,6 +1281,23 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // Told a screen taller than what's seen of it (a phone, just updated):
+  // the page fits what's seen, and is the whole screen again once it is.
+  const fit = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/piano'; await wait(700);
+    const bottom = () => Math.round(document.querySelector('.piano-keys').getBoundingClientRect().bottom), whole = innerHeight, r = [bottom() === whole];
+    Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => whole - 58 });
+    window.dispatchEvent(new Event('resize')); await wait(500); r.push(bottom() === whole - 58);
+    delete window.innerHeight; Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => whole });
+    window.dispatchEvent(new Event('resize')); await wait(500); r.push(bottom() === whole);
+    location.hash = '#/'; await wait(300);
+    return r.join();`);
+  fit === 'true,true,true' ? ok('the page fits the screen as seen') : fail('fitting the screen went wrong: ' + fit);
+  checkErrors('fitting the screen');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Updating itself: a newer build found is loaded, though not in the
   // middle of a song; "Updated", seen, the first time a build is, and
   // not on a first visit.

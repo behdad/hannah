@@ -1263,7 +1263,7 @@ a.icon { color: inherit; }
 /* Just a piano, on a phone held sideways: the keys over half of it, the
    rest the bar and the names' two rows. */
 @media (max-height: 500px) {
-  .key.black { height: 50%; }   /* (the keys are short here: more of the white ones still) */
+  .piano-keys .key.black { height: 63%; }   /* (as on a real piano) */
   .piano-stage { flex: 0 0 calc(25% + 12px); }
   .piano-keys { flex: 1; height: auto; min-height: 0; }
 }
