@@ -1279,7 +1279,14 @@ $('#song-about').addEventListener('click', () => {
   $('#song-about').classList.toggle('open', !$('#song-info').hidden);
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.about')) closeInfo(); }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+// Esc: closes what's open over the page (About this song, the songbook),
+// or else goes back to the songs, as the logo does.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.repeat || !$('#home').hidden || e.target.closest?.('select')) return;
+  if (!$('#play').hidden && !$('#song-info').hidden) closeInfo();
+  else if (!$('#piano').hidden && !$('#book').hidden) $('#take-book').click();
+  else location.hash = '#/';
+});
 $('#share').addEventListener('click', () => { closeInfo(); if (song) shareLink(location.href, song.title, `${song.title}, on the piano`); });
 // A link: to the share sheet, or else copied.
 function shareLink(url, title, text) {

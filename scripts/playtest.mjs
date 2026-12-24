@@ -581,6 +581,25 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     return { start, full, back, done: !document.querySelector('.leaving') && document.querySelector('#piano').hidden && !document.querySelector('#home').hidden };`);
   Object.values(grew).every(Boolean) ? ok("the card's keys grow into the piano's, and back") : fail("the card's keys growing went wrong: " + JSON.stringify(grew));
 
+  // Esc: back to the songs, from a song (its About closed first), the piano (the songbook first) and Settings.
+  const esc = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const press = async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(150); };
+    const on = id => !document.querySelector(id).hidden;
+    const r = {};
+    location.hash = '#/play/' + document.querySelector('.song').href.split('/play/')[1]; await wait(500);
+    document.querySelector('#song-about').click();
+    r.about = on('#song-info'); await press(); r.closed = !on('#song-info') && on('#play');
+    await press(); r.song = on('#home');
+    location.hash = '#/piano'; await wait(600);
+    document.querySelector('#book').hidden || document.querySelector('#take-book').click();
+    await press(); r.piano = on('#home');
+    location.hash = '#/settings'; await wait(200); await press(); r.settings = on('#home');
+    await press(); r.stays = on('#home');
+    await wait(600);
+    return r;`);
+  Object.values(esc).every(Boolean) ? ok('Esc closes what is open, then goes back to the songs') : fail('Esc went wrong: ' + JSON.stringify(esc));
+
   // Slid along, the card's keys play and the piano stays shut: with a finger, and a mouse.
   const ends = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
     window.__lit = new Set();
