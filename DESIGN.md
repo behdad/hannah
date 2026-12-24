@@ -387,7 +387,9 @@ flips light and dark).
   the chord and the words between them (on a phone held upright, the
   words under them): in the middle, with the words below, they covered
   a third of the falling notes. On a wide screen they're no farther
-  apart than on a tablet, to be seen at a glance. Seen from above as they rest on
+  apart than on a tablet, to be seen at a glance. No card behind them,
+  only a thin edge around each, in the page's white, so a lit finger is
+  seen over a note of its own colour. Seen from above as they rest on
   the keys, the thumbs inward, each fingertip with its number, as on
   the notes falling to it: "4" becomes a finger to move, not a number to
   count. As a note sounds, its finger lights up in its hand's colour

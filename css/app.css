@@ -1335,13 +1335,7 @@ a.icon { color: inherit; }
 .with-hands #hands { display: flex; }
 /* Paused, a lit finger plays its note when tapped (app.js). */
 .hand .digit.on { pointer-events: auto; cursor: pointer; }
-.hand {
-  width: var(--hand);
-  padding: 6px 8px 2px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  box-shadow: var(--shadow);
-}
+.hand { width: var(--hand); padding: 0 8px; margin-top: -4px; }
 .hand[data-hand=right] { margin-left: auto; }   /* (alone too, a song for one hand) */
 .hand.unused { display: none; }
 .hand svg { display: block; width: 100%; overflow: visible; }
@@ -1363,7 +1357,9 @@ a.icon { color: inherit; }
 .hand .lit { stop-color: color-mix(in srgb, var(--surface) 92%, var(--accent)); }
 .hand .mid { stop-color: color-mix(in srgb, var(--page) 88%, var(--accent)); }
 .hand .dim { stop-color: color-mix(in srgb, var(--page) 74%, var(--accent-dark)); }
-.hand svg { filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, .14)); }
+/* (An edge around it, as a sticker's: a lit finger is seen over a falling
+   note of its own colour.) */
+.hand svg { filter: drop-shadow(1.5px 0 0 var(--surface)) drop-shadow(-1.5px 0 0 var(--surface)) drop-shadow(0 1.5px 0 var(--surface)) drop-shadow(0 -1.5px 0 var(--surface)) drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
 /* The finger that plays next: a faint tint of its hand's colour. */
 .hand .digit.next:not(.on) rect { stroke: var(--tint); stroke-width: 2.5; fill: color-mix(in srgb, var(--tint) 24%, var(--surface)); }
 .hand .digit.next:not(.on) text { fill: var(--ink); }
