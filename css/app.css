@@ -83,13 +83,13 @@ html.dark {
 }
 html.dark h1 .mirror-keys .b { fill: #2a2326; }
 html.dark h1 .mirror-keys .b.on { fill: var(--accent); }
-html.dark .cat-iranian { --cat: #5cc4ba; --cat-ink: #8fdcd4; --cat-bg: #173230; }
-html.dark .cat-children { --cat: #5bb4e0; --cat-ink: #9ad4f0; --cat-bg: #18303f; }
-html.dark .cat-folk { --cat: #5fae6a; --cat-ink: #8fd19a; --cat-bg: #1f3325; }
-html.dark .cat-classical { --cat: #9096c4; --cat-ink: #b9bee0; --cat-bg: #282b3d; }
-html.dark .cat-holiday { --cat: #e07aa8; --cat-ink: #f3aecb; --cat-bg: #3c1f2d; }
-html.dark .cat-rag { --cat: #9a78c8; --cat-ink: #c3a6e8; --cat-bg: #2c2238; }
-html.dark .cat-romani { --cat: #d98a4a; --cat-ink: #f0b07a; --cat-bg: #3a2618; }
+html.dark .cat-iranian { --cat: #5cc4ba; --cat-ink: #8fdcd4; --cat-bg: #143633; }
+html.dark .cat-children { --cat: #5bb4e0; --cat-ink: #9ad4f0; --cat-bg: #163246; }
+html.dark .cat-folk { --cat: #5fae6a; --cat-ink: #8fd19a; --cat-bg: #1c3a22; }
+html.dark .cat-classical { --cat: #8b95e6; --cat-ink: #b9c0f5; --cat-bg: #242a50; }
+html.dark .cat-holiday { --cat: #e07aa8; --cat-ink: #f3aecb; --cat-bg: #451f32; }
+html.dark .cat-rag { --cat: #ab7bdb; --cat-ink: #cfabf0; --cat-bg: #37224c; }
+html.dark .cat-romani { --cat: #d98a4a; --cat-ink: #f0b07a; --cat-bg: #43290f; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -422,13 +422,13 @@ html.dark .piano-link .b { fill: #2a2326; }
 .song .t, .song .m { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .song .m { -webkit-line-clamp: 1; }
 /* Each kind of song its colour: on its card's edge and in the menu.  (Iranian: turquoise, as Persian tiles.) */
-.cat-iranian { --cat: #1f8a80; --cat-ink: #1a645e; --cat-bg: #dff3f1; }
-.cat-children { --cat: #2583b5; --cat-ink: #1b638a; --cat-bg: #ddeefa; }
-.cat-folk { --cat: #3f8a4a; --cat-ink: #2f6b3a; --cat-bg: #e5f2e3; }
-.cat-classical { --cat: #666b9a; --cat-ink: #4a4f7a; --cat-bg: #e9eaf3; }
-.cat-holiday { --cat: #c8437c; --cat-ink: #9c2f5e; --cat-bg: #fde4ee; }
-.cat-rag { --cat: #7a52b0; --cat-ink: #5d3a8a; --cat-bg: #eee6f6; }
-.cat-romani { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fbe7d9; }
+.cat-iranian { --cat: #1a8a83; --cat-ink: #155f5a; --cat-bg: #d6f3ef; }
+.cat-children { --cat: #2583b5; --cat-ink: #1b638a; --cat-bg: #d8edfb; }
+.cat-folk { --cat: #3f8a4a; --cat-ink: #2f6b3a; --cat-bg: #def3da; }
+.cat-classical { --cat: #5560b8; --cat-ink: #3c458c; --cat-bg: #e1e5fc; }
+.cat-holiday { --cat: #c8437c; --cat-ink: #9c2f5e; --cat-bg: #fde0ec; }
+.cat-rag { --cat: #8449b8; --cat-ink: #5d3a8a; --cat-bg: #efe1fa; }
+.cat-romani { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fde6cf; }
 .song .c { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Her own recordings: short, as the songs to keep playing. */
 .song.mine { min-height: 58px; padding: 8px 16px; justify-content: center; }

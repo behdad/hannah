@@ -77,9 +77,9 @@ const matches = (s, q) => fold(q).split(' ').filter(Boolean).every(w => hay.get(
 
 // Which songs: all of them, the Iranian ones (any style: they're her
 // family's), or one style.  The menu lists a style only once a song has it.
-const STYLES = {
-  all: 'All songs', iranian: 'Iranian', children: 'Children’s songs', folk: 'Folk and popular',
-  classical: 'Classical', holiday: 'Holidays', rag: 'Rags and blues', romani: 'Romani',
+const STYLES = {   // (in the order of their colours, round the rainbow: app.css)
+  all: 'All songs', iranian: 'Iranian', children: 'Children’s songs', classical: 'Classical',
+  rag: 'Rags and blues', holiday: 'Holidays', romani: 'Romani', folk: 'Folk and popular',
 };
 const inStyle = (s, style) => style === 'all' || (style === 'iranian' ? s.origin === 'iranian' : s.style === style);
 for (const [value, name] of Object.entries(STYLES)) {
