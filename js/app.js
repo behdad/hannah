@@ -306,7 +306,8 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
     unlock();
     playNote(+key.dataset.midi, 0, 0.6);
     key.classList.add('on');
-    setTimeout(() => key.classList.remove('on'), 250);
+    setTimeout(() => key.classList.remove('on'), 120);   // (and fades: app.css)
+    hopCardCat(key);
   };
   let id = null, at = null;
   card.addEventListener('pointerdown', e => {
@@ -337,6 +338,7 @@ $('.piano-link').addEventListener('click', e => {
   unlock();
   playNote(+key.dataset.midi, 0, 0.6);
   key.classList.add('on');
+  hopCardCat(key);
   setTimeout(() => { key.classList.remove('on'); location.hash = '#/piano'; }, 300);
 });
 
@@ -1451,6 +1453,14 @@ function showCardCat() {
   for (const [k, v] of Object.entries({ x: cardKey - 5, y: 24, width: 30, height: 33 })) cat.setAttribute(k, v);
 }
 showCardCat();
+// Its own key played: it hops.
+function hopCardCat(key) {
+  if (!settings.cats || +key.getAttribute('x') !== cardKey || !key.matches('.k')) return;
+  cardCat.animate([
+    { transform: 'none' }, { transform: 'translateY(-45%) scale(.95, 1.08)', offset: .4 },
+    { transform: 'scale(1.1, .88)', offset: .8 }, { transform: 'none' },
+  ], { duration: 380, easing: 'ease-out' });
+}
 // The cats' switch, on the song list: for every song, and the piano.
 $('#cats').addEventListener('click', () => {
   settings.cats = !settings.cats;

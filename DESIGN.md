@@ -262,8 +262,8 @@ one played to the end away from it.
 
 The Piano card on the front page, or a key on it or on the title's
 keyboard (played, then opened), opens a piano with no song (`#/piano`;
-a finger slid along the card's keys plays them, just for fun, and opens
-nothing),
+a finger slid along the card's keys plays them, just for fun, a trail of
+them fading behind it, and opens nothing),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px; two on a phone held sideways too, narrower, the keys most of the
@@ -407,7 +407,8 @@ between a loop's rounds. The app's then plain, for grownups.
 
 What the switch does is seen by it: a cat with its flower sits on the
 Piano card's keys, and jumps off when they're turned off. Turned on
-again, the next finger's cat jumps on, on another key. (On the card, not the logo: its
+again, the next finger's cat jumps on, on another key. Its own
+key played, it hops. (On the card, not the logo: its
 keys are big enough, and the logo's the same on every page.)
 
 Each finger has its own cat, which jumps onto the key that finger plays

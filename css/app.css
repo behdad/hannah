@@ -267,6 +267,9 @@ h1 .mirror-keys { touch-action: manipulation; }
 html.dark .piano-link .b { fill: #2a2326; }
 .piano-link .k.on { fill: var(--right-bg); }
 .piano-link .b.on { fill: var(--accent); }
+/* (Lit at once, and fading: a trail behind a finger slid along.) */
+.piano-link .k, .piano-link .b { transition: fill .7s ease-out; }
+.piano-link .k.on, .piano-link .b.on { transition: none; }
 /* (Its cat, with the cats on: it jumps as they do on any keys.) */
 .card-cat { pointer-events: none; transform-box: fill-box; transform-origin: 50% 100%; }
 .card-cat.coming { animation: cat-jump .5s cubic-bezier(.3, .7, .4, 1) both; }
