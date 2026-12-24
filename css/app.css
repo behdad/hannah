@@ -1000,12 +1000,14 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .how.beside { bottom: auto; top: 38cqh; }
 @keyframes how { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
 /* ---- Copycat ---- */
+/* The keys, tall: little goes on over them, unlike in Space Cats. */
+#copy .keys-wrap { height: clamp(150px, 44vh, 560px); }
 /* The moon, the town, and the roof they sing on. */
 .cc-town { position: absolute; inset: 0; pointer-events: none; container-type: size; }
 .cc-town b { position: absolute; right: 9%; top: 12%; width: clamp(44px, min(20cqh, 17cqw), 120px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 40%, #e9d9a4 0 9%, transparent 10%), radial-gradient(circle at 62% 64%, #e9d9a4 0 12%, transparent 13%), radial-gradient(circle at 66% 28%, #e9d9a4 0 6%, transparent 7%), #f6ebc3; box-shadow: 0 0 0 .7em rgba(246, 235, 195, .1), 0 0 4em 1.2em rgba(246, 235, 195, .25); }
-.cc-town svg { position: absolute; left: 0; bottom: 15cqh; width: 100%; height: 38cqh; }
-.cc-town i { position: absolute; left: 0; right: 0; bottom: 0; height: 17cqh; background: var(--tiles); border-top: 5px solid #a55f68; }
-.cc-cats { position: absolute; left: 0; right: 0; bottom: calc(17cqh - 1px); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 4cqw, 46px); pointer-events: none; }
+.cc-town svg { position: absolute; left: 50%; bottom: 9cqh; width: 760cqh; height: 38cqh; transform: translateX(-50%); }   /* (its houses over and over, to any width) */
+.cc-town i { position: absolute; left: 0; right: 0; bottom: 0; height: 11cqh; background: var(--tiles); border-top: 5px solid #a55f68; }
+.cc-cats { position: absolute; left: 0; right: 0; bottom: calc(11cqh - 1px); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 4cqw, 46px); pointer-events: none; }
 .cc-cats span { position: relative; width: clamp(38px, min(19cqh, 13cqw), 104px); transform-origin: 50% 100%; transition: transform .2s; }
 .cc-cats svg { display: block; width: 100%; overflow: visible; }
 .cc-cats .mouth { position: absolute; inset: 0; opacity: 0; }
@@ -1029,7 +1031,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 [data-state=sing] .cc-again, [data-state=right] .cc-again, [data-state=wrong] .cc-again { display: none; }
 [data-state=over] .cc-say { visibility: hidden; }
 /* The tune so far: a flower for each note, as high as it is. */
-.cc-trail { position: absolute; left: 50%; width: min(80%, 760px); transform: translateX(-50%); top: 23cqh; bottom: calc(17cqh + clamp(38px, min(19cqh, 13cqw), 104px) * 1.1 + 9cqh); pointer-events: none; }
+.cc-trail { position: absolute; left: 50%; width: min(80%, 760px); transform: translateX(-50%); top: 23cqh; bottom: calc(11cqh + clamp(38px, min(19cqh, 13cqw), 104px) * 1.1 + 9cqh); pointer-events: none; }
 .cc-trail i { position: absolute; width: clamp(26px, min(9cqh, 7cqw), 48px); aspect-ratio: 1; transform: translate(-50%, 50%); opacity: .28; transition: opacity .2s; }
 .cc-trail i.on { opacity: 1; }
 .cc-trail i.dot { bottom: 50%; width: 7px; border-radius: 50%; background: #fff; opacity: .4; }
@@ -1564,7 +1566,8 @@ a.icon { color: inherit; }
   .drum span.mid { font-size: 15px; }
   .title h2 { font-size: 17px; }
   #song-title { font-size: 15px; }
-  #play .keys-wrap, #space .keys-wrap, #copy .keys-wrap { height: clamp(96px, 25vh, 200px); }
+  #play .keys-wrap, #space .keys-wrap { height: clamp(96px, 25vh, 200px); }
+  #copy .keys-wrap { height: clamp(96px, 36vh, 200px); }
   .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }

@@ -466,7 +466,7 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   fewer misses, and down after many; where she is, and what she heard
   last, are kept on the device. Nothing to choose: the song decides the
   notes.
-- The keys are the same all through a tune, with others round it: a range
+- The keys are tall here: little goes on over them. They're the same all through a tune, with others round it: a range
   just as wide as the tune would give it away.
 
 ## Settings
