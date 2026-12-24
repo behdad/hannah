@@ -973,6 +973,12 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .its-name.beside { animation-duration: 2.55s; }
 @keyframes its-name { from { opacity: 0; transform: scale(.6); } 14% { opacity: 1; transform: scale(1.04); } 22% { transform: none; } 78% { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .its-name { animation: none; } }
+/* The right note in another octave: what the cat says, on the side with more room. */
+.nearly { position: absolute; left: 72%; top: 62%; padding: .3em .75em .35em; border-radius: 1em 1em 1em .2em; background: #fffdfb; color: var(--accent-dark); font: 700 max(18px, 1.55em)/1.2 var(--sans); white-space: nowrap; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); animation: nearly 2.2s ease-out both; }
+.nearly { display: flex; align-items: center; gap: .4em; }
+.nearly svg { height: .75em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nearly.left { left: auto; right: 72%; border-radius: 1em 1em .2em 1em; }
+@keyframes nearly { from { opacity: 0; transform: scale(.6); } 8%, 85% { opacity: 1; transform: none; } to { opacity: 0; } }
 /* The dogs below. */
 .dog { position: absolute; left: 0; bottom: 0; width: clamp(56px, 15cqh, 84px); will-change: transform; }
 .dog svg { display: block; width: 100%; overflow: visible; }

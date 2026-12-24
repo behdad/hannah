@@ -1631,6 +1631,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.starts = s.state === 'falling' && s.chosen.map(n => n.id).join() === 'C4,D4,E4,F4,G4' && document.querySelectorAll('#space-map.shown .w.in').length === 5 && document.querySelector('#space-card').hidden;
     // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
     press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling';
+    // Its note in another octave: the cat says which way; any other key, nothing; and it can still be caught.
+    { const n = s.cat.note.midi, says = () => document.querySelector('.faller .nearly')?.textContent, long = () => document.querySelector('.nearly svg').clientWidth; s.strike(n + 1); r.nearNot = !says();
+      s.strike(n - 24); const two = long(); s.strike(n - 12); const up = says(), one = long(); s.strike(n + 12); const down = says(); s.strike(n + 2); r.nearly = up === 'Higher' && down === 'Lower' && two > one * 1.5 && !says() && s.state === 'falling'; }
     // Caught: a shooting star, and the dogs jump for joy.
     press(s.cat.note.midi); r.star = !!document.querySelector('#sky .shooting'); s.step(0.01); r.joy = document.querySelectorAll('.dog.joy').length === 2;
     const said = () => document.querySelector('.its-name')?.textContent; const nb = document.querySelector('.its-name').getBoundingClientRect(), cb = document.querySelector('.faller .chute').getBoundingClientRect(); r.name = said() === s.cat.note.step && Math.abs(nb.left + nb.width / 2 - cb.left - cb.width / 2) < 60 && nb.top < cb.bottom; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;

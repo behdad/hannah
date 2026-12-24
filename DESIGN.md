@@ -379,7 +379,9 @@ note and finding its key fast, where the falling notes show her which.
   misses are the ones to learn. That note is back after two
   others.
 - Nothing gives the key away: the cat never comes down over it, or near
-  it, and the dogs follow the cat. The octave counts.
+  it, and the dogs follow the cat. The octave counts: its note in
+  another one, and the cat says *Higher* or *Lower*, with an arrow along
+  the keys, a length for each octave (the key keeps its own sound: the ear learns too).
 - Before a round she chooses the hand (left, right or both), and on a
   small piano of its notes, a window over those to practise: dragged by
   its middle it slides, by an end it's wider or narrower (two at least).
