@@ -656,7 +656,8 @@ for Back. In the hash, so the static site needs nothing for it.
 ## Look
 
 behdad.org's: its tokens copied into `css/app.css`; PT Sans for text,
-Playfair Display for headings, Anton for the title (the music's
+Aleo for headings (a slab, blunt and even, by the blocky Anton; it has
+every letter the songs' titles use), Anton for the title (the music's
 glyphs are Bravura's, in the repo: see Sheet music), from Google Fonts with
 `display=block` (as behdad.org and Eneri: text waits for its font rather
 than flashing another). Each weight, style and script of a font is a

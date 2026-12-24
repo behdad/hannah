@@ -79,8 +79,8 @@ this repo's CSS, not linked, so the app stays self-contained.
 - Colors: accent `#c84e4e` (hover/dark `#843542`, links `#ad4141`), page
   `#fef7f7`, white card with a soft shadow, ink `#333`, radius 8px.
   The full set of tokens is at the top of ~/eneri/css/app.css.
-- Fonts (Google Fonts): PT Sans for text, Anton for titles, Playfair
-  Display for headings.
+- Fonts (Google Fonts): PT Sans for text, Anton for titles, Aleo (a
+  slab: Playfair Display was too pointy) for headings.
 
 ## Shipping
 

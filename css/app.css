@@ -44,7 +44,7 @@
 
   --sans: 'PT Sans', system-ui, sans-serif;
   --title: 'Anton', 'Impact', sans-serif;
-  --heading: 'Playfair Display', Georgia, serif;
+  --heading: Aleo, 'Roboto Slab', Georgia, serif;
   --music: 'Hannah Music', serif;
   color-scheme: light;
 }
