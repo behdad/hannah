@@ -994,7 +994,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-row svg { display: block; width: 28px; margin: 0 -3px; }
 @media (max-width: 760px) { .space-row { grid-template-columns: repeat(6, 18px); row-gap: 2px; } .space-row svg { width: 20px; margin: 0 -1px; } .space-row i:empty::before { width: 6px; height: 6px; } }
 .space-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: min(560px, calc(100% - 24px)); box-sizing: border-box; padding: 22px 24px 24px; border-radius: 16px; text-align: center; background: var(--surface); box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
-.space-card h3 { margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
+.space-card h3 { text-wrap: balance; margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
 .space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
 .space-card [lang=fa] { font-family: 'Vazirmatn', var(--sans); }
 #space-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }

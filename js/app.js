@@ -965,7 +965,7 @@ function syncSpace() {
     return;
   }
   const { result } = space, over = space.state === 'over';
-  $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
+  $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'It’s raining cats and dogs!';
   const say = $('#space-card p'), names = over ? [...new Set(result.found.map(spaceName))] : [];   // (once, though in two octaves)
   say.textContent = !over ? 'Read the note, and play its key before the cat lands!' : names.length ? 'You found: ' : 'Another round?';
   if (names.length) {
