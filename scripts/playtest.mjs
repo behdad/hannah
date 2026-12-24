@@ -1272,7 +1272,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     got.push(await b.js(`
       location.hash = '#/'; await new Promise(r => setTimeout(r, 200)); location.hash = '#/piano'; await new Promise(r => setTimeout(r, 900));
       const q = s => document.querySelector(s).getBoundingClientRect(), k = q('.piano-keys'), t = q('.take'), what = q('.take-info');
-      return Math.abs(k.height - innerHeight / 2) < 1 && Math.abs(k.bottom - innerHeight) < 1 && t.bottom <= q('#piano .bar').bottom && t.right <= q('#octave-map').left && what.height < 24;`));
+      return Math.abs(k.height - innerHeight / 2 - 15) < 1 && Math.abs(k.bottom - innerHeight) < 1 && t.bottom <= q('#piano .bar').bottom && t.right <= q('#octave-map').left && what.height < 24;`));
   }
   await b.send('Emulation.setDeviceMetricsOverride', { width: 1180, height: 820, deviceScaleFactor: 1, mobile: true });
   await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));`);

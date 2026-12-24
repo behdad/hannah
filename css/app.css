@@ -1267,7 +1267,9 @@ a.icon { color: inherit; }
    half the bar and the names' two rows. */
 @media (max-height: 500px) {
   .piano-keys .key.black { height: 63%; }   /* (as on a real piano) */
-  .piano-keys { height: 50%; }
+  /* (Of the whole screen, Android's status bar, 24px, too: the line over
+     the keys, 6px, goes through the middle of its round button beside.) */
+  .piano-keys { height: calc(50% + 15px); }
 }
 /* (A small one: the recorder closer together, the octaves' map smaller.) */
 @media (max-height: 500px) and (max-width: 760px) {
