@@ -1038,7 +1038,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
    above them, big, as it's struck. */
 .piano-keys { height: clamp(220px, 62vh, 560px); }
 .piano-stage { flex: 1; display: grid; place-items: center; min-height: 0; }
-#piano-sub { display: block; font-size: 13px; color: var(--muted); }
+.page-sub { display: block; white-space: nowrap; font-size: 13px; color: var(--muted); }
 #piano-note { position: absolute; inset: 8px 0 6px; margin: 0; font: 700 100px/1.15 var(--sans); color: var(--accent); pointer-events: none; }
 #piano-note span { position: absolute; white-space: nowrap; transform-origin: 50% 100%; }
 #piano-note [lang=fa] { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
@@ -1353,7 +1353,7 @@ a.icon { color: inherit; }
   .corner .icon { pointer-events: auto; }
   .corner #cats { margin-right: auto; }
   .title h2 { font-size: 17px; }
-  #piano-sub { display: none; }
+  .page-sub { display: none; }
 }
 /* A small tablet: the title in the room of some of the song's line, and
    of a smaller logo. */
