@@ -82,7 +82,8 @@ html.dark {
   --line-rgb: 255 255 255;
 }
 html.dark h1 .mirror-keys .b { fill: #2a2326; }
-html.dark h1 .mirror-keys .b.on { fill: var(--accent); }
+html.dark h1 .mirror-keys .b.on { fill: var(--right); }
+html.dark h1 .mirror-keys .b.l.on { fill: var(--left); }
 html.dark .cat-iranian { --cat: #5cc4ba; --cat-ink: #8fdcd4; --cat-bg: #143633; }
 html.dark .cat-children { --cat: #5bb4e0; --cat-ink: #9ad4f0; --cat-bg: #163246; }
 html.dark .cat-folk { --cat: #5fae6a; --cat-ink: #8fd19a; --cat-bg: #1c3a22; }
@@ -162,8 +163,10 @@ h1 .mirror-keys .b { fill: var(--accent-dark); }
 h1 .mirror-keys .k { fill: transparent; }
 h1 .mirror-keys [data-midi] { cursor: pointer; transition: fill .7s ease-out; }   /* (lit at once, and fading, as the Piano card's) */
 h1 .mirror-keys [data-midi].on { transition: none; }
-h1 .mirror-keys .k.on { fill: var(--right-bg); }
-h1 .mirror-keys .b.on { fill: var(--accent); }
+h1 .mirror-keys .k.on { fill: color-mix(in srgb, var(--right) 45%, var(--white-key)); }
+h1 .mirror-keys .k.l.on { fill: color-mix(in srgb, var(--left) 45%, var(--white-key)); }
+h1 .mirror-keys .b.on { fill: var(--right); }
+h1 .mirror-keys .b.l.on { fill: color-mix(in srgb, var(--left) 60%, #fff); }   /* (the left's red is the black keys' own) */
 h1 .mirror-keys { touch-action: pan-y; }
 .filters, .seg {
   display: inline-flex;

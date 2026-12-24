@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 02:35Z">
+  <meta name="hannah-built" content="2026-12-24 02:37Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=fd270c7f3b">
+  <link rel="stylesheet" href="css/app.css?v=0ad786f96f">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -89,17 +89,17 @@
           <span class="name">Hannah</span>
           <svg class="mirror-keys" viewBox="0 0 70 15" preserveAspectRatio="none">
             <rect class="w" x="0.5" y="0.5" width="69" height="14" rx="1.5" />
-            <!-- Each key plays its note when tapped: A3 to G4. -->
-            <rect class="k" data-midi="57" x="0.5" y="0.5" width="9.5" height="14" />
-            <rect class="k" data-midi="59" x="10" y="0.5" width="10" height="14" />
-            <rect class="k" data-midi="60" x="20" y="0.5" width="10" height="14" />
+            <!-- Each key plays its note when touched, A3 to G4, and its mirror's: the left hand's side (l) and the right's. -->
+            <path class="k l" data-midi="57" d="M10 .5H2A1.5 1.5 0 0 0 .5 2v11A1.5 1.5 0 0 0 2 14.5h8z" />
+            <rect class="k l" data-midi="59" x="10" y="0.5" width="10" height="14" />
+            <rect class="k l" data-midi="60" x="20" y="0.5" width="10" height="14" />
             <rect class="k" data-midi="62" x="30" y="0.5" width="10" height="14" />
             <rect class="k" data-midi="64" x="40" y="0.5" width="10" height="14" />
             <rect class="k" data-midi="65" x="50" y="0.5" width="10" height="14" />
-            <rect class="k" data-midi="67" x="60" y="0.5" width="9.5" height="14" />
+            <path class="k" data-midi="67" d="M60 .5h8A1.5 1.5 0 0 1 69.5 2v11a1.5 1.5 0 0 1-1.5 1.5h-8z" />
             <path class="gap" d="M10 1v13M20 1v13M30 1v13M40 1v13M50 1v13M60 1v13" />
-            <rect class="b" data-midi="58" x="7" y="0.5" width="6" height="8.5" rx="0.8" />
-            <rect class="b" data-midi="61" x="27" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b l" data-midi="58" x="7" y="0.5" width="6" height="8.5" rx="0.8" />
+            <rect class="b l" data-midi="61" x="27" y="0.5" width="6" height="8.5" rx="0.8" />
             <rect class="b" data-midi="63" x="37" y="0.5" width="6" height="8.5" rx="0.8" />
             <rect class="b" data-midi="66" x="57" y="0.5" width="6" height="8.5" rx="0.8" />
           </svg>
@@ -374,6 +374,6 @@
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=fbb9c1ce4a">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=a78da5e22e"></script>
+  <script type="module" src="js/app.js?v=6648e96b06"></script>
 </body>
 </html>

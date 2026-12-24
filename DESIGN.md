@@ -263,12 +263,17 @@ one played to the end away from it.
 
 ## Just a piano
 
+The title's keys on the front page are a palindrome, as the name is, and
+play as one: each with its mirror's, round the D in the middle (C with
+E, B with F), the left side in the left hand's color and the right in
+the right's; slid along, they're two hands in contrary motion. They only
+play, the search and all as they were: the name over them is home, every
+song back.
+
 The Piano card on the front page, or a key on it (played, then opened),
-opens a piano with no song (`#/piano`; the title's keys only play, for
-fun, the search and all as they were: the name over them is home, every
-song back;
-a finger slid along the card's keys, or the title's, plays them, just for fun, a trail of
-them fading behind it, and opens nothing),
+opens a piano with no song (`#/piano`; a finger slid along its keys
+plays them, just for fun, a trail of them fading behind it, and opens
+nothing),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px; two on a phone held sideways too, narrower, the keys most of the

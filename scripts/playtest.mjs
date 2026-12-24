@@ -538,10 +538,19 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const k = document.querySelector('.mirror-keys [data-midi="62"]');
     const s = document.querySelector('#search'); s.value = 'bach'; s.dispatchEvent(new Event('input'));
     k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1 }));
-    const lit = k.classList.contains('on');
+    const on = () => [...document.querySelectorAll('.mirror-keys .on')].map(k => k.dataset.midi).sort().join();
+    let lit = on() === '62';
     k.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
     k.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     await wait(500);
+    // (The others with their mirror's: C and E, B flat and F sharp.)
+    for (const [m, both] of [[60, '60,64'], [66, '58,66']]) {
+      const k = document.querySelector('.mirror-keys [data-midi="' + m + '"]');
+      k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, pointerId: 1 }));
+      lit = lit && on() === both;
+      k.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
+      await wait(200);
+    }
     const kept = s.value === 'bach';
     document.querySelector('h1 .name').click(); await wait(100);
     const home = location.hash === '#/' && document.querySelector('#piano').hidden && s.value === '';
@@ -553,7 +562,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const piano2 = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
     location.hash = '#/'; await wait(300);
     return lit && kept && home && lit2 && piano2;`);
-  titleKey ? ok("the title's keys only play, the search kept, and its name brings every song back; the piano card's play and open the piano") : fail("the title's D key didn't light up, or did more than play, or the name didn't bring every song back, or the card's didn't open the piano");
+  titleKey ? ok("the title's keys only play, each with its mirror's, the search kept, and its name brings every song back; the piano card's play and open the piano") : fail("the title's keys didn't light up with their mirrors, or did more than play, or the name didn't bring every song back, or the card's didn't open the piano");
   // Slid along, the card's keys play and the piano stays shut: with a finger, and a mouse.
   const ends = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
     window.__lit = new Set();

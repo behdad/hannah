@@ -284,7 +284,9 @@ function renderSongs() {
 
 // The title's keys and the Piano card's, slid along, just for fun: each
 // plays as it's crossed, and that's all.  The title's play as they're
-// touched, and only play (home is the name over them); a tap on the card's
+// touched, and only play (home is the name over them), each with its
+// mirror's, as the name's a palindrome: round the D in the middle, C with
+// E, as two hands in contrary motion; a tap on the card's
 // plays its key, and then opens the piano (tapped).  (Up or down
 // is still a scroll: app.css.  No menu on the title's, nor on the falling
 // notes: right-click or a long press.)
@@ -293,9 +295,13 @@ function playable(el, tapped) {
   const keyAt = e => { const k = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-midi]'); return k && el.contains(k) ? k : null; };
   const play = key => {
     unlock();
-    playNote(+key.dataset.midi, 0, 0.6);
-    key.classList.add('on');
-    setTimeout(() => key.classList.remove('on'), 120);   // (and fades: app.css)
+    const midi = +key.dataset.midi;
+    for (const m of new Set(tapped ? [midi] : [midi, 2 * 62 - midi])) {
+      const k = el.querySelector(`[data-midi="${m}"]`);
+      playNote(m, 0, 0.6);
+      k.classList.add('on');
+      setTimeout(() => k.classList.remove('on'), 120);   // (and fades: app.css)
+    }
     hopCardCat(key);
   };
   let id = null, at = null, slid = false;
