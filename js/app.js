@@ -15,6 +15,7 @@ import { catFor, catSvg, flowerSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
+import { Copycat, openings, rangeFor, pickTune, skillAfter } from './copycat.js';
 import { SpaceCats, NOTES as SPACE_NOTES, DOGS, dogSvg } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
@@ -1076,6 +1077,121 @@ function twinkle(el, cols, rows) {
 }
 twinkle($('#space .night'), 7, 4);
 twinkle($('.space-link .night'), 5, 2);
+twinkle($('#copy .night'), 7, 4);
+twinkle($('.copy-link .night'), 5, 2);
+// ---- Copycat ----
+// The game (copycat.js): its keys, the same all through a tune; the card
+// before and after it.
+const copyKb = new Keyboard($('#copy-keyboard'), { slides: false });
+const copyHeld = new Map();
+const copy = new Copycat({
+  sky: $('#copy-sky'), onChange: syncCopy,
+  sing: (midi, seconds) => playNote(midi, 0, seconds * 0.95, 0.85),
+  light(note, on) {
+    const { midi } = note;
+    if (on) copyKb.light(midi, 'right', { name: settings.names === 'none' ? '' : labelFor(note, settings.names) }); else copyKb.unlight(midi);
+    copyKb.keys[midi]?.classList.toggle('await', on);
+  },
+});
+const copyOn = () => copy.state !== 'ready' && copy.state !== 'over';
+copyKb.onPress = (midi, velocity) => {
+  if (copyHeld.has(midi)) return;
+  unlock();
+  copyHeld.set(midi, playNote(midi, 0, 4, velocity));
+  copy.strike(midi);
+};
+copyKb.onRelease = midi => { copyHeld.get(midi)?.(); copyHeld.delete(midi); };
+let copyTunes = null;   // (all of them, easy to hard: made when first asked for)
+const tunes = () => copyTunes ||= openings(SONGS.map(prepare));
+const copyWide = () => $('#copy-keyboard').clientWidth >= 700;
+function layoutCopy() {
+  if ($('#copy').hidden) return;
+  copyKb.build(copy.tune ? rangeFor(copy.tune, copyWide()) : copyWide() ? [55, 84] : [60, 79], { exact: true });
+  copyKb.setLabels(labels());
+  for (const m of copyHeld.keys()) copyKb.keys[m]?.classList.add('pressed');
+  if (copy.lit) copy.light(copy.lit, true);
+}
+function syncCopy() {
+  const on = copyOn(), over = copy.state === 'over', { result } = copy;
+  $('#copy-card').hidden = on;
+  $('#copy-card').classList.toggle('told', over);
+  wakeLock(on || player.playing);
+  if (on) return;
+  // (Which song it was: told only now.)
+  const song = over && result.song, say = $('#copy-card .cc-tell');
+  $('#copy-card h3').textContent = over ? 'That was ' : 'Copycat';
+  if (over) {
+    const name = document.createElement('span');   // (kept on a line, if it fits one)
+    name.textContent = `${song.title}!`;
+    $('#copy-card h3').append(name);
+  }
+  say.replaceChildren();
+  if (!over) {
+    const steps = document.createElement('ol');
+    steps.className = 'cc-steps';
+    for (const t of ['The cats sing two notes.', 'You play the same two.', 'They add one more, and again it’s you!']) { const li = document.createElement('li'); li.textContent = t; steps.append(li); }
+    say.append(steps, 'Play it to the end to find out which song it is.');
+  }
+  if (song?.titleFa) {
+    const fa = document.createElement('span');
+    fa.className = 'fa';
+    fa.lang = 'fa';
+    fa.dir = 'rtl';
+    fa.textContent = song.titleFa;
+    say.append(fa);
+  }
+  if (over) say.append([song.meaning && `“${song.meaning}”.`, result.misses ? 'You played it by ear.' : 'All of it by ear, and not one wrong note!'].filter(Boolean).join(' '));
+  $('#copy-song').hidden = !over;
+  $('#copy-retry').hidden = !over || !result.misses;   // (all right: nothing to better)
+  if (over) $('#copy-song').href = `#/play/${song.id}`;
+  $('#copy-play').textContent = over ? 'Next tune' : 'Play';
+  if (!over || result.counted) return;   // (come back to: counted already)
+  result.counted = true;
+  // (The same one tried again: no nearer to harder ones, or further.)
+  if (song.id !== store.get('copyHeard', [])[0]) store.set('copySkill', skillAfter(store.get('copySkill', 0), result.misses, tunes().length));
+  store.set('copyHeard', [song.id, ...store.get('copyHeard', []).filter(id => id !== song.id)].slice(0, 20));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const layer = document.createElement('div');
+    layer.className = 'celebrate';
+    burst(layer, result.misses ? 24 : 50, { most: 52, spread: 1, things: result.misses ? [] : [STAR] });
+    $('#copy .stage').append(layer);
+    setTimeout(() => layer.remove(), 5000);
+  }
+}
+function copyPlay(tune) {
+  unlock();
+  if (copyOn()) { copy.again(); return; }
+  $('#copy .celebrate')?.remove();
+  tune ||= pickTune(tunes(), store.get('copySkill', 0), store.get('copyHeard', []));
+  copy.stop();
+  copy.tune = tune;
+  layoutCopy();
+  // (A computer's keys: from the C at or below its lowest note.)
+  octave = Math.floor((Math.min(...tune.notes.map(n => n.midi)) - 60) / 12);
+  copy.start(tune, { show: store.get('copyHeard', []).length < 3 });   // (the first few, seen too)
+}
+$('#copy-play').addEventListener('click', () => copyPlay());
+$('#copy-retry').addEventListener('click', () => copyPlay(copy.tune));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || $('#copy').hidden || $('#copy-card').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (!e.repeat) copyPlay();
+}, true);
+// (In her turn, a tap on the sky or the cats: sung again.)
+$('#copy-sky').addEventListener('click', () => copy.again());
+// (To the song it named: the card kept, to come back to.)
+function leaveCopy(kept) {
+  if (!kept || copy.state !== 'over') {
+    copy.stop();
+    copy.tune = null;
+  }
+  for (const m of [...copyHeld.keys()]) copyKb.onRelease(m);
+  $('#copy .celebrate')?.remove();
+  wakeLock(player.playing);
+}
+$('.copy-cats').innerHTML = [5, 1].map(k => `<span>${catSvg(catFor(k))}</span>`).join('');
+
 // (The front page's card: one of them.)
 $('.space-cat').innerHTML = `${catSvg(catFor(4))}<i class="helmet"></i>`;
 
@@ -1403,12 +1519,12 @@ let octave = 0;
 const fromKey = new Map();   // code → midi it started, so letting go stops that one
 const midiFor = code => {
   const w = WHITE_ROW.indexOf(code);
-  // (Enter, next in the row, only in a round of Space Cats: its highest note, G.)
-  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && spaceOn() && !space.paused ? 19 : BLACK_ROW[code];
+  // (Enter, next in the row, only in a round of a game: its highest note, G.)
+  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && (spaceOn() && !space.paused || copyOn()) ? 19 : BLACK_ROW[code];
   return step === undefined ? null : 60 + 12 * octave + step;
 };
 // (The keyboard on screen: the song's, or the piano's.)
-const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : null;
+const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : !$('#copy').hidden ? copyKb : null;
 document.addEventListener('keydown', e => {
   const kb = onScreen();
   if (!kb || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -1614,6 +1730,13 @@ for (const type of ['keydown', 'keyup']) {
       if (type === 'keydown' && !e.repeat) spacePlay();
       return;
     }
+    // In Copycat: a tune started, or in her turn sung again.
+    if (!$('#copy').hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (type === 'keydown' && !e.repeat) copyPlay();
+      return;
+    }
     // (Away from the song, with it playing on: space still plays and
     // pauses it, but not while typing a search.)
     if ($('#play').hidden && (!away || e.target.closest?.('input, textarea, select'))) return;
@@ -1622,7 +1745,7 @@ for (const type of ['keydown', 'keyup']) {
     if (type === 'keydown' && !e.repeat) playPause();
   }, true);
 }
-$('#back').addEventListener('click', () => { location.hash = '#/'; });
+$('#back').addEventListener('click', () => { location.hash = songFrom; });
 
 let seeking = false;
 $('#seek').addEventListener('input', e => {
@@ -1736,7 +1859,7 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.repeat || !$('#home').hidden || e.target.closest?.('select')) return;
   if (!$('#play').hidden && !$('#song-info').hidden) closeInfo();
   else if (!$('#piano').hidden && !$('#book').hidden) $('#take-book').click();
-  else location.hash = '#/';
+  else location.hash = $('#play').hidden ? '#/' : songFrom;
 });
 $('#share').addEventListener('click', () => { closeInfo(); if (song) shareLink(location.href, song.title, `${song.title}, on the piano`); });
 // A link: to the share sheet, or else copied.
@@ -2244,7 +2367,7 @@ function leaveSong() {
   syncPlaying();
 }
 function syncNowPlaying() {
-  const on = away && !!song && $('#piano').hidden && $('#space').hidden;   // (not over keys to play: it's paused there)
+  const on = away && !!song && $('#piano').hidden && $('#space').hidden && $('#copy').hidden;   // (not over keys to play: it's paused there)
   $('#now-playing').hidden = !on;
   document.body.classList.toggle('playing-on', on);
   if (!on) return;
@@ -2255,12 +2378,17 @@ function syncNowPlaying() {
 }
 $('#np-play').addEventListener('click', playPause);
 
+// (Back from a song: to the songs, or to Copycat, if that's what named it.)
+let songFrom = '#/';
 function route() {
   routed = true;
   // (Off the piano: its recording stopped and kept, its playing back stopped.)
   if (!location.hash.startsWith('#/piano')) recorder.stop();
   if (!$('#space').hidden) leaveSpace();
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
+  if ($('#play').hidden || !m) songFrom = m && !$('#copy').hidden ? '#/copy' : '#/';
+  $('#back').title = songFrom === '#/' ? 'Songs' : 'Copycat';
+  if (!$('#copy').hidden || !m && !location.hash.startsWith('#/copy')) leaveCopy(!!m);
   if (m) openSong(m[1]);
   else if (location.hash.startsWith('#/piano')) {
     // (A song playing on: paused, so the piano is heard alone.)
@@ -2282,6 +2410,12 @@ function route() {
     show('space');
     layoutSpace();
     syncSpace();
+  } else if (location.hash.startsWith('#/copy')) {
+    if (player.playing) playPause();
+    leaveSong();
+    show('copy');
+    layoutCopy();
+    syncCopy();
   } else if (location.hash.startsWith('#/settings')) {
     leaveSong();
     show('settings');
@@ -2298,7 +2432,7 @@ let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    layoutPlayer(); layoutPiano(); layoutSpace();
+    layoutPlayer(); layoutPiano(); layoutSpace(); layoutCopy();
     if (!$('#piano').hidden) { $('#piano-note').replaceChildren(); namePiano(); }   // (over the keys where they are now)
   }, 120);
 });
@@ -2493,7 +2627,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     } catch {}
     update();
   };
-  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !listener?.on && !held.size && !pianoHeld.size
+  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !copyOn() && !listener?.on && !held.size && !pianoHeld.size
     && !document.activeElement?.closest?.('input, textarea, select')
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
   const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };
@@ -2531,4 +2665,4 @@ if (ios && !standalone() && !store.get('iosHint', false)) $('#ios-install').hidd
 $('#ios-install button').addEventListener('click', () => { store.set('iosHint', true); $('#ios-install').hidden = true; });
 
 // For the playtest (scripts/playtest.mjs).
-window.__hannah = { space, SPACE_NOTES, player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };
+window.__hannah = { space, SPACE_NOTES, copy, copyPlay, tunes, rangeFor, player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };

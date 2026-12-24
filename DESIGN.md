@@ -17,9 +17,9 @@ for the mouse.
 - **The front page** (`#/`): the name, what it is in a line, Settings,
   dark mode and the cats in the top right corner (the left is the way
   home on every other page); then the app's parts, a card
-  each: *Piano*, with keys along it (see Just a piano), beside it the game
-  *Space Cats*, a piece of its night sky (under it on a phone held
-  upright), and *Practice a song*, with the menu and the search, and all the songs on it
+  each: *Piano*, with keys along it (see Just a piano), across the page;
+  under it, side by side, the two games, *Space Cats*, a piece of its
+  night sky, and *Copycat*, a piece of its roof; and *Practice a song*, with the menu and the search, and all the songs on it
   under them on its white (on a phone, edge
   to edge); their
   names in the logo's letters and red, over the rows' headings. One page, not a choice to make first: the songs,
@@ -432,6 +432,41 @@ note and finding its key fast, where the falling notes show her which.
   for each cat caught, and one now and then, behind everything. The dogs,
   in helmets too, jump for joy when a cat's caught.
 - The dogs' look is a placeholder, as the cats' coats are.
+
+## Copycat
+
+A game (`#/copy`, copycat.js) for the ear and the memory: Space Cats is
+read, this is heard. A tune is the opening of one of the app's songs,
+Iranian ones too, which are learned this way, by ear, from a teacher.
+
+- On a roof at night the five cats sing its first two notes, each note by
+  the cat of the finger that plays it: a gentle clue, and the fingering
+  with it. She plays them back; then they sing one note more, and so on to
+  the end, when she has played the whole opening, and the card tells which
+  song it was, with a way to it. Not told before: guessing it is part of it.
+  Back from that song (the arrow, Esc) comes back to the card.
+  With misses, it can be tried again, the same tune from its start.
+- Only which notes counts, not when: they sing in rhythm, she takes her
+  time. In her first three tunes each key lights as it's sung, to see
+  what to do; after that only the first, to start from: a game of
+  listening, not of watching. Keys pressed while they sing only sound.
+- Nothing to lose. A wrong key, and a cat says so ("Oops! Not that
+  one."), a moment to read it, and they sing it again; the same note
+  missed twice, its key lights, till she plays it (not in every turn after). The right note in another octave is no
+  miss: "Higher" or "Lower". *Again*, the space bar or a tap on the sky:
+  sung again, any time in her turn, at no cost.
+- A flower for each note stands in the sky as high as the note is, so the
+  tune has a shape; dots for the notes to come.
+- An opening ends where a long note ends a phrase, 6 to 10 notes in. Its
+  long notes are cut short and its fast ones slowed, as it's heard many
+  times. Left out: those over an octave wide, too fast, or all one note.
+- Easy ones first, by the opening alone (its span, leaps, different notes,
+  black keys, length), not the song's level. She moves up faster with
+  fewer misses, and down after many; where she is, and what she heard
+  last, are kept on the device. Nothing to choose: the song decides the
+  notes.
+- The keys are the same all through a tune, with others round it: a range
+  just as wide as the tune would give it away.
 
 ## Settings
 

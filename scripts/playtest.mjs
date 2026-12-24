@@ -650,6 +650,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     await wait(700);
     // (Chosen from its level, back into its level, not Keep playing; the lowest one in sight, pushed down by that, where it was on the screen.)
     localStorage.removeItem('hannah.recent'); await go('#/settings'); await go('#/'); await wait(100);
+    document.querySelector('#home').scrollTop = 240; await wait(100);   // (a feast's card may have them all below)
     const low = [...document.querySelectorAll('#home [data-row]:not([data-row=recent]) .song')].filter(c => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right < innerWidth && r.bottom < innerHeight; }).at(-1);
     const href = low.getAttribute('href'), row = low.closest('[data-row]').dataset.row;
     const top = low.getBoundingClientRect().top;
@@ -682,6 +683,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Slid along, the card's keys play and the piano stays shut: with a finger, and a mouse.
   const ends = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
+    document.querySelector('#home').scrollTop = 0;
     window.__lit = new Set();
     new MutationObserver(l => { for (const m of l) if (m.target.classList.contains('on')) window.__lit.add(m.target.dataset.midi); })
       .observe(document.querySelector('.piano-link svg'), { subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -1612,6 +1614,79 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   await sleep(200);
   (await b.js(`return !document.querySelector('#home').hidden;`)) ? ok('back to the songs') : fail('the back button');
   checkErrors('back');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
+  // Copycat, on a clock of its own: a tune sung, played back, a note more
+  // each time, to its name; misses, the wrong octave, and leaving midway.
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/'; await wait(300);
+    const box = q => document.querySelector(q).getBoundingClientRect(), r = {};
+    r.front = box('.space-link').top >= box('.piano-link').bottom && Math.abs(box('.space-link').top - box('.copy-link').top) < 1 && box('.copy-link').left >= box('.space-link').right;
+    document.querySelector('.copy-link').click(); await wait(300);
+    const { copy: c, copyPlay, tunes, rangeFor } = window.__hannah, $ = q => document.querySelector(q);
+    const press = m => { const k = $('#copy-keyboard [data-midi="' + m + '"]'); const at = { bubbles: true, pointerId: 1, button: 0, clientX: k.getBoundingClientRect().left + 3, clientY: k.getBoundingClientRect().bottom - 6 }; k.dispatchEvent(new PointerEvent('pointerdown', at)); k.dispatchEvent(new PointerEvent('pointerup', at)); };
+    const until = is => { for (let i = 0; i < 600 && !is(); i++) c.step(0.05); return is(); };
+    const lit = () => [...document.querySelectorAll('#copy-keyboard .await')].map(k => +k.dataset.midi).join();
+    // Every opening: notes enough, ones with a cat, on the keys of a tablet and of a phone held upright.
+    const all = tunes();
+    r.tunes = all.length > 80 && all.every(t => t.notes.length >= 6 && t.notes.length <= 10 && t.notes.every(n => n.finger >= 1 && n.finger <= 5 && n.for > 0)
+      && [true, false].every(w => { const g = rangeFor(t, w); return g && t.notes.every(n => n.midi >= g[0] && n.midi <= g[1]); }));
+    r.easy = all.every((t, i) => !i || t.hard >= all[i - 1].hard);
+    copyPlay(all.find(t => t.song.id === 'gol-e-gandom')); c.manual = true;
+    const n = c.tune.notes.map(o => o.midi);
+    r.hidden = $('#copy-card').hidden && !$('#copy').textContent.includes('Gandom');
+    // While they sing: a key only sounds; and, at first, each sung is lit.
+    until(() => c.at === 1); press(n[0] + 1);
+    r.singing = c.state === 'sing' && c.misses === 0 && lit() === String(n[0]);
+    until(() => c.at === 2); r.shown = lit() === String(n[1]);
+    r.turn = until(() => c.state === 'turn') && c.count === 2 && lit() === String(n[0]);
+    // In another octave: said so, and she keeps her place.
+    press(n[0]); press(n[1] - 12);
+    r.octave = c.state === 'turn' && c.at === 1 && c.misses === 0 && $('#copy .nearly').textContent.includes('Higher');
+    // Missed, sung again; missed twice, lit till it's played.
+    press(n[1] + 1);
+    r.missed = c.state === 'wrong' && $('#copy .nearly').textContent.startsWith('Oops') && until(() => c.state === 'turn') && c.count === 2;
+    press(n[0]); r.unlit = lit() === ''; press(n[1] + 1); until(() => c.state === 'turn'); press(n[0]);
+    r.helped = lit() === String(n[1]);
+    press(n[1]);
+    r.right = c.state === 'right' && lit() === '' && until(() => c.state === 'turn') && c.count === 3;
+    press(n[0]); r.once = lit() === '' && c.at === 1;
+    $('.cc-again').click();
+    r.again = c.state === 'sing' && c.misses === 2 && until(() => c.state === 'turn') && c.count === 3;
+    let turns = 0;
+    while (c.state === 'turn' && turns++ < 12) { for (const m of n.slice(0, c.count)) press(m); until(() => c.state === 'turn' || c.state === 'over'); }
+    r.over = c.state === 'over' && !$('#copy-card').hidden && $('#copy-card h3').textContent === 'That was Gol-e Gandom!' && $('#copy-card .fa').textContent === 'گل گندم' && $('#copy-song').getAttribute('href') === '#/play/gol-e-gandom';
+    r.kept = JSON.stringify(Object.entries(localStorage)).includes('gol-e-gandom');
+    // Tried again: the same tune from its start; with no miss, nothing to retry.
+    r.retry = !$('#copy-retry').hidden; $('#copy-retry').click(); c.manual = true;
+    r.retried = c.state === 'sing' && c.count === 2 && c.misses === 0 && c.tune.song.id === 'gol-e-gandom';
+    for (turns = 0; c.state !== 'over' && turns < 12; turns++) { until(() => c.state === 'turn' || c.state === 'over'); if (c.state === 'turn') for (const m of n.slice(0, c.count)) press(m); }
+    r.perfect = c.state === 'over' && $('#copy-retry').hidden;
+    // Its song played, and back (the arrow, Esc): the card as it was, counted once.
+    const skill = localStorage.getItem('hannah.copySkill');
+    const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    $('#copy-song').click(); await wait(300); r.song = !$('#play').hidden && $('#back').title === 'Copycat';
+    $('#back').click(); await wait(300);
+    r.back = !$('#copy').hidden && $('#copy-card h3').textContent === 'That was Gol-e Gandom!' && localStorage.getItem('hannah.copySkill') === skill;
+    $('#copy-song').click(); await wait(300); esc(); await wait(300); r.esc = !$('#copy').hidden && c.state === 'over';
+    location.hash = '#/'; await wait(300); r.fresh = c.state === 'ready';
+    location.hash = '#/play/lightly-row'; await wait(300); $('#back').click(); await wait(300); r.songs = !$('#home').hidden;
+    location.hash = '#/copy'; await wait(300);
+    // The next, by Enter, a few heard by now: none lit; left midway, it's silent and put away.
+    localStorage.setItem('hannah.copyHeard', JSON.stringify(['gol-e-gandom', 'twinkle-twinkle', 'jingle-bells']));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+    c.manual = true;
+    r.next = c.state === 'sing' && c.tune.song.id !== 'gol-e-gandom';
+    until(() => c.at === 1); r.byEar = lit() === '';
+    let hushed = 0; const was = c.hush; c.hush = () => { hushed++; was(); };
+    location.hash = '#/'; await wait(300);
+    r.left = c.state === 'ready' && hushed === 1 && !$('#copy-sky').childElementCount && !$('#home').hidden;
+    return r;`);
+  Object.values(r).every(v => v === true) ? ok('Copycat: a tune sung, played back a note more each time, and named; misses, octaves, and left midway') : fail('Copycat: ' + JSON.stringify(r));
+  checkErrors('Copycat');
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {

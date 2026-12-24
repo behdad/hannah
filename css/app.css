@@ -274,8 +274,9 @@ h1 .mirror-keys { touch-action: pan-y; }
    their menu and search. */
 .tagline { margin: -4px 0 0; color: var(--muted); }
 .pair-up, .practice { max-width: 1100px; margin: 14px auto 0; }
-.pair-up { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; }
-.piano-link .words b, .space-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
+.pair-up { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pair-up .piano-link { grid-column: 1 / -1; }
+.piano-link .words b, .space-link .words b, .copy-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
 .piano-link .words, .practice .words { color: var(--muted); font-size: 16px; }
 .piano-link { display: flex; align-items: center; gap: 28px; height: 96px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .piano-link .words { flex: none; }
@@ -308,6 +309,18 @@ html.dark .piano-link .b { fill: #2a2326; }
 .space-cat { position: absolute; right: 26px; top: 14px; width: 62px; animation: float 5s ease-in-out infinite alternate; }
 .space-cat svg, .flyer > svg { display: block; width: 100%; overflow: visible; }
 @keyframes float { from { transform: translateY(-3px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
+/* Copycat: a piece of its roof, two of the cats on it. */
+.copy-link { position: relative; display: flex; align-items: center; height: 96px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.copy-link.card, #copy .stage { background: linear-gradient(#141b3f, #2f3a78 60%, #6a5a96); }
+.copy-link .words { position: relative; z-index: 1; }
+.copy-link .words b { color: #fff; margin: 0; }
+.copy-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--tiles); }
+.copy-link, .cc-town { --tiles: #8c4a55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28'%3E%3Cg fill='%237d3f4c' stroke='%23652f3d' stroke-width='1.4'%3E%3Cpath d='M-16 14v5a16 9 0 0 0 32 0v-5M16 14v5a16 9 0 0 0 32 0v-5'/%3E%3Cpath d='M0 0v5a16 9 0 0 0 32 0V0' fill='%238c4a55'/%3E%3C/g%3E%3C/svg%3E") 50% 0; }
+.copy-cats { position: absolute; right: 22px; bottom: 11px; display: flex; gap: 2px; }
+.copy-cats span { width: 46px; }
+.copy-cats svg { display: block; width: 100%; overflow: visible; }
+.copy-cats span:last-child { animation: float 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) { .copy-cats span { animation: none !important; } }
 /* The stars that twinkle, each in its own time (app.js), over the still ones. */
 .night { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .night svg { position: absolute; fill: #fff; animation: twinkle 3s ease-in-out infinite; }
@@ -530,7 +543,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 
 /* ---- The player ---- */
 
-#play, #piano, #space {
+#play, #piano, #space, #copy {
   display: flex;
   flex-direction: column;
   background: var(--page);
@@ -943,8 +956,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* ---- Space Cats (space.js) ---- */
-#space .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#space .stage, #copy .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 #space .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+#copy .bar { grid-template-columns: minmax(0, 1fr); }
 .sky { position: absolute; inset: 0; touch-action: manipulation; overflow: hidden; container-type: size; }
 /* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
 .faller { position: absolute; left: 0; top: 0; width: 13em; font-size: clamp(8.2px, min(3cqh, 3.4cqw), 17px); will-change: transform; transform-origin: 50% 0; }
@@ -983,6 +997,55 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .how { position: absolute; left: 16px; right: 16px; bottom: 27cqh; text-align: center; text-wrap: balance; color: #fff; font: 700 clamp(19px, 5cqh, 28px)/1.25 var(--sans); text-shadow: 0 2px 10px rgba(20, 10, 35, .8); pointer-events: none; animation: how 7s ease both; }
 .how.beside { bottom: auto; top: 38cqh; }
 @keyframes how { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
+/* ---- Copycat ---- */
+/* The moon, the town, and the roof they sing on. */
+.cc-town { position: absolute; inset: 0; pointer-events: none; container-type: size; }
+.cc-town b { position: absolute; right: 9%; top: 12%; width: clamp(44px, min(20cqh, 17cqw), 120px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 40%, #e9d9a4 0 9%, transparent 10%), radial-gradient(circle at 62% 64%, #e9d9a4 0 12%, transparent 13%), radial-gradient(circle at 66% 28%, #e9d9a4 0 6%, transparent 7%), #f6ebc3; box-shadow: 0 0 0 .7em rgba(246, 235, 195, .1), 0 0 4em 1.2em rgba(246, 235, 195, .25); }
+.cc-town svg { position: absolute; left: 0; bottom: 15cqh; width: 100%; height: 38cqh; }
+.cc-town i { position: absolute; left: 0; right: 0; bottom: 0; height: 17cqh; background: var(--tiles); border-top: 5px solid #a55f68; }
+.cc-cats { position: absolute; left: 0; right: 0; bottom: calc(17cqh - 1px); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 4cqw, 46px); pointer-events: none; }
+.cc-cats span { position: relative; width: clamp(38px, min(19cqh, 13cqw), 104px); transform-origin: 50% 100%; transition: transform .2s; }
+.cc-cats svg { display: block; width: 100%; overflow: visible; }
+.cc-cats .mouth { position: absolute; inset: 0; opacity: 0; }
+.cc-cats .sings { animation: cc-sing .5s cubic-bezier(.3, .7, .4, 1); }
+.cc-cats .sings .mouth { animation: cc-mouth .5s step-end; }
+@keyframes cc-sing { 0%, 100% { transform: none; } 35% { transform: translateY(-24%) scale(1.06); } }
+@keyframes cc-mouth { from { opacity: 1; } to { opacity: 0; } }
+[data-state=wrong] .cc-cats span { animation: cc-tilt .8s ease-in-out; }
+@keyframes cc-tilt { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-9deg); } }
+[data-state=right] .cc-cats span, [data-state=over] .cc-cats span { animation: party-jump .3s cubic-bezier(.3, 0, .4, 1) 2 alternate; }
+[data-state=over] .cc-cats span { animation-iteration-count: 14; }
+.cc-cats span:nth-child(even) { animation-delay: .08s !important; }
+.cc-cats .sings { animation-delay: 0s !important; }
+.cc-cats span:has(.nearly) { z-index: 2; }
+.cc-cats .nearly { left: 60%; top: auto; bottom: 92%; }
+.cc-cats span:nth-child(n+4) .nearly { left: auto; right: 60%; }
+#copy-card.told { top: 4%; transform: translateX(-50%); }   /* (over the cats, dancing) */
+/* Whose turn it is. */
+.cc-say { position: absolute; left: 12px; right: 12px; top: 4cqh; display: flex; justify-content: center; align-items: center; gap: 14px; color: #fff; font: 700 clamp(18px, min(6cqh, 5cqw), 32px)/1.2 var(--sans); text-shadow: 0 2px 10px rgba(10, 10, 35, .7); }
+.cc-again { border: 1.5px solid rgba(255, 255, 255, .55); border-radius: 999px; background: rgba(20, 25, 60, .45); padding: .45em 1em; font: 700 16px/1 var(--sans); white-space: nowrap; color: #fff; cursor: pointer; }
+[data-state=sing] .cc-again, [data-state=right] .cc-again, [data-state=wrong] .cc-again { display: none; }
+[data-state=over] .cc-say { visibility: hidden; }
+/* The tune so far: a flower for each note, as high as it is. */
+.cc-trail { position: absolute; left: 50%; width: min(80%, 760px); transform: translateX(-50%); top: 23cqh; bottom: calc(17cqh + clamp(38px, min(19cqh, 13cqw), 104px) * 1.1 + 9cqh); pointer-events: none; }
+.cc-trail i { position: absolute; width: clamp(26px, min(9cqh, 7cqw), 48px); aspect-ratio: 1; transform: translate(-50%, 50%); opacity: .28; transition: opacity .2s; }
+.cc-trail i.on { opacity: 1; }
+.cc-trail i.dot { bottom: 50%; width: 7px; border-radius: 50%; background: #fff; opacity: .4; }
+.cc-trail svg { display: block; width: 100%; overflow: visible; }
+.cc-trail .on svg { animation: thing-hop .45s cubic-bezier(.3, .7, .4, 1); }
+[data-state=over] .cc-trail { visibility: hidden; }
+.cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+#copy-song, #copy-retry { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
+#copy-card h3 span { display: inline-block; }
+@media (max-height: 500px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
+@media (max-width: 599px) { .cc-buttons { gap: 10px 8px; } .cc-buttons > * { padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; } }
+.cc-steps { width: fit-content; margin: 0 auto 10px; padding: 0 0 0 1.4em; text-align: left; line-height: 1.55; }
+.cc-steps li::marker { color: var(--accent); font-weight: 700; }
+@media (max-height: 500px) { .cc-steps { margin-bottom: 4px; line-height: 1.4; } }
+.cc-tell { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
+@media (max-height: 500px) { .cc-tell { margin: 0; font-size: 16px; } }
+#copy-card .fa { display: block; font: 700 22px/1.6 'Vazirmatn', var(--sans); color: var(--accent-dark); }
+@media (prefers-reduced-motion: reduce) { .cc-cats span, .cc-trail svg { animation: none !important; } .cc-cats .sings .mouth { animation: cc-mouth .5s step-end !important; } }
 /* The dogs below. */
 .dog { position: absolute; left: 0; bottom: 0; width: clamp(56px, 15cqh, 84px); will-change: transform; }
 .dog svg { display: block; width: 100%; overflow: visible; }
@@ -1039,7 +1102,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-card h3 { text-wrap: balance; margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
 .space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
 .space-card [lang=fa] { font-family: 'Vazirmatn', var(--sans); }
-#space-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+#space-play, #copy-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
 /* Before a round: which hand's notes, and which of them. */
 .space-choice { margin: 0 0 16px; }
 .hands-choice { display: inline-flex; gap: 2px; border-radius: 999px; overflow: hidden; }
@@ -1402,8 +1465,14 @@ a.icon { color: inherit; }
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }
-  .pair-up { grid-template-columns: minmax(0, 1fr); }
-  .space-link { height: 80px; padding-left: 16px; }
+  .pair-up { gap: 10px; }
+  .pair-up .words b { font-size: 24px; }
+  .pair-up .space-link .words b, .pair-up .copy-link .words b { font-size: 21px; }
+  .space-link, .copy-link { height: 80px; padding-left: 14px; }
+  .space-cat { right: 9px; width: 38px; }
+  .copy-cats { right: 9px; }
+  .copy-cats span { width: 40px; }
+  .copy-cats span:first-child { display: none; }
   .piano-link { height: 80px; gap: 16px; padding-left: 16px; }
   /* (A phone: from edge to edge.) */
   .songs { --edge: 28px; }
@@ -1491,7 +1560,7 @@ a.icon { color: inherit; }
   .drum span.mid { font-size: 15px; }
   .title h2 { font-size: 17px; }
   #song-title { font-size: 15px; }
-  #play .keys-wrap, #space .keys-wrap { height: clamp(96px, 25vh, 200px); }
+  #play .keys-wrap, #space .keys-wrap, #copy .keys-wrap { height: clamp(96px, 25vh, 200px); }
   .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }
