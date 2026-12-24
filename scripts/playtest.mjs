@@ -1193,6 +1193,24 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   fingersOnly.keys.every(([n, f]) => !n && /^[1-5]$/.test(f)) && fingersOnly.sheet.fingers > 0 && !fingersOnly.sheet.names.length
     ? ok(`fingers alone: ${fingersOnly.keys.map(([, f]) => f).join(', ')}`) : fail(`fingers alone: ${JSON.stringify(fingersOnly)}`);
   checkErrors('fingers alone');
+  // The names written on the keyboard: the Cs' alone, or every white key's, small or big.
+  const written = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const r = {};
+    for (const names of ['none', 'persian']) for (const w of ['small', 'big', 'cs']) {
+      document.querySelector('[data-names=' + names + ']').click();
+      document.querySelector('[data-written=' + w + ']').click();
+      location.hash = '#/piano'; await wait(700);
+      const ls = [...document.querySelectorAll('#piano-keyboard .octave')].filter(l => l.textContent);
+      r[names + ' ' + w] = ls.slice(0, 7).sort((a, b) => a.parentNode.dataset.midi - b.parentNode.dataset.midi).map(l => l.textContent).join(' ') + (ls.length > 7 ? '…' : '')
+        + ' ' + parseFloat(getComputedStyle(ls[1]).fontSize) + (ls.every(l => l.scrollWidth <= l.parentNode.clientWidth) ? '' : ' (too wide)');
+      location.hash = '#/settings'; await wait(200);
+    }
+    document.querySelector('[data-names=none]').click();
+    return r;`);
+  JSON.stringify(written) === JSON.stringify({ 'none small': 'C3 D E F G A B… 11', 'none big': 'C3 D E F G A B… 28', 'none cs': 'C3 C4 C5 11', 'persian small': 'دو۳ ر می فا سل لا سی… 12', 'persian big': 'دو۳ ر می فا سل لا سی… 28', 'persian cs': 'دو۳ دو۴ دو۵ 12' })
+    ? ok("the names written on the keyboard: the Cs', or all, small or big") : fail('the names written on the keyboard: ' + JSON.stringify(written));
+  checkErrors('names on the keyboard');
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {

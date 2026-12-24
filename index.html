@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 02:58Z">
+  <meta name="hannah-built" content="2026-12-24 03:00Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=76bd1c603b">
+  <link rel="stylesheet" href="css/app.css?v=f28dc3ecd1">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -219,6 +219,12 @@
           <button type="button" data-names="solfege"><b>Do Ré Mi</b><span>Solfège (as in French)</span></button>
           <button type="button" data-names="persian"><b class="fa">دو ر می</b><span>Persian</span></button>
         </div>
+        <h3 class="then">Written on the keyboard, to find your place</h3>
+        <div class="choices">
+          <button type="button" data-written="cs"><b>C4</b><span>Just the C's</span></button>
+          <button type="button" data-written="small"><b class="little">D E F</b><span>All the white keys, small</span></button>
+          <button type="button" data-written="big"><b>D E F</b><span>All the white keys, big</span></button>
+        </div>
         <h3 class="then">And on the sheet music</h3>
         <div class="choices two">
           <button type="button" data-sheet-labels="true"><b id="sheet-with-sample">Do Ré Mi</b><span id="sheet-with">With note names</span></button>
@@ -348,9 +354,9 @@
       "./js/falling.js": "./js/falling.js?v=702f646287",
       "./js/feasts.js": "./js/feasts.js?v=7a7cc648cf",
       "./js/hands.js": "./js/hands.js?v=ee258e1401",
-      "./js/keyboard.js": "./js/keyboard.js?v=5f46699ae9",
+      "./js/keyboard.js": "./js/keyboard.js?v=787447de07",
       "./js/listen.js": "./js/listen.js?v=8e6f9f68d2",
-      "./js/music.js": "./js/music.js?v=b647328786",
+      "./js/music.js": "./js/music.js?v=a9f625d0e7",
       "./js/player.js": "./js/player.js?v=69fd0932dd",
       "./js/recording.js": "./js/recording.js?v=a1afc5713b",
       "./js/sheet.js": "./js/sheet.js?v=4a28906f53",
@@ -365,15 +371,15 @@
   <link rel="modulepreload" href="js/falling.js?v=702f646287">
   <link rel="modulepreload" href="js/feasts.js?v=7a7cc648cf">
   <link rel="modulepreload" href="js/hands.js?v=ee258e1401">
-  <link rel="modulepreload" href="js/keyboard.js?v=5f46699ae9">
+  <link rel="modulepreload" href="js/keyboard.js?v=787447de07">
   <link rel="modulepreload" href="js/listen.js?v=8e6f9f68d2">
-  <link rel="modulepreload" href="js/music.js?v=b647328786">
+  <link rel="modulepreload" href="js/music.js?v=a9f625d0e7">
   <link rel="modulepreload" href="js/player.js?v=69fd0932dd">
   <link rel="modulepreload" href="js/recording.js?v=a1afc5713b">
   <link rel="modulepreload" href="js/sheet.js?v=4a28906f53">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=3ecc98f4e7">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=55c635c1a3"></script>
+  <script type="module" src="js/app.js?v=761c845205"></script>
 </body>
 </html>

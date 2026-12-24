@@ -3,7 +3,7 @@
 // #/play/<id>.
 
 import { SONGS } from './songs.js';
-import { prepare, labelFor, NAMINGS, difficulty, isBlack } from './music.js';
+import { prepare, labelFor, NAMINGS, difficulty, isBlack, whiteName } from './music.js';
 import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
@@ -43,6 +43,7 @@ const settings = {
   // 'none'), either or both.  (Was one choice, "labels": a naming carries over.)
   fingers: store.get('fingers', true),
   names: store.get('names', NAMINGS.includes(store.get('labels')) ? store.get('labels') : 'none'),
+  written: store.get('written', 'cs'),   // on the keyboard itself, lit or not: the Cs' names, or all of them, 'small' or 'big'
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
   lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
   chords: store.get('chords', true),    // the chords' names: above the notes, and by the words
@@ -56,7 +57,8 @@ const appPlays = hand => settings.plays === 'both' || settings.plays === hand;
 if (settings.wait && settings.plays === 'both') settings.wait = false;
 if (!settings.wait) settings.listen = false;
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
-const labels = () => ({ fingers: settings.fingers, names: settings.names });
+if (!['cs', 'small', 'big'].includes(settings.written)) settings.written = 'cs';
+const labels = () => ({ fingers: settings.fingers, names: settings.names, written: settings.written });
 // What's on a lit key: its name and its finger, as chosen.
 const parts = n => ({
   name: settings.names !== 'none' ? labelFor(n, settings.names) : '',
@@ -1567,6 +1569,13 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === settings.view);
   for (const b of document.querySelectorAll('[data-fingers]')) b.classList.toggle('on', b.dataset.fingers === String(settings.fingers));
   for (const b of document.querySelectorAll('[data-names]')) b.classList.toggle('on', b.dataset.names === settings.names);
+  // (Shown in the names chosen.)
+  for (const b of document.querySelectorAll('[data-written]')) {
+    b.classList.toggle('on', b.dataset.written === settings.written);
+    const t = b.querySelector('b');
+    t.textContent = (b.dataset.written === 'cs' ? [60] : [62, 64, 65]).map(m => whiteName(m, settings.names)).join(' ');
+    t.classList.toggle('fa', settings.names === 'persian');
+  }
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
   for (const b of document.querySelectorAll('[data-chords]')) b.classList.toggle('on', b.dataset.chords === String(settings.chords));
@@ -1636,6 +1645,13 @@ for (const b of document.querySelectorAll('[data-names]')) {
   b.addEventListener('click', () => {
     settings.names = b.dataset.names;
     store.set('names', settings.names);
+    applyLabels();
+  });
+}
+for (const b of document.querySelectorAll('[data-written]')) {
+  b.addEventListener('click', () => {
+    settings.written = b.dataset.written;
+    store.set('written', settings.written);
     applyLabels();
   });
 }

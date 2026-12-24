@@ -2,7 +2,7 @@
 // one sits (shared with the falling notes, which land on them), lighting
 // keys in the hand's color with the finger number, and taps.
 
-import { isBlack, cName } from './music.js';
+import { isBlack, whiteName } from './music.js';
 
 const A0 = 21, C8 = 108;
 const WHITE_MAX = 64; // px: wider white keys look like a toy
@@ -79,17 +79,22 @@ export class Keyboard {
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
 
-  // The Cs' names, in the note names chosen (music.js cName).
-  setLabels({ names }) {
+  // The names written on the white keys, in the note names chosen
+  // (music.js whiteName): the Cs', or all, small or big (`written`).
+  setLabels({ names, written = 'cs' }) {
     this.labels = names;
-    this.nameCs();
+    this.written = written;
+    this.nameKeys();
   }
-  nameCs() {
+  nameKeys() {
     for (const [m, d] of Object.entries(this.keys)) {
       const label = d.querySelector('.octave');
       if (!label) continue;
-      label.textContent = cName(+m, this.labels);
+      const w = parseFloat(d.style.width), written = w < 20 ? 'cs' : this.written;   // (a long song's keys on a phone: no room)
+      label.textContent = written !== 'cs' || m % 12 === 0 ? whiteName(+m, this.labels) : '';
       label.lang = this.labels === 'persian' ? 'fa' : '';
+      // (Big: as big as the key has room for.)
+      label.style.fontSize = written === 'big' ? `${Math.max(11, Math.min(28, w * .4))}px` : '';
     }
   }
 
@@ -108,7 +113,7 @@ export class Keyboard {
       d.dataset.midi = m;
       d.style.left = `${k.x}px`;
       d.style.width = `${k.w}px`;
-      if (m % 12 === 0) {
+      if (!k.black) {
         const label = document.createElement('span');
         label.className = 'octave' + (m === 60 ? ' middle' : '');
         d.append(label);
@@ -122,7 +127,7 @@ export class Keyboard {
       this.el.append(d);
       this.keys[m] = d;
     }
-    this.nameCs();
+    this.nameKeys();
     return this.geometry;
   }
 

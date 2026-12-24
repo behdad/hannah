@@ -492,6 +492,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 .choices b.music { font-family: var(--music); font-weight: 400; }
 .choices b.words { font-family: var(--sans); font-weight: 400; font-style: italic; }
 .choices.two { grid-template-columns: repeat(2, minmax(150px, 220px)); }
+.choices b.little { font-size: 15px; line-height: 29px; }
 .choices b.ic svg { width: 28px; height: 28px; display: block; margin: 1px 0; }
 .choices b.fa { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
 .choices span { font-size: 14px; color: var(--muted); }

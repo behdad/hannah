@@ -648,14 +648,18 @@ where nothing fits well: there a dash, so no old chord stays up. The
 roots are spelled as the key signature writes black keys (C♯ E♭ F♯ G♯
 B♭ with none). A song with no left hand has no chords.
 
-## The keyboard's Cs
+## The names on the keyboard
 
 Each C on the player's keyboard is named, to find your place, in the
 note names chosen in Settings: C4 in letters (and with fingers), with
 the octave as letter names number them; دو۴ in Persian, numbered the
 same; just Do in solfège, as France numbers it one less (middle C is do3
 there) and Do4 would read wrong. Middle C is in the accent colour in every
-naming: the key she finds first.
+naming: the key she finds first. That's all by default, so the keys are
+learned and not read; Settings can write every white key's name, small,
+or big (as big as the key has room for), for someone starting out (not on keys too narrow for
+them, a long song's on a phone). The black keys have two names each, and none is written. A lit key shows its
+finger and name instead.
 
 ## Addresses
 

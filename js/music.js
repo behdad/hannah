@@ -134,6 +134,8 @@ export function cName(midi, labels) {
   if (labels === 'persian') return NAMES_IN.persian.C + '۰۱۲۳۴۵۶۷۸۹'[octave];
   return `C${octave}`;
 }
+// Any white key's (with all the names written: Settings), a C's as above.
+export const whiteName = (midi, labels) => midi % 12 === 0 ? cName(midi, labels) : (NAMES_IN[labels] || NAMES_IN.letters)['C D EF G A B'[midi % 12]];
 const ALTER_SIGN = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' };
 export const LABELS = ['fingers', 'letters', 'solfege', 'persian'];
 // The ways of naming the notes (or 'none'), shown with the fingers or alone.
