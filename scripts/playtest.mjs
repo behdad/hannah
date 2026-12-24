@@ -1850,6 +1850,26 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.corner = new Set(corners).size === 1;
     return r;`);
   Object.values(r).every(v => v === true) ? ok('Esc in the games: paused, and again, on; left by the arrow') : fail('Esc in the games: ' + JSON.stringify(r));
+  // The right mouse button, as the left: Play, the scene, a key; once each, no menu.
+  await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  const right = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await b.send('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 }); await sleep(60); };
+  const mid = q => b.js(`const r = document.querySelector('${q}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.8];`);
+  const did = {};
+  await b.js(`window.menus = 0; window.addEventListener('contextmenu', e => { if (!e.defaultPrevented) window.menus++; });`);
+  for (const id of ['space', 'copy', 'walk']) {
+    await b.js(`location.hash = '#/${id}'; await new Promise(r => setTimeout(r, 300));`);
+    await right(...await mid(`#${id}-play`));
+    did[id + ' plays'] = await b.js(`const g = window.__hannah.${id}; g.manual = true; window.got = []; g.${id === 'space' ? 'hear' : id === 'copy' ? 'again' : 'strike'} = () => window.got.push(1); return !['ready', 'over'].includes(g.state) && document.querySelector('#${id}-card').hidden;`);
+    await right(200, 300);
+    did[id + ' scene'] = await b.js(`return window.got.length === 1;`);
+    await b.js(`window.__hannah.${id}.strike = () => window.got.push(2);`);
+    await right(...await mid(`#${id}-keyboard [data-midi="64"]`));
+    did[id + ' key'] = await b.js(`return window.got.join() === '1,2';`);
+    await right(...await mid(`#${id}-pause`));
+    did[id + ' pause'] = await b.js(`return window.__hannah.${id}.paused;`);
+  }
+  did.menus = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300)); return window.menus === 0;`);
+  Object.values(did).every(v => v === true) ? ok('the right mouse button does as the left in the games') : fail('the right button: ' + JSON.stringify(did));
   checkErrors('Esc in the games');
 });
 

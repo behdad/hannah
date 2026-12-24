@@ -1378,7 +1378,7 @@ document.addEventListener('keydown', e => {
 }, true);
 // (A tap anywhere on the garden: a jump, as it's pressed; paused, goes on.)
 $('#walk-sky').addEventListener('pointerdown', e => {
-  if (!walk.on || e.button) return;
+  if (!walk.on || e.button === 1) return;
   if (walk.paused) walkPlay(); else walkTap();
 });
 // (Away: paused, and on from the start of that rhythm, counted in.)
@@ -1399,6 +1399,15 @@ tossable($('.walk-link'), [$('.walk-cat')], { sound: (cat, hard) => { unlock(); 
 
 // The games' pause: a button in the same corner of each, in a round.
 for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id}-pause`).addEventListener('click', () => game.pause(true));
+
+// And the right button does as the left, with no menu.  (On the keys it
+// does already: keyboard.js.)
+for (const stage of document.querySelectorAll('#space .stage, #copy .stage, #walk .stage')) {
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+  stage.addEventListener('auxclick', e => {
+    if (e.button === 2) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+  });
+}
 
 // Record: what she plays, kept (each note's key, when, how long; its
 // clock starts at the first note), and played back, the keys lit and

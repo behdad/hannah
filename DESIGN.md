@@ -256,6 +256,8 @@ for the mouse.
   nearest the tap, on the line tapped: playing on from there, or paused
   there with its notes lit, as the slider would.
 - **Space** plays and pauses, wherever the focus is in the player.
+- **The right mouse button** does as the left in the games, on the scene,
+  the cards and the keys, with no menu: a quick hand presses either.
 - **Esc** in a game's round pauses it, and again goes on with it; a round is
   left only by the arrow or the logo, so a slip doesn't lose it. Else it goes back to the songs, from a song, the piano or Settings; with
   About this song or the songbook open, it closes that first.
