@@ -424,8 +424,17 @@ me), the finger it waits for, tapped, strikes its key, and the song goes on.
   drifting down, and the five cats in a row, hopping. The first time a
   song is played through, more of it, and "First time all the way
   through!" (the songs played through are kept on the device for just
-  that). Nothing is scored or counted. With reduced motion, just the
-  cheer.
+  that). With reduced motion, just the cheer.
+- **The cats at the end, to play with:** tapped, a cat leaps, rolls over
+  and throws up its flowers. One keeps bouncing, higher than the rest: the
+  finger that plays the tune's next note; tapped, it sounds it, its flower
+  goes into a bouquet, and the next one bounces, so she plays the song
+  again with its fingers in order (the ones it uses most come up most).
+  At ten flowers they all roll, flowers burst up, and a new bouquet
+  starts as the tune goes on. No clock, no wrong cats (another one does
+  its trick, with a note of the tune's), nothing kept. They stay while
+  they're tapped, go five seconds after, and at once when anything else
+  is tapped.
 - **A note of hers, struck** as the song waits for it (Wait for me, tapped,
   on a MIDI keyboard or heard): four of its finger's flowers, small, up from
   its key to its two sides, low and gone in half a second. Only

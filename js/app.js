@@ -598,6 +598,14 @@ $('#hands').addEventListener('pointerdown', e => {
 const showHands = () => $('.falling-view').classList.toggle('with-hands', settings.fingers);
 showHands();
 
+// A song's tune, for the cats at its end: the right hand's notes, the top
+// one of a chord (the left's, if it's alone), with their fingers.
+function tuneOf(s) {
+  const tops = new Map(), hand = s.notes.some(n => n.hand === 'right') ? 'right' : 'left';
+  for (const n of s.notes) if (n.hand === hand && n.finger && !(tops.get(n.t)?.midi > n.midi)) tops.set(n.t, n);
+  return [...tops.values()].sort((a, b) => a.t - b.t).map(n => ({ midi: n.midi, finger: n.finger }));
+}
+
 let rounds = 0;   // of the loop, so far
 const player = new Player({
   onBeat: beat => {
@@ -628,7 +636,7 @@ const player = new Player({
       const first = !done.includes(song.id);
       if (first) store.set('finished', [...done, song.id]);
       document.querySelector(`#songs a[href="#/play/${song.id}"]`)?.classList.add('played');
-      if (!away && settings.cats) celebrate({ first, things: FEASTS[feast]?.things });
+      if (!away && settings.cats) celebrate({ first, things: FEASTS[feast]?.things, tune: tuneOf(song) });
     }
     if (away) { clearCats(); song = null; away = false; }
     deaf();   // (played to the end: the microphone closed till Play)

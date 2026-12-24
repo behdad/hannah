@@ -544,7 +544,17 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     p.seek(p.song.length - 0.2); await p.play(); await wait(900);
     const c = document.querySelector('.celebrate');
     const got = { cheer: c?.querySelector('.cheer')?.firstChild?.textContent, first: c?.classList.contains('first'), blooms: c?.querySelectorAll('.bloom').length, cats: c?.querySelectorAll('.cheer-cats span').length };
-    c?.remove();
+    // (Its cats, played with: the one bouncing is the tune's next finger; tapped, its flower's kept; another one's only fun.)
+    const cats = [...c.querySelectorAll('.cheer-cats span')], up = () => c.querySelector('.cheer-cats .up')?.dataset.finger, kept = () => c.querySelectorAll('.bouquet:not(.full) i').length;
+    const press = el => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    await wait(1300);
+    const tune = p.song.notes.map(n => String(n.finger)), order = [];
+    press(cats.find(x => x.dataset.finger !== up())); const other = kept();
+    for (let i = 0; i < 9; i++) { order.push(up()); press(c.querySelector('.cheer-cats .up')); }
+    const nine = kept(); order.push(up()); press(c.querySelector('.cheer-cats .up')); const full = !!c.querySelector('.bouquet.full');
+    await wait(1300); order.push(up());
+    got.game = other === 0 && nine === 9 && full && kept() === 0 && order.join() === tune.slice(0, 11).join();
+    press(document.querySelector('#play .stage')); await wait(600); got.gone = !document.querySelector('.celebrate');
     p.seek(p.song.length - 0.2); await p.play(); await wait(900);
     got.again = !document.querySelector('.celebrate')?.classList.contains('first');
     document.querySelector('.celebrate')?.remove();
@@ -559,8 +569,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     document.querySelector('#loop').click(); document.querySelector('#cats').click();
     localStorage.removeItem('hannah.finished');
     return got;`);
-  party.cheer && party.first && party.blooms > 20 && party.cats === 5 && party.again && party.check && party.plain === '0,0,true'
-    ? ok(`played to the end: "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second; its check on the list; with the cats off, none of it`)
+  party.game && party.gone && party.cheer && party.first && party.blooms > 20 && party.cats === 5 && party.again && party.check && party.plain === '0,0,true'
+    ? ok(`played to the end: its cats play the tune again, tapped, ten flowers to a bouquet; "${party.cheer}", ${party.blooms} flowers, the five cats; the first time bigger, not the second; its check on the list; with the cats off, none of it`)
     : fail(`the party: ${JSON.stringify(party)}`);
   checkErrors('the party');
 });

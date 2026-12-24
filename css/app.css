@@ -1458,14 +1458,25 @@ a.icon { color: inherit; }
   bottom: 30%;
   transform: translateX(-50%);
   display: flex;
-  gap: min(3vw, 24px);
-  animation: cheer-cats 4s ease-out both;
+  animation: cheer-cats .6s ease-out both;
 }
-.celebrate.first .cheer-cats { animation-duration: 5s; }
-.celebrate .cheer-cats span { width: min(11vw, 90px); animation: hop .5s ease-in-out 6 alternate both; }
+.celebrate .cheer-cats span { width: min(11vw, 90px); padding: 12px min(1.5vw, 12px); pointer-events: auto; cursor: pointer; touch-action: none; animation: hop .5s ease-in-out 6 alternate both; }
+/* The one to tap: it bounces, higher than any. */
+.celebrate .cheer-cats span.up { animation: bounce-up .42s cubic-bezier(.2, .6, .4, 1) infinite alternate; animation-delay: 0s !important; }
+@keyframes bounce-up { from { transform: none; } to { transform: translateY(-62%); } }
+/* The flowers kept, over them. */
+.celebrate .bouquet { position: absolute; left: 0; right: 0; top: 26%; display: flex; justify-content: center; gap: 4px; }
+.celebrate .bouquet i { width: min(7vw, 46px); animation: keep .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+@media (max-width: 760px), (max-height: 500px) { .celebrate .bouquet { top: 33%; } .celebrate .bouquet i { width: min(7vw, 34px); } }
+.celebrate .bouquet svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+@keyframes keep { from { transform: translateY(120px) scale(.3); opacity: 0; } }
+.celebrate .bouquet.full { animation: full 1.1s ease-in-out both; }
+@keyframes full { 40% { transform: scale(1.25); opacity: 1; } 100% { transform: translateY(-60px) scale(1.4); opacity: 0; } }
+.celebrate.played .cheer { opacity: 0; animation: none; transition: opacity .2s; }
+.celebrate.bye { opacity: 0; transition: opacity .4s; }
 .celebrate .cheer-cats svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25)); }
 @keyframes hop { from { transform: translateY(0); } to { transform: translateY(-30%); } }
-@keyframes cheer-cats { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cheer-cats { from { opacity: 0; } }
 
 /* A feast day's card at the top of the song list (feasts.js): its things
    (a tap and they hop), a greeting, songs for the day. */
