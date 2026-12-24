@@ -1269,9 +1269,10 @@ const walkClock = () => {
 const walkWhen = at => { const ctx = audioContext(); return ctx ? walk.manual || walkSilent ? ctx.currentTime + at - walk.time : walk.from + at + (walkDelay || 0) : 0; };
 const walk = new Catwalk({
   sky: $('#walk-sky'), now: walkClock, onChange: syncWalk,
-  click: (at, strong) => playClick(walkWhen(at), strong === 2, true, strong ? 1 : 0.5),   // (soft: no real piano to be heard over)
-  sound: (at, seconds) => playNote(67, walkWhen(at), seconds, 0.85),
+  click: (at, strong) => playClick(walkWhen(at), strong === 2, !walk.hears, strong ? 1 : 0.5),   // (soft, but over her own piano)
+  sound: (at, seconds) => { listener?.hush(67, at - walk.time + seconds); return playNote(67, walkWhen(at), seconds, 0.85); },
   lag: store.get('walkLag', 0), keepLag: lag => store.set('walkLag', +lag.toFixed(3)),
+  earLag: store.get('walkEarLag', 0.05), keepEarLag: lag => store.set('walkEarLag', +lag.toFixed(3)),
 });
 // (What's chosen, and one that can be: 6/8 has fewer choices of notes.)
 const walkable = c => {
@@ -1284,12 +1285,13 @@ walkKb.onPress = (midi, velocity) => {
   if (walkHeld.has(midi)) return;
   walk.strike();   // (first: it's timed)
   unlock();
+  listener?.hush(midi, 1);
   walkHeld.set(midi, playNote(midi, 0, 4, velocity));
   walk.held = true;
 };
 walkKb.onRelease = midi => { walkHeld.get(midi)?.(); walkHeld.delete(midi); walk.held = walkHeld.size > 0; };
 // (The garden, by a finger, or the space bar: held as a key is.)
-const walkTap = by => { walk.strike(); unlock(); walkHeld.get(by)?.(); walkHeld.set(by, playNote(67, 0, 4, 0.7)); walk.held = true; };
+const walkTap = by => { walk.strike(); unlock(); listener?.hush(67, 1); walkHeld.get(by)?.(); walkHeld.set(by, playNote(67, 0, 4, 0.7)); walk.held = true; };
 function layoutWalk() {
   if ($('#walk').hidden) return;
   walkKb.build($('#walk-keyboard').clientWidth >= 700 ? [55, 84] : [60, 79], { exact: true });
@@ -1371,6 +1373,8 @@ function chooseWalk(change, fog = walkFog) {
   showTempo();
 }
 function syncWalk() {
+  syncGameEar();
+  $('#walk-ear').hidden = walk.state === 'over';
   const over = walk.state === 'over', done = walk.state === 'ready' ? [] : walk.done, { result } = walk;
   $('#walk-row').innerHTML = Array.from({ length: walk.total }, (_, i) =>
     `<i class="${done[i] ? done[i].right && !done[i].first ? 'done faint' : 'done' : ''}${walk.state === 'cheer' && i === done.length - 1 ? ' new' : ''}">${done[i]?.right ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].cat)}</svg>` : ''}</i>`).join('');
@@ -1461,6 +1465,7 @@ let walkTune = [];
 const hushTune = () => { for (const stop of walkTune) stop(); walkTune = []; };
 // (To the song it named: the card kept, to come back to, as Copycat's.)
 function leaveWalk(kept) {
+  deaf();
   hushTune();
   if (!kept || walk.state !== 'over') walk.stop();
   for (const m of [...walkHeld.keys()]) walkKb.onRelease(m);
@@ -2255,7 +2260,12 @@ async function hear() {
   syncEar();
   requestAnimationFrame(earLevel);
 }
-function deaf() { listener?.stop(); syncEar(); }
+function deaf() {
+  listener?.stop();
+  walk.hears = false;
+  walk.held = walkHeld.size > 0;
+  syncEar();
+}
 function listenOff() {
   if (!settings.listen) return;
   settings.listen = false;
@@ -2291,7 +2301,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) deaf(
 // game waits for, heard, is a key struck; another, only if that one isn't
 // heard in the moment after: a stray sound isn't a mistake.
 let gameEar = store.get('gameListen', false), earOpening = false, wrongNote = 0;
-const gameNow = () => spaceOn() && !space.paused ? space : copyOn() && !copy.paused ? copy : null;
+const gameNow = () => spaceOn() && !space.paused ? space : copyOn() && !copy.paused ? copy : walkOn() ? walk : null;
 const cantHear = e => {
   gameEar = false;
   store.set('gameListen', false);
@@ -2306,7 +2316,7 @@ async function hearGame() {
   const L = listener;
   let right = null;   // the last heard right: { midi, t }
   const ofIt = (m, n) => [0, 12, 19, 24].includes(Math.abs(m - n));   // (the note, or its overtone's)
-  L.pianoOnly = gameNow() === space;
+  L.pianoOnly = gameNow() !== copy;
   L.key = null;
   L.also = new Set();
   L.ahead = L.onLeap = null;
@@ -2315,6 +2325,14 @@ async function hearGame() {
     const el = onScreen()?.keys[midi];
     el?.classList.remove('heard'); void el?.offsetWidth; el?.classList.add('heard');
   };
+  // (Catwalk: any note, and when; the cat up till it's let go.)
+  L.onStrike = gameNow() !== walk ? null : (midi, ago) => {
+    if (!walkOn() || [...L.quiet].some(([m, t]) => ctx.currentTime - ago < t && ofIt(midi, m))) return;
+    ring(midi);
+    walk.strike(ago);
+    walk.held = true;
+  };
+  L.onLetGo = () => { walk.held = walkHeld.size > 0; };
   L.onHear = midi => {
     const game = gameNow();
     if (game?.due?.midi !== midi) return;
@@ -2351,6 +2369,8 @@ function syncGameEar() {
   if (gameEar && game && !document.hidden) hearGame();
   else if (listener?.on && !song) deaf();
   if (!game) clearTimeout(wrongNote);
+  walk.hears = gameEar && game === walk && !!listener?.on;
+  if (!walk.hears) walk.held = walkHeld.size > 0;
   for (const b of document.querySelectorAll('.ear')) {
     b.toggleAttribute('data-on', gameEar);
     b.classList.toggle('hearing', gameEar && !!listener?.on);

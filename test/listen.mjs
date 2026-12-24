@@ -213,6 +213,28 @@ for (const [name, first, next, want] of [['the next a semitone off (F4 for E4, a
   if (!ok) bad++;
   console.log((ok ? '✓' : '✗') + ` sung scale, do re mi (0.4 s a note): ${got.length}/${seq.length} ` + got.join(' '));
 }
+// For rhythm: struck, any note, a little off the beat, over the app's own
+// clicks (louder than the piano): each heard once, when it was struck (the
+// microphone's own delay apart), no click taken for one; and let go.
+for (const [name, same, loud] of [['many keys', false, 1], ['one key', true, 1], ['many keys, loud clicks', false, 2]]) {
+  const q = 0.75, beats = [0, 1, 2, 2.5, 3, 5, 7, 8, 9.5, 10, 11], keys = [60, 62, 64, 65, 67];
+  const at = beats.map(x => 0.6 + x * q + (Math.random() - 0.5) * 0.12);
+  const b = mk(11, b => {
+    at.forEach((t, i) => note(b, same ? 60 : keys[(i * 3) % 5], t, { dur: Math.min(0.5, (at[i + 1] ?? 99) - t) }));
+    for (let i = 0; i < 24; i++) noiseBurst(b, 0.6 + i * q / 2, 0.035, 0.3 * loud * (i % 2 ? 0.5 : 1));
+  });
+  let t = 0; const got = [], off = [];
+  const L = makeListener(() => t, b);
+  L.pianoOnly = true;
+  L.onStrike = (m, ago) => got.push(t - ago);
+  L.onLetGo = () => off.push(t);
+  for (t = 0.2; t < 11; t += HOP / SR) L.frame();
+  const late = got.map((g, i) => g - at[i]), mid = [...late].sort((a, b) => a - b)[late.length >> 1], out = Math.max(...late.map(x => Math.abs(x - mid)));
+  const last = off.find(x => x > at.at(-1)) - at.at(-1) - 0.5;
+  const ok = got.length === at.length && out < 0.09 && last > -0.05 && last < 0.2;
+  if (!ok) bad++;
+  console.log((ok ? '✓' : '✗') + ` struck in rhythm, over clicks, ${name}: ${got.length}/${at.length}, ${Math.round(mid * 1000)} ms late ± ${Math.round(out * 1000)}, let go ${Math.round(last * 1000)} ms after`);
+}
 for (const c of cases) {
   const { heard, shown } = run(c.build(), c.expect, c.also);
   const ok = c.want(heard);

@@ -27,6 +27,7 @@ const NEAR = 0.3;              // and still that note's jump, early or late (les
 const TOGETHER = 0.06;         // two keys so close are one jump
 const AHEAD = 0.35;            // how far ahead the sounds are set
 const LAG = [-0.05, 0.25];     // a screen's or a speaker's delay, at most
+const TOLD = 0.17;              // and how long after it's struck a real piano's note is known to be one (listen.js)
 const PER_SECOND = 0.325;      // how much of the stage goes by
 const CAT_AT = 0.2;            // where on it the cat is
 
@@ -165,10 +166,11 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 // `sky`: what it's drawn in; now(): the clock; click(at, how strong: 2 a bar's
 // first, 1 a beat, 0 between), sound(at,
 // seconds): set a click, a note, for that time, and give what stops it;
-// lag: how late her taps come, kept (keepLag); onChange: any change of state.
+// lag: how late her taps come, kept (keepLag); earLag: the same of her own
+// piano, heard (hears: the microphone's open); onChange: any change of state.
 export class Catwalk {
-  constructor({ sky, now, click, sound, onChange, lag = 0, keepLag = () => {} }) {
-    Object.assign(this, { sky, clock: now, click, sound, onChange, lag: clamp(LAG[0], +lag || 0, LAG[1]), keepLag, state: 'ready', held: false, paused: false, manual: false, total: WALKS, done: [] });
+  constructor({ sky, now, click, sound, onChange, lag = 0, keepLag = () => {}, earLag = 0.05, keepEarLag = () => {} }) {
+    Object.assign(this, { sky, clock: now, click, sound, onChange, lag: clamp(LAG[0], +lag || 0, LAG[1]), keepLag, earLag: clamp(LAG[0], +earLag || 0, LAG[1]), keepEarLag, hears: false, state: 'ready', held: false, paused: false, manual: false, total: WALKS, done: [] });
   }
   get on() { return this.state !== 'ready' && this.state !== 'over'; }
 
@@ -179,7 +181,7 @@ export class Catwalk {
     this.tick = this.meter === SIX || choice.notes > 0 ? 0.5 : 1;   // (quarters from click to click)
     this.setTempo(tempo);
     some ||= song ? [...rhythms(choice, WALKS - 1, song.rhythm), song.rhythm] : rhythms(choice);
-    Object.assign(this, { choice: { ...choice }, fog, song, rhythms: some, done: [], early: 0, late: 0, offs: [], result: null });
+    Object.assign(this, { choice: { ...choice }, fog, song, rhythms: some, done: [], early: 0, late: 0, offs: [], earOffs: [], result: null });
     this.sky.innerHTML = '<div class="cw-wall"></div><div class="cw-pots"></div><div class="cw-flyers"></div><div class="cw-cat"></div><div class="cw-fog"></div><div class="cw-top"><div class="cw-paper"></div><b class="cw-say"></b></div><b class="cw-count"></b>';
     for (const k of ['wall', 'pots', 'flyers', 'cat', 'fog', 'paper', 'say', 'count']) this[k + 'El'] = this.sky.querySelector(`.cw-${k}`);
     this.measure();
@@ -299,17 +301,20 @@ export class Catwalk {
     if (this.state === 'walk' || this.state === 'read') this.passed();
     // (A rest kept, by its middle, is coloured as a note jumped.)
     if (this.state === 'walk' || this.state === 'show') this.rests.forEach((it, i) => {
-      if (it.kept === undefined && this.time - (this.state === 'walk' ? this.lag : 0) >= this.walkFrom + (it.at + it.beats / 2) * this.meter.quarter) { it.kept = true; this.markRest(i, 'on'); }
+      if (it.kept === undefined && this.time - (this.state === 'walk' ? this.wait : 0) >= this.walkFrom + (it.at + it.beats / 2) * this.meter.quarter) { it.kept = true; this.markRest(i, 'on'); }
     });
     // (Hers judged when the last tap could have come.)
-    while (this.on && this.time >= this.end + (this.state === 'walk' ? Math.max(0, this.lag) : 0)) this.next();
+    while (this.on && this.time >= this.end + (this.state === 'walk' ? Math.max(0, this.wait) : 0)) this.next();
     if (this.on) this.draw();
   }
   beatAt(i) { return 0.5 + i * this.tick * this.meter.quarter; }
 
+  // How long after its time a jump may still be told of.
+  get wait() { return Math.max(this.lag, this.hears ? this.earLag + TOLD : -1); }
+
   // The notes gone by with no jump.
   passed(all = false) {
-    for (const n of this.notes) if (n.hit === null && (all || this.time - this.lag > n.t + n.after)) {
+    for (const n of this.notes) if (n.hit === null && (all || this.time - this.wait > n.t + n.after)) {
       n.hit = NaN;
       this.faults.missed++;
       this.mark(n, 'missed');
@@ -350,12 +355,13 @@ export class Catwalk {
   }
 
   // A tap, or a key struck, now: the note it's nearest, if it's near one.
-  strike() {
+  // `ago`: struck on her own piano, heard, so many seconds since.
+  strike(ago = null) {
     if (!this.on || this.paused) return;
     if (!this.manual) { const now = this.clock(); if (now !== null && this.from !== undefined) this.time = Math.max(this.time, now - this.from); }
-    const t = this.time - this.lag, together = this.time - this.struckAt < TOGETHER;
+    const at = this.time - (ago ?? 0), t = at - (ago === null ? this.lag : this.earLag), together = Math.abs(at - this.struckAt) < TOGETHER;
     if (together) return;
-    this.struckAt = this.time;
+    this.struckAt = at;
     if (this.state === 'show') return;   // (the cat's own turn)
     const n = this.state !== 'cheer' && this.notes.find(o => t >= o.t - o.before && t <= o.t + o.after);
     this.jump(this.time, n && n.hit === null ? n : null);
@@ -363,7 +369,7 @@ export class Catwalk {
     if (n && n.hit === null) {
       const off = t - n.t;
       n.hit = off;
-      this.offs.push(this.time - n.t);
+      (ago === null ? this.offs : this.earOffs).push(at - n.t);
       if (Math.abs(off) <= GOOD) { this.mark(n, 'on'); return; }
       this.faults.near++;
       this[off < 0 ? 'early' : 'late']++;
@@ -386,16 +392,16 @@ export class Catwalk {
   // allowed for from the next rhythm on.
   learnLag() {
     this.offs = this.offs.slice(-12);
-    if (this.offs.length < 4) return;
-    this.lag = clamp(LAG[0], median(this.offs), LAG[1]);
-    this.keepLag(this.lag);
+    this.earOffs = this.earOffs.slice(-12);
+    if (this.offs.length >= 4) this.keepLag(this.lag = clamp(LAG[0], median(this.offs), LAG[1]));
+    if (this.earOffs.length >= 4) this.keepEarLag(this.earLag = clamp(LAG[0], median(this.earOffs), LAG[1]));
   }
 
   jump(at, note) {
     this.jumped = at;
     this.dips = this.up;
     // (Down again by what's next, a note or a rest, however long it's held.)
-    this.most = note ? note.beats * this.meter.quarter * 0.92 : 0.5;
+    this.most = note ? Math.max(0.15, note.t + note.beats * this.meter.quarter * 0.92 - Math.max(at, note.t)) : 0.5;
     this.air = this.hop = Math.min(0.5, this.most);
   }
   mark(n, how) { this.paperEl.querySelector(`[data-n="${this.notes.indexOf(n)}"]`)?.setAttribute('class', how); }
@@ -432,7 +438,7 @@ export class Catwalk {
       if (!seen) return;
       pot.style.transform = `translateX(${(x - this.potWidth / 2).toFixed(1)}px)`;
       // (Run into: nothing jumped it, by the time it's there.)
-      if (n.hit === null && time - Math.max(0, this.lag) > n.t + 0.2) this.tip(n);
+      if (n.hit === null && time - Math.max(0, this.wait) > n.t + 0.2) this.tip(n);
     });
     this.rests.forEach((it, i) => {
       const x = cat + (this.walkFrom + it.at * this.meter.quarter + Math.min(0.2, it.beats * this.meter.quarter / 2) - time) * speed, el = this.flyersEl.children[i], seen = x > -160 && x < width + 160;

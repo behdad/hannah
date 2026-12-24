@@ -497,7 +497,7 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   and thrown, as the cards' cats are, behind the houses and the ocean too
   (they can set). They make no sound: Copycat is for the ear. A tap on
   one is the sky's (in Copycat, the tune again).
-- **Listen, in these two games** (a microphone, *My piano* on their cards, and
+- **Listen, in the games** (a microphone, *Use my piano* on their cards, and
   small in a round, by the pause button in the top right corner; off until she turns it on, and kept, for
   both): her own piano for the keys, by the same listening as in the songs
   (see Listen). A game knows the note it waits for: heard, it's a key
@@ -530,7 +530,7 @@ Copycat which note, heard; this is when.
   minute, a quarter's (80 to start with) or, in 6/8, a dotted quarter's (48),
   each kept. Tapping a time, the one
   chosen too, sets its usual tempo; a round's end, moving her on, keeps hers.
-- The beat clicks, softly (it's not played on a real piano, to be heard over), from the start of a round to its end, whatever is
+- The beat clicks, softly (but over her own piano), from the start of a round to its end, whatever is
   missed: going on is part of it. With eighths or dotted notes chosen,
   and in 6/8, the eighths between the beats click too, fainter, 1 & 2 & 3 & 4 &;
   with only quarters and halves they don't: they'd have her jump twice as fast. A rhythm has six seconds to be read in, the
@@ -575,8 +575,14 @@ Copycat which note, heard; this is when.
   Enter, or Esc; so does going to
   another app or tab pause it. On again from the start of
   that rhythm, counted in.
-- No microphone here yet: hearing a note takes a while, and not always the
-  same, which is what's measured.
+- Her own piano (Listen, as in the other games): any note is a jump. That a
+  sound is a note takes up to 0.17 s to tell, and not always the same; but
+  its attack is seen at once, to within about 0.04 s, so a jump is judged by
+  when it was struck, and a pot isn't called missed till a note could have
+  been told. The microphone's own delay is learned, apart from the taps'. A
+  click, a clap or a knock isn't a note. The cat comes down when the note's let go
+  (its sound falling fast). The clicks are then the full ones, to be heard over
+  the piano.
 
 ## Settings
 

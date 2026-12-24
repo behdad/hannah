@@ -1658,6 +1658,18 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     L.stream = other;
     $('.ear.small[data-on]:not([hidden])').click();
     r.off = !L.on && other.getTracks()[0].readyState === 'ended' && !$('#space-ear').hasAttribute('data-on');
+    // Catwalk: any note a jump, judged by when it was struck; a pot not missed till it could have been told; closed paused, and left.
+    location.hash = '#/walk'; await wait(300);
+    const w = h.walk, to = t => { while (w.time < t - 1e-9) w.step(Math.min(0.01, t - w.time)); };
+    $('#walk-ear').click(); await wait(300); r.walkWaits = !L.on;
+    $('#walk-play').click(); w.manual = true; r.walkHears = await until(() => L.on && w.hears) && !$('#walk .ear.small').hidden;
+    w.earLag = 0.05; const mic = L.stream, [n1, n2] = w.notes; await wait(300);
+    to(n1.t + 0.15); await tone(64); r.jump = Math.abs(n1.hit) < 0.13 && w.offs.length === 0 && w.earOffs.length === 1 && w.held;
+    to(n2.t + 0.45); r.patient = n2.hit === null; to(n2.t + 0.6); r.missed = Number.isNaN(n2.hit);
+    L.attach(ctx.createGain()); L.stream = mic; $('#walk-pause').click(); r.walkPaused = !L.on && !w.hears && !w.held && mic.getTracks()[0].readyState === 'ended';
+    $('#walk-play').click(); w.manual = true; r.walkOn = await until(() => L.on && w.hears); const last = L.stream;
+    location.hash = '#/'; await wait(300); r.walkLeft = !L.on && last.getTracks()[0].readyState === 'ended' && !w.hears;
+    localStorage.removeItem('hannah.gameListen');
     location.hash = '#/'; await wait(300);
     return r;`);
   Object.values(r).every(v => v === true) ? ok('listen in the games: heard notes are keys struck, a wrong one a miss, the cats not heard; open in a round only') : fail('listen in the games: ' + JSON.stringify(r));

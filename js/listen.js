@@ -39,6 +39,7 @@ const SCOOP = 0.1;                 // s: its start, where a voice slides into it
 const TUNE = 0.6;                  // semitones: how near her note must be to the song's, in her key
 const STEADY = 0.036;              // semitones: a pitch that moves less than this is a string's, not a voice's
 const VOICED = 0.2;                // YIN's threshold: under it, a pitch
+const APART = 0.09;                // s: attacks nearer than this are one strike (for rhythm)
 const KEPT = 6;                    // s: a voice's key kept this long without a note sung
 
 // The pitch in a stretch of sound (YIN: de Cheveigné and Kawahara,
@@ -324,6 +325,23 @@ export class Listener {
       if (sounds(m, fresh(a.base))) best = { m, s: x.s };
     }
     if (best) { this.showArmed.delete(best.m); this.shownAt.set(best.m, now); this.show(best.m, now); }
+    if (this.onStrike) this.beat(best?.m, now);
+  }
+
+  // For rhythm (Catwalk): any note struck, and how long ago (its attack
+  // is seen at once, and steadily; that it's a note, not a click or a
+  // knock, a moment later); and let go, its sound falling fast, not
+  // dying away.
+  beat(m, now) {
+    if (m !== undefined && this.attackAt - (this.struck?.at ?? -1) > APART) {
+      this.struck = { m, at: this.attackAt, held: true };
+      this.onStrike(m, now - this.attackAt);
+      return;
+    }
+    const s = this.struck, was = this.history.find(h => h.t > now - 0.13);
+    if (!s?.held || !was || was.t < s.at + 0.05) return;
+    const own = h => h.sc.notes.get(s.m)?.own ?? 0;
+    if (own(this.history.at(-1)) < 0.45 * own(was)) { s.held = false; this.onLetGo?.(); }
   }
 
   // Singing another note than m, as a voice: not m, then (a voice's

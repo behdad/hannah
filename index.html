@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 20:25Z">
+  <meta name="hannah-built" content="2026-12-24 21:21Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -247,7 +247,7 @@
               </div>
               <div id="space-range" class="space-range" title="Drag it, or its ends, to choose the notes"></div>
             </div>
-            <div class="cc-buttons"><button type="button" id="space-ear" class="ear" title="Listen: play it on your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>My piano</button><button type="button" id="space-restart" class="restart" title="Back to the first card" hidden>Start over</button><button type="button" id="space-play">Play</button></div>
+            <div class="cc-buttons"><button type="button" id="space-ear" class="ear" title="Listen: play it on your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>Use my piano</button><button type="button" id="space-restart" class="restart" title="Back to the first card" hidden>Start over</button><button type="button" id="space-play">Play</button></div>
           </div>
         </div>
       </div>
@@ -276,7 +276,7 @@
         <button type="button" class="ear small" hidden title="Listen: play it on your own piano, or sing it, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg><i class="listen-level"><b></b></i></button>
         <div id="copy-card" class="space-card">
           <div class="say"><h3></h3><div class="cc-tell"></div></div>
-          <div class="cc-buttons"><a id="copy-song" hidden>Play the song</a><button type="button" id="copy-retry" hidden>Try again</button><button type="button" id="copy-ear" class="ear" title="Listen: play it on your own piano, or sing it, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>My piano</button><button type="button" id="copy-restart" class="restart" title="Back to the first card" hidden>Start over</button><button type="button" id="copy-play">Play</button></div>
+          <div class="cc-buttons"><a id="copy-song" hidden>Play the song</a><button type="button" id="copy-retry" hidden>Try again</button><button type="button" id="copy-ear" class="ear" title="Listen: play it on your own piano, or sing it, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>Use my piano</button><button type="button" id="copy-restart" class="restart" title="Back to the first card" hidden>Start over</button><button type="button" id="copy-play">Play</button></div>
         </div>
       </div>
       <div class="keys-wrap"><div id="copy-keyboard" class="keyboard"></div></div>
@@ -302,6 +302,7 @@
         </div>
         <div id="walk-sky" class="sky"></div>
         <button type="button" id="walk-pause" class="pause" hidden title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></svg></button>
+        <button type="button" class="ear small" hidden title="Listen: jump with your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg><i class="listen-level"><b></b></i></button>
         <div id="walk-card" class="space-card">
           <div class="say"><h3></h3><p></p><ol class="cc-steps"></ol></div>
           <div>
@@ -311,7 +312,7 @@
               <button type="button" id="walk-fog" class="walk-toggle" title="Fog, to hide the pots: only the notes say when"><svg viewBox="0 0 24 24"><path d="M2 12Q6.5 5.5 12 5.5T22 12Q17.5 18.5 12 18.5T2 12Z" /><circle cx="12" cy="12" r="3.2" /><path class="slash" d="M4 20.5 20 3.5" /></svg></button>
               <div class="walk-tempo" title="Tempo: beats a minute"><button type="button" id="walk-slower" title="Slower"><svg viewBox="0 0 24 24"><path d="M6 12h12" /></svg></button><span id="walk-beat"></span><div id="walk-tempo" class="drum"></div><button type="button" id="walk-faster" title="Faster"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></svg></button></div>
             </div>
-            <div class="cc-buttons"><a id="walk-song" hidden>Play the song</a><button type="button" id="walk-restart" class="restart" title="Back to the first card" hidden>Start over</button><button type="button" id="walk-play">Play</button></div>
+            <div class="cc-buttons"><a id="walk-song" hidden>Play the song</a><button type="button" id="walk-ear" class="ear" title="Listen: jump with your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>Use my piano</button><button type="button" id="walk-restart" class="restart" title="Back to the first card" hidden>Start over</button><button type="button" id="walk-play">Play</button></div>
           </div>
         </div>
       </div>
@@ -475,7 +476,7 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=0731f274c6",
-      "./js/catwalk.js": "./js/catwalk.js?v=904dc1b4ba",
+      "./js/catwalk.js": "./js/catwalk.js?v=037e025675",
       "./js/celebrate.js": "./js/celebrate.js?v=17d993af1c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
       "./js/copycat.js": "./js/copycat.js?v=a6017cde8d",
@@ -483,7 +484,7 @@
       "./js/feasts.js": "./js/feasts.js?v=122423141f",
       "./js/hands.js": "./js/hands.js?v=789c4f46da",
       "./js/keyboard.js": "./js/keyboard.js?v=d91be6cbea",
-      "./js/listen.js": "./js/listen.js?v=34999969db",
+      "./js/listen.js": "./js/listen.js?v=f921b55969",
       "./js/midi.js": "./js/midi.js?v=35a137802c",
       "./js/music.js": "./js/music.js?v=a9f625d0e7",
       "./js/player.js": "./js/player.js?v=02a8c8b262",
@@ -497,7 +498,7 @@
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=0731f274c6">
-  <link rel="modulepreload" href="js/catwalk.js?v=904dc1b4ba">
+  <link rel="modulepreload" href="js/catwalk.js?v=037e025675">
   <link rel="modulepreload" href="js/celebrate.js?v=17d993af1c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
   <link rel="modulepreload" href="js/copycat.js?v=a6017cde8d">
@@ -505,7 +506,7 @@
   <link rel="modulepreload" href="js/feasts.js?v=122423141f">
   <link rel="modulepreload" href="js/hands.js?v=789c4f46da">
   <link rel="modulepreload" href="js/keyboard.js?v=d91be6cbea">
-  <link rel="modulepreload" href="js/listen.js?v=34999969db">
+  <link rel="modulepreload" href="js/listen.js?v=f921b55969">
   <link rel="modulepreload" href="js/midi.js?v=35a137802c">
   <link rel="modulepreload" href="js/music.js?v=a9f625d0e7">
   <link rel="modulepreload" href="js/player.js?v=02a8c8b262">
@@ -516,6 +517,6 @@
   <link rel="modulepreload" href="js/space.js?v=7f47b6f275">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=dc48197ded"></script>
+  <script type="module" src="js/app.js?v=c6f7a2b7b7"></script>
 </body>
 </html>
