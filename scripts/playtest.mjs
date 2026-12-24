@@ -1887,7 +1887,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const ALL = TIMES.flatMap((t, time) => t.notes.flatMap((_, notes) => [false, true].map(rests => ({ time, notes, rests }))));
     const pick = (time, notes, rests, fog = false) => { $('[data-walk-time="' + time + '"]').click(); $('[data-walk-notes="' + notes + '"]').click(); for (const [q, on] of [['#walk-rests', rests], ['#walk-fog', fog]]) if ($(q).classList.contains('on') !== on) $(q).click(); };
     const chosen = () => $('#walk-times .on').dataset.walkTime + $('#walk-notes .on').dataset.walkNotes + ['rests', 'fog'].map(q => $('#walk-' + q).classList.contains('on') ? 1 : 0).join('');
-    pick(0, 2, true, true); r.picked = chosen() === '0211'; $('[data-walk-time="2"]').click(); r.fewer = chosen() === '2111' && document.querySelectorAll('[data-walk-notes]').length === 2; pick(0, 0, false);
+    const told = () => $('#walk-card .cc-steps').textContent.includes('pterodactyl');
+    pick(0, 2, true, true); r.picked = chosen() === '0211' && told(); $('#walk-rests').click(); r.toldRests = !told() && $('#walk-card .cc-steps').textContent.includes('hold'); $('#walk-rests').click(); $('[data-walk-time="2"]').click(); r.fewer = chosen() === '2111' && document.querySelectorAll('[data-walk-notes]').length === 2; pick(0, 0, false);
     // (What's next, from the first to the last: each choice once.)
     { let c = ALL[0], n = 1; for (let x; (x = after(c, true, true)).say; c = x.choice) n++; r.path = n === ALL.length && c.time === 2 && c.notes === 1 && c.rests; }
     r.bars = ALL.every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === TIMES[k.time].meter.bar) && /[rx]/.test(x) === k.rests)) return false; } return true; });
@@ -1926,7 +1927,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     w.lag = 0; w.start({ time: 0, notes: 0, rests: false }, false); w.manual = true;
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(() => 0.12); }
     r.lag = Math.abs(w.lag - 0.12) < 0.015 && w.late === 0 && until(() => w.state === 'over') && w.result.good === 5 && $('#walk-card h3').textContent === 'Perfect walk!';
-    r.fogNext = chosen() === '0001';
+    r.fogNext = $('#walk-play').textContent === 'Next round' && chosen() === '0001';
     $('#walk-play').click(); w.lag = 0; w.manual = true; r.fog = w.fog && $('#walk-sky').classList.contains('foggy') && !$('.cw-paper .count');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
     until(() => w.state === 'over'); r.stageNext = chosen() === '0010' && $('#walk-card').textContent.includes('Next, rests');
@@ -2028,8 +2029,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
     press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling';
     // Its note in another octave: the cat says which way; any other key, nothing; and it can still be caught.
-    { const n = s.cat.note.midi, says = () => document.querySelector('.faller .nearly')?.textContent, long = () => document.querySelector('.nearly svg').clientWidth; s.strike(n + 1); r.nearNot = !says();
-      s.strike(n - 24); const two = long(); s.strike(n - 12); const up = says(), one = long(); s.strike(n + 12); const down = says(); s.strike(n + 2); r.nearly = up === 'Higher' && down === 'Lower' && two > one * 1.5 && !says() && s.state === 'falling'; }
+    { const n = s.cat.note.midi, says = () => document.querySelector('.faller .nearly')?.textContent, long = () => document.querySelector('.nearly svg').clientWidth; s.strike(n + 1); r.nearNot = says().startsWith('Not that') && [...document.querySelectorAll('#space .how')].every(h => getComputedStyle(h).visibility === 'hidden');
+      s.strike(n - 24); const two = long(); s.strike(n - 12); const up = says(), one = long(); s.strike(n + 12); const down = says(); s.strike(n + 2); r.nearly = up === 'Higher' && down === 'Lower' && two > one * 1.5 && says().startsWith('Not that') && document.querySelectorAll('.nearly').length === 1 && s.state === 'falling'; }
     // How to play: said in the first round, till a cat's saved.
     const how = () => !!document.querySelector('#sky .how'); r.how = how();
     // Caught: a shooting star, and the dogs jump for joy.

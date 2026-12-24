@@ -388,12 +388,14 @@ note and finding its key fast, where the falling notes show her which.
   others.
 - How to play, in a few steps, is on each game's card, before a round and
   whenever it's paused: a tap on the sky does something else in each.
+  Catwalk's says what a pterodactyl is only with rests chosen.
 - It's said in the sky too, by the first cat, for a few seconds,
   in the first round of a visit.
 - Nothing gives the key away: the cat never comes down over it, or near
   it, and the dogs follow the cat. The octave counts: its note in
   another one, and the cat says *Higher* or *Lower*, with an arrow along
   the keys, a length for each octave (the key keeps its own sound: the ear learns too).
+  Any other key, and it says *Not that one!*, no more.
 - Before a round she chooses the hands, a pill of two halves, each on or
   off (one at least), with its clef: what it reads. And on a
   small piano of its notes, a window over those to practise: dragged by
@@ -426,7 +428,7 @@ note and finding its key fast, where the falling notes show her which.
 - A round is ten cats, under two minutes, a flower in the bar for each
   found, two rows of the five, the second the other way round: a
   palindrome, as Hannah is. Nobody
-  loses: at the end, how many flowered, the notes found at once, and Play
+  loses: at the end, how many she saved, the notes found at once, and Play
   again.
 - A tap on the sky or the cat, or the space bar, sounds the cat's note, as
   often as she likes: only heard, no key lit, to find by ear as well as by

@@ -310,7 +310,7 @@ export class SpaceCats {
     c.tried = true;
     c.el.querySelector('.nearly')?.remove();
     if (!right) {
-      if ((c.note.midi - midi) % 12 === 0) this.nearly(c, (c.note.midi - midi) / 12);
+      this.nearly(c, (c.note.midi - midi) / 12);
       return false;
     }
     if (first) {
@@ -329,13 +329,18 @@ export class SpaceCats {
   }
 
   // Its note, but in another octave: the cat says which way to go, the
-  // arrow along the keys, as long as it's octaves away.
+  // arrow along the keys, as long as it's octaves away.  Any other key: not
+  // that one, no more (nor which way: that's to be read).
   nearly({ el, x }, octaves) {
     const b = document.createElement('div');
     b.className = 'nearly' + (x < this.sky.clientWidth / 2 ? '' : ' left');
     const long = 5 + 15 * Math.min(3, Math.abs(octaves)), arrow = `<svg viewBox="0 0 ${long} 12" style="width:${long / 16}em"><path d="${octaves > 0 ? `M1.5 6H${long - 1.5}M${long - 6} 1.5 ${long - 1.5} 6l-4.5 4.5` : `M${long - 1.5} 6H1.5M6 1.5 1.5 6 6 10.5`}"/></svg>`;
-    b.innerHTML = octaves > 0 ? `Higher${arrow}` : `${arrow}Lower`;
-    b.addEventListener('animationend', () => b.remove());
+    if (octaves % 1) b.textContent = 'Not that one!';
+    else b.innerHTML = octaves > 0 ? `Higher${arrow}` : `${arrow}Lower`;
+    // (How to play, in the sky by the first cat, makes way for it.)
+    const how = this.sky.querySelector('.how');
+    if (how) how.style.visibility = 'hidden';
+    b.addEventListener('animationend', () => { b.remove(); if (how) how.style.visibility = ''; });
     el.append(b);
     if (!this.still) el.querySelector('.flyer').animate([{ transform: 'none' }, { transform: 'translateY(-.9em) rotate(5deg)' }, { transform: 'none' }], { duration: 260, iterations: 2, easing: 'ease-in-out' });
   }

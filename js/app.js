@@ -873,7 +873,7 @@ const SPACE_BAR = matchMedia('(hover: hover) and (pointer: fine)').matches ? ', 
 const HOW_TO = {
   space: ['Read the cat’s note and play it, before the cat comes down.', `Not sure? Tap the sky${SPACE_BAR} to hear the note.`],
   copy: ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!', `Forgot? Tap the sky${SPACE_BAR} to hear it again.`],
-  walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar' : ', or tap the garden'}.`, 'Count along. The pterodactyl is a rest: stay down!'],
+  walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar' : ', or tap the garden'}.`, 'Count along, and hold the long notes for a long jump.'],
 };
 function howTo(id, el = $(`#${id}-card .cc-steps`)) {
   el.replaceChildren(...HOW_TO[id].map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
@@ -1021,7 +1021,7 @@ function syncSpace() {
     return;
   }
   const { result } = space, over = space.state === 'over';
-  $('#space-card h3').textContent = over ? result.perfect ? 'Perfect round!' : `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
+  $('#space-card h3').textContent = over ? result.perfect ? 'Perfect round!' : `${result.caught} of ${result.cats} cats saved!` : 'Space Cats';
   const say = $('#space-card p'), names = over ? [...new Set(result.found.map(spaceName))] : [];   // (once, though in two octaves)
   say.textContent = !over ? '' : names.length ? (result.perfect ? 'Every note on the first try: ' : 'On the first try: ') : 'Another round?';
   if (names.length) {
@@ -1179,7 +1179,7 @@ function syncCopy() {
     fa.textContent = song.titleFa;
     say.append(fa);
   }
-  if (over) say.append([song.meaning && `“${song.meaning}”.`, result.misses ? 'You played it by ear.' : 'All of it by ear, and not one wrong note!'].filter(Boolean).join(' '));
+  if (over) say.append([song.meaning && `“${song.meaning}”.`, copy.show === 'all' ? (result.misses ? 'You copied it to the very end.' : 'You copied it all, and not one wrong note!') : result.misses ? 'You played it by ear.' : 'All of it by ear, and not one wrong note!'].filter(Boolean).join(' '));
   $('#copy-song').hidden = !over;
   $('#copy-retry').hidden = !over || !result.misses;   // (all right: nothing to better)
   if (over) $('#copy-song').href = `#/play/${song.id}`;
@@ -1366,6 +1366,7 @@ function chooseWalk(change, fog = walkFog) {
   $('#walk-notes').innerHTML = timeOf(walkChoice).notes.map((n, i) => `<button type="button" data-walk-notes="${i}" title="${n.title}"${i === walkChoice.notes ? ' class="on"' : ''}>${walkIcon(n.icon)}</button>`).join('');
   for (const b of $('#walk-times').children) b.classList.toggle('on', +b.dataset.walkTime === walkChoice.time);
   $('#walk-rests').classList.toggle('on', walkChoice.rests);
+  $('#walk-card .cc-steps').lastElementChild.textContent = walkChoice.rests ? 'Count along. The pterodactyl is a rest: stay down!' : HOW_TO.walk.at(-1);
   $('#walk-fog').classList.toggle('on', fog);
   showTempo();
 }
@@ -1382,7 +1383,7 @@ function syncWalk() {
   wakeLock(walkOn() || player.playing);
   if (walkOn()) return;
   const h = $('#walk-card h3'), p = $('#walk-card p');
-  $('#walk-play').textContent = walk.paused ? 'Go on' : over ? 'Play again' : 'Play';
+  $('#walk-play').textContent = walk.paused ? 'Go on' : over ? (afterWalk(walk.choice, walk.fog, result.up).say ? 'Next round' : 'Play again') : 'Play';
   showTempo();   // (the card's back: the drum where it was)
   if (walk.paused) { h.textContent = 'Paused'; p.textContent = 'The cat is waiting for you.'; return; }
   if (!over) {
