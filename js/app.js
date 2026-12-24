@@ -2127,8 +2127,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 // Updating itself.  Installed, or in a tab left open, the app is rarely
-// opened afresh: so, opened, come back to, going to another page, and
-// every few minutes, it asks whether there's a newer build (index.html's
+// opened afresh: so, opened, come back to, and going to another page,
+// it asks whether there's a newer build (index.html's
 // hannah-built), and, if there is, loads it at a quiet moment: nothing
 // playing or recording, no word being typed, no song part-way through
 // (the address keeps the rest: the song, its settings).
@@ -2154,7 +2154,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('focus', look);
   window.addEventListener('hashchange', look);
   setTimeout(check, 2000);   // (opened: the page may have come from the copy, on a slow connection)
-  setInterval(look, 5 * 60e3);
   // "Updated", the first time a newer build is seen here, however it came
   // (by itself, or the page loaded again); not on a first visit.
   if (BUILT) {

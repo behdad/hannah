@@ -579,8 +579,8 @@ and Persian files, About, Privacy, Terms), so a song first opened
 offline, in either view, is all there.
 
 It updates itself. Installed, or in a tab left open, it's rarely opened
-afresh, so when it's opened or come back to, on going to another page,
-and every five minutes, it asks whether there's a newer build
+afresh, so when it's opened or come back to, and on going to another
+page, it asks whether there's a newer build
 (index.html's `hannah-built`) and loads it at a quiet moment: nothing playing or
 recording, no word being typed, no song part-way through (the address
 keeps the song and its settings). The first time a newer build is seen
