@@ -922,7 +922,10 @@ function leaveSpace() {
   $('#space .celebrate')?.remove();
   wakeLock(player.playing);
 }
-// (Gone to another app or tab: paused, to go on with when she's back.)
+// (Gone to another app or tab: paused, to go on with when she's back.  On a
+// computer the page may still be in sight behind the other's window, and
+// not count as hidden: it only loses the focus.)
+window.addEventListener('blur', () => space.pause(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) space.pause(true); });
 // (The front page's card: one of them, and some stars.)
 $('.space-cat').innerHTML = `${catSvg(catFor(4))}<i class="helmet"></i>`;

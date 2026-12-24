@@ -1652,6 +1652,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     let got = []; const strike = s.strike; s.strike = m => { got.push(m); return false; }; enter(); space(); enter(); s.strike = strike; r.enter = got.join() === '79';
     // Gone to another app: paused.
     Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; r.hidden = s.paused && card();
+    space(); const going = !s.paused; dispatchEvent(new Event('blur')); r.blur = going && s.paused && card();
     space(); s.step(1); r.on = !s.paused && !card() && s.cat.at > at;
     // Turned mid-round: on with it.  Left: all put away.
     dispatchEvent(new Event('resize')); await wait(250); r.turned = s.state === 'falling' && away();
