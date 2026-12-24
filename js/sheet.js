@@ -362,7 +362,11 @@ export class Sheet {
       if (!e.target.closest('.score') || e.target.closest('.loop-off')) return;
       const end = e.target.closest('.loop-handle')?.dataset.end;
       if (end && this.loop) {
-        this.drag = { id: e.pointerId, still: end === 'a' ? this.loop.b : this.loop.a, loop: this.loop };
+        // (Held a little off its line, it isn't moved by that.)
+        const own = end === 'a' ? this.loop.a : this.loop.b;
+        const span = this.systems.flatMap(s => s.spans).find(s => s.index === own);
+        const off = (end === 'a' ? span.x0 : span.x1) - this.lineAt(e.clientX, e.clientY).x;
+        this.drag = { id: e.pointerId, still: end === 'a' ? this.loop.b : this.loop.a, off, loop: this.loop };
         take(e);
       } else from = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
@@ -370,13 +374,15 @@ export class Sheet {
       if (from?.id === e.pointerId) {
         const dx = Math.abs(e.clientX - from.x), dy = Math.abs(e.clientY - from.y);
         if (dx < 12 || dx < dy) return;
-        this.drag = { id: e.pointerId, still: this.barAt(from.x, from.y), loop: null };
+        this.drag = { id: e.pointerId, still: this.barAt(from.x, from.y), off: 0, loop: null };
         from = null;
         take(e);
       }
       if (this.drag?.id !== e.pointerId) return;
-      const at = this.barAt(e.clientX, e.clientY), { still } = this.drag;
-      this.drag.loop = { a: Math.min(still, at), b: Math.max(still, at) };
+      // To the bar line nearest: a measure is taken in, or let go, at its
+      // middle, not as soon as the finger's in it.
+      const { still, off } = this.drag, edge = this.edgeAt(e.clientX, e.clientY, off);
+      this.drag.loop = edge > still ? { a: still, b: edge - 1 } : { a: edge, b: still };
       this.drawLoop();
     });
     const done = e => {
@@ -739,6 +745,13 @@ export class Sheet {
   barAt(clientX, clientY) {
     const { x, sys } = this.lineAt(clientX, clientY);
     return (sys.spans.find(s => x < s.x1) || sys.spans.at(-1)).index;
+  }
+  // The bar line nearest there across, on that line of music (`off` to the
+  // side of it): the index of the measure after it.
+  edgeAt(clientX, clientY, off = 0) {
+    const { x, sys } = this.lineAt(clientX, clientY), at = x + off;
+    const next = sys.spans.find(s => at < (s.x0 + s.x1) / 2);
+    return next ? next.index : sys.spans.at(-1).index + 1;
   }
   // The beat tapped at (a point on the screen): the note (or rest) nearest
   // it across, on the line it's on (or nearest); null off the music.
