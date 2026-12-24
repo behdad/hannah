@@ -1631,7 +1631,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.starts = s.state === 'falling' && s.known === 3 && document.querySelector('#space-card').hidden;
     // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
     press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling' && s.streak === 0;
-    press(s.cat.note.midi); const said = () => document.querySelector('.its-name')?.textContent; r.name = said() === s.cat.note.step; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
+    press(s.cat.note.midi); const said = () => document.querySelector('.its-name')?.textContent; const nb = document.querySelector('.its-name').getBoundingClientRect(), cb = document.querySelector('.faller .chute').getBoundingClientRect(); r.name = said() === s.cat.note.step && Math.abs(nb.left + nb.width / 2 - cb.left - cb.width / 2) < 60 && nb.top < cb.bottom; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
     press(60); r.once = s.done.length === 1;
     // Hands slid over all the keys: none of it counts.
     until(() => s.state === 'falling'); r.nameGone = !said();
@@ -1651,6 +1651,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // Enter: the high G, in a round; not while paused.
     const enter = () => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })); };
     let got = []; const strike = s.strike; s.strike = m => { got.push(m); return false; }; enter(); space(); enter(); s.strike = strike; r.enter = got.join() === '79';
+    // A tap on the sky: paused, and on; not on the cat, or by the keys.
+    const sky = document.querySelector('#sky'), foot = sky.getBoundingClientRect().bottom, hit = (el, y) => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 5, clientY: y })); return s.paused; };
+    r.tap = [hit(s.cat.el.querySelector('.staff'), 200), hit(sky, foot - 10), hit(sky, foot - 100), hit(sky, foot - 100)].join() === 'false,false,true,false';
     // Gone to another app: paused.
     Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; r.hidden = s.paused && card();
     space(); const going = !s.paused; dispatchEvent(new Event('blur')); r.blur = going && s.paused && card();

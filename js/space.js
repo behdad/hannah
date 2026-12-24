@@ -218,7 +218,7 @@ export class SpaceCats {
     if (first) { this.found.add(c.note); this.learn(); }
     this.pace = Math.min(1, this.pace + QUICKER);
     this.flower(c);
-    this.say(c.note);
+    this.say(c);
     this.finish(true, 'caught');
     return true;
   }
@@ -261,14 +261,17 @@ export class SpaceCats {
     setTimeout(() => el.remove(), FLOWERING);
   }
 
-  // Its name, big, in the middle of the sky, to remember it by: gone
-  // before the next cat comes, not to be taken for its.
-  say(note) {
+  // Its name, big, to remember it by, in the staff's place, where she's
+  // looking: gone before the next cat comes, not to be taken for its.
+  say({ note, el: from, x, y }) {
     const el = document.createElement('div'), { text, lang } = this.name(note);
     el.className = 'its-name';
     el.lang = lang;
     el.textContent = text;
     this.sky.append(el);
+    const chute = from.querySelector('.chute').offsetHeight, w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = `${clamp(4, x - w / 2, this.sky.clientWidth - w - 4)}px`;
+    el.style.top = `${clamp(0, y + chute / 2 - h / 2, this.sky.clientHeight - h)}px`;
   }
 
   end() {

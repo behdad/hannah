@@ -372,8 +372,8 @@ note and finding its key fast, where the falling notes show her which.
 
 - A cat in a glass helmet floats down, hung from its note on a staff. Its
   key struck, the cat bursts into its flower (the five take turns), and
-  the note's name fills the middle of the sky, to remember it by, gone
-  before the next cat. Come
+  its name, big, takes the staff's place, where she's looking, to
+  remember it by, gone before the next cat. Come
   down first, two dogs, who run about under it all the while, chase it
   off, and its key lights up with its name. That note is back after two
   others.
@@ -393,9 +393,9 @@ note and finding its key fast, where the falling notes show her which.
 - A round is twenty cats, a flower in the bar for each found. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
-- The space bar starts a round, pauses it, and goes on; going to another
-  app or tab pauses it too. No pause button: a round is short, and a cat
-  that lands costs nothing. On a computer's keyboard, the piano's keys,
+- The space bar starts a round, pauses it, and goes on; a tap on the sky
+  pauses it and goes on too (not on the cat, or right by the keys), so
+  there's no button for it; going to another app or tab pauses it. On a computer's keyboard, the piano's keys,
   and Enter, next in their row, for the highest note.
 - The keys stay the same all through a round, a finger wide (on a phone
   held upright, both hands' notes are only those near middle C), and a MIDI keyboard plays them. Its cats are there with the cats

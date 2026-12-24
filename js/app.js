@@ -951,6 +951,11 @@ function syncSpace() {
 }
 const spacePlay = () => { unlock(); if (spaceOn()) { space.pause(); return; } octave = spaceHand === 'left' ? -1 : 0; space.start(); };   // (a computer's keys: from middle C, or the C below)
 $('#space-play').addEventListener('click', spacePlay);
+// (A tap on the sky pauses the round, and goes on: not on the cat, which a
+// child will tap, nor by the keys, where a finger slips while playing.)
+$('#sky').addEventListener('click', e => {
+  if (spaceOn() && !e.target.closest('.faller') && e.clientY < box($('#sky')).bottom - 30) space.pause();
+});
 
 function leaveSpace() {
   if (spaceOn()) keepSpace();
