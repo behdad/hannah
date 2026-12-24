@@ -904,18 +904,23 @@ function layoutSpace() {
   space.moved();
   syncChoice();
 }
+// The hand's notes as a small piano, the window over those chosen: on the
+// card, and smaller, in the bar, while a round's on.
+function drawRange(el, named = true) {
+  const { notes, chosen, from, to, blacks } = space, n = notes.length, lang = settings.names === 'persian' ? 'fa' : '';
+  el.innerHTML = notes.map((o, i) => `<i class="w${chosen.includes(o) ? ' in' : ''}" lang="${lang}"><span>${named ? keyName(o.midi) : ''}</span></i>`
+    + (i + 1 < n && notes[i + 1].midi - o.midi === 2 ? `<i class="b${blacks && i >= from && i < to ? ' in' : ''}" style="left:${(i + 1) / n * 100}%"></i>` : '')).join('')
+    + `<b class="win" style="left:${from / n * 100}%;width:${(to - from + 1) / n * 100}%"></b>`;
+  el.style.setProperty('--n', n);
+  el.classList.toggle('many', n > 12);
+}
 // The card's choices: the hand; and on a small piano of its notes, a
 // window over those to practise.
 function syncChoice() {
   for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', b.dataset.spaceHand === spaceHand);
-  const { notes, chosen, from, to, blacks } = space, n = notes.length, lang = settings.names === 'persian' ? 'fa' : '';
-  $('#space-range').innerHTML = notes.map((o, i) => `<i class="w${chosen.includes(o) ? ' in' : ''}" lang="${lang}"><span>${keyName(o.midi)}</span></i>`
-    + (i + 1 < n && notes[i + 1].midi - o.midi === 2 ? `<i class="b${blacks && i >= from && i < to ? ' in' : ''}" style="left:${(i + 1) / n * 100}%"></i>` : '')).join('')
-    + `<b class="win" style="left:${from / n * 100}%;width:${(to - from + 1) / n * 100}%"></b>`;
-  $('#space-range').style.setProperty('--n', n);
-  $('#space-range').classList.toggle('many', n > 12);
+  drawRange($('#space-range'));
   $('#space-count').textContent = `${new Set(space.pool.map(o => o.midi)).size} notes`;
-  $('#space-blacks').classList.toggle('on', blacks);
+  $('#space-blacks').classList.toggle('on', space.blacks);
 }
 $('#space-blacks').addEventListener('click', () => { space.blacks = !space.blacks; store.set('spaceBlacks', space.blacks); syncChoice(); });
 // The window: dragged by its middle it slides, by an end that end moves; a
@@ -955,6 +960,8 @@ function syncSpace() {
     `<i${done[i] ? ' class="done"' : ''}>${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');
   $('#space-card').hidden = on && !space.paused;
   $('#space-choice').hidden = on;
+  $('#space-map').classList.toggle('shown', on);
+  if (on) drawRange($('#space-map'), false);
   wakeLock(on && !space.paused || player.playing);
   if (on) {
     if (space.paused) {
@@ -965,7 +972,7 @@ function syncSpace() {
     return;
   }
   const { result } = space, over = space.state === 'over';
-  $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'It’s raining cats and dogs!';
+  $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
   const say = $('#space-card p'), names = over ? [...new Set(result.found.map(spaceName))] : [];   // (once, though in two octaves)
   say.textContent = !over ? 'Read the note, and play its key before the cat lands!' : names.length ? 'You found: ' : 'Another round?';
   if (names.length) {

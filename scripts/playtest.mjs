@@ -1628,7 +1628,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.staff = notes.right.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79' && notes.right.every(n => s.kb.keys[n.midi]);
     r.bass = notes.left.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,B3:59,A3:57,G3:55,F3:53,E3:52,D3:50,C3:48,B2:47,A2:45,G2:43,F2:41' && notes.both.length === 23;
     document.querySelector('#space-play').click(); s.manual = true;
-    r.starts = s.state === 'falling' && s.chosen.map(n => n.id).join() === 'C4,D4,E4,F4,G4' && document.querySelector('#space-card').hidden;
+    r.starts = s.state === 'falling' && s.chosen.map(n => n.id).join() === 'C4,D4,E4,F4,G4' && document.querySelectorAll('#space-map.shown .w.in').length === 5 && document.querySelector('#space-card').hidden;
     // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
     press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling';
     press(s.cat.note.midi); const said = () => document.querySelector('.its-name')?.textContent; const nb = document.querySelector('.its-name').getBoundingClientRect(), cb = document.querySelector('.faller .chute').getBoundingClientRect(); r.name = said() === s.cat.note.step && Math.abs(nb.left + nb.width / 2 - cb.left - cb.width / 2) < 60 && nb.top < cb.bottom; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;

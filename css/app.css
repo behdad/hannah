@@ -944,7 +944,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 }
 /* ---- Space Cats (space.js) ---- */
 #space .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-#space .bar { grid-template-columns: auto minmax(0, 1fr); }
+#space .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
 .sky { position: absolute; inset: 0; touch-action: manipulation; overflow: hidden; container-type: size; }
 /* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
 .faller { position: absolute; left: 0; top: 0; width: 13em; font-size: clamp(8.2px, min(3cqh, 3.4cqw), 17px); will-change: transform; transform-origin: 50% 0; }
@@ -987,7 +987,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
 .sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
-.space-row { justify-self: end; display: grid; grid-template-columns: repeat(12, minmax(0, 22px)); width: 100%; justify-content: end; padding-right: 6px; }
+.space-row { display: grid; grid-template-columns: repeat(12, 22px); }
 .space-row i { aspect-ratio: 1; display: grid; place-items: center; }
 .space-row i:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-border); }
 .space-row i.done:empty::before { background: var(--muted); }
@@ -1020,6 +1020,14 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-range .win::before { left: -8px; }
 .space-range .win::after { right: -8px; }
 .space-range.many .w { font-size: 12px; }
+#space-map { justify-self: end; width: 250px; height: 36px; margin: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+#space-map.many { width: 340px; }
+#space-map.shown { opacity: 1; }
+#space-map .w { border-radius: 0 0 3px 3px; }
+#space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
+#space-map .win::before, #space-map .win::after { display: none; }
+@media (max-width: 960px) { #space-map, #space-map.many { width: 200px; } }
+@media (max-width: 700px) { #space-map { display: none; } #space .bar { grid-template-columns: auto minmax(0, 1fr); } .space-row { justify-self: end; padding-right: 6px; } }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
 @media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .hands-choice button { padding: 9px 12px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */

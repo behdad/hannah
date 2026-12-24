@@ -388,6 +388,8 @@ note and finding its key fast, where the falling notes show her which.
   middle C to G5, on the treble staff; the left's from F2 to it, on the
   bass; both hands', from F2 to G5. It starts as the five from middle C.
   Each hand's is kept, on the device.
+- In a round, the same piano, small, is in the bar: which notes may come
+  (not on a phone held upright: no room).
 - *Black keys*, a switch by it: those in the window come too, each as
   the lower key's sharp or the upper's flat, to be read both ways.
 - A round is those notes, no more. Eleven of its twelve found at the
