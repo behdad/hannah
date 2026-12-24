@@ -1681,14 +1681,14 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     drag(7, 9); r.end = ids() === 'E5 F5 G5' && document.querySelector('#space-count').textContent === '3 notes'; drag(9, 14); r.least = ids() === 'F5 G5'; drag(10, 9);
     location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.kept = ids() === 'E5 F5 G5';
     s.weights.clear(); tap('#space-play'); s.manual = true; const came = new Set(); while (s.state !== 'over') { if (s.state === 'falling') { came.add(s.cat.note.id); press(s.cat.note.midi); } s.step(0.05); }
-    r.onlyHigh = [...came].sort().join() === 'E5,F5,G5' && ids() === 'E5 F5 G5' && s.weight(s.notes[11]) < 1;
+    r.onlyHigh = [...came].sort().join() === 'E5,F5,G5' && ids() === 'D5 E5 F5 G5' && s.weight(s.notes[11]) < 1;
     // The left hand's, on the bass staff; known, two more; both hands'.
     tap('[data-space-hand=left]'); r.left = ids() === 'F3 G3 A3 B3 C4' && all(); tap('#space-play'); s.manual = true;
     r.bassClef = document.querySelector('.faller .staff').textContent.includes('\uE062');
     while (s.state !== 'over') { if (s.state === 'falling') press(s.cat.note.midi); s.step(0.05); }
-    r.grows = ids() === 'D3 E3 F3 G3 A3 B3 C4' && /New next time: D, E$/.test(document.querySelector('#space-card p').textContent);
-    tap('[data-space-hand=both]'); r.both = ids() === 'A3 B3 C4 D4 E4' && s.notes.length === 23 && all(); drag(2, 2); r.beside = s.from === 0 && s.chosen.length === 5;
-    tap('[data-space-hand=right]'); r.eachHand = ids() === 'E5 F5 G5';
+    r.grows = ids() === 'E3 F3 G3 A3 B3 C4' && /New next time: E$/.test(document.querySelector('#space-card p').textContent);
+    tap('[data-space-hand=both]'); const two = ids(); s.grow(); s.grow(); r.bothGrow = ids() === 'G3 A3 B3 C4 D4 E4 F4'; s.choose(notes.both); r.both = two === 'A3 B3 C4 D4 E4' && s.notes.length === 23 && all(); drag(2, 2); r.beside = s.from === 0 && s.chosen.length === 5;
+    tap('[data-space-hand=right]'); r.eachHand = ids() === 'D5 E5 F5 G5';
     // The black keys among them, as sharps and as flats, named as written.
     s.range(0, 4); tap('#space-blacks'); r.blacks = s.pool.map(n => n.id + ':' + n.midi).join() === 'C4:60,C#4:61,Db4:61,D4:62,D#4:63,Eb4:63,E4:64,F4:65,F#4:66,Gb4:66,G4:67' && document.querySelector('#space-count').textContent === '8 notes';
     const random = s.random; s.random = () => 0.999; s.choose(notes.right, ['F4', 'G4']); tap('#space-play'); s.manual = true;

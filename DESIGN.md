@@ -391,8 +391,9 @@ note and finding its key fast, where the falling notes show her which.
 - *Black keys*, a switch by it: those in the window come too, each as
   the lower key's sharp or the upper's flat, to be read both ways.
 - A round is those notes, no more. Eleven of its twelve found at the
-  first key struck, and the window is two notes wider for the next, out
-  from middle C; the card says which, and she can drag it back.
+  first key struck, and the window is a note wider for the next, on
+  the side with more room; the card says which, and she can drag it
+  back.
 - One found at once comes less often from then on; one missed, more.
 - Each cat caught, the next comes down a little faster (11 seconds at
   first, 4 at the fastest), so a round builds; one landing slows it. A

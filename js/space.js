@@ -3,7 +3,7 @@
 // down before that, the dogs running about below chase it off, and its key
 // lights up; the note's back soon.  Twelve cats to a round.  Nobody loses:
 // each cat caught, the next comes a little faster, and one landed,
-// slower; and two more notes for the next round, when she knows these.
+// slower; and another note for the next round, when she knows these.
 //
 // Where a cat comes down says nothing of its key (never over it), nor do
 // the dogs, who follow the cat.
@@ -30,7 +30,7 @@ function between(a, b) {
   return blacks.get(a);
 }
 const FIRST = 5, ROUND = 12;
-const KNOWN = 0.9, NEW = 2;   // so many of a round found at once: two more notes in the next
+const KNOWN = 0.9;   // so much of a round found at once: another note in the next
 const SLOW = 11, FAST = 4;          // seconds to come down
 const QUICKER = 0.08, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
 const CAUGHT = 1.3, LANDED = 2.6;   // seconds, till the next cat
@@ -96,15 +96,10 @@ export class SpaceCats {
   }
   // What may come: those, and with the black keys, the ones among them.
   get pool() { return this.blacks ? this.chosen.flatMap((n, i, all) => i ? [...between(all[i - 1], n), n] : [n]) : this.chosen; }
-  // Two more, each the nearest to middle C beyond the range, going out from
-  // it (never the ones nearer, that she left out).
+  // One more, on the side with more notes left.
   grow() {
-    const was = this.chosen, C = 60;
-    for (let i = 0; i < NEW; i++) {
-      const up = this.notes[this.to].midi >= C && this.notes[this.to + 1], down = this.notes[this.from].midi <= C && this.notes[this.from - 1];
-      if (up && !(down && C - down.midi < up.midi - C)) this.range(this.from, this.to + 1);
-      else if (down) this.range(this.from - 1, this.to);
-    }
+    const was = this.chosen, below = this.from, above = this.notes.length - 1 - this.to;
+    if (below > above) this.range(this.from - 1, this.to); else this.range(this.from, this.to + 1);
     return this.chosen.filter(n => !was.includes(n));
   }
 
