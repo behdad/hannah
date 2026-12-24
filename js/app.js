@@ -15,6 +15,7 @@ import { catFor, catSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone } from './celebrate.js';
+import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
 const $ = s => document.querySelector(s);
@@ -616,10 +617,10 @@ function syncAwait() {
 // Tapping a key plays it (whatever the mode), and its cat jumps; it
 // sounds until let go.  Several at once, as on a piano.
 const held = new Map();   // midi → stop
-function press(midi) {
+function press(midi, velocity) {   // (how hard: a MIDI keyboard's; else as the app's own)
   if (held.has(midi)) return;
   unlock();
-  held.set(midi, playNote(midi, 0, 4));
+  held.set(midi, playNote(midi, 0, 4, velocity));
   listener?.hush(midi, 2);
   // Waiting for her: the right key lets the song go on (its finger's cat
   // is already on it); a wrong one, while it waits, flashes, and the song
@@ -677,10 +678,26 @@ function layoutPiano() {
   if ($('#piano').hidden) return;
   const n = pianoOctaves();
   pianoLow = Math.max(24, Math.min(108 - 12 * n, pianoLow));
-  pianoKb.build([pianoLow, pianoLow + 12 * n], { exact: true });
+  pianoWide = null;
+  buildPiano([pianoLow, pianoLow + 12 * n]);
+}
+// (Wider, for a MIDI keyboard's keys beyond those on screen: all she has
+// played, till the keys are moved or the page is left.  They're played
+// there, so they needn't be a finger wide here.)
+let pianoWide = null;
+const pianoRange = () => pianoWide || [pianoLow, pianoLow + 12 * pianoOctaves()];
+function widenPiano(midi) {
+  const [lo, hi] = pianoRange();
+  if (midi >= lo && midi <= hi) return;
+  pianoWide = [Math.max(21, Math.min(lo, 12 * Math.floor(midi / 12))), Math.min(108, Math.max(hi, 12 * Math.ceil(midi / 12)))];
+  buildPiano(pianoWide);
+  for (const m of pianoHeld.keys()) pianoKb.keys[m]?.classList.add('pressed');
+}
+function buildPiano(range) {
+  pianoKb.build(range, { exact: true });
   pianoKb.setLabels(labels());
   pianoCats.clear();
-  drawOctaveMap(pianoLow, pianoLow + 12 * n);
+  drawOctaveMap(...range);
 }
 // No fingers on the piano to choose its cats: the five flowered ones
 // take turns, a different one at each tap.
@@ -695,10 +712,10 @@ function pianoStruck(midi) {
   p.classList.toggle('black', isBlack(midi));
   p.classList.remove('struck'); void p.offsetWidth; p.classList.add('struck');
 }
-pianoKb.onPress = midi => {
+pianoKb.onPress = (midi, velocity) => {
   if (pianoHeld.has(midi)) return;
   unlock();
-  pianoHeld.set(midi, playNote(midi, 0, 4));
+  pianoHeld.set(midi, playNote(midi, 0, 4, velocity));
   pianoStruck(midi);
   recorder.press(midi);
 };
@@ -874,7 +891,8 @@ const recorder = (() => {
     // The keys on screen moved to where the recording is, if it's not all there.
     const ms = r.notes.map(n => n.m), lo = Math.min(...ms), hi = Math.max(...ms);
     const span = 12 * pianoOctaves();
-    if (lo < pianoLow || hi > pianoLow + span) {
+    const [a, b] = pianoRange();
+    if (lo < a || hi > b) {
       pianoLow = 12 * Math.round((lo + hi - span) / 24);
       layoutPiano();
     }
@@ -1004,7 +1022,7 @@ const recorder = (() => {
     const low = 24 + 12 * Math.round((w - (7 * n + 1) / 2 - whiteIndex(24)) / 7);
     const was = pianoLow;
     pianoLow = Math.max(24, Math.min(108 - 12 * n, low));
-    if (pianoLow !== was) layoutPiano();
+    if (pianoLow !== was || pianoWide) layoutPiano();
   };
   map.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -1057,6 +1075,54 @@ const letGo = code => {
 document.addEventListener('keyup', e => { if (fromKey.has(e.code)) letGo(e.code); });
 // (Switching away mid-note: let every key go.)
 window.addEventListener('blur', () => { for (const code of [...fromKey.keys()]) letGo(code); });
+
+// A MIDI keyboard plays the keys on screen, a song's or the piano's; on
+// any other page it just sounds (so it's heard to work), the front page's
+// piano lit.  Connected in Settings, once: after that, by itself.
+const fromMidi = new Map();   // midi → how to let it go
+const midiOn = (midi, v) => {
+  midiOff(midi);
+  const velocity = 0.2 + 0.9 * v, kb = onScreen();
+  if (kb) {
+    if (kb === pianoKb) widenPiano(midi);
+    kb.keys[midi]?.classList.add('pressed');
+    kb.onPress(midi, velocity);
+    fromMidi.set(midi, () => { kb.keys[midi]?.classList.remove('pressed'); kb.onRelease(midi); });
+  } else {
+    unlock();
+    const stop = playNote(midi, 0, 4, velocity), key = $(`.piano-link [data-midi="${midi}"]`);
+    key?.classList.add('on');
+    if (key) hopCardCat(key);
+    fromMidi.set(midi, () => { stop(); key?.classList.remove('on'); });
+  }
+  // (A browser's sound starts only from a tap or a click on the page.)
+  if (audioContext()?.state !== 'running') setTimeout(() => { if (audioContext()?.state !== 'running') toast('Tap the screen once, for the sound'); }, 200);
+};
+const midiOff = midi => { fromMidi.get(midi)?.(); fromMidi.delete(midi); };
+let midiState = 'off';   // 'off', 'no' (not allowed), or on: the names of the keyboards
+function syncMidi() {
+  const on = Array.isArray(midiState), some = on && midiState.length;
+  $('#midi').hidden = !midiHere();
+  $('#midi-connect').hidden = on;
+  $('#midi-say').textContent = some ? `Connected: ${midiState.join(', ')}. Play a key!`
+    : on ? 'None found. Plug it in, and switch it on: it connects by itself.'
+    : midiState === 'no' ? "The browser didn't allow it. Allow MIDI for this page (by the address, at the top), then try again."
+    : 'A keyboard or digital piano, plugged into this device by USB, plays the keys here: the song waits for them, and they can be recorded.';
+}
+async function connectMidi() {
+  try {
+    await openMidi({ on: midiOn, off: midiOff, changed: names => {
+      const was = midiState;
+      midiState = names;
+      syncMidi();
+      const fresh = names.filter(n => !Array.isArray(was) || !was.includes(n));
+      if (fresh.length && onScreen()) toast(`${fresh.join(', ')} connected`);
+    } });
+  } catch { midiState = 'no'; syncMidi(); }
+}
+$('#midi-connect').addEventListener('click', () => { unlock(); connectMidi(); });
+syncMidi();
+midiAllowed().then(yes => { if (yes) connectMidi(); });
 
 function openSong(id) {
   const s = SONGS.find(x => x.id === id);

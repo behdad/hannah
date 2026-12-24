@@ -648,6 +648,21 @@ where nothing fits well: there a dash, so no old chord stays up. The
 roots are spelled as the key signature writes black keys (C♯ E♭ F♯ G♯
 B♭ with none). A song with no left hand has no chords.
 
+## A MIDI keyboard
+
+A keyboard or digital piano plugged in by USB plays the app's keys
+(`js/midi.js`, the browser's Web MIDI): connected in Settings, once, as
+the browser asks; after that it connects by itself, and whenever it's
+plugged in. It's a key pressed like any other, so all that a tapped key
+does it does: Wait for me goes on with it, the recorder keeps it, the
+cats jump; and it sounds as hard as it's struck (a recording doesn't keep
+how hard). The sustain pedal holds the notes. On the piano, a key beyond
+those on screen widens them to it: played there, they needn't be a
+finger wide here. Only the keyboard's first port is heard: some send
+their buttons as notes on another. Nothing's sent to it, or anywhere.
+The setting's not there where the browser has no MIDI (Safari, so any
+iPad): Listen is the way there.
+
 ## The names on the keyboard
 
 Each C on the player's keyboard is named, to find your place, in the

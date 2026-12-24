@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 03:01Z">
+  <meta name="hannah-built" content="2026-12-24 03:11Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -246,6 +246,11 @@
         </div>
         <p class="note">Worked out from the notes both hands play; where they don't make a clear chord, none is named.</p>
       </div>
+      <div class="card setting" id="midi" hidden>
+        <h3>A MIDI keyboard</h3>
+        <button type="button" id="midi-connect" class="toggle">Connect</button>
+        <p class="note" id="midi-say"></p>
+      </div>
       <div class="card setting">
         <h3>Light or dark</h3>
         <div class="choices">
@@ -356,6 +361,7 @@
       "./js/hands.js": "./js/hands.js?v=ee258e1401",
       "./js/keyboard.js": "./js/keyboard.js?v=5a7a5fb43c",
       "./js/listen.js": "./js/listen.js?v=8e6f9f68d2",
+      "./js/midi.js": "./js/midi.js?v=35a137802c",
       "./js/music.js": "./js/music.js?v=a9f625d0e7",
       "./js/player.js": "./js/player.js?v=69fd0932dd",
       "./js/recording.js": "./js/recording.js?v=a1afc5713b",
@@ -373,6 +379,7 @@
   <link rel="modulepreload" href="js/hands.js?v=ee258e1401">
   <link rel="modulepreload" href="js/keyboard.js?v=5a7a5fb43c">
   <link rel="modulepreload" href="js/listen.js?v=8e6f9f68d2">
+  <link rel="modulepreload" href="js/midi.js?v=35a137802c">
   <link rel="modulepreload" href="js/music.js?v=a9f625d0e7">
   <link rel="modulepreload" href="js/player.js?v=69fd0932dd">
   <link rel="modulepreload" href="js/recording.js?v=a1afc5713b">
@@ -380,6 +387,6 @@
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=3ecc98f4e7">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=761c845205"></script>
+  <script type="module" src="js/app.js?v=22ae6d97e9"></script>
 </body>
 </html>

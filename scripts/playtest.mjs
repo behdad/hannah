@@ -1214,6 +1214,55 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // A MIDI keyboard (a pretend one, as Linux names them): connected in
+  // Settings, its keys play the song and the piano; its buttons' port and
+  // Linux's own are left alone.
+  const midi = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const $ = q => document.querySelector(q), say = () => $('#midi-say').textContent;
+    const port = (id, name) => ({ id, name, state: 'connected' });
+    const keys = port('k', 'Keystation 61 MK3:Keystation 61 MK3 MIDI 1 20:0'), buttons = port('b', 'Keystation 61 MK3:Keystation 61 MK3 MIDI 2 20:1'), through = port('t', 'Midi Through:Midi Through Port-0 14:0');
+    const access = { inputs: new Map([['t', through], ['k', keys], ['b', buttons]]) };
+    const r = {};
+    location.hash = '#/settings'; await wait(200);
+    navigator.requestMIDIAccess = () => Promise.reject(new Error('no'));
+    $('#midi-connect').click(); await wait(50);
+    r.refused = /didn't allow/.test(say()) && !$('#midi-connect').hidden;
+    navigator.requestMIDIAccess = async () => access;
+    $('#midi-connect').click(); await wait(50);
+    r.named = say() === 'Connected: Keystation 61 MK3. Play a key!' && $('#midi-connect').hidden;
+    r.others = !buttons.onmidimessage && !through.onmidimessage;
+    const send = (...d) => keys.onmidimessage({ data: new Uint8Array(d) });
+    const on = (m, v = 80) => send(0x90, m, v), off = m => send(0x80, m, 0), lit = m => !!$('#piano-keyboard [data-midi="' + m + '"]')?.classList.contains('pressed');
+    location.hash = '#/piano'; await wait(700);
+    on(60); r.lit = lit(60); send(0x90, 60, 0); r.let = !lit(60);
+    // (The pedal: it rings on till it's up.)
+    send(0xb0, 64, 127); on(62); off(62); r.pedal = lit(62); on(62); off(62); send(0xb0, 64, 0); r.up = !lit(62);
+    // (A key beyond those on screen: the keys widen to it, the held one still down.)
+    on(60); on(36); r.wide = lit(36) && lit(60) && !!$('#piano-keyboard [data-midi="72"]'); off(60); off(36); r.none = !$('#piano-keyboard .pressed');
+    // (Recorded.)
+    $('#rec').click(); await wait(100); on(64); await wait(60); off(64); $('#rec').click(); await wait(100);
+    r.kept = JSON.parse(localStorage.getItem('hannah.book') || '[]').some(t => t.notes.length === 1 && t.notes[0].m === 64);
+    // (Wait for me: a wrong key and it waits on; the right one and it goes on.)
+    location.hash = '#/play/hot-cross-buns'; await wait(600);
+    const p = window.__hannah.player;
+    if (window.__hannah.settings.plays !== 'none') $('#sound').click();
+    if (!window.__hannah.settings.wait) $('#wait').click();
+    p.seek(0); await p.play(); await wait(200);
+    const first = [...p.pending() || []][0];
+    on(first + 1); off(first + 1); r.wrong = p.pending()?.has(first);
+    on(first); r.right = !p.pending()?.has(first) || p.beat > 0; off(first);
+    p.pause(); $('#wait').click(); $('#sound').click();
+    // (Unplugged with a key down: let go.)
+    location.hash = '#/piano'; await wait(700);
+    on(60); keys.state = buttons.state = 'disconnected'; access.onstatechange(); r.gone = !lit(60);
+    location.hash = '#/settings'; await wait(100); r.lost = /None found/.test(say());
+    return r;`);
+  Object.values(midi).every(Boolean) ? ok('a MIDI keyboard: connected, its keys, pedal and recording, the song waiting for it, unplugged') : fail('a MIDI keyboard went wrong: ' + JSON.stringify(midi));
+  checkErrors('a MIDI keyboard');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Just the notes on the sheet music: no names or fingers by them.
   const bare = await b.js(`
     document.querySelector('[data-sheet-labels=false]').click();
