@@ -304,15 +304,17 @@ html.dark .piano-link .b { fill: #2a2326; }
     linear-gradient(#251b3d, #4a2a56 60%, #7d3f5f);
 }
 .space-link { position: relative; display: flex; align-items: center; height: 96px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
-.space-link .words { position: relative; z-index: 1; }
+.space-link .words { position: relative; z-index: 1; margin-bottom: 12px; }   /* (level with Copycat's) */
 .space-link .words b { color: #fff; margin: 0; }
 .space-cat { position: absolute; right: 26px; top: 14px; width: 62px; animation: float 5s ease-in-out infinite alternate; }
 .space-cat svg, .flyer > svg { display: block; width: 100%; overflow: visible; }
 @keyframes float { from { transform: translateY(-3px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
+.pair-up .words small { display: block; margin-top: 3px; font: 400 16px/1.25 var(--sans); color: rgba(255, 255, 255, .85); }
+.pair-up .words small i { font-style: normal; white-space: nowrap; }
 /* Copycat: a piece of its roof, two of the cats on it. */
 .copy-link { position: relative; display: flex; align-items: center; height: 96px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .copy-link.card, #copy .stage { background: linear-gradient(#141b3f, #2f3a78 60%, #6a5a96); }
-.copy-link .words { position: relative; z-index: 1; }
+.copy-link .words { position: relative; z-index: 1; margin-bottom: 12px; }   /* (clear of the tiles) */
 .copy-link .words b { color: #fff; margin: 0; }
 .copy-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--tiles); }
 .copy-link, .cc-town { --tiles: #8c4a55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28'%3E%3Cg fill='%237d3f4c' stroke='%23652f3d' stroke-width='1.4'%3E%3Cpath d='M-16 14v5a16 9 0 0 0 32 0v-5M16 14v5a16 9 0 0 0 32 0v-5'/%3E%3Cpath d='M0 0v5a16 9 0 0 0 32 0V0' fill='%238c4a55'/%3E%3C/g%3E%3C/svg%3E") 50% 0; }
@@ -1469,7 +1471,9 @@ a.icon { color: inherit; }
   .pair-up .words b { font-size: 24px; }
   .pair-up .space-link .words b, .pair-up .copy-link .words b { font-size: 21px; }
   .space-link, .copy-link { height: 80px; padding-left: 14px; }
+  .pair-up .words small { max-width: 92px; margin-top: 1px; font-size: 13px; }
   .space-cat { right: 9px; width: 38px; }
+  @media (max-width: 380px) { .space-cat { right: 5px; width: 34px; } .space-link, .copy-link { padding-left: 11px; } }
   .copy-cats { right: 9px; }
   .copy-cats span { width: 40px; }
   .copy-cats span:first-child { display: none; }

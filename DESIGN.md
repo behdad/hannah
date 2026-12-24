@@ -19,7 +19,8 @@ for the mouse.
   home on every other page); then the app's parts, a card
   each: *Piano*, with keys along it (see Just a piano), across the page;
   under it, side by side, the two games, *Space Cats*, a piece of its
-  night sky, and *Copycat*, a piece of its roof; and *Practice a song*, with the menu and the search, and all the songs on it
+  night sky, and *Copycat*, a piece of its roof, each
+  with what to do in a line; and *Practice a song*, with the menu and the search, and all the songs on it
   under them on its white (on a phone, edge
   to edge); their
   names in the logo's letters and red, over the rows' headings. One page, not a choice to make first: the songs,
