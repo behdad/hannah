@@ -33,7 +33,8 @@ for the mouse.
   is a grid (few songs to each), its heading counting them. Above them, *Keep
   playing*: the songs opened last (ten, the last first; kept on the
   device only), as most visits start with a song she knows; it follows
-  the menu, and isn't there while searching. A card is light: the title,
+  the menu, and isn't there while searching; its cards are short (as wide as the rest, so the columns line up), the
+  title (and the Persian title) alone: she knows these. A level's card is light: the title,
   an Iranian song's Persian title, the meaning (one line), who wrote it,
   short ("Traditional · Fars", "Hassan Radmard": the whole credit is on
   the song's own page), and a hand for each hand it's played with, in

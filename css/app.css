@@ -1430,3 +1430,11 @@ a.icon { color: inherit; }
   box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
 }
 .song.played .hands { padding-right: 30px; }
+/* Keep playing: songs she knows, to go straight back to: short cards, the
+   name alone, in line with the rows below (what helps choose a new song is on the levels' cards). */
+#recent .song { min-height: 58px; padding: 8px 16px; justify-content: center; gap: 0; }
+#recent .song .t { font-size: 18px; line-height: 1.2; }
+#recent .song .fa { font-size: 14.5px; line-height: 1.35; }
+#recent .song .m, #recent .song .c, #recent .song .hands { display: none; }
+#recent .song.played { padding-right: 40px; }
+#recent .song.played::after { bottom: auto; top: 50%; translate: 0 -50%; right: 10px; }
