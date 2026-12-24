@@ -855,14 +855,16 @@ button.title.open svg { rotate: 180deg; }
    above them, big, as it's struck. */
 .piano-keys { height: clamp(220px, 62vh, 560px); }
 .piano-stage { flex: 1; display: grid; place-items: center; min-height: 0; }
+#piano-sub { display: block; font-size: 13px; color: var(--muted); }
 #piano-note { margin: 0; font: 700 clamp(56px, 14vh, 120px)/1 var(--sans); color: var(--accent); }
 #piano-note[lang=fa] { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
 #piano-note.black { color: var(--accent-dark); }
 #piano-note.struck { animation: struck .35s ease-out; }
 @keyframes struck { from { transform: scale(1.25); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { #piano-note.struck { animation: none; } }
-.octaves { display: flex; align-items: center; gap: 10px; width: auto; }   /* (its own width: centred in the bar) */
-#octave-map { width: 320px; max-width: 34vw; height: 48px; overflow: visible; cursor: grab; touch-action: none; }
+/* (At the bar's end: touched once in a while, but big enough to drag.) */
+.octaves { justify-self: end; display: flex; }
+#octave-map { display: block; width: 212px; height: 32px; box-sizing: content-box; padding: 8px 0; overflow: visible; cursor: grab; touch-action: none; }
 #octave-map:active { cursor: grabbing; }
 #octave-map * { vector-effect: non-scaling-stroke; }
 #octave-map .w { fill: var(--white-key); stroke: var(--accent-border); stroke-width: 1; }
@@ -871,15 +873,15 @@ button.title.open svg { rotate: 180deg; }
 #octave-map .mid { fill: var(--accent); }
 #octave-map .win { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 html.dark #octave-map .w.in { fill: #5a3036; }
-/* The recorder, a card at the top of the space over the keys: Record
+/* The recorder, a pill in the middle of the bar: Record
    (a red dot; Stop while recording), Play, what's kept, Delete.  Its
    state says which show: empty, recording, ready, playing. */
-.piano-stage { position: relative; padding-top: 64px; }   /* (the note's name below the card) */
+.piano-stage { position: relative; }
 .take {
-  position: absolute; top: 16px; left: 12px; right: 12px; margin: 0 auto; width: fit-content;
+  width: fit-content; min-width: 0;
   display: flex; align-items: center; gap: 12px;
   background: var(--surface); border: 1px solid var(--accent-border); border-radius: 999px;
-  box-shadow: var(--shadow); padding: 6px 8px 6px 6px; max-width: calc(100% - 24px); box-sizing: border-box;
+  padding: 3px 8px 3px 4px; min-height: 52px; max-width: 100%; box-sizing: border-box;
   white-space: nowrap;
 }
 .take button { flex: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: 700 16px var(--sans); }
@@ -921,7 +923,7 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 .take-book.open { background: var(--accent-dark); color: var(--on-accent); }
 /* The songbook, under the card: a row a recording, newest first. */
 .book {
-  position: absolute; top: 86px; left: 50%; transform: translateX(-50%); z-index: 20;   /* (over the keys: a tap elsewhere closes it) */
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 20;   /* (over the keys: a tap elsewhere closes it) */
   width: min(440px, calc(100% - 24px)); max-height: min(60vh, 440px); overflow-y: auto;
   background: var(--surface); border: 1px solid var(--accent-border); border-radius: 14px;
   box-shadow: var(--shadow); padding: 6px;
@@ -1178,9 +1180,20 @@ a.icon { color: inherit; }
   .bar .controls::-webkit-scrollbar { display: none; }
   .transport { width: clamp(150px, 38vw, 300px); }
 }
-/* (The piano's bar has just the one switch: beside the map, always.) */
-#piano .bar { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
-#piano .bar .controls { grid-column: auto; justify-self: end; }
+/* The piano's bar: home, the recorder in the middle as play is on a song's,
+   and where the keys are. */
+#piano .bar { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+@media (max-width: 1000px) { #piano .title { display: none; } }   /* (the recorder needs its room) */
+/* (A phone held upright: the recorder under the bar.) */
+@media (max-width: 700px) {
+  #piano .bar { grid-template-columns: 1fr auto; }
+  .take { position: absolute; top: calc(100% + 14px); left: 12px; right: 12px; margin: 0 auto; max-width: calc(100% - 24px); gap: 6px; box-shadow: var(--shadow); }
+  .take .take-rec { padding: 9px 12px 9px 8px; }
+  .take .take-book { padding: 8px 10px; }
+  .take .take-share, .take .take-del { padding: 6px; }
+  .piano-stage { padding-top: 64px; }
+  .book { top: 84px; }
+}
 /* A phone (narrow, or short: held sideways): the bar smaller, so the
    music and the keys keep the room. */
 @media (max-width: 760px), (max-height: 500px) {
@@ -1213,7 +1226,6 @@ a.icon { color: inherit; }
    played named under the recorder, smaller. */
 @media (max-height: 500px) {
   .piano-keys { height: 50vh; }
-  .piano-stage { padding-top: 60px; }
   #piano-note { font-size: 40px; }
 }
 

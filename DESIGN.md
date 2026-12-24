@@ -257,7 +257,7 @@ keyboard (played, then opened), opens a piano with no song (`#/piano`),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px; two on a phone held sideways too, narrower, the keys most of the
-screen and the note's name smaller), and in the bar a little keyboard of the whole piano with the
+screen and the note's name smaller), and at the bar's end, small (it's touched once in a while), a little keyboard of the whole piano with the
 keys on screen framed in red: drag the frame, or tap, to move them
 there, an octave at a time (the lowest C kept); no arrows, the map is
 enough and big enough to touch and a dot on middle C (the same in every naming: Do and دو have no octave
@@ -268,7 +268,8 @@ five flowered ones take turns, a different one at each tap. A song
 playing on is paused, so the piano is heard alone; the computer's keys
 play it too.
 
-A recorder, a card at the top of the space over the keys, keeps what
+A recorder, in the middle of the bar, where play is on a song's (on a
+phone held upright, under it), keeps what
 she plays: each note's key, when it was struck and how long it was held,
 the clock starting at her first note. Every recording goes in her
 *songbook*, newest first, named *My song 1*, *2*, … The card always

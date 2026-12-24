@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 00:40Z">
+  <meta name="hannah-built" content="2026-12-24 00:43Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=71e4afc016">
+  <link rel="stylesheet" href="css/app.css?v=21427c978d">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -155,12 +155,6 @@
             <span id="piano-sub">Play anything</span>
           </div>
         </div>
-        <div class="transport octaves">
-          <!-- Where the keys on screen are, on a whole piano (app.js). -->
-          <svg id="octave-map" viewBox="-0.5 -0.5 53 8"></svg>
-        </div>
-      </header>
-      <div class="piano-stage">
         <!-- The recorder: what she plays, kept and played back (app.js);
              it says whether there's a recording, and what it's doing. -->
         <div id="take" class="take" data-state="empty">
@@ -187,6 +181,12 @@
             <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" /></svg><span>Delete?</span>
           </button>
         </div>
+        <div class="octaves">
+          <!-- Where the keys on screen are, on a whole piano (app.js). -->
+          <svg id="octave-map" viewBox="-0.5 -0.5 53 8"></svg>
+        </div>
+      </header>
+      <div class="piano-stage">
         <!-- The songbook: every recording, newest first; one tapped is the card's. -->
         <div id="book" class="book" hidden></div>
         <p id="piano-note"></p>
