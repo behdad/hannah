@@ -1297,20 +1297,54 @@ function layoutWalk() {
   for (const m of walkHeld.keys()) walkKb.keys[m]?.classList.add('pressed');
   if (walk.on) walk.measure();
 }
-// How fast, in beats a minute: one for quarters, another for 6/8's dotted ones.
-const walkTempos = store.get('walkTempo', {}) || {};
-const walkTempo = () => { const { meter } = timeOf(walkChoice); return Math.max(meter.slowest, Math.min(meter.fastest, +walkTempos[meter.group] || meter.tempo)); };
-function showTempo() {
-  const { meter } = timeOf(walkChoice), tempo = walkTempo();
-  $('#walk-tempo').innerHTML = `${beatIcon(meter)}<b>= ${tempo}</b>`;
-  $('#walk-slower').disabled = tempo <= meter.slowest;
-  $('#walk-faster').disabled = tempo >= meter.fastest;
+// How fast, in beats a minute: one for quarters, another for 6/8's dotted
+// ones.  On a drum, as a song's tempo is (below), or by the buttons, a
+// number at a time.
+const MAELZEL = [
+  40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 63, 66, 69, 72, 76, 80, 84, 88, 92, 96,
+  100, 104, 108, 112, 116, 120, 126, 132, 138, 144, 152, 160, 168, 176, 184, 192, 200, 208,
+];
+const walkTempos = store.get('walkTempo', {}) || {}, walkDrum = $('#walk-tempo');
+const walkPaces = () => { const { meter } = timeOf(walkChoice); return MAELZEL.filter(v => v >= meter.slowest && v <= meter.fastest); };
+const walkTempo = () => { const { meter } = timeOf(walkChoice), want = +walkTempos[meter.group] || meter.tempo; return walkPaces().reduce((a, v) => Math.abs(v - want) < Math.abs(a - want) ? v : a); };
+let walkDrumTimer = 0, walkDrumQuiet = false;
+const walkDrumAt = () => Math.max(0, Math.min(walkDrum.childElementCount - 1, Math.round(walkDrum.scrollTop / (walkDrum.firstElementChild?.offsetHeight || 1))));
+const markWalkDrum = () => { const at = walkDrumAt(); for (const [k, el] of [...walkDrum.children].entries()) el.classList.toggle('mid', k === at); };
+function showTempo(behavior = 'instant') {
+  const { meter } = timeOf(walkChoice), paces = walkPaces(), at = paces.indexOf(walkTempo());
+  $('#walk-beat').innerHTML = beatIcon(meter);
+  if (walkDrum.dataset.of !== String(paces)) {
+    walkDrum.dataset.of = String(paces);
+    walkDrum.innerHTML = paces.map(v => `<span data-bpm="${v}">${v}</span>`).join('');
+  }
+  $('#walk-slower').disabled = at === 0;
+  $('#walk-faster').disabled = at === paces.length - 1;
+  // (Not heard as the drum's own scrolling.)
+  clearTimeout(walkDrumTimer);
+  walkDrumQuiet = true;
+  walkDrum.scrollTo({ top: at * (walkDrum.firstElementChild.offsetHeight || 0), behavior });
+  walkDrumTimer = setTimeout(() => { walkDrumQuiet = false; markWalkDrum(); }, behavior === 'instant' ? 50 : 500);
+  markWalkDrum();
 }
-for (const [id, by] of [['#walk-slower', -4], ['#walk-faster', 4]]) $(id).addEventListener('click', () => {
-  walkTempos[timeOf(walkChoice).meter.group] = walkTempo() + by;
-  store.set('walkTempo', walkTempos);
-  showTempo();
+function setWalkTempo(v) {
+  if (v && v !== walkTempo()) { walkTempos[timeOf(walkChoice).meter.group] = v; store.set('walkTempo', walkTempos); }
+  showTempo('smooth');
+}
+// (Flicked or scrolled: once it settles, the number in the middle; or at
+// once, if she's off already.)
+function settleWalkDrum() {
+  if (walkDrumQuiet || !walkDrum.offsetHeight) return;
+  const v = +walkDrum.children[walkDrumAt()]?.dataset.bpm;
+  if (v && v !== walkTempo()) setWalkTempo(v);
+}
+walkDrum.addEventListener('scroll', () => {
+  markWalkDrum();
+  if (walkDrumQuiet) return;
+  clearTimeout(walkDrumTimer);
+  walkDrumTimer = setTimeout(settleWalkDrum, 140);
 });
+walkDrum.addEventListener('click', e => setWalkTempo(+e.target.dataset.bpm));
+for (const [id, by] of [['#walk-slower', -1], ['#walk-faster', 1]]) $(id).addEventListener('click', () => { settleWalkDrum(); const paces = walkPaces(); setWalkTempo(paces[paces.indexOf(walkTempo()) + by]); });
 $('#walk-times').innerHTML = TIMES.map((t, i) => `<button type="button" data-walk-time="${i}">${t.meter.time.join('/')}</button>`).join('');
 $('#walk-times').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ time: +b.dataset.walkTime }); });
 $('#walk-notes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ notes: +b.dataset.walkNotes }); });
@@ -1342,6 +1376,7 @@ function syncWalk() {
   if (walkOn()) return;
   const h = $('#walk-card h3'), p = $('#walk-card p');
   $('#walk-play').textContent = walk.paused ? 'Go on' : over ? 'Play again' : 'Play';
+  showTempo();   // (the card's back: the drum where it was)
   if (walk.paused) { h.textContent = 'Paused'; p.textContent = 'The cat is waiting for you.'; return; }
   if (!over) {
     h.textContent = 'Catwalk';
@@ -1385,6 +1420,7 @@ function syncWalk() {
 function walkPlay() {
   unlock();
   if (walkOn()) return;
+  settleWalkDrum();
   $('#walk .celebrate')?.remove();
   walkDelay = null;
   walkSilent = false;
@@ -2429,10 +2465,6 @@ $('#cats').addEventListener('click', () => {
 // together where it's slow), and the song's own.  The tempo is kept as a
 // share of the song's own, so a slower practice tempo carries over to the
 // next song.
-const MAELZEL = [
-  40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 63, 66, 69, 72, 76, 80, 84, 88, 92, 96,
-  100, 104, 108, 112, 116, 120, 126, 132, 138, 144, 152, 160, 168, 176, 184, 192, 200, 208,
-];
 const drum = $('#tempo');
 let drumValues = [], drumTimer = 0, drumQuiet = false;
 const bpm = () => song ? Math.round(song.tempo * settings.speed) : 0;

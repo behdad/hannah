@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 20:07Z">
+  <meta name="hannah-built" content="2026-12-24 20:10Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=2e0d75a7fc">
+  <link rel="stylesheet" href="css/app.css?v=e349a2b605">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -309,7 +309,7 @@
             <div class="walk-how">
               <button type="button" id="walk-rests" class="walk-toggle" title="Rests: the pterodactyl flies over"></button>
               <button type="button" id="walk-fog" class="walk-toggle" title="Fog, to hide the pots: only the notes say when"><svg viewBox="0 0 24 24"><path d="M2 12Q6.5 5.5 12 5.5T22 12Q17.5 18.5 12 18.5T2 12Z" /><circle cx="12" cy="12" r="3.2" /><path class="slash" d="M4 20.5 20 3.5" /></svg></button>
-              <div class="walk-tempo" title="Tempo: beats a minute"><button type="button" id="walk-slower" title="Slower"><svg viewBox="0 0 24 24"><path d="M6 12h12" /></svg></button><span id="walk-tempo"></span><button type="button" id="walk-faster" title="Faster"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></svg></button></div>
+              <div class="walk-tempo" title="Tempo: beats a minute"><button type="button" id="walk-slower" title="Slower"><svg viewBox="0 0 24 24"><path d="M6 12h12" /></svg></button><span id="walk-beat"></span><div id="walk-tempo" class="drum"></div><button type="button" id="walk-faster" title="Faster"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></svg></button></div>
             </div>
             <div class="cc-buttons"><a id="walk-song" hidden>Play the song</a><button type="button" id="walk-restart" class="restart" title="Back to the first card" hidden>Start over</button><button type="button" id="walk-play">Play</button></div>
           </div>
@@ -475,7 +475,7 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=0731f274c6",
-      "./js/catwalk.js": "./js/catwalk.js?v=9e1b3a970f",
+      "./js/catwalk.js": "./js/catwalk.js?v=904dc1b4ba",
       "./js/celebrate.js": "./js/celebrate.js?v=17d993af1c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
       "./js/copycat.js": "./js/copycat.js?v=a6017cde8d",
@@ -497,7 +497,7 @@
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=0731f274c6">
-  <link rel="modulepreload" href="js/catwalk.js?v=9e1b3a970f">
+  <link rel="modulepreload" href="js/catwalk.js?v=904dc1b4ba">
   <link rel="modulepreload" href="js/celebrate.js?v=17d993af1c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
   <link rel="modulepreload" href="js/copycat.js?v=a6017cde8d">
@@ -516,6 +516,6 @@
   <link rel="modulepreload" href="js/space.js?v=ab746be579">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=fc19387c46"></script>
+  <script type="module" src="js/app.js?v=e408c5a163"></script>
 </body>
 </html>

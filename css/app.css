@@ -1150,7 +1150,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .walk-tempo button { width: 46px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
 .walk-tempo button:disabled { opacity: .3; cursor: default; }
 .walk-tempo button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-.walk-tempo span { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 76px; font: 700 18px/1 var(--sans); font-variant-numeric: tabular-nums; }
+#walk-beat { display: grid; place-items: center; min-width: 18px; }
+.walk-tempo .drum { --item: 15px; }
 .walk-tempo .rhythm { height: 26px; }
 @media (max-width: 599px) { .walk-how { gap: 10px 8px; } .walk-pick button { min-width: 50px; padding: 0 4px; } .walk-toggle { padding: 0 14px; } .walk-tempo button { width: 40px; } }
 @media (max-height: 500px) { .walk-how { margin-bottom: 8px; gap: 8px; } .walk-how + .cc-buttons { margin-top: 0; } .walk-pick, .walk-tempo, .walk-pick button, .walk-toggle, .walk-tempo button { height: 42px; } .walk-pick button { min-width: 48px; padding: 0 5px; } .walk-pick svg { height: 30px; } }

@@ -1899,11 +1899,11 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     $('#walk-play').click(); r.plays = $('#walk-card').hidden && w.on;
     begin(); w.strike(); r.free = w.faults.extra === 0;   // (while it's read: only a hop)
     r.counted = until(() => $('.cw-count').textContent === '1') && until(() => $('.cw-count').textContent === '4') && until(() => w.state === 'walk') && $('.cw-count').textContent === '';
-    // (Every eighth clicks: a bar's first, the beats, and faint between.)
-    r.eighths = [[0, '20101010'], [1, '201010'], [2, '200100']].every(([time, bar]) => {
+    // (The clicks: a bar's first, the beats, and faint between, if there are eighths.)
+    r.eighths = [[0, 0, '2111'], [0, 1, '20101010'], [0, 2, '20101010'], [1, 0, '211'], [1, 1, '201010'], [2, 0, '200100']].every(([time, notes, bar]) => {
       const was = w.click, all = []; w.click = (at, how) => { all.push([at, how]); return () => {}; };
-      w.start({ time, notes: 0, rests: false }, false); w.manual = true; to(0.5 + w.bar * 2); w.click = was;
-      return all.slice(0, bar.length * 2).map(c => c[1]).join('') === bar + bar && all.every((c, i) => Math.abs(c[0] - 0.5 - i * w.meter.quarter / 2) < 1e-6);
+      w.start({ time, notes, rests: false }, false); w.manual = true; to(0.5 + w.bar * 2); w.click = was;
+      return all.slice(0, bar.length * 2).map(c => c[1]).join('') === bar + bar && all.every((c, i) => Math.abs(c[0] - 0.5 - i * w.bar / bar.length) < 1e-6);
     });
     begin(); jumps();
     r.right = w.done.length === 1 && w.done[0].first && document.querySelectorAll('.cw-paper .on').length === 8 && $('.cw-paper [data-r]').getAttribute('class') === 'on' && !$('.cw-pots .tipped');
@@ -1940,11 +1940,14 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
     // (The tempo: slower, by the button; kept; and the rounds as slow.)
     r.threeOver = until(() => w.state === 'over') && w.result.good === 5;
-    const tempo = () => $('#walk-tempo b').textContent;
-    r.tempo = tempo() === '= 80'; $('#walk-slower').click(); $('#walk-slower').click(); r.slower = tempo() === '= 72'; $('#walk-play').click(); w.manual = true; r.asSlow = Math.abs(w.bar - 3 * 60 / 72) < 1e-6;
-    $('#walk-pause').click(); $('#walk-faster').click(); r.pausedTempo = $('#walk-what').hidden && $('#walk-rests').hidden && $('#walk-tempo').clientHeight > 0; $('#walk-play').click(); w.manual = true; r.asFast = Math.abs(w.bar - 3 * 60 / 76) < 1e-6 && localStorage.getItem('hannah.walkTempo').includes('76');
-    location.hash = '#/'; await wait(300); location.hash = '#/walk'; await wait(300); $('#walk-faster').click();
-    pick(2, 1, false); r.sixTempo = tempo() === '= 48'; $('#walk-play').click(); w.manual = true; w.lag = 0;
+    const D = $('#walk-tempo'), tempo = () => D.querySelector('.mid').textContent, scroll = by => { D.scrollTop += by * D.firstElementChild.offsetHeight; };
+    await wait(100); r.tempo = tempo() === '80'; $('#walk-slower').click(); $('#walk-slower').click(); await wait(600); r.slower = tempo() === '72'; $('#walk-play').click(); w.manual = true; r.asSlow = Math.abs(w.bar - 3 * 60 / 72) < 1e-6;
+    // (Paused, scrolled two up, and on at once; then scrolled, and settled; a number tapped.)
+    $('#walk-pause').click(); await wait(100); r.pausedTempo = $('#walk-what').hidden && $('#walk-rests').hidden && D.clientHeight > 0 && tempo() === '72'; scroll(2); $('#walk-play').click(); w.manual = true; r.asFast = Math.abs(w.bar - 3 * 60 / 80) < 1e-6;
+    $('#walk-pause').click(); await wait(100); scroll(-3); await wait(900); r.scrolled = tempo() === '69' && localStorage.getItem('hannah.walkTempo').includes('69');
+    D.querySelector('[data-bpm="76"]').click(); await wait(600); r.tapped = tempo() === '76' && localStorage.getItem('hannah.walkTempo').includes('76');
+    location.hash = '#/'; await wait(300); location.hash = '#/walk'; await wait(400); r.keptTempo = tempo() === '76';
+    pick(2, 1, false); r.sixTempo = (await wait(100), tempo() === '48'); $('#walk-play').click(); w.manual = true; w.lag = 0;
     r.six = w.song && w.rhythms[4] === w.song.rhythm && until(() => $('.cw-count').textContent === '6') && !$('.cw-paper .count')?.textContent.includes('&');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
     r.told = until(() => w.state === 'over') && w.result.good === 5 && $('#walk-card').textContent.includes('The last one was from ' + w.song.song.title) && !$('#walk-song').hidden && $('#walk-song').getAttribute('href') === '#/play/' + w.song.song.id;
@@ -1999,7 +2002,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     for (let i = 0; i < 9; i++) { await wait(800); const ctx = audioContext(), late = Math.min(0.35, ctx.outputLatency || ctx.baseLatency || 0); seen.push(ctx.currentTime - late - (w.time + w.from)); }
     AudioContext.prototype.createBufferSource = make; w.click = was;
     const gaps = set.slice(1).map((s, i) => s[1] - set[i][1]);
-    const gap = Math.max(...gaps.map(g => Math.abs(g - w.meter.quarter / 2)));
+    const gap = Math.max(...gaps.map(g => Math.abs(g - w.tick * w.meter.quarter)));
     location.hash = '#/'; await wait(200);
     return { clicks: set.length, gap, off: Math.max(...seen.map(Math.abs)), seen };`);
   real.clicks >= 9 && real.gap < 0.012 && real.off < 0.05 ? ok(`Catwalk for real: ${real.clicks} clicks, even to ${(real.gap * 1000).toFixed(1)} ms, and what's seen with them`) : fail('Catwalk for real: ' + JSON.stringify(real));

@@ -14,12 +14,13 @@ import { catSvg, catFor } from './cats.js';
 export const BEAT = 60 / 80;
 // Lengths are in quarter notes: a bar's, and a beat's as it's felt (group).
 // How far a bar's counted: 6/8 in eighths, though felt in two, a dotted
-// quarter each.  (Every eighth clicks in all of them, faintly between the
-// beats: 1 & 2 & 3 &.)  And how fast, in
+// quarter each.  (What clicks: the beats; and faintly the eighths between,
+// 1 & 2 & 3 &, if there are notes to fall on them: else they'd have her
+// jump twice as fast.)  And how fast, in
 // beats a minute: to start with, and at the least and the most.
 const FOUR = { time: [4, 4], bar: 4, counts: 4, group: 1, tempo: 80, slowest: 48, fastest: 132 };
 const THREE = { ...FOUR, time: [3, 4], bar: 3, counts: 3 };
-const SIX = { time: [6, 8], bar: 3, counts: 6, group: 1.5, tempo: 48, slowest: 32, fastest: 80 };
+const SIX = { time: [6, 8], bar: 3, counts: 6, group: 1.5, tempo: 48, slowest: 40, fastest: 80 };
 const WALKS = 5;               // in a round: each of the cats' turn
 const GOOD = 0.13;             // seconds off, and still on the beat
 const NEAR = 0.3;              // and still that note's jump, early or late (less between quick ones)
@@ -175,6 +176,7 @@ export class Catwalk {
   start(choice, fog, some = null, song = null, tempo = timeOf(choice).meter.tempo) {
     this.stop();
     this.meter = timeOf(choice).meter;
+    this.tick = this.meter === SIX || choice.notes > 0 ? 0.5 : 1;   // (quarters from click to click)
     this.setTempo(tempo);
     some ||= song ? [...rhythms(choice, WALKS - 1, song.rhythm), song.rhythm] : rhythms(choice);
     Object.assign(this, { choice: { ...choice }, fog, song, rhythms: some, done: [], early: 0, late: 0, offs: [], result: null });
@@ -286,7 +288,7 @@ export class Catwalk {
     // The beat, set a little ahead.
     while (this.beatAt(this.beat) < this.time + AHEAD) {
       const at = this.beatAt(this.beat);
-      if (at > this.time - 0.05) this.stops.push(this.click(at, this.beat % (2 * this.meter.bar) === 0 ? 2 : this.beat % (2 * this.meter.group) === 0 ? 1 : 0));
+      if (at > this.time - 0.05) this.stops.push(this.click(at, this.beat * this.tick % this.meter.bar === 0 ? 2 : this.beat * this.tick % this.meter.group === 0 ? 1 : 0));
       this.beat++;
     }
     if (this.stops.length > 60) this.stops.splice(0, 30);
@@ -303,7 +305,7 @@ export class Catwalk {
     while (this.on && this.time >= this.end + (this.state === 'walk' ? Math.max(0, this.lag) : 0)) this.next();
     if (this.on) this.draw();
   }
-  beatAt(i) { return 0.5 + i * this.meter.quarter / 2; }   // (every eighth)
+  beatAt(i) { return 0.5 + i * this.tick * this.meter.quarter; }
 
   // The notes gone by with no jump.
   passed(all = false) {

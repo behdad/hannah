@@ -523,12 +523,14 @@ Copycat which note, heard; this is when.
   as a jump, as in Chrome's dinosaur game: no jump, or the cat bumps into it. The keys, though any will do:
   rhythm is practised at a piano. The garden's hills and sky are after
   Windows XP's.
-- The tempo is on the card, before a round and when it's paused: beats a
+- The tempo is on the card, on a drum as a song's is, with − and + by it
+  for a number at a time, before a round and when it's paused: beats a
   minute, a quarter's (80 to start with) or, in 6/8, a dotted quarter's (48),
   each kept.
 - The beat clicks, softly (it's not played on a real piano, to be heard over), from the start of a round to its end, whatever is
-  missed: going on is part of it. Every eighth clicks, fainter between the
-  beats, 1 & 2 & 3 & 4 &: a beat is easier to keep with less silence in it. A rhythm has six seconds to be read in, the
+  missed: going on is part of it. With eighths or dotted notes chosen,
+  and in 6/8, the eighths between the beats click too, fainter, 1 & 2 & 3 & 4 &;
+  with only quarters and halves they don't: they'd have her jump twice as fast. A rhythm has six seconds to be read in, the
   last bar counted, 1 2 3 4.
 - The pots come in time, so they can be jumped by eye, without reading.
   So each choice is played first with them in sight, and the count written under
