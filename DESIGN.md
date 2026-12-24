@@ -516,7 +516,8 @@ Copycat which note, heard; this is when.
 - A cat runs along a garden wall and flowerpots come at it, one for each
   note of a rhythm written above, two bars: how long each is, on one
   line, no pitches. A tap is a jump: any key, the space bar, or
-  anywhere on the garden. A rest is clear wall: no jump. The keys, though any will do:
+  anywhere on the garden. On a rest a pterodactyl flies over, as high
+  as a jump, as in Chrome's dinosaur game: no jump, or the cat bumps into it. The keys, though any will do:
   rhythm is practised at a piano. The garden's hills and sky are after
   Windows XP's.
 - The beat (80; 60 in 6/8) clicks from the start of a round to its end, whatever is

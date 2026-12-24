@@ -1883,7 +1883,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.missed = w.done.length === 3 && w.faults.missed === 1 && w.faults.extra === 0 && document.querySelectorAll('.cw-pots .tipped').length === 1 && w.beat > before;
     until(() => w.state === 'show'); until(() => w.state === 'read'); jumps(() => 0, [4, 5]); r.goesOn = w.done.length === 4 && !w.done[3].right && until(() => w.i === 4);
     // A tap in a rest; two keys at once are one jump.
-    { const [a, b2, c] = w.notes; for (const n of [a, b2, c]) { to(n.t); w.strike(); to(n.t + 0.02); w.strike(); } r.together = w.faults.extra === 0; to(c.t + BEAT); w.strike(); r.rest = w.faults.extra === 1 && $('.cw-top .nearly').textContent.includes('rest'); }
+    { const [a, b2, c] = w.notes; for (const n of [a, b2, c]) { to(n.t); w.strike(); to(n.t + 0.02); w.strike(); } r.together = w.faults.extra === 0; to(c.t + BEAT); w.strike(); r.rest = w.faults.extra === 1 && $('.cw-top .nearly').textContent.includes('rest') && $('.cw-flyers').children.length === 1 && !!$('.cw-flyers .bumped') && w.notes[3].hit === null; }
     until(() => w.state === 'show'); until(() => w.state === 'read'); jumps();
     r.over = until(() => w.state === 'over') && !$('#walk-card').hidden && $('#walk-card h3').textContent === '4 of 5 rhythms!' && w.result.good === 2 && !w.result.up && document.querySelectorAll('#walk-row svg').length === 4;
     // A slow speaker: all of them as late, soon allowed for; and the next stage, or fog.

@@ -1092,18 +1092,25 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @keyframes cw-drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
 @media (prefers-reduced-motion: reduce) { .cw-garden .clouds { animation: none; } }
 .cw-wall { position: absolute; left: 0; right: -96px; bottom: 0; height: 17cqh; background: var(--bricks); border-top: 6px solid #e3c4a6; box-sizing: border-box; will-change: transform; }
-.cw-pots, .cw-cat { position: absolute; left: 0; bottom: calc(17cqh - 2px); }
+.cw-pots, .cw-flyers, .cw-cat { --size: clamp(46px, min(25cqh, 13cqw), 116px); position: absolute; left: 0; bottom: calc(17cqh - 2px); }
 .cw-pots span { position: absolute; left: 0; bottom: 0; will-change: transform; }
 .cw-pots svg, .cw-cat > svg { display: block; width: 100%; overflow: visible; }
 .cw-pots .tipped svg { transform: translateY(12%) rotate(78deg); transform-origin: 60% 85%; transition: transform .22s ease-in; }
-.cw-cat { --size: clamp(46px, min(25cqh, 13cqw), 116px); left: 20cqw; width: var(--size); margin-left: calc(var(--size) / -2); transform: translateY(calc(var(--up, 0) * var(--size) * -1.05)); }
+.cw-flyers span { position: absolute; left: 0; bottom: calc(var(--size) * 1.2); width: calc(var(--size) * 1.25); margin-left: calc(var(--size) * -.62); will-change: transform; }
+.cw-flyers svg { display: block; width: 100%; overflow: visible; animation: cw-glide .8s ease-in-out infinite alternate; }
+.cw-flyers .wing { transform-box: fill-box; transform-origin: 40% 100%; animation: cw-flap .3s ease-in-out infinite alternate; }
+@keyframes cw-glide { from { transform: translateY(-4%); } to { transform: translateY(6%); } }
+@keyframes cw-flap { from { transform: none; } to { transform: scaleY(-.3); } }
+.cw-flyers .bumped svg { animation: cw-bumped .9s ease-in both; }
+@keyframes cw-bumped { 30% { transform: translateY(-30%) rotate(-28deg); } to { transform: translate(-30%, -210%) rotate(24deg); } }
+.cw-cat { left: 20cqw; width: var(--size); margin-left: calc(var(--size) / -2); transform: translateY(calc(var(--up, 0) * var(--size) * -1.05)); }
 .cw-cat > svg { transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 90%; }
 .cw-cat.trips > svg { animation: cw-trip .5s ease-out; }
 @keyframes cw-trip { 25% { transform: translate(6%, 8%) rotate(26deg); } 60% { transform: rotate(-9deg); } }
 .cw-cat.joy > svg { animation: party-jump .28s cubic-bezier(.3, 0, .4, 1) 6 alternate; }
 .cw-top .nearly { position: static; border-radius: 999px; padding: .25em .9em .3em; font-size: clamp(18px, min(8cqh, 6cqw), 34px); animation-duration: 1.5s; }
 /* The fog: from a little ahead of the cat on. */
-.cw-fog { position: absolute; left: 29cqw; right: 0; bottom: 0; height: 60cqh; opacity: 0; transition: opacity .6s; background: linear-gradient(90deg, transparent, #e4ecec 7cqw); -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+.cw-fog { position: absolute; left: 29cqw; right: 0; bottom: 0; height: 86cqh; opacity: 0; transition: opacity .6s; background: linear-gradient(90deg, transparent, #e4ecec 7cqw); -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
 .foggy .cw-fog { opacity: 1; }
 /* The rhythm, on its paper; what's going on, under it; the count, big. */
 .cw-top { position: absolute; left: 12px; right: 12px; top: 3.5cqh; display: flex; flex-direction: column; align-items: center; gap: 1.6cqh; pointer-events: none; }

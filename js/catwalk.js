@@ -31,7 +31,7 @@ const CAT_AT = 0.2;            // where on it the cat is
 // dotted half too (d, D).  `next`: what's said of it, come to.
 export const STAGES = [
   { meter: FOUR, next: '', bars: ['q q q q', 'q q h', 'h q q', 'h h'], has: 'h', icon: 'q h' },
-  { meter: FOUR, next: 'Next, rests: no pot, no jump!', bars: ['q q q r', 'q r q r', 'q r q q', 'h q r', 'q q r q', 'h r q', 'q r h', 'q q h'], has: 'r', icon: 'q r' },
+  { meter: FOUR, next: 'Next, rests: when the pterodactyl flies over, stay down!', bars: ['q q q r', 'q r q r', 'q r q q', 'h q r', 'q q r q', 'h r q', 'q r h', 'q q h'], has: 'r', icon: 'q r' },
   { meter: FOUR, next: 'Next, eighth notes: two jumps in a beat!', bars: ['e e q q q', 'q q e e q', 'q e e h', 'e e e e h', 'q e e q r', 'e e q e e q', 'h e e q', 'e e q r q', 'q r e e q', 'q q h'], has: 'e', icon: 'e e' },
   { meter: SIX, next: 'Next, 6/8: a beat of three. Count to six!', bars: ['d d', 'e e e d', 'd e e e', 'q e d', 'd q e', 'q e q e', 'e e e q e', 'q e e e e', 'q e e q'], has: 'e', icon: 'e e e' },
 ];
@@ -118,6 +118,8 @@ export function drawRhythm(rhythm, { bare = false, counts = false, meter = FOUR 
 }
 
 const POT = '<svg viewBox="0 0 40 46"><path d="M20 20Q11 17 9 8Q18 9 20 20Q22 6 31 5Q31 15 20 20" fill="#256a33" stroke="#e2f3bf" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 24H33L29.5 45H10.5Z" fill="#c96f45"/><rect x="4.5" y="18.5" width="31" height="8" rx="2" fill="#dd8558"/></svg>';
+// What flies over on a rest, as high as a jump: a pterodactyl, its beak first.
+const FLYER = '<svg viewBox="0 0 110 70"><g fill="#8a74c9" stroke="#4d3b8c" stroke-width="2" stroke-linejoin="round"><path class="wing far" d="M52 36Q62 12 88 4Q82 16 84 24Q74 24 70 38Z" fill="#6f5bb0"/><path d="M34 36Q52 28 74 36L98 42L76 45Q54 52 36 44Z"/><path d="M40 35Q34 24 24 25L2 35L25 37Q30 44 40 44Z"/><path d="M27 25Q38 14 52 15Q44 21 38 30Z" fill="#e58a5a"/><path class="wing" d="M46 40Q50 12 76 0Q72 14 77 22Q68 24 68 41Z" fill="#a08be0"/></g><circle cx="26" cy="30" r="2.6" fill="#fff"/><circle cx="25.5" cy="30" r="1.4" fill="#2b2b2b"/></svg>';
 const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
@@ -137,8 +139,8 @@ export class Catwalk {
     this.meter = STAGES[stage].meter;
     some ||= song ? [...rhythms(stage, WALKS - 1, Math.random, song.rhythm), song.rhythm] : rhythms(stage);
     Object.assign(this, { stage, fog, song, rhythms: some, done: [], early: 0, late: 0, offs: [], result: null });
-    this.sky.innerHTML = '<div class="cw-wall"></div><div class="cw-pots"></div><div class="cw-cat"></div><div class="cw-fog"></div><div class="cw-top"><div class="cw-paper"></div><b class="cw-say"></b></div><b class="cw-count"></b>';
-    for (const k of ['wall', 'pots', 'cat', 'fog', 'paper', 'say', 'count']) this[k + 'El'] = this.sky.querySelector(`.cw-${k}`);
+    this.sky.innerHTML = '<div class="cw-wall"></div><div class="cw-pots"></div><div class="cw-flyers"></div><div class="cw-cat"></div><div class="cw-fog"></div><div class="cw-top"><div class="cw-paper"></div><b class="cw-say"></b></div><b class="cw-count"></b>';
+    for (const k of ['wall', 'pots', 'flyers', 'cat', 'fog', 'paper', 'say', 'count']) this[k + 'El'] = this.sky.querySelector(`.cw-${k}`);
     this.measure();
     this.go(0);
   }
@@ -217,6 +219,9 @@ export class Catwalk {
       n.after = near(this.notes[i + 1]);
     });
     this.potsEl.innerHTML = this.notes.map(() => `<span style="width:${this.potWidth}px">${POT}</span>`).join('');
+    // (Over the cat in the middle of a jump it would make on the rest.)
+    this.rests = items.filter(it => it.rest);
+    this.flyersEl.innerHTML = this.rests.map(() => `<span>${FLYER}</span>`).join('');
     for (const g of this.paperEl.querySelectorAll('[data-n]')) g.removeAttribute('class');
   }
   read(at) {
@@ -317,7 +322,11 @@ export class Catwalk {
     } else if (t > this.walkFrom && t < this.walkFrom + 2 * this.bar) {
       this.faults.extra++;
       const at = (t - this.walkFrom) / this.meter.quarter, it = this.items.findLast(o => o.at <= at);
-      this.tell(it.rest ? 'Shh! A rest' : it.kind === 'h' ? 'Hold it: 2 beats' : 'dD'.includes(it.kind) ? 'Hold it!' : 'One jump a note');
+      if (it.rest) {
+        this.flyersEl.children[this.rests.indexOf(it)].classList.add('bumped');
+        this.trip();
+      }
+      this.tell(it.rest ? 'Stay down! A rest' : it.kind === 'h' ? 'Hold it: 2 beats' : 'dD'.includes(it.kind) ? 'Hold it!' : 'One jump a note');
     }
   }
   // Late by the same each time, it's the tablet or its speaker, not her:
@@ -339,6 +348,9 @@ export class Catwalk {
     const pot = this.potsEl.children[this.notes.indexOf(n)];
     if (!pot || pot.classList.contains('tipped')) return;
     pot.classList.add('tipped');
+    this.trip();
+  }
+  trip() {
     this.catEl.classList.remove('trips');
     void this.catEl.offsetWidth;
     this.catEl.classList.add('trips');
@@ -368,6 +380,11 @@ export class Catwalk {
     });
     const u = (time - this.jumped) / this.air, up = u >= 0 && u < 1;
     const run = Math.abs(Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2)));   // (little hops, two a beat)
+    this.rests.forEach((it, i) => {
+      const x = cat + (this.walkFrom + it.at * this.meter.quarter + 0.2 - time) * speed, el = this.flyersEl.children[i], seen = x > -160 && x < width + 160;
+      el.style.display = seen ? '' : 'none';
+      if (seen) el.style.transform = `translateX(${x.toFixed(1)}px)`;
+    });
     this.catEl.style.setProperty('--up', (up ? 4 * u * (1 - u) : run * 0.05).toFixed(3));
     this.catEl.style.setProperty('--tilt', `${(up ? 14 * (2 * u - 1) : 3 * Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2))).toFixed(1)}deg`);
     const { clicks } = this.meter, left = Math.ceil((this.end - time) / (this.bar / clicks) - 1e-6), count = this.state === 'read' && left <= clicks && time >= this.at ? String(clicks + 1 - left) : '';
