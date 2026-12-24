@@ -449,17 +449,19 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   With misses, it can be tried again, the same tune from its start.
 - Only which notes counts, not when: they sing in rhythm, she takes her
   time. In her first three tunes each key lights as it's sung, to see
-  what to do; after that only the first, to start from: a game of
-  listening, not of watching. Keys pressed while they sing only sound.
+  what to do; up to ten, only the new note's; after that none but the
+  first, to start from: a game of listening, not of watching. (All at
+  once, it looked broken.) Keys pressed while they sing only sound.
 - Nothing to lose. A wrong key, and a cat says so ("Oops! Try another
   key."), and she tries again from there; a second, and they sing it
   again; a third, and the key lights, till she plays it (not in every
   turn after). The right note in another octave is no
   miss: "Higher" or "Lower". *Again*, the space bar or a tap on the sky:
   sung again, any time in her turn, at no cost.
-- The tune so far is a row of flowers in the bar, one for each note, dots
-  for those to come: not over the cats, where they look like theirs (five
-  cats for five fingers, not for five notes).
+- The tune so far is a row of plain notes in the bar, pale when heard, red
+  once played, dots for those to come. Not flowers: a flower is a finger,
+  and one finger plays different notes. Not over the cats either, where
+  they look like theirs.
 - An opening ends where a long note ends a phrase, 6 to 10 notes in. Its
   long notes are cut short and its fast ones slowed, as it's heard many
   times. Left out: those over an octave wide, too fast, or all one note.

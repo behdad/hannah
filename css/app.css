@@ -1030,14 +1030,15 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-again { border: 1.5px solid rgba(255, 255, 255, .55); border-radius: 999px; background: rgba(20, 25, 60, .45); padding: .45em 1em; font: 700 16px/1 var(--sans); white-space: nowrap; color: #fff; cursor: pointer; }
 [data-state=sing] .cc-again, [data-state=right] .cc-again, [data-state=wrong] .cc-again { display: none; }
 [data-state=over] .cc-say { visibility: hidden; }
-/* The tune so far, in the bar (over the cats it looked like theirs): a flower
-   for each note, dots for those to come. */
+/* The tune so far, in the bar (over the cats it looked like theirs): a note for
+   each, red once played, dots for those to come. Not flowers: those are fingers. */
 .cc-trail { display: flex; align-items: center; justify-content: center; gap: 5px; }
 .cc-trail i { width: 27px; aspect-ratio: 1; opacity: .3; transition: opacity .2s; }
 .cc-trail i.on { opacity: 1; }
 .cc-trail i.dot { display: grid; place-items: center; opacity: 1; }
 .cc-trail i.dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-border); }
-.cc-trail svg { display: block; width: 100%; overflow: visible; }
+.cc-trail svg { display: block; width: 100%; overflow: visible; fill: var(--accent); }
+.cc-trail path { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .cc-trail .on svg { animation: thing-hop .45s cubic-bezier(.3, .7, .4, 1); }
 @media (max-width: 700px) { .cc-trail { gap: 1px; justify-content: flex-end; padding-right: 8px; } .cc-trail i { width: clamp(12px, 4.6vw, 22px); } .cc-trail i.dot::before { width: 5px; height: 5px; } #copy .bar > span { display: none; } }
 .cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }

@@ -1677,12 +1677,18 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/'; await wait(300); r.fresh = c.state === 'ready';
     location.hash = '#/play/lightly-row'; await wait(300); $('#back').click(); await wait(300); r.songs = !$('#home').hidden;
     location.hash = '#/copy'; await wait(300);
-    // The next, by Enter, a few heard by now: none lit; left midway, it's silent and put away.
+    // The next, by Enter, a few heard by now: only the new note lit; after ten, none; left midway, it's silent and put away.
     localStorage.setItem('hannah.copyHeard', JSON.stringify(['gol-e-gandom', 'twinkle-twinkle', 'jingle-bells']));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
     c.manual = true;
     r.next = c.state === 'sing' && c.tune.song.id !== 'gol-e-gandom';
-    until(() => c.at === 1); r.byEar = lit() === '';
+    r.few = c.show === 'new' && until(() => c.state === 'turn');
+    for (const o of c.tune.notes.slice(0, 2)) press(o.midi);
+    const seen = [];
+    until(() => { if (c.state === 'sing' && lit()) seen.push(c.at); return c.state === 'turn'; });
+    r.newOnly = seen.length > 0 && seen.every(i => i === 3);
+    c.stop(); localStorage.setItem('hannah.copyHeard', JSON.stringify(all.slice(0, 10).map(t => t.song.id)));
+    copyPlay(); c.manual = true; until(() => c.at === 1); r.byEar = lit() === '' && $('.cc-say b').textContent.startsWith('By ear');
     let hushed = 0; const was = c.hush; c.hush = () => { hushed++; was(); };
     location.hash = '#/'; await wait(300);
     r.left = c.state === 'ready' && hushed === 1 && !$('#copy-sky').childElementCount && !$('#home').hidden;

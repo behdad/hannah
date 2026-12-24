@@ -6,7 +6,7 @@
 //
 // It all goes by step(seconds), so a test can play it on a clock of its own.
 
-import { catSvg, catFor, flowerSvg } from './cats.js';
+import { catSvg, catFor } from './cats.js';
 
 const START = 2;                       // notes, at first
 const SHORTEST = 6, LONGEST = 10, IDEAL = 8;   // an opening's notes
@@ -66,8 +66,8 @@ export class Copycat {
     Object.assign(this, { sky, trail, sound: sing, light, onChange, state: 'ready', manual: false });
   }
 
-  // `show`: each key lit as it's sung, to see how it's played.
-  start(tune, { show = false } = {}) {
+  // `show`: the keys lit as they're sung: 'all', the 'new' one, or 'none'.
+  start(tune, { show = 'none' } = {}) {
     this.stop();
     this.tune = tune;
     this.show = show;
@@ -78,7 +78,7 @@ export class Copycat {
       + [1, 2, 3, 4, 5].map(k => `<span data-finger="${k}">${catSvg(catFor(k))}<svg class="mouth" viewBox="0 0 100 110"><ellipse cx="50" cy="58" rx="5" ry="6.5" fill="#7a2438"/><ellipse cx="50" cy="61.5" rx="3" ry="2.4" fill="#f08a9c"/></svg></span>`).join('') + '</div>';
     // (A dot for each note to come: how long the tune is.)
     this.trail.innerHTML = tune.notes.map(() => '<i class="dot"></i>').join('');
-    this.sing(0.7, 'Listen to the cats…');
+    this.sing(0.7, show === 'none' ? 'By ear now: listen…' : 'Listen to the cats…');
     let was = performance.now();
     const frame = now => {
       if (this.state === 'ready' || this.state === 'over') return;
@@ -126,7 +126,7 @@ export class Copycat {
       while (this.at < this.count && this.time >= notes[this.at].at) {
         const n = notes[this.at];
         this.hush = this.sound(n.midi, n.for);
-        if (this.show) { this.unlight(); this.lit = n; this.light(n, true); }
+        if (this.show === 'all' || this.show === 'new' && (this.count === START || this.at === this.count - 1)) { this.unlight(); this.lit = n; this.light(n, true); }
         this.perform(this.at++);
       }
       // (Let go before the next, so the same key twice is seen twice.)
@@ -184,14 +184,14 @@ export class Copycat {
     }
   }
 
-  // Its cat leaps and sings, and its flower shows on the trail.
+  // Its cat leaps and sings, and a note shows on the trail.
   perform(i) {
     const n = this.tune.notes[i], cat = this.sky.querySelector(`.cc-cats [data-finger="${n.finger}"]`);
     cat.classList.remove('sings');
     void cat.offsetWidth;   // (again, though it's just sung)
     cat.classList.add('sings');
     const f = this.trail.children[i];
-    if (!f.innerHTML) f.innerHTML = `<svg viewBox="-13 -13 26 26">${flowerSvg(n.finger)}</svg>`;
+    if (!f.innerHTML) f.innerHTML = '<svg viewBox="0 0 24 24"><ellipse cx="9" cy="18" rx="5" ry="3.9" transform="rotate(-20 9 18)"/><path d="M13.6 17V3.5c.6 3.2 5.6 3.6 4.6 8.6"/></svg>';
     f.className = '';
     void f.offsetWidth;
     f.className = 'on';

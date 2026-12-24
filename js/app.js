@@ -1168,7 +1168,9 @@ function copyPlay(tune) {
   layoutCopy();
   // (A computer's keys: from the C at or below its lowest note.)
   octave = Math.floor((Math.min(...tune.notes.map(n => n.midi)) - 60) / 12);
-  copy.start(tune, { show: store.get('copyHeard', []).length < 3 });   // (the first few, seen too)
+  // (Seen as well as heard: the first few all of it, then a while the new note.)
+  const heard = store.get('copyHeard', []).length;
+  copy.start(tune, { show: heard < 3 ? 'all' : heard < 10 ? 'new' : 'none' });
 }
 $('#copy-play').addEventListener('click', () => copyPlay());
 $('#copy-retry').addEventListener('click', () => copyPlay(copy.tune));
