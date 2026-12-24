@@ -1656,13 +1656,13 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     space(); const at = s.cat.at; s.step(1); press(s.cat.note.midi); r.paused = s.paused && card() && s.cat.at === at && s.state === 'falling';
     // Enter: the high G, in a round; not while paused.
     const enter = () => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })); };
-    let got = []; const strike = s.strike; s.strike = m => { got.push(m); return false; }; enter(); space(); enter(); s.strike = strike; r.enter = got.join() === '79';
+    let got = []; const strike = s.strike; s.strike = m => { got.push(m); return false; }; const wasPaused = s.paused; enter(); const going = !s.paused && !got.length; enter(); s.strike = strike; r.enter = wasPaused && going && got.join() === '79';
     // A tap on the sky: paused, and on; not on the cat, or by the keys.
     const sky = document.querySelector('#sky'), foot = sky.getBoundingClientRect().bottom, hit = (el, y) => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 5, clientY: y })); return s.paused; };
     r.tap = [hit(s.cat.el.querySelector('.staff'), 200), hit(sky, foot - 10), hit(sky, foot - 100), hit(sky, foot - 100)].join() === 'false,false,true,false';
     // Gone to another app: paused.
     Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; r.hidden = s.paused && card();
-    space(); const going = !s.paused; dispatchEvent(new Event('blur')); r.blur = going && s.paused && card();
+    space(); const back = !s.paused; dispatchEvent(new Event('blur')); r.blur = back && s.paused && card();
     space(); s.step(1); r.on = !s.paused && !card() && s.cat.at > at;
     // Turned mid-round: on with it.  Left: all put away.
     dispatchEvent(new Event('resize')); await wait(250); r.turned = s.state === 'falling' && away();
@@ -1684,7 +1684,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     tap('[data-space-hand=both]'); for (let i = 0; i < 30; i++) tap('#space-more'); r.both = s.known === 23 && all();
     tap('[data-space-hand=right]'); r.eachHand = s.known > 3; location.hash = '#/'; await wait(200);
     // (By itself, on the real clock.)
-    location.hash = '#/space'; await wait(200); s.manual = false; space(); await wait(600); r.moves = s.cat.at > 0.01;
+    location.hash = '#/space'; await wait(200); s.manual = false; enter(); await wait(600); r.moves = s.cat.at > 0.01;
     location.hash = '#/'; await wait(100);
     return r;`);
   Object.values(r).every(Boolean) ? ok('Space Cats: a round of twenty, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));

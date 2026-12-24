@@ -394,7 +394,8 @@ note and finding its key fast, where the falling notes show her which.
 - A round is twenty cats, a flower in the bar for each found. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
-- The space bar starts a round, pauses it, and goes on; a tap on the sky
+- The space bar starts a round, pauses it, and goes on (Enter too, but
+  for pausing: in a round it's a note); a tap on the sky
   pauses it and goes on too (not on the cat, or right by the keys), so
   there's no button for it; going to another app or tab pauses it. On a computer's keyboard, the piano's keys,
   and Enter, next in their row, for the highest note.

@@ -951,6 +951,14 @@ function syncSpace() {
 }
 const spacePlay = () => { unlock(); if (spaceOn()) { space.pause(); return; } octave = spaceHand === 'left' ? -1 : 0; space.start(); };   // (a computer's keys: from middle C, or the C below)
 $('#space-play').addEventListener('click', spacePlay);
+// (Enter: the card's button, while it's there; in a round, a note, midiFor.
+// Caught first, so that it isn't both.)
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || $('#space').hidden || $('#space-card').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (!e.repeat) spacePlay();
+}, true);
 // (A tap on the sky pauses the round, and goes on: not on the cat, which a
 // child will tap, nor by the keys, where a finger slips while playing.)
 $('#sky').addEventListener('click', e => {
