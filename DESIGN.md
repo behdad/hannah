@@ -465,6 +465,10 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   what to do; up to ten, only the new note's; after that none but the
   first, to start from: a game of listening, not of watching. (All at
   once, it looked broken.) Keys pressed while they sing only sound.
+- They sing it a little faster with each new note, evenly, so its rhythm
+  stays: a third faster by the end. It's heard from its start each time,
+  which would drag. A miss, and it's back to the first speed, and up again
+  from there. Nothing to set.
 - Nothing to lose. A wrong key, and a cat says so ("Oops! Try another
   key."), and she tries again from there; a second, and they sing it
   again; a third, and the key lights, till she plays it (not in every

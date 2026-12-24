@@ -1767,6 +1767,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     press(n[1] + 1);
     r.sungAgain = c.state === 'wrong' && until(() => c.state === 'turn') && c.count === 2;
     press(n[0]); r.unlit = lit() === ''; press(n[1] + 1);
+    r.slow = c.pace === 1;
     r.helped = c.state === 'turn' && c.at === 1 && lit() === String(n[1]);
     press(n[1]);
     r.right = c.state === 'right' && lit() === '' && until(() => c.state === 'turn') && c.count === 3;
@@ -1780,7 +1781,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // Tried again: the same tune from its start; with no miss, nothing to retry.
     r.retry = !$('#copy-retry').hidden; $('#copy-retry').click(); c.manual = true;
     r.retried = c.state === 'sing' && c.count === 2 && c.misses === 0 && c.tune.song.id === 'gol-e-gandom';
-    for (turns = 0; c.state !== 'over' && turns < 12; turns++) { until(() => c.state === 'turn' || c.state === 'over'); if (c.state === 'turn') for (const m of n.slice(0, c.count)) press(m); }
+    // (Sung a little faster each time: a third, by the end.)
+    let took = 0;
+    for (turns = 0; c.state !== 'over' && turns < 12; turns++) { until(() => c.state === 'sing' || c.state === 'over'); if (c.state === 'sing') took = 0; while (c.state === 'sing') { c.step(0.01); took += 0.01; } if (c.state === 'turn') for (const m of n.slice(0, c.count)) press(m); }
+    { const last = c.tune.notes.at(-1); r.faster = Math.abs(c.pace - 4 / 3) < 1e-6; r.sung = Math.abs(took * 4 / 3 - 0.25 - last.at - Math.min(0.55, last.for)) < 0.05; }
     r.perfect = c.state === 'over' && $('#copy-retry').hidden;
     // Its song played, and back (the arrow, Esc): the card as it was, counted once.
     const skill = localStorage.getItem('hannah.copySkill');

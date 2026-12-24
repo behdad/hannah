@@ -14,6 +14,7 @@ const CATS = 5;                        // and so many different ones, at most
 const QUICK = 0.3, LONG = 1.3;         // seconds between two: slowed to the one, cut to the other
 const PRAISE = 0.9, SIGH = 1.9;        // seconds, before they sing again
 const OOPS = ['Oops! Try another key.', 'Almost! Try again.', 'Not quite: try again!'];   // (said by a cat, in turn)
+const FASTER = 1 / 3;                  // by its end, if none's missed
 const AGAIN = 2, HELP = 3;             // so many misses at a note: sung again; its key lights
 
 // A song's opening, to sing: { song, notes: [{ midi, pitch, cat, at, for }], hard },
@@ -87,6 +88,7 @@ export class Copycat {
     this.tune = tune;
     this.show = show;
     this.count = START;
+    this.pace = 1;                       // how fast they sing it: a little faster with each new note
     this.missed = tune.notes.map(() => 0);   // at each note, since she last found it
     this.misses = 0;
     this.sky.innerHTML = '<div class="cc-say"><b></b><button type="button" class="cc-again" title="Hear it again">♪ Again</button></div><div class="cc-cats">'
@@ -145,12 +147,12 @@ export class Copycat {
 
   step(s) {
     if (this.paused) return;
-    this.time += s;
+    this.time += this.state === 'sing' ? s * this.pace : s;
     const { notes } = this.tune;
     if (this.state === 'sing') {
       while (this.at < this.count && this.time >= notes[this.at].at) {
         const n = notes[this.at];
-        this.hush = this.sound(n.midi, n.for);
+        this.hush = this.sound(n.midi, n.for / this.pace);
         if (this.show === 'all' || this.show === 'new' && (this.count === START || this.at === this.count - 1)) { this.unlight(); this.lit = n; this.light(n, true); }
         this.perform(this.at++);
       }
@@ -162,6 +164,7 @@ export class Copycat {
     } else if (this.state === 'right' && this.time >= PRAISE) {
       if (this.count === notes.length) { this.end(); return; }
       this.count++;
+      this.pace += FASTER / (notes.length - START);
       this.sing(0.25, 'One more note: listen…');
     } else if (this.state === 'wrong' && this.time >= SIGH) this.sing();
   }
@@ -205,6 +208,7 @@ export class Copycat {
       // The first cat says it, with room for it: not whose note it was.)
       const m = ++this.missed[this.at];
       this.misses++;
+      this.pace = 1;   // (missed: as slow as at first, and up again from there)
       if (this.lit) this.bubble(1, 'Try the lit key!');
       else if (m === AGAIN) { this.to('wrong', 'We’ll sing it again…'); this.bubble(1, 'Let’s hear it again.'); }
       else if (m >= HELP) { this.hint(); this.bubble(1, 'Try the lit key!'); }
