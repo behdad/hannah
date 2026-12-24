@@ -132,7 +132,8 @@ for the mouse.
 - **The beat** (a metronome, in the tempo's pill; on until she turns it off,
   and kept): a click on each beat, a wood block's, the first of a bar
   higher, at the tempo chosen; the count-in clicks too. A beat as it's
-  felt: a dotted quarter in 6/8, 12/8 and 3/8, a half in 2/2. A song
+  felt: a dotted quarter in 6/8 and 12/8, a half in 2/2 (3/8 has three, each an
+  eighth). A song
   that starts with a pickup clicks it as the end of a bar, the count-in
   falling on the same beats. It clicks whether the app plays the notes
   or not: with the sound off, playing on her own piano, is when she most

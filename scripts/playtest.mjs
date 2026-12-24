@@ -798,7 +798,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const at = id => beatsOf(prepare(SONGS.find(s => s.id === id))).slice(0, 5).map(c => c.t + (c.accent ? '!' : '')).join(' ');
     location.hash = '#/play/happy-farmer'; await wait(400);
     const r = { on: window.__hannah.player.beatOn && document.querySelector('#beat').classList.contains('on'),
-      pickup: at('happy-farmer'), six: at('row-row-row-your-boat') };
+      pickup: at('happy-farmer'), six: at('row-row-row-your-boat'), three: at('fur-elise') };
     // Every song's count-in: 3, 2, 1, each just on a click (Für Elise's once wasn't).
     const { Player } = await import('./js/player.js'), p = new Player({});
     r.off321 = SONGS.filter(s => {
@@ -814,7 +814,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     localStorage.removeItem('hannah.beat');
     location.hash = '#/'; await wait(300);
     return r;`);
-  beat.on && beat.off && beat.pickup === '-2.5 -1.5 -0.5 0.5! 1.5' && beat.six === '-4.5 -3 -1.5 0! 1.5' && !beat.off321.length
+  beat.on && beat.off && beat.pickup === '-2.5 -1.5 -0.5 0.5! 1.5' && beat.six === '-4.5 -3 -1.5 0! 1.5' && beat.three === '-1.5 -1 -0.5 0 0.5!' && !beat.off321.length
     ? ok(`the beat: on, clicking ${beat.pickup} for a pickup of an eighth, ${beat.six} in 6/8; off with a tap, and kept`)
     : fail(`the beat: ${JSON.stringify(beat)}`);
   checkErrors('the beat');

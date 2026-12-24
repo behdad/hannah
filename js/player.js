@@ -403,8 +403,9 @@ function steady(ctx, frame) {
   return last = Math.max(last, (frame === undefined ? p : Math.min(p, frame / 1000)) + off);
 }
 
-// The beat as it's felt, in quarter notes.
-const pulseOf = ({ time: [n, d] }) => d === 8 && n % 3 === 0 ? 1.5 : d === 2 ? 2 : 4 / d;
+// The beat as it's felt, in quarter notes: in 6/8 and 12/8 a dotted
+// quarter (3/8 has three beats, each an eighth).
+const pulseOf = ({ time: [n, d] }) => d === 8 && n % 3 === 0 && n > 3 ? 1.5 : d === 2 ? 2 : 4 / d;
 
 // Where the count-in starts, in beats: LEAD_IN clicks before the first
 // note, on the first of them.  (With a pickup, the last may be less than a
@@ -418,7 +419,7 @@ function leadOf(song) {
 
 // The practice beat's clicks, in beats (quarter notes): on each beat of
 // each bar, the first louder; the beat as it's felt, a dotted quarter in
-// 6/8, 12/8 and 3/8, a half in 2/2.  A short first bar (a pickup) clicks
+// 6/8 and 12/8, a half in 2/2.  A short first bar (a pickup) clicks
 // as the end of a bar.  The count-in (LEAD_IN) clicks too.
 export function beatsOf(song) {
   const [n, d] = song.time, full = n * 4 / d;
