@@ -1068,7 +1068,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-trail .on svg { animation: thing-hop .45s cubic-bezier(.3, .7, .4, 1); }
 @media (max-width: 700px) { .cc-trail { gap: 1px; justify-content: flex-end; padding-right: 8px; } .cc-trail i { width: clamp(12px, 4.6vw, 22px); } .cc-trail i.dot::before { width: 5px; height: 5px; } #copy .bar > span { display: none; } }
 .cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
-#copy-song, #copy-retry, #walk-song { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
+#copy-song, #copy-retry, .cc-buttons .restart, #walk-song { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
 #copy-card h3 span { display: inline-block; }
 @media (max-height: 500px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
 @media (max-width: 599px) { .cc-buttons { gap: 10px 8px; } .cc-buttons > * { padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; } }
@@ -1132,11 +1132,23 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cw-say { min-height: 1.2em; color: #fff; font: 700 clamp(17px, min(6cqh, 5cqw), 30px)/1.2 var(--sans); text-align: center; }
 .cw-count { position: absolute; left: 50%; bottom: 21cqh; transform: translateX(-50%); color: #fff; font: 400 clamp(60px, 27cqh, 150px)/1 var(--title); text-shadow: 0 3px 16px rgba(15, 40, 95, .75); pointer-events: none; }
 [data-state=over] .cw-top, [data-state=over] .cw-fog { visibility: hidden; }
-[data-walk-stage] svg { height: 32px; }
-#walk .hands-choice button { min-width: 68px; padding: 0 6px; }
-@media (max-width: 599px) { #walk .hands-choice button { min-width: 48px; padding: 0 5px; } }
-[data-walk-stage] .rhythm { --note: var(--muted); }
-[data-walk-stage].on .rhythm { --note: #fff; }
+/* What to walk: its time, its notes; rests and fog, on or off; how fast. */
+.walk-how { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-bottom: 12px; }
+.walk-how[hidden] { display: none; }
+.walk-how + .cc-buttons { margin-top: 18px; }
+.walk-pick, .walk-tempo { display: flex; align-items: center; height: 48px; border-radius: 14px; background: var(--accent-surface); }
+.walk-pick button { min-width: 58px; height: 48px; display: grid; place-items: center; padding: 0 8px; border: 0; border-radius: 14px; background: none; font: 700 19px/1 var(--sans); color: var(--muted); cursor: pointer; }
+.walk-pick svg { height: 34px; }
+.walk-pick .rhythm, .walk-tempo .rhythm { --note: currentColor; }
+.walk-pick .on, .walk-toggle.on { background: var(--accent); color: #fff; }
+.walk-toggle { height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--accent-surface); font: 700 18px var(--sans); color: var(--muted); cursor: pointer; }
+.walk-tempo button { width: 46px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
+.walk-tempo button:disabled { opacity: .3; cursor: default; }
+.walk-tempo button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.walk-tempo span { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 76px; font: 700 18px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.walk-tempo .rhythm { height: 26px; }
+@media (max-width: 599px) { .walk-how { gap: 10px 8px; } .walk-pick button { min-width: 50px; padding: 0 4px; } .walk-toggle { padding: 0 14px; } .walk-tempo button { width: 40px; } }
+@media (max-height: 500px) { .walk-how { margin-bottom: 8px; gap: 8px; } .walk-how + .cc-buttons { margin-top: 0; } .walk-pick, .walk-tempo, .walk-pick button, .walk-toggle, .walk-tempo button { height: 42px; } .walk-pick button { min-width: 48px; padding: 0 5px; } .walk-pick svg { height: 30px; } }
 /* Listen, in the games: on their cards, and small in the corner in a round. */
 .ear { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 20px; font: 700 18px var(--sans); background: none; color: var(--accent); cursor: pointer; }
 .ear svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

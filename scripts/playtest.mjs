@@ -1843,6 +1843,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
         for (let i = 0; i < 400 && g.state !== 'turn'; i++) g.step(0.05);
         const n = g.tune.notes[0].midi; esc(); g.strike(n); r.still = g.at === 0; play.click(); r.turn = g.state === 'turn'; g.strike(n); r.goes = g.at === 1;
       }
+      const again = $('#' + id + '-restart'); r[id + ' no restart'] = again.hidden; esc(); r[id + ' restart'] = !again.hidden; again.click();
+      r[id + ' over'] = g.state === 'ready' && !g.paused && !card.hidden && again.hidden && play.textContent === 'Play' && !$('#' + id).hidden && card.querySelector('h3').textContent !== 'Paused';
+      play.click(); g.manual = true; g.step(0.8); r[id + ' anew'] = g.state !== 'ready' && card.hidden;
       esc(); $('#' + id + ' .home-link').click(); await wait(300); r[id + ' left'] = !$('#home').hidden && g.state === 'ready' && !g.paused;
       location.hash = '#/' + id; await wait(300); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused';
       esc(); await wait(300); r[id + ' card'] = !$('#home').hidden;
@@ -1880,9 +1883,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {};
     location.hash = '#/'; await wait(300);
     $('.walk-link').click(); await wait(300);
-    const w = window.__hannah.walk, { rhythms, parse, BEAT, STAGES, fromSong } = await import('./js/catwalk.js'), { SONGS } = await import('./js/songs.js'), { prepare } = await import('./js/music.js');
-    r.bars = [0, 1, 2, 3, 4].every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === STAGES[k].meter.bar))) return false; } return true; });
-    const Q = 'q q q r | e e q h', begin = (fog = false) => { w.lag = 0; w.start(2, fog, [Q, Q, Q, Q, Q]); w.manual = true; };
+    const w = window.__hannah.walk, { rhythms, parse, BEAT, TIMES, after, fromSong } = await import('./js/catwalk.js'), { SONGS } = await import('./js/songs.js'), { prepare } = await import('./js/music.js');
+    const ALL = TIMES.flatMap((t, time) => t.notes.flatMap((_, notes) => [false, true].map(rests => ({ time, notes, rests }))));
+    const pick = (time, notes, rests, fog = false) => { $('[data-walk-time="' + time + '"]').click(); $('[data-walk-notes="' + notes + '"]').click(); for (const [q, on] of [['#walk-rests', rests], ['#walk-fog', fog]]) if ($(q).classList.contains('on') !== on) $(q).click(); };
+    const chosen = () => $('#walk-times .on').dataset.walkTime + $('#walk-notes .on').dataset.walkNotes + ['rests', 'fog'].map(q => $('#walk-' + q).classList.contains('on') ? 1 : 0).join('');
+    pick(0, 2, true, true); r.picked = chosen() === '0211'; $('[data-walk-time="2"]').click(); r.fewer = chosen() === '2111' && document.querySelectorAll('[data-walk-notes]').length === 2; pick(0, 0, false);
+    // (What's next, from the first to the last: each choice once.)
+    { let c = ALL[0], n = 1; for (let x; (x = after(c, true, true)).say; c = x.choice) n++; r.path = n === ALL.length && c.time === 2 && c.notes === 1 && c.rests; }
+    r.bars = ALL.every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === TIMES[k.time].meter.bar) && /[rx]/.test(x) === k.rests)) return false; } return true; });
+    const Q = 'q q q r | e e q h', begin = (fog = false) => { w.lag = 0; w.start({ time: 0, notes: 1, rests: true }, fog, [Q, Q, Q, Q, Q]); w.manual = true; };
     const until = is => { for (let i = 0; i < 4000 && !is(); i++) w.step(0.01); return is(); };
     const to = t => { while (w.time < t - 1e-9) w.step(Math.min(0.01, t - w.time)); };
     // One rhythm, each jump so late; those in skip not made.
@@ -1907,27 +1916,36 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     until(() => w.state === 'show'); until(() => w.state === 'read'); jumps();
     r.over = until(() => w.state === 'over') && !$('#walk-card').hidden && $('#walk-card h3').textContent === '4 of 5 rhythms!' && w.result.good === 2 && !w.result.up && document.querySelectorAll('#walk-row svg').length === 4;
     // A slow speaker: all of them as late, soon allowed for; and the next stage, or fog.
-    $('[data-walk-stage="0"]').click();
-    w.lag = 0; w.start(0, false); w.manual = true;
+    pick(0, 0, false);
+    w.lag = 0; w.start({ time: 0, notes: 0, rests: false }, false); w.manual = true;
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(() => 0.12); }
     r.lag = Math.abs(w.lag - 0.12) < 0.015 && w.late === 0 && until(() => w.state === 'over') && w.result.good === 5 && $('#walk-card h3').textContent === 'Perfect walk!';
-    r.fogNext = $('#walk-fog').classList.contains('on') && $('[data-walk-stage="0"]').classList.contains('on');
+    r.fogNext = chosen() === '0001';
     $('#walk-play').click(); w.lag = 0; w.manual = true; r.fog = w.fog && $('#walk-sky').classList.contains('foggy') && !$('.cw-paper .count');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
-    until(() => w.state === 'over'); r.stageNext = $('[data-walk-stage="1"]').classList.contains('on') && !$('#walk-fog').classList.contains('on');
+    until(() => w.state === 'over'); r.stageNext = chosen() === '0010' && $('#walk-card').textContent.includes('Next, rests');
     // Songs' rhythms: some for each stage, each two bars of its tune, Iranian ones too.
-    const songs = STAGES.map((_, k) => SONGS.map(s => fromSong(prepare(s), k)).filter(Boolean));
-    r.songs = songs.every((all, k) => all.length >= 5 && all.every(s => { const ns = parse(s.rhythm).filter(n => !n.rest); return s.rhythm.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === STAGES[k].meter.bar)
+    const songs = ALL.map(k => SONGS.map(s => fromSong(prepare(s), k)).filter(Boolean));
+    r.songs = songs.every((all, k) => all.length >= 2 && all.every(s => { const ns = parse(s.rhythm).filter(n => !n.rest); return s.rhythm.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === TIMES[ALL[k].time].meter.bar)
       && ns.length <= new Set(s.tune.map(t => t.at)).size && ns.every(n => s.tune.some(t => Math.abs(t.at - (n.at - ns[0].at + s.tune[0].at) * 60 / s.song.tempo) < 1e-6 || ns[0].at > 0)); })) && songs.flat().some(s => s.song.origin === 'iranian');
     // 6/8: counted to six, jumped, and the last one's song told, played, and come back from.
-    $('[data-walk-stage="3"]').click(); $('#walk-play').click(); w.manual = true; w.lag = 0;
+    pick(1, 0, false); $('#walk-play').click(); w.manual = true; w.lag = 0;
+    r.three = until(() => $('.cw-count').textContent === '3') && until(() => w.state === 'walk') && Math.abs(w.end - w.at - 4.5) < 1e-6;
+    for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
+    // (The tempo: slower, by the button; kept; and the rounds as slow.)
+    r.threeOver = until(() => w.state === 'over') && w.result.good === 5;
+    const tempo = () => $('#walk-tempo b').textContent;
+    r.tempo = tempo() === '= 80'; $('#walk-slower').click(); $('#walk-slower').click(); r.slower = tempo() === '= 72'; $('#walk-play').click(); w.manual = true; r.asSlow = Math.abs(w.bar - 3 * 60 / 72) < 1e-6;
+    $('#walk-pause').click(); $('#walk-faster').click(); r.pausedTempo = $('#walk-what').hidden && $('#walk-rests').hidden && $('#walk-tempo').clientHeight > 0; $('#walk-play').click(); w.manual = true; r.asFast = Math.abs(w.bar - 3 * 60 / 76) < 1e-6 && localStorage.getItem('hannah.walkTempo').includes('76');
+    location.hash = '#/'; await wait(300); location.hash = '#/walk'; await wait(300); $('#walk-faster').click();
+    pick(2, 1, false); r.sixTempo = tempo() === '= 48'; $('#walk-play').click(); w.manual = true; w.lag = 0;
     r.six = w.song && w.rhythms[4] === w.song.rhythm && until(() => $('.cw-count').textContent === '6') && !$('.cw-paper .count')?.textContent.includes('&');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
     r.told = until(() => w.state === 'over') && w.result.good === 5 && $('#walk-card').textContent.includes('The last one was from ' + w.song.song.title) && !$('#walk-song').hidden && $('#walk-song').getAttribute('href') === '#/play/' + w.song.song.id;
     $('#walk-song').click(); await wait(300); r.toSong = !$('#play').hidden && $('#back').title === 'Catwalk';
     $('#back').click(); await wait(300); r.fromSong = !$('#walk').hidden && $('#walk-card h3').textContent === 'Perfect walk!' && !$('#walk-song').hidden;
     // Short rests: kept, coloured; a tap in one bumps into its flyer; one just before the note's its own, early.
-    { const X = 'x e e x e e | q x d'; w.lag = 0; w.start(4, false, [X, X, X, X, X]); w.manual = true; jumps();
+    { const X = 'x e e x e e | q x d'; w.lag = 0; w.start({ time: 2, notes: 1, rests: true }, false, [X, X, X, X, X]); w.manual = true; jumps();
       r.short = w.done.length === 1 && w.done[0].first && document.querySelectorAll('.cw-paper [data-r].on').length === 3 && document.querySelectorAll('.cw-flyers .small').length === 3;
       until(() => w.i === 1); const [a, , c] = w.notes; to(a.t - 0.15); w.strike(); r.soon = a.hit < -0.1 && w.faults.extra === 0; to(w.notes[1].t); w.strike(); to(c.t - 0.25); w.strike(); r.bump = w.faults.extra === 1 && c.hit === null && document.querySelectorAll('.cw-flyers .bumped').length === 1; }
     // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps; the button and Enter pause.

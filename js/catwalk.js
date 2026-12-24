@@ -12,11 +12,13 @@
 import { catSvg, catFor } from './cats.js';
 
 export const BEAT = 60 / 80;
-// Lengths are in quarter notes.  A bar's; a quarter's in seconds; how many
-// clicks in a bar (as it's counted), and which are strong: 6/8 is counted
-// in eighths, felt in two, a dotted quarter each.
-const FOUR = { time: [4, 4], bar: 4, quarter: BEAT, clicks: 4, strong: 1, group: 1 };
-const SIX = { time: [6, 8], bar: 3, quarter: 2 / 3, clicks: 6, strong: 3, group: 1.5 };
+// Lengths are in quarter notes: a bar's, and a beat's as it's felt (group).
+// How many clicks in a bar, as it's counted, and which are strong: 6/8 is
+// counted in eighths, felt in two, a dotted quarter each.  And how fast, in
+// beats a minute: to start with, and at the least and the most.
+const FOUR = { time: [4, 4], bar: 4, clicks: 4, strong: 1, group: 1, tempo: 80, slowest: 48, fastest: 132 };
+const THREE = { ...FOUR, time: [3, 4], bar: 3, clicks: 3 };
+const SIX = { time: [6, 8], bar: 3, clicks: 6, strong: 3, group: 1.5, tempo: 48, slowest: 32, fastest: 80 };
 const WALKS = 5;               // in a round: each of the cats' turn
 const GOOD = 0.13;             // seconds off, and still on the beat
 const NEAR = 0.3;              // and still that note's jump, early or late (less between quick ones)
@@ -26,29 +28,59 @@ const LAG = [-0.05, 0.25];     // a screen's or a speaker's delay, at most
 const PER_SECOND = 0.325;      // how much of the stage goes by
 const CAT_AT = 0.2;            // where on it the cat is
 
-// The stages, each with something new: its bars, of quarters and halves (q,
-// h), a quarter's rest (r) and eighths (e); in 6/8, a dotted quarter and a
-// dotted half too (d, D), and an eighth's rest (x).  `next`: what's said of it, come to.
-export const STAGES = [
-  { meter: FOUR, next: '', bars: ['q q q q', 'q q h', 'h q q', 'h h'], has: 'h', icon: 'q h' },
-  { meter: FOUR, next: 'Next, rests: when the pterodactyl flies over, stay down!', bars: ['q q q r', 'q r q r', 'q r q q', 'h q r', 'q q r q', 'h r q', 'q r h', 'q q h'], has: 'r', icon: 'q r' },
-  { meter: FOUR, next: 'Next, eighth notes: two jumps in a beat!', bars: ['e e q q q', 'q q e e q', 'q e e h', 'e e e e h', 'q e e q r', 'e e q e e q', 'h e e q', 'e e q r q', 'q r e e q', 'q q h'], has: 'e', icon: 'e e' },
-  { meter: SIX, next: 'Next, 6/8: a beat of three. Count to six!', bars: ['d d', 'e e e d', 'd e e e', 'q e d', 'd q e', 'q e q e', 'e e e q e', 'q e e e e', 'q e e q'], has: 'e', icon: 'e e e' },
-  { meter: SIX, next: 'Next, rests in 6/8: the pterodactyl is back!', bars: ['r e e q', 'q e e q', 'r e e e e', 'r e d', 'x e e d', 'x e e q e', 'q x d', 'q x q e', 'd x e e', 'q e d'], has: 'rx', icon: 'r e e' },
+// What to walk is chosen: { time, notes, rests }: which of these times; how
+// many of its notes, each choice adding to the one before; and rests or not.
+// Notes are quarters and halves (q, h), eighths (e), a dotted quarter and a
+// dotted half (d, D); rests a quarter's (r) and, in 6/8, an eighth's (x).
+// A bar is made of `pieces`, each at one of the places (in quarters) it may
+// start at, anywhere on a beat if none's said.  `has`: what's new, one of
+// them in every rhythm.  `next`: what's said of it, come to.
+export const TIMES = [
+  { meter: FOUR, next: '', rests: [['r']], notes: [
+    { icon: 'q h', has: 'h', pieces: [['q'], ['h', 0, 2]], title: 'Quarter and half notes' },
+    { icon: 'e e', has: 'e', pieces: [['e e']], title: 'Eighth notes too', next: 'Next, eighth notes: two jumps in a beat!' },
+    { icon: 'd e', has: 'dD', pieces: [['d e', 0, 2], ['D', 0]], title: 'Dotted notes too', next: 'Next, dotted notes: the dot makes it half as long again.' }] },
+  { meter: THREE, next: 'Next, 3/4: a waltz! Count to three.', rests: [['r']], notes: [
+    { icon: 'q h', has: 'hD', pieces: [['q'], ['h'], ['D']], title: 'Quarter and half notes' },
+    { icon: 'e e', has: 'e', pieces: [['e e']], title: 'Eighth notes too', next: 'Next, eighth notes: two jumps in a beat!' },
+    { icon: 'd e', has: 'd', pieces: [['d e', 0]], title: 'Dotted notes too', next: 'Next, dotted notes: the dot makes it half as long again.' }] },
+  { meter: SIX, next: 'Next, 6/8: a beat of three. Count to six!', rests: [['r e'], ['x e e'], ['e e x', 1.5]], notes: [
+    { icon: 'e e e', has: 'e', pieces: [['d'], ['e e e'], ['D']], title: 'Eighth and dotted notes' },
+    { icon: 'q e', has: 'q', pieces: [['q e'], ['e q', 1.5]], title: 'Quarter notes too', next: 'Next, quarter notes in 6/8: long, short, long, short!' }] },
 ];
+const RESTS_NEXT = 'Next, rests: when the pterodactyl flies over, stay down!';
+export const timeOf = choice => TIMES[choice.time];
 const LENGTH = { q: 1, h: 2, r: 1, e: 0.5, d: 1.5, D: 3, x: 0.5 };
 const isRest = kind => kind === 'r' || kind === 'x';
 
+const count = (rhythm, kinds) => [...rhythm].filter(k => kinds.includes(k)).length;
+// Every bar there is for a choice.
+function barsOf({ time, notes, rests }) {
+  const { meter, notes: all, rests: silent } = TIMES[time], bars = [];
+  const pieces = [...all.slice(0, notes + 1).flatMap(n => n.pieces), ...rests ? silent : []];
+  const long = piece => parse(piece).reduce((a, it) => a + it.beats, 0);
+  const add = (bar, at) => {
+    if (at === meter.bar) { bars.push(bar.join(' ')); return; }
+    for (const [piece, ...places] of pieces) if ((!places.length || places.includes(at)) && at + long(piece) <= meter.bar) add([...bar, piece], at + long(piece));
+  };
+  add([], 0);
+  // (Not too many notes to read, nor two rests in a row.)
+  return bars.filter(bar => count(bar, 'qhedD') <= 6 && count(bar, 'e') <= (meter === SIX ? 6 : 4) && !bar.includes('r r'));
+}
+const fits = ({ time, notes, rests }, rhythm) => count(rhythm, TIMES[time].notes[notes].has) > 0 && (!rests || count(rhythm, 'rx') > 0);
+const made = new Map();   // (all of a choice's rhythms, once made)
 // So many rhythms for a round, two bars each, no two the same, each with
-// what's new in it.
-export function rhythms(stage, count = WALKS, random = Math.random, not = '') {
-  const { bars, has } = STAGES[stage], all = [];
-  for (const a of bars) for (const b of bars) if (a !== b && [...has].some(k => `${a}${b}`.includes(k)) && `${a} | ${b}` !== not) all.push(`${a} | ${b}`);
-  const some = [];
-  while (some.length < count) some.push(...all.splice(Math.floor(random() * all.length), 1));
+// what's new in it, and a rest if there are to be.
+export function rhythms(choice, many = WALKS, not = '') {
+  const key = [choice.time, choice.notes, +choice.rests].join();
+  if (!made.has(key)) {
+    const bars = barsOf(choice);
+    made.set(key, bars.flatMap(a => bars.filter(b => b !== a).map(b => `${a} | ${b}`)).filter(x => fits(choice, x) && count(x, 'qhedD') >= 3 && count(x, 'rx') <= 3 && !x.includes('r | r')));
+  }
+  const all = made.get(key).filter(x => x !== not), some = [];
+  while (some.length < many) some.push(...all.splice(Math.floor(Math.random() * all.length), 1));
   // (The one with the fewest notes first.)
-  const notes = r => r.replace(/[^qhedD]/g, '').length;
-  return some.sort((a, b) => notes(a) - notes(b));
+  return some.sort((a, b) => count(a, 'qhedD') - count(b, 'qhedD'));
 }
 // What's in one: [{ kind, at, beats, rest }], at in beats.
 export function parse(rhythm) {
@@ -60,27 +92,26 @@ export function parse(rhythm) {
   });
 }
 
-// A song's rhythm for a stage: the first two bars of its tune, early on,
-// of only what the stage has, its new thing too: { song, rhythm,
+// A song's rhythm for a choice: the first two bars of its tune, early on,
+// of only what's chosen, what's new in it too: { song, rhythm,
 // tune }, or null.  The tune: from there, two bars more, to hear which song
 // it is: [{ midi, at, for }], in seconds, at the song's own tempo.
-export function fromSong(song, stage) {
-  const { meter, has, bars } = STAGES[stage], knows = new Set(bars.join(' '));
-  if (meter === SIX) knows.add('D');
+export function fromSong(song, choice) {
+  const { meter, notes, rests } = timeOf(choice), knows = [...notes.slice(0, choice.notes + 1).flatMap(n => n.pieces), ...choice.rests ? rests : []].join(' ');
   if (song.time.join() !== meter.time.join()) return null;
   const kinds = bar => {
     let at = 0;
     const out = bar.right.map(it => {
       const k = Object.keys(LENGTH).find(x => LENGTH[x] === it.dur && isRest(x) === it.rest), was = at;
       at += it.dur;
-      // (Not across a beat: that's harder than any stage.)
-      return k && knows.has(k) && (it.dur >= meter.group || Math.floor(was / meter.group) === Math.floor((at - 1e-6) / meter.group) || k === 'q') && (k !== 'q' || meter === SIX || was % 1 === 0) ? k : null;
+      // (Off the beat, only eighths: the rest is harder than any choice.)
+      return k && knows.includes(k) && (k === 'e' || meter === SIX || was % 1 === 0) ? k : null;
     });
     return at === meter.bar && !out.includes(null) ? out.join(' ') : null;
   };
   for (let i = 0; i < Math.min(16, song.bars.length - 1); i++) {
     const a = kinds(song.bars[i]), b = a && kinds(song.bars[i + 1]), rhythm = `${a} | ${b}`;
-    if (!b || ![...has].some(k => rhythm.includes(k)) || rhythm.replace(/[^qhedD]/g, '').length < 4) continue;
+    if (!b || !fits(choice, rhythm) || count(rhythm, 'qhedD') < 4) continue;
     const from = song.bars[i].start, to = from + 4 * meter.bar, beat = 60 / song.tempo;
     const tune = song.notes.filter(n => n.hand === 'right' && n.t >= from - 1e-6 && n.t < to - 1e-6).map(n => ({ midi: n.midi, at: (n.t - from) * beat, for: n.dur * beat }));
     return { song, rhythm, tune };
@@ -95,12 +126,12 @@ export function drawRhythm(rhythm, { bare = false, counts = false, meter = FOUR 
   const text = (ch, x, y) => `<text x="${x}" y="${y}">${ch}</text>`, digit = n => String.fromCodePoint(0xE080 + n);
   let x = bare ? 2 : 42, out = '', n = 0, rests = 0;
   if (!bare) out += text(digit(meter.time[0]), 12, LINE - S) + text(digit(meter.time[1]), 12, LINE + S);
-  const items = parse(rhythm), WIDE = bare ? { q: 24, h: 24, r: 24, e: 21, x: 16 } : { q: 46, h: 66, r: 46, e: 35, d: 56, D: 86, x: 35 };
+  const items = parse(rhythm), WIDE = bare ? { q: 23, h: 23, r: 20, e: 21, d: 30 } : { q: 46, h: 66, r: 46, e: 35, d: 56, D: 86, x: 35 };
   const beatOf = it => Math.floor(it.at / meter.group + 1e-6), short = it => it?.kind === 'e';
   items.forEach((it, i) => {
     if (i && it.at % meter.bar === 0) { out += `<path class="barline" d="M${x - 8} ${LINE - 20}v40"/>`; x += 12; }
     const { kind } = it, right = x + 11.8 - STEM / 2;
-    if (it.rest) out += `<g data-r="${rests++}">${text(kind === 'x' ? '\uE4E6' : '\uE4E5', x, LINE)}</g>`;
+    if (it.rest) out += `<g data-r="${rests++}">${text(kind === 'x' ? '\uE4E6' : '\uE4E5', x, bare ? 27 : LINE)}</g>`;
     else {
       // (Eighths of one beat are beamed; one alone has its flag.)
       const joins = o => short(it) && short(o) && beatOf(o) === beatOf(it);
@@ -119,6 +150,10 @@ export function drawRhythm(rhythm, { bare = false, counts = false, meter = FOUR 
   return `<svg class="rhythm" viewBox="0 0 ${width} ${height}" style="--w:${width}">${line}${out}</svg>`;
 }
 
+// Drawn small, for a button: notes; and the note a tempo counts.
+export const icon = kinds => drawRhythm(kinds, { bare: true });
+export const beatIcon = meter => icon(meter === SIX ? 'd' : 'q');
+
 const POT = '<svg viewBox="0 0 40 46"><path d="M20 20Q11 17 9 8Q18 9 20 20Q22 6 31 5Q31 15 20 20" fill="#256a33" stroke="#e2f3bf" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 24H33L29.5 45H10.5Z" fill="#c96f45"/><rect x="4.5" y="18.5" width="31" height="8" rx="2" fill="#dd8558"/></svg>';
 // What flies over on a rest, as high as a jump: a pterodactyl, its beak first.
 const FLYER = '<svg viewBox="0 0 110 70"><g fill="#8a74c9" stroke="#4d3b8c" stroke-width="2" stroke-linejoin="round"><path class="wing far" d="M52 36Q62 12 88 4Q82 16 84 24Q74 24 70 38Z" fill="#6f5bb0"/><path d="M34 36Q52 28 74 36L98 42L76 45Q54 52 36 44Z"/><path d="M40 35Q34 24 24 25L2 35L25 37Q30 44 40 44Z"/><path d="M27 25Q38 14 52 15Q44 21 38 30Z" fill="#e58a5a"/><path class="wing" d="M46 40Q50 12 76 0Q72 14 77 22Q68 24 68 41Z" fill="#a08be0"/></g><circle cx="26" cy="30" r="2.6" fill="#fff"/><circle cx="25.5" cy="30" r="1.4" fill="#2b2b2b"/></svg>';
@@ -136,16 +171,19 @@ export class Catwalk {
   get on() { return this.state !== 'ready' && this.state !== 'over'; }
 
   // `song`: the last rhythm's (fromSong), told after.
-  start(stage, fog, some = null, song = null) {
+  start(choice, fog, some = null, song = null, tempo = timeOf(choice).meter.tempo) {
     this.stop();
-    this.meter = STAGES[stage].meter;
-    some ||= song ? [...rhythms(stage, WALKS - 1, Math.random, song.rhythm), song.rhythm] : rhythms(stage);
-    Object.assign(this, { stage, fog, song, rhythms: some, done: [], early: 0, late: 0, offs: [], result: null });
+    this.meter = timeOf(choice).meter;
+    this.setTempo(tempo);
+    some ||= song ? [...rhythms(choice, WALKS - 1, song.rhythm), song.rhythm] : rhythms(choice);
+    Object.assign(this, { choice: { ...choice }, fog, song, rhythms: some, done: [], early: 0, late: 0, offs: [], result: null });
     this.sky.innerHTML = '<div class="cw-wall"></div><div class="cw-pots"></div><div class="cw-flyers"></div><div class="cw-cat"></div><div class="cw-fog"></div><div class="cw-top"><div class="cw-paper"></div><b class="cw-say"></b></div><b class="cw-count"></b>';
     for (const k of ['wall', 'pots', 'flyers', 'cat', 'fog', 'paper', 'say', 'count']) this[k + 'El'] = this.sky.querySelector(`.cw-${k}`);
     this.measure();
     this.go(0);
   }
+  // Beats a minute; and so a quarter's seconds.  (From a rhythm's start only.)
+  setTempo(tempo) { this.meter = { ...this.meter, quarter: 60 / tempo / this.meter.group }; }
   // From a rhythm's start, read and counted in: the first, or, after a
   // pause, the one she was at.
   go(i) {
@@ -403,9 +441,14 @@ export class Catwalk {
   }
 }
 
-// After a round: what's next.  Seen, then in the fog; then the next stage.
-export function after(stage, fog, up) {
-  if (!up) return { stage, fog };
-  if (!fog) return { stage, fog: true };
-  return stage < STAGES.length - 1 ? { stage: stage + 1, fog: false } : { stage, fog };
+// After a round: what's next, and what's said of it.  Seen, then in the fog;
+// then something new: rests; then more notes; then the next time.
+export function after(choice, fog, up) {
+  const { time, notes, rests } = choice, to = (more, say) => ({ choice: { ...choice, ...more }, fog: false, say });
+  if (!up) return { choice, fog, say: '' };
+  if (!fog) return { choice, fog: true, say: 'Next, fog: the notes tell you when to jump.' };
+  if (!rests) return to({ rests: true }, RESTS_NEXT);
+  if (TIMES[time].notes[notes + 1]) return to({ notes: notes + 1, rests: false }, TIMES[time].notes[notes + 1].next);
+  if (TIMES[time + 1]) return to({ time: time + 1, notes: 0, rests: false }, TIMES[time + 1].next);
+  return { choice, fog, say: '' };
 }

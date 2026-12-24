@@ -17,7 +17,7 @@ import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
 import { tossable } from './toss.js';
 import { Copycat, openings, rangeFor, pickTune, skillAfter } from './copycat.js';
-import { Catwalk, STAGES, drawRhythm, fromSong, after as afterWalk } from './catwalk.js';
+import { Catwalk, TIMES, timeOf, icon as walkIcon, beatIcon, fromSong, after as afterWalk } from './catwalk.js';
 import { SpaceCats, NOTES as SPACE_NOTES, DOGS, dogSvg } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
@@ -1005,6 +1005,7 @@ function syncSpace() {
   $('#space-card').hidden = on && !space.paused;
   $('#space-card .cc-steps').hidden = space.state === 'over';
   $('#space-pause').hidden = !on || space.paused;
+  $('#space-restart').hidden = !space.paused;
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
   $('#space-map').classList.toggle('shown', on);
@@ -1150,6 +1151,7 @@ function syncCopy() {
   $('#copy-ear').hidden = over;
   $('#copy-card').hidden = on;
   $('#copy-pause').hidden = !on;
+  $('#copy-restart').hidden = !copy.paused;
   $('#copy-card').classList.toggle('told', over);
   wakeLock(on || player.playing);
   if (on) return;
@@ -1271,7 +1273,12 @@ const walk = new Catwalk({
   sound: (at, seconds) => playNote(67, walkWhen(at), seconds, 0.85),
   lag: store.get('walkLag', 0), keepLag: lag => store.set('walkLag', +lag.toFixed(3)),
 });
-let walkStage = Math.max(0, Math.min(STAGES.length - 1, store.get('walkStage', 0) | 0)), walkFog = !!store.get('walkFog', false);
+// (What's chosen, and one that can be: 6/8 has fewer choices of notes.)
+const walkable = c => {
+  const time = TIMES[c?.time] ? c.time : 0;
+  return { time, notes: Math.max(0, Math.min(TIMES[time].notes.length - 1, c?.notes | 0)), rests: !!c?.rests };
+};
+let walkChoice = walkable(store.get('walkChoice', null)), walkFog = !!store.get('walkFog', false);
 const walkOn = () => walk.on && !walk.paused;
 walkKb.onPress = (midi, velocity) => {
   if (walkHeld.has(midi)) return;
@@ -1288,18 +1295,35 @@ function layoutWalk() {
   for (const m of walkHeld.keys()) walkKb.keys[m]?.classList.add('pressed');
   if (walk.on) walk.measure();
 }
-for (const b of document.querySelectorAll('[data-walk-stage]')) {
-  b.innerHTML = drawRhythm(STAGES[b.dataset.walkStage].icon, { bare: true, meter: STAGES[b.dataset.walkStage].meter });
-  b.addEventListener('click', () => chooseWalk(+b.dataset.walkStage, false));
+// How fast, in beats a minute: one for quarters, another for 6/8's dotted ones.
+const walkTempos = store.get('walkTempo', {}) || {};
+const walkTempo = () => { const { meter } = timeOf(walkChoice); return Math.max(meter.slowest, Math.min(meter.fastest, +walkTempos[meter.group] || meter.tempo)); };
+function showTempo() {
+  const { meter } = timeOf(walkChoice), tempo = walkTempo();
+  $('#walk-tempo').innerHTML = `${beatIcon(meter)}<b>= ${tempo}</b>`;
+  $('#walk-slower').disabled = tempo <= meter.slowest;
+  $('#walk-faster').disabled = tempo >= meter.fastest;
 }
-$('#walk-fog').addEventListener('click', () => chooseWalk(walkStage, !walkFog));
-function chooseWalk(stage, fog) {
-  walkStage = stage;
+for (const [id, by] of [['#walk-slower', -4], ['#walk-faster', 4]]) $(id).addEventListener('click', () => {
+  walkTempos[timeOf(walkChoice).meter.group] = walkTempo() + by;
+  store.set('walkTempo', walkTempos);
+  showTempo();
+});
+$('#walk-times').innerHTML = TIMES.map((t, i) => `<button type="button" data-walk-time="${i}">${t.meter.time.join('/')}</button>`).join('');
+$('#walk-times').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ time: +b.dataset.walkTime }); });
+$('#walk-notes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ notes: +b.dataset.walkNotes }); });
+$('#walk-rests').addEventListener('click', () => chooseWalk({ rests: !walkChoice.rests }));
+$('#walk-fog').addEventListener('click', () => chooseWalk({}, !walkFog));
+function chooseWalk(change, fog = walkFog) {
+  walkChoice = walkable({ ...walkChoice, ...change });
   walkFog = fog;
-  store.set('walkStage', stage);
+  store.set('walkChoice', walkChoice);
   store.set('walkFog', fog);
-  for (const b of document.querySelectorAll('[data-walk-stage]')) b.classList.toggle('on', +b.dataset.walkStage === stage);
+  $('#walk-notes').innerHTML = timeOf(walkChoice).notes.map((n, i) => `<button type="button" data-walk-notes="${i}" title="${n.title}"${i === walkChoice.notes ? ' class="on"' : ''}>${walkIcon(n.icon)}</button>`).join('');
+  for (const b of $('#walk-times').children) b.classList.toggle('on', +b.dataset.walkTime === walkChoice.time);
+  $('#walk-rests').classList.toggle('on', walkChoice.rests);
   $('#walk-fog').classList.toggle('on', fog);
+  showTempo();
 }
 function syncWalk() {
   const over = walk.state === 'over', done = walk.state === 'ready' ? [] : walk.done, { result } = walk;
@@ -1307,7 +1331,8 @@ function syncWalk() {
     `<i class="${done[i] ? done[i].right && !done[i].first ? 'done faint' : 'done' : ''}${walk.state === 'cheer' && i === done.length - 1 ? ' new' : ''}">${done[i]?.right ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].cat)}</svg>` : ''}</i>`).join('');
   $('#walk-card').hidden = walkOn();
   $('#walk-pause').hidden = !walkOn();
-  $('#walk-choice').hidden = walk.paused;
+  $('#walk-restart').hidden = !walk.paused;
+  $('#walk-what').hidden = $('#walk-rests').hidden = $('#walk-fog').hidden = walk.paused;   // (the tempo can be changed: it's counted in again)
   $('#walk-card .cc-steps').hidden = over;
   $('#walk-song').hidden = !(over && result.song);
   wakeLock(walkOn() || player.playing);
@@ -1318,7 +1343,7 @@ function syncWalk() {
   if (!over) {
     h.textContent = 'Catwalk';
     p.textContent = '';
-    chooseWalk(walkStage, walkFog);
+    chooseWalk({});
     return;
   }
   if (result.counted) return;
@@ -1338,14 +1363,14 @@ function syncWalk() {
     if (ctx?.state === 'running') walkTune = tune.map(n => playNote(n.midi, ctx.currentTime + 0.7 + n.at, n.for * 0.95, 0.8));
     store.set('walkHeard', [from.id, ...store.get('walkHeard', []).filter(id => id !== from.id)].slice(0, 8));
   }
-  const next = afterWalk(walk.stage, walk.fog, result.up);
-  if (next.stage !== walk.stage || next.fog !== walk.fog) {
+  const next = afterWalk(walk.choice, walk.fog, result.up);
+  if (next.say) {
     const say = document.createElement('span');
     say.className = 'fresh';
-    say.textContent = next.fog ? 'Next, fog: the notes tell you when to jump.' : STAGES[next.stage].next;
+    say.textContent = next.say;
     p.append(say);
   }
-  chooseWalk(next.stage, next.fog);
+  chooseWalk(next.choice, next.fog);
   if (result.up && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const layer = document.createElement('div');
     layer.className = 'celebrate';
@@ -1361,12 +1386,12 @@ function walkPlay() {
   walkDelay = null;
   walkSilent = false;
   walkFrom = performance.now();
-  if (walk.paused) { walk.go(walk.i); return; }
+  if (walk.paused) { walk.setTempo(walkTempo()); walk.go(walk.i); return; }
   octave = 0;
   hushTune();
   // (One of its rhythms is a song's: not one of those just heard.)
-  const all = SONGS.map(s => fromSong(prepare(s), walkStage)).filter(Boolean), heard = store.get('walkHeard', []), fresh = all.filter(s => !heard.includes(s.song.id)), from = fresh.length ? fresh : all;
-  walk.start(walkStage, walkFog, null, from[Math.floor(Math.random() * from.length)] || null);
+  const all = SONGS.map(s => fromSong(prepare(s), walkChoice)).filter(Boolean), heard = store.get('walkHeard', []), fresh = all.filter(s => !heard.includes(s.song.id)), from = fresh.length ? fresh : all;
+  walk.start(walkChoice, walkFog, null, from[Math.floor(Math.random() * from.length)] || null, walkTempo());
 }
 const walkPause = () => { if (walkOn()) walk.pause(); else walkPlay(); };   // (or on with it, or a round started)
 $('#walk-play').addEventListener('click', walkPlay);
@@ -1399,6 +1424,11 @@ tossable($('.walk-link'), [$('.walk-cat')], { sound: (cat, hard) => { unlock(); 
 
 // The games' pause: a button in the same corner of each, in a round.
 for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id}-pause`).addEventListener('click', () => game.pause(true));
+
+// And paused, back to its first card, to choose again.
+$('#space-restart').addEventListener('click', () => { keepSpace(); space.stop(); syncSpace(); });
+$('#copy-restart').addEventListener('click', () => { copy.stop(); copy.tune = null; syncCopy(); });
+$('#walk-restart').addEventListener('click', () => { walk.stop(); syncWalk(); });
 
 // And the right button does as the left, with no menu.  (On the keys it
 // does already: keyboard.js.)

@@ -259,7 +259,8 @@ for the mouse.
 - **The right mouse button** does as the left in the games, on the scene,
   the cards and the keys, with no menu: a quick hand presses either.
 - **Esc** in a game's round pauses it, and again goes on with it; a round is
-  left only by the arrow or the logo, so a slip doesn't lose it. Else it goes back to the songs, from a song, the piano or Settings; with
+  left only by the arrow or the logo, or, paused, by *Start over* (to the
+  game's first card, to choose again), so a slip doesn't lose it. Else it goes back to the songs, from a song, the piano or Settings; with
   About this song or the songbook open, it closes that first.
 - **A computer's keyboard** plays the piano, laid out as one: the middle
   row (A S D F G H J K L ; ') is the white keys from middle C, the row
@@ -522,21 +523,28 @@ Copycat which note, heard; this is when.
   as a jump, as in Chrome's dinosaur game: no jump, or the cat bumps into it. The keys, though any will do:
   rhythm is practised at a piano. The garden's hills and sky are after
   Windows XP's.
-- The beat (80; 60 in 6/8) clicks from the start of a round to its end, whatever is
+- The tempo is on the card, before a round and when it's paused: beats a
+  minute, a quarter's (80 to start with) or, in 6/8, a dotted quarter's (48),
+  each kept.
+- The beat clicks from the start of a round to its end, whatever is
   missed: going on is part of it. A rhythm has six seconds to be read in, the
   last bar counted, 1 2 3 4.
 - The pots come in time, so they can be jumped by eye, without reading.
-  So a stage is played first with them in sight, and the count written under
+  So each choice is played first with them in sight, and the count written under
   the notes (1 2 & 3 4); then in *Fog*: they come out of it too late to
   jump by, there's no count, and the notes have to say. No line moves
   along the notes, for the same reason: a note is coloured once it's jumped,
   and a rest once it's kept.
-- Five stages, chosen on the card, and Fog by them: quarters and halves;
-  rests; eighths; and 6/8, as many Iranian songs are. That one is counted
-  to six, every eighth clicked, the first and the fourth stronger, a
-  dotted quarter a second; and 6/8 with rests, an eighth's and a quarter's:
-  many of those songs open on one (rest, 3, 4, 5: Gol-e Gandom). At least four of a round's five rhythms right at the
-  first try, and the next round is in fog, or the next stage.
+- What to walk is chosen on the card, each on its own: the time (4/4, 3/4,
+  or 6/8, as many Iranian songs are, counted to six, every eighth clicked,
+  the first and the fourth stronger); the notes, each choice adding to the
+  one before (quarters and halves, eighths, dotted ones; in 6/8, which has
+  no beat of a quarter, eighths and dotted ones, then quarters); and *Rests*
+  and *Fog*, on or off. Rhythms are made of pieces a beat or two long, so
+  any choice has plenty, each with what's new in it, and a rest if they're on.
+- At least four of a round's five rhythms right at the first try, and the
+  card's set for what's next: fog; then rests; then more notes; then the
+  next time. It can be changed.
 - On the beat is within 0.13 s. Within 0.3 (less between eighths) it's
   still that note's jump, and *Early!* or *Late!* comes up, big, under the notes, where she's
   looking; a quarter of a
@@ -546,8 +554,8 @@ Copycat which note, heard; this is when.
 - A rhythm not right: the cat shows how it goes, sounded, and she has it
   once more; then on, right or not. A flower in the bar for each, in full
   for the first try, faint for the second. The five cats take a rhythm each.
-- The last rhythm of a round is a song's: the first two bars of its tune, early on, with only what the
-  stage has. The card then tells which song, and plays four bars of it,
+- The last rhythm of a round is a song's: the first two bars of its tune, early on, with only what's
+  chosen (some choices no song fits: then there's none). The card then tells which song, and plays four bars of it,
   with a way to the song, as Copycat has.
 - It runs on the audio's clock, less the speaker's delay as the browser
   tells it, so what's seen goes with what's heard. What's left of a delay
