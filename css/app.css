@@ -22,18 +22,18 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 4px 14px rgba(132, 53, 66, .08);
 
   /* The two hands: the right (the melody) in the accent red, the left
-     (the bass, the backing) in the theme's own dark red (behdad.org's
-     hover color): told apart by how dark it is.  (On black keys each is a
-     shade darker; the right's stays well lighter than the left's.) */
+     (the bass, the backing) in raspberry: near the theme's reds, but told
+     apart from the right by its hue, and from black noteheads by its
+     brightness.  (On black keys each is a shade darker.) */
   --right: #c84e4e;
   --right-dark: #b13f40;
   --right-bg: #f8d9d9;
-  --left: var(--accent-dark);
-  --left-dark: #5e2530;
-  --left-bg: #ecd3d6;
+  --left: #a8486b;
+  --left-dark: #8a3555;
+  --left-bg: #f3d6e0;
   /* The hands' colors as text and on the staff (on the page, not a key). */
   --right-ink: var(--right-dark);
-  --left-ink: var(--left-dark);
+  --left-ink: #b03a6c;
 
   /* The piano's white keys (and the title's). */
   --white-key: #fff;
@@ -68,14 +68,13 @@ html.dark {
   --gold-bg: #3a3220;
   --gold-border: #6b5a2a;
   --shadow: 0 0 0 1px #2a2a2d;
-  /* The hands: the left still the darker red, both lit enough to read on
-     the dark page. */
+  /* The hands: the same two, both lit enough to read on the dark page. */
   --right: #d65656;
   --right-dark: #b84444;
-  --left: #9c3a4b;
-  --left-dark: #7a2c3a;
+  --left: #b04e74;
+  --left-dark: #8f3a5b;
   --right-ink: #f08b8b;
-  --left-ink: #d9899a;
+  --left-ink: #ee8fb8;
   --white-key: #e9e5e1;
   --white-key-top: #cfcac5;
   --white-key-pressed: #cdc6c0;
@@ -179,7 +178,7 @@ h1 .mirror-keys [data-midi].on { transition: none; }
 h1 .mirror-keys .k.on { fill: color-mix(in srgb, var(--right) 45%, var(--white-key)); }
 h1 .mirror-keys .k.l.on { fill: color-mix(in srgb, var(--left) 45%, var(--white-key)); }
 h1 .mirror-keys .b.on { fill: var(--right); }
-h1 .mirror-keys .b.l.on { fill: color-mix(in srgb, var(--left) 60%, #fff); }   /* (the left's red is the black keys' own) */
+h1 .mirror-keys .b.l.on { fill: color-mix(in srgb, var(--left) 60%, #fff); }   /* (lighter: the keys are dark red already) */
 h1 .mirror-keys { touch-action: pan-y; }
 .filters, .seg {
   display: inline-flex;

@@ -114,8 +114,8 @@ for the mouse.
   on the bass, the notes that sound in their hand's color and a line
   following the beat; the line being played stays at the top.
 - **The hands.** Right hand red (the accent), left hand (the bass,
-  the backing) the theme's own dark red (behdad.org's hover color),
-  told apart by how dark it is, everywhere:
+  the backing) raspberry: near the theme's reds, but another hue, and
+  bright enough to show on a black notehead, everywhere:
   the lit keys, the falling notes, the finger numbers on the staff. A lit
   key shows its finger number (1 thumb … 5 little finger).
 - **Tempo** in beats a minute (♩ = 80), on a drum: a short strip of
@@ -385,7 +385,7 @@ flips light and dark).
 - *Light or dark*: light (the default), dark, or automatic (as the
   tablet is), as in Eneri. It's set before the first paint (index.html), so a dark page
   never flashes light. Dark is Eneri's: a near-black page, dark grey
-  cards, the reds lighter; the left hand still the darker red. The piano
+  cards, the reds lighter; the left hand still raspberry. The piano
   stays a piano, its white keys a dimmer ivory.
 
 ## Paused
