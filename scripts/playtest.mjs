@@ -295,7 +295,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     p.pause();
     // (Paused: the fingers of the notes sounding then stay lit.)
     const after = document.querySelectorAll('.hand .digit.on').length - new Set([...p.on].map(n => n.hand + n.finger)).size;
-    const shown = getComputedStyle(document.querySelector('#hand-left')).display !== 'none';
+    // (Each in its corner, the middle left to the notes.)
+    const l = document.querySelector('#hand-left').getBoundingClientRect(), r = document.querySelector('#hand-right').getBoundingClientRect();
+    const shown = l.width > 0 && l.left < 20 && r.right > innerWidth - 20;
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=off'; await new Promise(r => setTimeout(r, 300));
     const hidden = getComputedStyle(document.querySelector('#hands')).display === 'none';
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=on'; await new Promise(r => setTimeout(r, 300));
@@ -463,7 +465,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const p = window.__hannah.player;
     location.hash = '#/play/twinkle-twinkle?view=falling&sound=off&cats=on'; await wait(500);
     p.seek(0); await p.play(); await wait(300);
-    location.hash = '#/'; await wait(400);
+    // (The page folds down into the bar, and opens from it.)
+    const turned = () => new Promise(r => addEventListener('hashchange', () => r(document.querySelector('#play').getAnimations().some(a => a.effect.getKeyframes().some(k => /round (?!0px|8px)/.test(k.clipPath || '')))), { once: true }));
+    let folds = turned(); location.hash = '#/'; folds = await folds; await wait(600);
+    const settled = !document.querySelector('.screen.leaving');
     const bar = !document.querySelector('#now-playing').hidden, title = document.querySelector('#np-title').textContent;
     const b1 = p.beat; await wait(400); const on = p.playing && p.beat > b1;
     const space = (type, target = document.body) => target.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
@@ -474,13 +479,13 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     space('keydown'); space('keyup'); await wait(300);
     const again = p.playing;
     const at = p.beat;
-    document.querySelector('#np-title').click(); await wait(400);
+    const opening = turned(); document.querySelector('#np-title').click(); const opens = await opening; await wait(600);
     const back = !document.querySelector('#play').hidden && p.playing && p.beat >= at && document.querySelector('#now-playing').hidden;
     p.pause(); location.hash = '#/'; await wait(300);
     const none = document.querySelector('#now-playing').hidden && !p.playing;
-    return { bar, title, on, paused, stillPaused, again, back, none };`);
+    return { bar, title, on, paused, stillPaused, again, back, none, folds, settled, opens };`);
   Object.entries(away).every(([k, v]) => k === 'title' ? v === 'Twinkle, Twinkle, Little Star' : v)
-    ? ok('away from a song playing, it plays on: the bar at the bottom, space pauses and plays (not in the search box), its title goes back to it where it is; left paused, no bar')
+    ? ok('away from a song playing, it plays on: its page folds into the bar at the bottom, and opens from it; space pauses and plays (not in the search box), its title goes back to it where it is; left paused, no bar')
     : fail(`playing on, away: ${JSON.stringify(away)}`);
   checkErrors('playing on, away');
 });

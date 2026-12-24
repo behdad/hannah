@@ -124,6 +124,8 @@ main { height: 100%; }
 #piano .piano-keys, #song-title { transform-origin: 0 0; }
 .leaving ~ #piano .piano-keys { z-index: 6; }
 .leaving ~ #play { position: relative; z-index: 6; }
+/* (All but the bar under the sheet below: the count-in, the cats.) */
+#play.leaving > :is(.stage, .keys-wrap), .leaving ~ #play > :is(.stage, .keys-wrap) { isolation: isolate; }
 #play.leaving::after, .leaving ~ #play::after { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--card); opacity: 0; pointer-events: none; }
 
 /* ---- The song list ---- */
@@ -705,19 +707,20 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .view { position: absolute; inset: 0; }
 /* The words being sung, across the top of the play-along view (where the
    notes are still far from the keys). */
-/* Over the falling notes, at the top in the middle: the hands, and the
-   words line under them. */
+/* Over the falling notes, at the top: a hand in each corner, the chord
+   and the words between them, so the middle is hardly covered. */
 .overhead {
+  --hand: clamp(80px, 9vw, 110px);
   position: absolute;
   top: 10px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  left: 12px;
+  right: 12px;
+  display: grid;
   gap: 8px;
   pointer-events: none;
 }
+.overhead > * { grid-area: 1 / 1; min-width: 0; }
+.with-hands .overhead .lines { margin: 0 calc(var(--hand) + 28px); }
 #lyric-line {
   flex: 0 1 560px;
   min-width: 0;
@@ -750,23 +753,22 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 }
 #lyric-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
 /* The chord now, beside the words (or alone), the next one smaller. */
-.overhead .lines { display: flex; gap: 8px; align-items: center; justify-content: center; max-width: 100%; }
+.overhead .lines { display: flex; gap: 8px; align-items: center; justify-content: center; align-self: start; }
 /* (With words: they stay in the middle, whatever the chord's width; on a
-   narrow screen, beside the chord; on a phone held upright, under it.) */
+   narrow screen, beside the chord; on a phone held upright, under it and
+   the hands.) */
 @media (min-width: 1100px) {
-  .overhead .lines.with-words { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; width: 100%; }
+  .overhead .lines.with-words { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; }
   .with-words #chord-line { grid-column: 1; justify-self: end; }
   .with-words #lyric-line { grid-column: 2; }
 }
-@media (max-width: 1099px) {
-  .overhead .lines.with-words { width: 100%; }
-}
 @media (max-width: 599px) {
-  .overhead .lines.with-words { flex-direction: column; }
-  .with-words #lyric-line { flex: none; width: 100%; box-sizing: border-box; }
+  .overhead .lines.with-words { display: contents; }
+  .with-words #chord-line { grid-area: 1 / 1; justify-self: center; align-self: start; }
+  .with-words #lyric-line { grid-row: 2; min-width: 0; }
 }
 @media (min-width: 600px) and (max-width: 1099px) {
-  .with-words #chord-line { min-width: 10em; box-sizing: border-box; justify-content: center; }
+  .with-words #chord-line { min-width: 8em; box-sizing: border-box; justify-content: center; }
 }
 #chord-line {
   flex: none;
@@ -1324,20 +1326,20 @@ a.icon { color: inherit; }
   #octave-map { width: 110px; }
 }
 
-/* The two hands, side by side as they sit at the piano (the left hand
-   left), their fingers lit as they play. */
-#hands {
-  display: none;
-  gap: 24px;
-  padding: 6px 10px 2px;
+/* The two hands, each on its side, as at the piano, their fingers lit as
+   they play. */
+#hands { display: none; justify-content: space-between; align-items: flex-start; }
+.with-hands #hands { display: flex; }
+/* Paused, a lit finger plays its note when tapped (app.js). */
+.hand .digit.on { pointer-events: auto; cursor: pointer; }
+.hand {
+  width: var(--hand);
+  padding: 6px 8px 2px;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   box-shadow: var(--shadow);
 }
-.with-hands #hands { display: flex; }
-/* Paused, a lit finger plays its note when tapped (app.js). */
-.hand .digit.on { pointer-events: auto; cursor: pointer; }
-.hand { width: clamp(80px, 9vw, 110px); }
+.hand[data-hand=right] { margin-left: auto; }   /* (alone too, a song for one hand) */
 .hand.unused { display: none; }
 .hand svg { display: block; width: 100%; overflow: visible; }
 .hand .digit rect, .hand .palm {

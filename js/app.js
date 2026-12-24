@@ -2033,6 +2033,7 @@ window.addEventListener('resize', () => {
 window.addEventListener('hashchange', () => {
   growing?.();
   const from = shown();
+  miniWas = !$('#now-playing').hidden && mini();
   // (Kept drawn, over the page come to, till it has faded away: grow.)
   if (from) from.classList.add('leaving');
   if (from?.id === 'play') lastSong = song?.id;
@@ -2112,7 +2113,27 @@ function backToCard() {
   const r = box(card), middle = tapped.top + r.height / 2, there = middle > 0 && middle < innerHeight;
   $('#home').scrollTop += r.top - (there ? tapped.top : (innerHeight - r.height) / 2);
 }
+// Left playing, it goes down into the bar at the bottom instead, and opens
+// from it again: the bar's box, its title's, and the title's size (as it
+// was, once the page is open and the bar gone).
+let miniWas = null, miniTapped = false;
+const mini = () => { const t = $('#np-title'); return { bar: box($('#now-playing')), title: box(t), size: parseFloat(getComputedStyle(t).fontSize) }; };
+addEventListener('click', e => { if (e.target.closest?.('a')) miniTapped = !!e.target.closest('#np-title'); }, true);
+function growMini(open, m) {
+  const page = $('#play'), title = $('#song-title'), p = box(page), t = box(title), c = m.bar;
+  page.style.setProperty('--card', getComputedStyle($('#now-playing')).backgroundColor);
+  const anims = [
+    growth(page, { clipPath: `inset(${c.top - p.top}px ${p.right - c.right}px ${p.bottom - c.bottom}px ${c.left - p.left}px round ${c.height / 2}px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, open),
+    growth(title, { transform: `translate(${m.title.left - t.left}px, ${m.title.top - t.top}px) scale(${m.size / parseFloat(getComputedStyle(title).fontSize)})` }, { transform: 'none' }, open),
+    page.animate({ opacity: open ? [1, 1] : [1, 1, 1, 1, 0] }, { ...GROW, easing: 'linear' }),
+    page.animate({ opacity: open ? [1, 1, 0] : [0, 1, 1] }, { ...GROW, easing: 'linear', pseudoElement: '::after' }),
+  ];
+  if (!open) anims.push($('#now-playing').animate({ opacity: [0, 0, 0, 1, 1] }, { ...GROW, easing: 'linear' }));
+  return anims;
+}
 function growSong(open) {
+  if (open && miniTapped && miniWas) return growMini(true, miniWas);
+  if (!open && !$('#now-playing').hidden) return growMini(false, mini());
   const id = open ? song?.id : lastSong;
   let card = tappedCard(id);
   if (!card || outOfSight(box(card))) card = cardsOf(id).find(c => !outOfSight(box(c)));

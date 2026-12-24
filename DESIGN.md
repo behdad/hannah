@@ -279,7 +279,9 @@ one played to the end away from it.
 the song's page, in the card's color till it's nearly there, its name
 going up to its place in the bar's corner; the piano's keys grow into the
 piano's. Going back, each folds into its card: a song's in the row it was
-chosen from, not Keep playing, and where it was on the screen. So it's seen where a page
+chosen from, not Keep playing, and where it was on the screen. A song left playing folds down into the bar at the
+bottom instead, its name onto the bar's, and tapped there opens from it
+again. So it's seen where a page
 came from and how to get back. Under half a second, and the page can be
 used meanwhile; plainly, with no animation, when the card's out of sight
 or with reduced motion.
@@ -380,9 +382,11 @@ flips light and dark).
   (Vazirmatn) is loaded for just those letters. The sheet music shows
   the same, or just the notes (she reads them, and may want to without
   help).
-- *The hands:* with the fingers on, the play-along view shows both hands
-  at the top in the middle, side by side as they sit at the piano (the
-  words line just under them), seen from above as they rest on
+- *The hands:* with the fingers on, the play-along view shows the
+  left hand in the top left corner and the right hand in the right one,
+  the chord and the words between them (on a phone held upright, the
+  words under them): in the middle, with the words below, they covered
+  a third of the falling notes. Seen from above as they rest on
   the keys, the thumbs inward, each fingertip with its number, as on
   the notes falling to it: "4" becomes a finger to move, not a number to
   count. As a note sounds, its finger lights up in its hand's colour
