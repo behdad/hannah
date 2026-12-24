@@ -433,8 +433,9 @@ me), the finger it waits for, tapped, strikes its key, and the song goes on.
   At ten flowers they all roll, flowers burst up, and a new bouquet
   starts as the tune goes on. No clock, no wrong cats (another one does
   its trick, with a note of the tune's), nothing kept. They stay while
-  they're tapped, go five seconds after, and at once when anything else
-  is tapped.
+  they're tapped, go five seconds after, two after a tap away from them,
+  and at once with any button. A tap near a cat, or where it leaps, is
+  the cat's: they move, and she'd miss by a little.
 - **A note of hers, struck** as the song waits for it (Wait for me, tapped,
   on a MIDI keyboard or heard): four of its finger's flowers, small, up from
   its key to its two sides, low and gone in half a second. Only

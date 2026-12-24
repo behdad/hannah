@@ -546,7 +546,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const got = { cheer: c?.querySelector('.cheer')?.firstChild?.textContent, first: c?.classList.contains('first'), blooms: c?.querySelectorAll('.bloom').length, cats: c?.querySelectorAll('.cheer-cats span').length };
     // (Its cats, played with: the one bouncing is the tune's next finger; tapped, its flower's kept; another one's only fun.)
     const cats = [...c.querySelectorAll('.cheer-cats span')], up = () => c.querySelector('.cheer-cats .up')?.dataset.finger, kept = () => c.querySelectorAll('.bouquet:not(.full) i').length;
-    const press = el => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    const press = (el, dx = 0, dy = 0) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2 + dx, clientY: r.top + r.height / 2 + dy })); };
     await wait(1300);
     const tune = p.song.notes.map(n => String(n.finger)), order = [];
     press(cats.find(x => x.dataset.finger !== up())); const other = kept();
@@ -554,7 +554,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const nine = kept(); order.push(up()); press(c.querySelector('.cheer-cats .up')); const full = !!c.querySelector('.bouquet.full');
     await wait(1300); order.push(up());
     got.game = other === 0 && nine === 9 && full && kept() === 0 && order.join() === tune.slice(0, 11).join();
-    press(document.querySelector('#play .stage')); await wait(600); got.gone = !document.querySelector('.celebrate');
+    // (A little off is the cat's; far off, they stay two seconds; a button, gone at once.)
+    const was = kept();
+    const lean = c.querySelector('.cheer-cats .up').getBoundingClientRect(); document.querySelector('#play .stage').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: lean.left + lean.width / 2 + 8, clientY: lean.top - 12 })); const close = kept() === was + 1;
+    press(document.querySelector('#play .stage'), 0, -9999); await wait(1200); const stays = !!document.querySelector('.celebrate:not(.bye)'); await wait(1400); const left = !document.querySelector('.celebrate');
+    p.seek(p.song.length - 0.2); await p.play(); await wait(900); press(document.querySelector('#loop')); await wait(500);
+    got.gone = close && stays && left && !document.querySelector('.celebrate');
     p.seek(p.song.length - 0.2); await p.play(); await wait(900);
     got.again = !document.querySelector('.celebrate')?.classList.contains('first');
     document.querySelector('.celebrate')?.remove();

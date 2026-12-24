@@ -58,9 +58,9 @@ export function celebrate({ first = false, things = [], tune = [] } = {}) {
 // fingers in order.  At ten flowers they all roll, and the bouquet starts
 // again as the tune goes on.  No clock, and no wrong cats: another one
 // sounds its finger's nearest note in the tune.  They stay while they're
-// tapped, and go a little after, or at once when anything else is.
+// tapped, and go a little after (sooner after a miss), or at once with any button.
 const NOTES = [60, 62, 64, 67, 69];   // C D E G A: for a finger the tune doesn't use
-const FULL = 10, STAY = 6500, AFTER = 5000;
+const FULL = 10, STAY = 6500, AFTER = 5000, MISSED = 2000;
 let over = null;   // (ends the one on)
 function catGame(layer, things, tune) {
   const row = document.createElement('div'), bouquet = document.createElement('div');
@@ -126,9 +126,18 @@ function catGame(layer, things, tune) {
     setTimeout(() => layer.remove(), 400);
   };
   const stay = ms => { clearTimeout(leave); leave = setTimeout(end, ms); };
+  // The cat meant: the nearest one, for a tap about the row, or over it as
+  // high as they leap (they move: it's easy to miss by a little).
+  const meant = e => {
+    const r = row.getBoundingClientRect(), near = 40;
+    if (e.clientX < r.left - near || e.clientX > r.right + near || e.clientY > r.bottom + near || e.clientY < r.top - r.height * 1.3) return null;
+    const off = c => { const b = c.getBoundingClientRect(); return Math.abs(e.clientX - b.left - b.width / 2); };
+    return cats.reduce((a, c) => off(c) < off(a) ? c : a);
+  };
   const tap = e => {
-    const c = e.target.closest?.('.cheer-cats span');
-    if (!c || !layer.contains(c)) { if (bounces) end(); return; }
+    if (e.target.closest?.('button, a, input')) { end(); return; }
+    const c = meant(e);
+    if (!c) { stay(MISSED); return; }
     e.preventDefault(); e.stopPropagation();
     unlock();
     layer.classList.add('played');   // (the cheer makes room for the bouquet)
