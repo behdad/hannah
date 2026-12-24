@@ -274,9 +274,9 @@ h1 .mirror-keys { touch-action: pan-y; }
    their menu and search. */
 .tagline { margin: -4px 0 0; color: var(--muted); }
 .pair-up, .practice { max-width: 1100px; margin: 14px auto 0; }
-.pair-up { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pair-up { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
 .pair-up .piano-link { grid-column: 1 / -1; }
-.piano-link .words b, .space-link .words b, .copy-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
+.piano-link .words b, .space-link .words b, .copy-link .words b, .walk-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
 .piano-link .words, .practice .words { color: var(--muted); font-size: 16px; }
 .piano-link { display: flex; align-items: center; gap: 28px; height: 78px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .piano-link .words { flex: none; }
@@ -323,18 +323,29 @@ html.dark .piano-link .b { fill: #2a2326; }
 .copy-cats svg { display: block; width: 100%; overflow: visible; }
 .copy-cats span:last-child { animation: float 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: reduce) { .copy-cats span { animation: none !important; } }
+/* Catwalk: a piece of its garden wall. */
+.walk-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.walk-link.card, #walk .stage { background: linear-gradient(#2f7f96, #6fb3b0 60%, #cfe0b4); }
+.walk-link .words { position: relative; z-index: 1; margin-bottom: 12px; }
+.walk-link .words b { color: #fff; margin: 0; }
+.walk-link .words small { color: #fff; }
+.walk-link .words, .cw-say { text-shadow: 0 1px 4px rgba(15, 60, 75, .65); }
+.walk-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--bricks); }
+.walk-link, #walk { --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28'%3E%3Cpath fill='%23dcb99a' d='M0 0h48v28H0z'/%3E%3Cg fill='%23bb6a4c'%3E%3Cpath d='M1 1h46v12H1zM25 15h23v12H25zM0 15h23v12H0z'/%3E%3C/g%3E%3C/svg%3E") 0 0; }
+.walk-cat { position: absolute; right: 26px; bottom: 11px; width: 46px; }
+.walk-cat svg { display: block; width: 100%; overflow: visible; }
 /* (Their cats, to drag about: toss.js.) */
 .toss { z-index: 2; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .toss.held { cursor: grabbing; animation-play-state: paused; }
 .copy-cats { z-index: 2; }
 /* (A phone held sideways: lower still, the songs under them.) */
 @media (max-height: 500px) and (min-width: 641px) {
-  .piano-link, .space-link, .copy-link { height: 64px; }
+  .piano-link, .space-link, .copy-link, .walk-link { height: 64px; }
   .pair-up { gap: 10px; }
   .pair-up .words b { font-size: 24px; }
   .pair-up .words small { margin-top: 0; font-size: 14px; }
   .space-cat { width: 40px; }
-  .copy-cats span { width: 38px; }
+  .copy-cats span, .walk-cat { width: 38px; }
 }
 /* The stars that twinkle, each in its own time (app.js), over the still ones. */
 .night { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -558,7 +569,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 
 /* ---- The player ---- */
 
-#play, #piano, #space, #copy {
+#play, #piano, #space, #copy, #walk {
   display: flex;
   flex-direction: column;
   background: var(--page);
@@ -971,8 +982,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* ---- Space Cats (space.js) ---- */
-#space .stage, #copy .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-#space .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+#space .stage, #copy .stage, #walk .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#space .bar, #walk .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
 #copy .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); }
 .sky { position: absolute; inset: 0; touch-action: manipulation; overflow: hidden; container-type: size; }
 /* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
@@ -1016,7 +1027,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* The keys, tall: little goes on over them, unlike in Space Cats. */
 #copy .keys-wrap { height: clamp(150px, 44vh, 560px); }
 /* The moon, the town, and the roof they sing on. */
-#sky, #copy-sky { touch-action: none; user-select: none; -webkit-user-select: none; }
+#sky, #copy-sky, #walk-sky { touch-action: none; user-select: none; -webkit-user-select: none; }
 .cc-town { position: absolute; inset: 0; pointer-events: none; container-type: size; }
 .cc-town b { position: absolute; right: max(9%, 92px); top: 12%; width: clamp(44px, min(20cqh, 17cqw), 120px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 40%, #e9d9a4 0 9%, transparent 10%), radial-gradient(circle at 62% 64%, #e9d9a4 0 12%, transparent 13%), radial-gradient(circle at 66% 28%, #e9d9a4 0 6%, transparent 7%), #f6ebc3; box-shadow: 0 0 0 .7em rgba(246, 235, 195, .1), 0 0 4em 1.2em rgba(246, 235, 195, .25); }
 .cc-town svg { position: absolute; left: 50%; bottom: 9cqh; width: 760cqh; height: 38cqh; transform: translateX(-50%); }   /* (its houses over and over, to any width) */
@@ -1067,6 +1078,49 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (max-height: 500px) { .cc-tell { margin: 0; font-size: 16px; } }
 #copy-card .fa { display: block; font: 700 22px/1.6 'Vazirmatn', var(--sans); color: var(--accent-dark); }
 @media (prefers-reduced-motion: reduce) { .cc-cats span, .cc-trail svg { animation: none !important; } .cc-cats .sings .mouth { animation: cc-mouth .5s step-end !important; } }
+/* ---- Catwalk (catwalk.js) ---- */
+/* The garden: a sun, hills, the wall; the cat runs in its place, and the wall
+   and the pots go by. Up is by the cat's own size (--up: jumps, 1 the top). */
+.cw-garden { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+.cw-garden b { position: absolute; right: 9%; top: 10%; width: clamp(40px, 17cqh, 100px); aspect-ratio: 1; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 4em 1.4em rgba(255, 233, 168, .5); }
+.cw-garden i { position: absolute; bottom: -20cqh; width: 80%; height: 62cqh; border-radius: 50%; background: #5b9d6c; }
+.cw-garden i:nth-of-type(1) { left: -22%; }
+.cw-garden i:nth-of-type(2) { right: -25%; height: 68cqh; background: #4c8d62; }
+.cw-garden i:nth-of-type(3) { left: 22%; height: 52cqh; background: #6cab73; }
+.cw-wall { position: absolute; left: 0; right: -96px; bottom: 0; height: 17cqh; background: var(--bricks); border-top: 6px solid #e3c4a6; box-sizing: border-box; will-change: transform; }
+.cw-pots, .cw-cat { position: absolute; left: 0; bottom: calc(17cqh - 2px); }
+.cw-pots span { position: absolute; left: 0; bottom: 0; will-change: transform; }
+.cw-pots svg, .cw-cat > svg { display: block; width: 100%; overflow: visible; }
+.cw-pots .tipped svg { transform: translateY(12%) rotate(78deg); transform-origin: 60% 85%; transition: transform .22s ease-in; }
+.cw-cat { --size: clamp(46px, min(25cqh, 13cqw), 116px); left: 20cqw; width: var(--size); margin-left: calc(var(--size) / -2); transform: translateY(calc(var(--up, 0) * var(--size) * -1.05)); }
+.cw-cat > svg { transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 90%; }
+.cw-cat.trips > svg { animation: cw-trip .5s ease-out; }
+@keyframes cw-trip { 25% { transform: translate(6%, 8%) rotate(26deg); } 60% { transform: rotate(-9deg); } }
+.cw-cat.joy > svg { animation: party-jump .28s cubic-bezier(.3, 0, .4, 1) 6 alternate; }
+.cw-cat .nearly { left: 76%; top: -12%; }
+/* The fog: from a little ahead of the cat on. */
+.cw-fog { position: absolute; left: 29cqw; right: 0; bottom: 0; height: 60cqh; opacity: 0; transition: opacity .6s; background: linear-gradient(90deg, transparent, #e4ecec 7cqw); -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+.foggy .cw-fog { opacity: 1; }
+/* The rhythm, on its paper; what's going on, under it; the count, big. */
+.cw-top { position: absolute; left: 12px; right: 12px; top: 3.5cqh; display: flex; flex-direction: column; align-items: center; gap: 1.6cqh; pointer-events: none; }
+.cw-paper { max-width: 100%; box-sizing: border-box; padding: 6px 16px 4px; border-radius: 14px; background: #fffdfb; box-shadow: 0 3px 14px rgba(20, 50, 60, .35); }
+.cw-paper .rhythm { display: block; height: min(29cqh, 150px, calc((100cqw - 56px) * 80 / var(--w))); max-width: 100%; }
+.cw-paper .rhythm:not(:has(.count)) { height: min(25cqh, 122px, calc((100cqw - 56px) * 65 / var(--w))); }
+.rhythm { --note: #221c1e; }
+.rhythm text { font: 40px/1 var(--music); fill: var(--note); }
+.rhythm .stem, .rhythm .barline, .rhythm .line { stroke: var(--note); stroke-width: 1.2; }
+.rhythm .barline, .rhythm .line { stroke: #6f676a; }
+.rhythm .beam { fill: var(--note); }
+.rhythm .count { font: 700 13px var(--sans); fill: #9a8f93; text-anchor: middle; }
+.rhythm .on { --note: var(--accent); }
+.rhythm .near { --note: #dc9a9a; }
+.rhythm .missed { --note: #c9c1c3; }
+.cw-say { min-height: 1.2em; color: #fff; font: 700 clamp(17px, min(6cqh, 5cqw), 30px)/1.2 var(--sans); text-align: center; }
+.cw-count { position: absolute; left: 50%; bottom: 21cqh; transform: translateX(-50%); color: #fff; font: 400 clamp(60px, 27cqh, 150px)/1 var(--title); text-shadow: 0 3px 16px rgba(15, 60, 75, .7); pointer-events: none; }
+[data-state=over] .cw-top, [data-state=over] .cw-fog { visibility: hidden; }
+[data-walk-stage] svg { height: 32px; }
+[data-walk-stage] .rhythm { --note: var(--muted); }
+[data-walk-stage].on .rhythm { --note: #fff; }
 /* Listen, in the games: on their cards, and small in the corner in a round. */
 .ear { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 20px; font: 700 18px var(--sans); background: none; color: var(--accent); cursor: pointer; }
 .ear svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1137,7 +1191,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-card h3 { text-wrap: balance; margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
 .space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
 .space-card [lang=fa] { font-family: 'Vazirmatn', var(--sans); }
-#space-play, #copy-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+#space-play, #copy-play, #walk-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
 /* Before a round: which hand's notes, and which of them. */
 .space-choice { margin: 0 0 16px; }
 .hands-choice { display: inline-flex; gap: 2px; border-radius: 999px; overflow: hidden; }
@@ -1183,7 +1237,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
 #space-map .win::before, #space-map .win::after { display: none; }
 @media (max-width: 960px) { #space-map.many { width: 230px; } }
-@media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar { grid-template-columns: auto minmax(0, 1fr); } .space-row { justify-self: end; padding-right: 6px; } }
+@media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar, #walk .bar { grid-template-columns: auto minmax(0, 1fr); } #walk .bar > span { display: none; } .space-row { justify-self: end; padding-right: 6px; } }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
 @media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */
@@ -1495,14 +1549,25 @@ a.icon { color: inherit; }
 .score .note.on.left .stem { stroke: var(--left); }
 .score-box .cursor { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--accent); opacity: .35; pointer-events: none; will-change: transform; }
 
+/* (Three games' cards side by side, with less room: what to do in two lines, clear of the cats.) */
+@media (min-width: 641px) and (max-width: 1040px) {
+  .pair-up .space-link, .pair-up .copy-link, .pair-up .walk-link { height: 78px; padding-left: 16px; }
+  .pair-up .space-link .words b, .pair-up .copy-link .words b, .pair-up .walk-link .words b { font-size: 22px; }
+  .pair-up .words small { max-width: 104px; margin-top: 1px; font-size: 13px; }
+  .space-cat, .walk-cat { right: 14px; }
+  .copy-cats { right: 12px; }
+  .copy-cats span:first-child { display: none; }
+}
 /* Narrower screens (a phone in landscape, a tablet held upright): the
    labels go, the icons stay. */
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }
-  .pair-up { gap: 10px; }
+  .pair-up { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pair-up .walk-link { grid-column: 1 / -1; height: 66px; padding-left: 14px; }
+  .pair-up .walk-link .words small { max-width: none; }
   .pair-up .words b { font-size: 24px; }
-  .pair-up .space-link .words b, .pair-up .copy-link .words b { font-size: 21px; }
+  .pair-up .space-link .words b, .pair-up .copy-link .words b, .pair-up .walk-link .words b { font-size: 21px; }
   .space-link, .copy-link { height: 76px; padding-left: 14px; }
   .pair-up .words small { max-width: 92px; margin-top: 1px; font-size: 13px; }
   .space-cat { right: 9px; width: 38px; }
@@ -1597,7 +1662,7 @@ a.icon { color: inherit; }
   .drum span.mid { font-size: 15px; }
   .title h2 { font-size: 17px; }
   #song-title { font-size: 15px; }
-  #play .keys-wrap, #space .keys-wrap { height: clamp(96px, 25vh, 200px); }
+  #play .keys-wrap, #space .keys-wrap, #walk .keys-wrap { height: clamp(96px, 25vh, 200px); }
   #copy .keys-wrap { height: clamp(96px, 36vh, 200px); }
   .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
 }

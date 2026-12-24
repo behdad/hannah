@@ -397,7 +397,7 @@ export class Player {
 // audio clock's own again; never backwards.  `frame`: the time of the frame
 // being drawn (ms), if one is: even, though its work may start late.
 let off = 0, last = 0, of = null;
-function steady(ctx, frame) {
+export function steady(ctx, frame) {
   const p = performance.now() / 1000, t = ctx.currentTime, d = t - (p + off);
   if (ctx !== of) { of = ctx; last = 0; off = t - p; } else if (Math.abs(d) > 0.1) off = t - p; else off += d * 0.02;
   return last = Math.max(last, (frame === undefined ? p : Math.min(p, frame / 1000)) + off);

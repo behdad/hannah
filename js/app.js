@@ -7,8 +7,8 @@ import { prepare, labelFor, NAMINGS, difficulty, isBlack, whiteName } from './mu
 import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
-import { Player } from './player.js';
-import { unlock, playNote, audioContext } from './sound.js';
+import { steady, Player } from './player.js';
+import { unlock, playNote, playClick, audioContext } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, flowerSvg } from './cats.js';
@@ -17,6 +17,7 @@ import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
 import { tossable } from './toss.js';
 import { Copycat, openings, rangeFor, pickTune, skillAfter } from './copycat.js';
+import { Catwalk, STAGES, drawRhythm, after as afterWalk } from './catwalk.js';
 import { SpaceCats, NOTES as SPACE_NOTES, DOGS, dogSvg } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
@@ -1214,6 +1215,133 @@ const SPARKS = [72, 76, 79, 84];
 tossable($('.copy-link'), $('.copy-cats').children, { sound: (cat, hard) => { unlock(); playNote(cat.nextElementSibling ? 67 : 60, 0, 0.5, 0.7 * hard); } });
 tossable($('.space-link'), [$('.space-cat')], { floats: true, sound: (cat, hard) => { unlock(); playNote(SPARKS[Math.floor(Math.random() * SPARKS.length)], 0, 0.6, 0.5 * hard); } });
 
+// ---- Catwalk ----
+// The game (catwalk.js): any of its keys is a jump, and so are the space bar
+// and a tap on the garden.  Its clock is the audio's, less the speaker's
+// delay: so what's seen, and when she's to tap, is as the click is heard.
+const walkKb = new Keyboard($('#walk-keyboard'), { slides: false });
+const walkHeld = new Map();
+let walkDelay = null, walkFrom = 0, walkSilent = false;
+const speakerDelay = ctx => Math.min(0.35, ctx.outputLatency || ctx.baseLatency || 0);
+const walkClock = () => {
+  const ctx = audioContext();
+  // (No sound to be had, after a moment: without it.)
+  if (!walkSilent && walkDelay === null && ctx?.state !== 'running') {
+    if (performance.now() - walkFrom < 1500) return null;
+    walkSilent = true;
+  }
+  if (walkSilent) return performance.now() / 1000;
+  // (Told only once it sounds; then followed slowly, not to be seen.)
+  walkDelay = walkDelay === null ? speakerDelay(ctx) : walkDelay + (speakerDelay(ctx) - walkDelay) * 0.01;
+  return steady(ctx) - walkDelay;
+};
+const walkWhen = at => { const ctx = audioContext(); return ctx ? walk.manual || walkSilent ? ctx.currentTime + at - walk.time : walk.from + at + (walkDelay || 0) : 0; };
+const walk = new Catwalk({
+  sky: $('#walk-sky'), now: walkClock, onChange: syncWalk,
+  click: (at, first) => playClick(walkWhen(at), first),
+  sound: (at, seconds) => playNote(67, walkWhen(at), seconds, 0.85),
+  lag: store.get('walkLag', 0), keepLag: lag => store.set('walkLag', +lag.toFixed(3)),
+});
+let walkStage = Math.max(0, Math.min(STAGES.length - 1, store.get('walkStage', 0) | 0)), walkFog = !!store.get('walkFog', false);
+const walkOn = () => walk.on && !walk.paused;
+walkKb.onPress = (midi, velocity) => {
+  if (walkHeld.has(midi)) return;
+  walk.strike();   // (first: it's timed)
+  unlock();
+  walkHeld.set(midi, playNote(midi, 0, 4, velocity));
+};
+walkKb.onRelease = midi => { walkHeld.get(midi)?.(); walkHeld.delete(midi); };
+const walkTap = () => { walk.strike(); unlock(); playNote(67, 0, 0.35, 0.7); };
+function layoutWalk() {
+  if ($('#walk').hidden) return;
+  walkKb.build($('#walk-keyboard').clientWidth >= 700 ? [55, 84] : [60, 79], { exact: true });
+  walkKb.setLabels(labels());
+  for (const m of walkHeld.keys()) walkKb.keys[m]?.classList.add('pressed');
+  if (walk.on) walk.measure();
+}
+for (const b of document.querySelectorAll('[data-walk-stage]')) {
+  b.innerHTML = drawRhythm(STAGES[b.dataset.walkStage].icon, { bare: true });
+  b.addEventListener('click', () => chooseWalk(+b.dataset.walkStage, false));
+}
+$('#walk-fog').addEventListener('click', () => chooseWalk(walkStage, !walkFog));
+function chooseWalk(stage, fog) {
+  walkStage = stage;
+  walkFog = fog;
+  store.set('walkStage', stage);
+  store.set('walkFog', fog);
+  for (const b of document.querySelectorAll('[data-walk-stage]')) b.classList.toggle('on', +b.dataset.walkStage === stage);
+  $('#walk-fog').classList.toggle('on', fog);
+}
+function syncWalk() {
+  const over = walk.state === 'over', done = walk.state === 'ready' ? [] : walk.done, { result } = walk;
+  $('#walk-row').innerHTML = Array.from({ length: walk.total }, (_, i) =>
+    `<i class="${done[i] ? done[i].right && !done[i].first ? 'done faint' : 'done' : ''}${walk.state === 'cheer' && i === done.length - 1 ? ' new' : ''}">${done[i]?.right ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].cat)}</svg>` : ''}</i>`).join('');
+  $('#walk-card').hidden = walkOn();
+  $('#walk-choice').hidden = walk.paused;
+  wakeLock(walkOn() || player.playing);
+  if (walkOn()) return;
+  const h = $('#walk-card h3'), p = $('#walk-card p');
+  $('#walk-play').textContent = walk.paused ? 'Go on' : over ? 'Play again' : 'Play';
+  if (walk.paused) { h.textContent = 'Paused'; p.textContent = 'The cat is waiting for you.'; return; }
+  if (!over) {
+    h.textContent = 'Catwalk';
+    p.textContent = 'Each note is a flowerpot. Count along, 1 2 3 4, and jump on every note: any key, or tap the garden.';
+    chooseWalk(walkStage, walkFog);
+    return;
+  }
+  if (result.counted) return;
+  result.counted = true;
+  h.textContent = result.good === walk.total ? 'Perfect walk!' : `${result.right} of ${walk.total} rhythms!`;
+  p.textContent = result.early > 3 && result.early > 2 * result.late ? 'You often jumped early: wait for the click.'
+    : result.late > 3 && result.late > 2 * result.early ? 'You often jumped late: count along, and be ready.'
+    : result.good === walk.total ? 'Every one right the first time.' : result.right ? 'The cat kept the beat, and so did you.' : 'Rhythm takes practice. Count out loud: it helps!';
+  const next = afterWalk(walk.stage, walk.fog, result.up);
+  if (next.stage !== walk.stage || next.fog !== walk.fog) {
+    const say = document.createElement('span');
+    say.className = 'fresh';
+    say.textContent = next.fog ? 'Next, fog: the notes tell you when to jump.' : next.stage === 1 ? 'Next, rests: no pot, no jump!' : 'Next, eighth notes: two jumps in a beat!';
+    p.append(say);
+  }
+  chooseWalk(next.stage, next.fog);
+  if (result.up && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const layer = document.createElement('div');
+    layer.className = 'celebrate';
+    burst(layer, result.good === walk.total ? 50 : 24, { most: 52, spread: 1, things: result.good === walk.total ? [STAR] : [] });
+    $('#walk .stage').append(layer);
+    setTimeout(() => layer.remove(), 5000);
+  }
+}
+function walkPlay() {
+  unlock();
+  if (walkOn()) return;
+  $('#walk .celebrate')?.remove();
+  walkDelay = null;
+  walkSilent = false;
+  walkFrom = performance.now();
+  if (walk.paused) { walk.go(walk.i); return; }
+  octave = 0;
+  walk.start(walkStage, walkFog);
+}
+$('#walk-play').addEventListener('click', walkPlay);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || $('#walk').hidden || $('#walk-card').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (!e.repeat) walkPlay();
+}, true);
+$('#walk-sky').addEventListener('pointerdown', e => { if (walkOn()) { e.preventDefault(); walkTap(); } });
+// (Away: paused, and on from the start of that rhythm, counted in.)
+window.addEventListener('blur', () => walk.pause());
+document.addEventListener('visibilitychange', () => { if (document.hidden) walk.pause(); });
+function leaveWalk() {
+  walk.stop();
+  for (const m of [...walkHeld.keys()]) walkKb.onRelease(m);
+  $('#walk .celebrate')?.remove();
+  wakeLock(player.playing);
+}
+$('.walk-cat').innerHTML = catSvg(catFor(3));
+tossable($('.walk-link'), [$('.walk-cat')], { sound: (cat, hard) => { unlock(); playNote(64, 0, 0.5, 0.7 * hard); } });
+
 // Record: what she plays, kept (each note's key, when, how long; its
 // clock starts at the first note), and played back, the keys lit and
 // the cats on them as when she played.  Every recording goes in her
@@ -1539,11 +1667,11 @@ const fromKey = new Map();   // code → midi it started, so letting go stops th
 const midiFor = code => {
   const w = WHITE_ROW.indexOf(code);
   // (Enter, next in the row, only in a round of a game: its highest note, G.)
-  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && (spaceOn() && !space.paused || copyOn()) ? 19 : BLACK_ROW[code];
+  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && (spaceOn() && !space.paused || copyOn() || walkOn()) ? 19 : BLACK_ROW[code];
   return step === undefined ? null : 60 + 12 * octave + step;
 };
 // (The keyboard on screen: the song's, or the piano's.)
-const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : !$('#copy').hidden ? copyKb : null;
+const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : !$('#copy').hidden ? copyKb : !$('#walk').hidden ? walkKb : null;
 document.addEventListener('keydown', e => {
   const kb = onScreen();
   if (!kb || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -1754,6 +1882,13 @@ for (const type of ['keydown', 'keyup']) {
       e.preventDefault();
       e.stopPropagation();
       if (type === 'keydown' && !e.repeat) copyPlay();
+      return;
+    }
+    // In Catwalk: a round started, or gone on with; in it, a jump.
+    if (!$('#walk').hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (type === 'keydown' && !e.repeat) { if (walkOn()) walkTap(); else walkPlay(); }
       return;
     }
     // (Away from the song, with it playing on: space still plays and
@@ -2473,7 +2608,7 @@ function leaveSong() {
   syncPlaying();
 }
 function syncNowPlaying() {
-  const on = away && !!song && $('#piano').hidden && $('#space').hidden && $('#copy').hidden;   // (not over keys to play: it's paused there)
+  const on = away && !!song && $('#piano').hidden && $('#space').hidden && $('#copy').hidden && $('#walk').hidden;   // (not over keys to play: it's paused there)
   $('#now-playing').hidden = !on;
   document.body.classList.toggle('playing-on', on);
   if (!on) return;
@@ -2510,6 +2645,7 @@ function route() {
   // (Off the piano: its recording stopped and kept, its playing back stopped.)
   if (!location.hash.startsWith('#/piano')) recorder.stop();
   if (!$('#space').hidden) leaveSpace();
+  if (!$('#walk').hidden) leaveWalk();
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
   if ($('#play').hidden || !m) songFrom = m && !$('#copy').hidden ? '#/copy' : '#/';
   $('#back').title = songFrom === '#/' ? 'Songs' : 'Copycat';
@@ -2543,6 +2679,12 @@ function route() {
     show('copy');
     layoutCopy();
     syncCopy();
+  } else if (location.hash.startsWith('#/walk')) {
+    if (player.playing) playPause();
+    leaveSong();
+    show('walk');
+    layoutWalk();
+    syncWalk();
   } else if (location.hash.startsWith('#/settings')) {
     leaveSong();
     show('settings');
@@ -2559,7 +2701,7 @@ let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    layoutPlayer(); layoutPiano(); layoutSpace(); layoutCopy();
+    layoutPlayer(); layoutPiano(); layoutSpace(); layoutCopy(); layoutWalk();
     if (!$('#piano').hidden) { $('#piano-note').replaceChildren(); namePiano(); }   // (over the keys where they are now)
   }, 120);
 });
@@ -2754,7 +2896,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     } catch {}
     update();
   };
-  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !copyOn() && !listener?.on && !held.size && !pianoHeld.size
+  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !copyOn() && !walk.on && !listener?.on && !held.size && !pianoHeld.size
     && !document.activeElement?.closest?.('input, textarea, select')
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
   const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };
@@ -2792,4 +2934,4 @@ if (ios && !standalone() && !store.get('iosHint', false)) $('#ios-install').hidd
 $('#ios-install button').addEventListener('click', () => { store.set('iosHint', true); $('#ios-install').hidden = true; });
 
 // For the playtest (scripts/playtest.mjs).
-window.__hannah = { space, SPACE_NOTES, copy, copyPlay, tunes, rangeFor, player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };
+window.__hannah = { space, SPACE_NOTES, copy, copyPlay, walk, tunes, rangeFor, player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };

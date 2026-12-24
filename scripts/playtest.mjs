@@ -1822,6 +1822,80 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // Catwalk, on a clock of its own: rhythms jumped right, early, late, by
+  // a slow speaker, missed; a tap in a rest; paused; and the stages.
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {};
+    location.hash = '#/'; await wait(300);
+    $('.walk-link').click(); await wait(300);
+    const w = window.__hannah.walk, { rhythms, parse, BEAT } = await import('./js/catwalk.js');
+    r.bars = [0, 1, 2].every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === 4))) return false; } return true; });
+    const Q = 'q q q r | e e q h', begin = (fog = false) => { w.lag = 0; w.start(2, fog, [Q, Q, Q, Q, Q]); w.manual = true; };
+    const until = is => { for (let i = 0; i < 4000 && !is(); i++) w.step(0.01); return is(); };
+    const to = t => { while (w.time < t - 1e-9) w.step(Math.min(0.01, t - w.time)); };
+    // One rhythm, each jump so late; those in skip not made.
+    const jumps = (late = () => 0, skip = []) => { const ns = w.notes.slice(); ns.forEach((n, i) => { if (skip.includes(i)) return; to(n.t + late(i)); w.strike(); }); until(() => w.state === 'cheer'); };
+    $('#walk-play').click(); r.plays = $('#walk-card').hidden && w.on;
+    begin(); w.strike(); r.free = w.faults.extra === 0;   // (while it's read: only a hop)
+    r.counted = until(() => $('.cw-count').textContent === '1') && until(() => $('.cw-count').textContent === '4') && until(() => w.state === 'walk') && $('.cw-count').textContent === '';
+    begin(); jumps();
+    r.right = w.done.length === 1 && w.done[0].first && document.querySelectorAll('.cw-paper .on').length === 7 && !$('.cw-pots .tipped');
+    until(() => w.i === 1); jumps(i => i ? 0 : 0.2); r.oneLate = w.done[1].first && w.late === 1;
+    until(() => w.i === 2); jumps(i => [-0.2, 0.2][i] || 0);
+    r.wobbly = w.done.length === 2 && w.early === 1 && w.late === 2;
+    // Not right: shown how it goes (a tap then is nothing), then hers again.
+    r.shown = until(() => w.state === 'show') && until(() => w.state === 'read') && w.again;
+    jumps(); r.second = w.done.length === 3 && w.done[2].right && !w.done[2].first;
+    // A pot missed: knocked over, the beat going on; and twice, on to the next.
+    until(() => w.i === 3); const before = w.beat; jumps(() => 0, [1]);
+    r.missed = w.done.length === 3 && w.faults.missed === 1 && w.faults.extra === 0 && document.querySelectorAll('.cw-pots .tipped').length === 1 && w.beat > before;
+    until(() => w.state === 'show'); until(() => w.state === 'read'); jumps(() => 0, [4, 5]); r.goesOn = w.done.length === 4 && !w.done[3].right && until(() => w.i === 4);
+    // A tap in a rest; two keys at once are one jump.
+    { const [a, b2, c] = w.notes; for (const n of [a, b2, c]) { to(n.t); w.strike(); to(n.t + 0.02); w.strike(); } r.together = w.faults.extra === 0; to(c.t + BEAT); w.strike(); r.rest = w.faults.extra === 1 && $('.cw-cat .nearly').textContent.includes('rest'); }
+    until(() => w.state === 'show'); until(() => w.state === 'read'); jumps();
+    r.over = until(() => w.state === 'over') && !$('#walk-card').hidden && $('#walk-card h3').textContent === '4 of 5 rhythms!' && w.result.good === 2 && !w.result.up && document.querySelectorAll('#walk-row svg').length === 4;
+    // A slow speaker: all of them as late, soon allowed for; and the next stage, or fog.
+    $('[data-walk-stage="0"]').click();
+    w.lag = 0; w.start(0, false); w.manual = true;
+    for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(() => 0.12); }
+    r.lag = Math.abs(w.lag - 0.12) < 0.015 && w.late === 0 && until(() => w.state === 'over') && w.result.good === 5 && $('#walk-card h3').textContent === 'Perfect walk!';
+    r.fogNext = $('#walk-fog').classList.contains('on') && $('[data-walk-stage="0"]').classList.contains('on');
+    $('#walk-play').click(); w.lag = 0; w.manual = true; r.fog = w.fog && $('#walk-sky').classList.contains('foggy') && !$('.cw-paper .count');
+    for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
+    until(() => w.state === 'over'); r.stageNext = $('[data-walk-stage="1"]').classList.contains('on') && !$('#walk-fog').classList.contains('on');
+    // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps.
+    begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
+    r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';
+    $('#walk-play').click(); w.manual = true; r.on = w.i === 1 && w.state === 'read' && $('#walk-card').hidden && w.done.length === 1;
+    const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
+    to(w.notes[0].t); space('keydown'); space('keyup'); to(w.notes[1].t); $('#walk-sky').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    to(w.notes[2].t); const k = $('#walk-keyboard [data-midi="64"]'); k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 }));
+    r.ways = w.notes.slice(0, 3).every(n => Math.abs(n.hit) < 0.02) && w.faults.extra === 0;
+    jumps(() => 0, [0, 1, 2]); window.dispatchEvent(new Event('blur')); $('#walk-play').click(); w.manual = true; r.cheered = w.i === 2 && w.done.length === 2;
+    location.hash = '#/'; await wait(300); r.left = w.state === 'ready' && !$('#walk-sky').childElementCount;
+    return r;`);
+  Object.values(r).every(v => v === true) ? ok('Catwalk: on the beat, early, late, missed, in a rest; shown again; fog and the next stage; paused, and left') : fail('Catwalk: ' + JSON.stringify(r));
+  // For real, on the audio's clock: the clicks set for just when the beat's seen.
+  const real = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/walk'; await wait(300);
+    const w = window.__hannah.walk, was = w.click, { audioContext } = await import('./js/sound.js'), set = [], seen = [];
+    w.manual = false; w.lag = 0;
+    let got = 0;
+    w.click = (at, first) => { got = at; return was(at, first); };
+    const make = AudioContext.prototype.createBufferSource;
+    AudioContext.prototype.createBufferSource = function () { const s = make.call(this), start = s.start; s.start = function (t) { set.push([got, t]); return start.call(this, t); }; return s; };
+    document.querySelector('#walk-play').click();
+    for (let i = 0; i < 9; i++) { await wait(800); const ctx = audioContext(), late = Math.min(0.35, ctx.outputLatency || ctx.baseLatency || 0); seen.push(ctx.currentTime - late - (w.time + w.from)); }
+    AudioContext.prototype.createBufferSource = make; w.click = was;
+    const gaps = set.slice(1).map((s, i) => s[1] - set[i][1]);
+    location.hash = '#/'; await wait(200);
+    return { clicks: set.length, gap: Math.max(...gaps.map(g => Math.abs(g - 0.75))), off: Math.max(...seen.map(Math.abs)), seen };`);
+  real.clicks >= 9 && real.gap < 0.012 && real.off < 0.05 ? ok(`Catwalk for real: ${real.clicks} clicks, even to ${(real.gap * 1000).toFixed(1)} ms, and what's seen with them`) : fail('Catwalk for real: ' + JSON.stringify(real));
+  checkErrors('Catwalk');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Space Cats, on a clock of its own: the right key's flower, a wrong
   // one's nothing, a landing's lit key and the note back, a round's end.

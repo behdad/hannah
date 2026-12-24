@@ -18,8 +18,8 @@ for the mouse.
   dark mode and the cats in the top right corner (the left is the way
   home on every other page); then the app's parts, a card
   each: *Piano*, with keys along it (see Just a piano), across the page;
-  under it, side by side, the two games, *Space Cats*, a piece of its
-  night sky, and *Copycat*, a piece of its roof, each
+  under it, side by side (on a phone held upright, the third under the two), the three games, *Space Cats*, a piece of its
+  night sky, *Copycat*, a piece of its roof, and *Catwalk*, a piece of its garden wall, each
   with what to do in a line, and its cats to play with (toss.js): dragged
   about the card and thrown, the one in space drifts on off the edges, the
   ones on the roof fall back and bounce, with a note at each bump; a tap
@@ -483,7 +483,7 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   and thrown, as the cards' cats are, behind the houses and the ocean too
   (they can set). They make no sound: Copycat is for the ear. A tap on
   one is the sky's (in Copycat, the tune again).
-- **Listen, in both games** (a microphone, *My piano* on their cards, and
+- **Listen, in these two games** (a microphone, *My piano* on their cards, and
   small in the top right corner in a round; off until she turns it on, and kept, for
   both): her own piano for the keys, by the same listening as in the songs
   (see Listen). A game knows the note it waits for: heard, it's a key
@@ -498,6 +498,44 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   glows, with a ring that grows with what it hears.
 - The keys are tall here: little goes on over them. They're the same all through a tune, with others round it: a range
   just as wide as the tune would give it away.
+
+## Catwalk
+
+A game (`#/walk`, catwalk.js) of rhythm: Space Cats is which note, read,
+Copycat which note, heard; this is when.
+
+- A cat runs along a garden wall and flowerpots come at it, one for each
+  note of a rhythm written above, two bars of 4/4: how long each is, on one
+  line, no pitches. A tap is a jump: any key, the space bar, or the garden
+  itself. A rest is clear wall: no jump.
+- The beat (80) clicks from the start of a round to its end, whatever is
+  missed: going on is part of it. A rhythm has two bars to be read in, the
+  second counted, 1 2 3 4.
+- The pots come in time, so they can be jumped by eye, without reading.
+  So a stage is played first with them in sight, and the count written under
+  the notes (1 2 & 3 4); then in *Fog*: they come out of it too late to
+  jump by, there's no count, and the notes have to say. No line moves
+  along the notes, for the same reason: a note is coloured once it's jumped.
+- Three stages, chosen on the card, and Fog by them: quarters and halves;
+  rests; eighths. At least four of a round's five rhythms right at the
+  first try, and the next round is in fog, or the next stage.
+- On the beat is within 0.13 s. Within 0.3 (less between eighths) it's
+  still that note's jump, and the cat says *Early!* or *Late!*; a quarter of a
+  rhythm's jumps may be that, and it's still right. A note not jumped knocks its pot over;
+  a tap in a rest, or a second in a half, is said to be one. How long a
+  key is held doesn't count.
+- A rhythm not right: the cat shows how it goes, sounded, and she has it
+  once more; then on, right or not. A flower in the bar for each, in full
+  for the first try, faint for the second. The five cats take a rhythm each.
+- It runs on the audio's clock, less the speaker's delay as the browser
+  tells it, so what's seen goes with what's heard. What's left of a delay
+  (a tablet's screen, a Bluetooth speaker the browser says nothing of) shows
+  as taps all late by the same: their median, up to 0.25 s, is allowed for
+  from the next rhythm on, and kept on the device.
+- Gone to another app or tab, it's paused; on again from the start of
+  that rhythm, counted in.
+- No microphone here yet: hearing a note takes a while, and not always the
+  same, which is what's measured.
 
 ## Settings
 
@@ -883,7 +921,7 @@ The address always says what's on screen, so it can be copied and sent
   on another tablet. And `loop=5-8` while measures are looped, by the
   numbers the sheet music prints (a pickup is 0): a teacher can send just
   what to practise.
-- `#/space`: the game.
+- `#/space`, `#/copy`, `#/walk`: the games.
 
 Opening one sets those as if chosen here (they're kept). After that the
 address follows each change, replacing itself rather than adding a step

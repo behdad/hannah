@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 10:02Z">
+  <meta name="hannah-built" content="2026-12-24 18:16Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=71234d76ce">
+  <link rel="stylesheet" href="css/app.css?v=94e4dc0ea2">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -128,6 +128,11 @@
         <span class="words"><b>Copycat</b><small>Hear the tune, <i>play it back</i></small></span>
         <span class="night"></span>
         <span class="copy-cats"></span>
+      </a>
+      <!-- And one for the rhythm (catwalk.js). -->
+      <a href="#/walk" class="walk-link card" title="A game: read the rhythm, jump on the beat">
+        <span class="words"><b>Catwalk</b><small>Read the rhythm, <i>jump the pots</i></small></span>
+        <span class="walk-cat"></span>
       </a>
       </div>
       <!-- And the songs, to practice: the menu and search, and under them all the songs. -->
@@ -273,6 +278,36 @@
         </div>
       </div>
       <div class="keys-wrap"><div id="copy-keyboard" class="keyboard"></div></div>
+    </section>
+
+    <!-- Catwalk (catwalk.js): a garden wall, a cat running along it, the rhythm over it, the keys, and before and after a round a card. -->
+    <section id="walk" class="screen" hidden>
+      <header class="bar">
+        <div class="bar-start">
+          <a href="#/" class="home-link" title="Songs">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+            <span class="logo"><b>Hannah</b><svg viewBox="0 0 70 15"><use href="#logo-keys" /></svg></span>
+          </a>
+          <div class="title"><h2>Catwalk</h2><span class="page-sub">Read the rhythm, jump the pots</span></div>
+        </div>
+        <div id="walk-row" class="space-row"></div>
+        <span></span>
+      </header>
+      <div class="stage">
+        <div class="cw-garden"><b></b><i></i><i></i><i></i></div>
+        <div id="walk-sky" class="sky"></div>
+        <div id="walk-card" class="space-card">
+          <div class="say"><h3></h3><p></p></div>
+          <div>
+            <div id="walk-choice" class="space-picks">
+              <div class="hands-choice keys-choice"><button type="button" data-walk-stage="0" title="Quarter and half notes"></button><button type="button" data-walk-stage="1" title="With rests"></button><button type="button" data-walk-stage="2" title="With eighth notes"></button></div>
+              <div class="hands-choice keys-choice"><button type="button" id="walk-fog" title="The pots hidden in fog: only the notes say when">Fog</button></div>
+            </div>
+            <div class="cc-buttons"><button type="button" id="walk-play">Play</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="keys-wrap"><div id="walk-keyboard" class="keyboard"></div></div>
     </section>
 
     <section id="settings" class="screen" hidden>
@@ -432,6 +467,7 @@
   {
     "imports": {
       "./js/cats.js": "./js/cats.js?v=0731f274c6",
+      "./js/catwalk.js": "./js/catwalk.js?v=e60dfe9328",
       "./js/celebrate.js": "./js/celebrate.js?v=17d993af1c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
       "./js/copycat.js": "./js/copycat.js?v=204f040311",
@@ -442,7 +478,7 @@
       "./js/listen.js": "./js/listen.js?v=34999969db",
       "./js/midi.js": "./js/midi.js?v=35a137802c",
       "./js/music.js": "./js/music.js?v=a9f625d0e7",
-      "./js/player.js": "./js/player.js?v=262e867612",
+      "./js/player.js": "./js/player.js?v=02a8c8b262",
       "./js/recording.js": "./js/recording.js?v=a1afc5713b",
       "./js/sheet.js": "./js/sheet.js?v=0210ab1623",
       "./js/songs.js": "./js/songs.js?v=15cb7c34c4",
@@ -453,6 +489,7 @@
   }
   </script>
   <link rel="modulepreload" href="js/cats.js?v=0731f274c6">
+  <link rel="modulepreload" href="js/catwalk.js?v=e60dfe9328">
   <link rel="modulepreload" href="js/celebrate.js?v=17d993af1c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
   <link rel="modulepreload" href="js/copycat.js?v=204f040311">
@@ -463,7 +500,7 @@
   <link rel="modulepreload" href="js/listen.js?v=34999969db">
   <link rel="modulepreload" href="js/midi.js?v=35a137802c">
   <link rel="modulepreload" href="js/music.js?v=a9f625d0e7">
-  <link rel="modulepreload" href="js/player.js?v=262e867612">
+  <link rel="modulepreload" href="js/player.js?v=02a8c8b262">
   <link rel="modulepreload" href="js/recording.js?v=a1afc5713b">
   <link rel="modulepreload" href="js/sheet.js?v=0210ab1623">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
@@ -471,6 +508,6 @@
   <link rel="modulepreload" href="js/space.js?v=3df26546e2">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=31c7ef685f"></script>
+  <script type="module" src="js/app.js?v=7493164cc4"></script>
 </body>
 </html>
