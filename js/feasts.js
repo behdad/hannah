@@ -8,9 +8,12 @@
 //     sabzeh and goldfish.
 //   Winter holidays: Christmas to New Year (December 24 to January 1), snow
 //     falling on the list.
+//   Valentine's (February 13 and 14): a heart, and Hannah's rose.
 // The Persian dates are the browser's Persian calendar, so they move with
-// the years as the feasts do.  ?feast=yalda (nowruz, winter, none) in the
+// the years as the feasts do.  ?feast=yalda (nowruz, winter, valentine, none) in the
 // address shows one on any day: to try it.
+
+import { flowerSvg } from './cats.js';
 
 const POMEGRANATE = '<g transform="translate(0 4)"><circle cy="-8.8" r="8.8" fill="#b8323f" stroke="#7e1d2a" stroke-width=".7"/>'
   + '<path d="M-3-16.8-2.2-19.9-.8-17.5 0-20.5.8-17.5 2.2-19.9 3-16.8Z" fill="#8e2330" stroke="#6a1823" stroke-width=".5" stroke-linejoin="round"/>'
@@ -29,6 +32,8 @@ const SNOWFLAKE = '<g stroke="#8fb8d8" stroke-width="1.6" stroke-linecap="round"
 const TREE = '<g transform="translate(0 2)"><path d="M0-12 7-2H3.5L9 6H-9L-3.5-2H-7Z" fill="#3f8f4e" stroke="#2a6a36" stroke-width=".6" stroke-linejoin="round"/>'
   + '<rect x="-1.6" y="6" width="3.2" height="4" fill="#7a4a22"/><path d="M0-14.5l1 2.2 2.3.2-1.8 1.5.6 2.3-2.1-1.3-2.1 1.3.6-2.3-1.8-1.5 2.3-.2Z" fill="#f3c63c"/>'
   + '<circle cx="-3" cy="0" r="1" fill="#e5484d"/><circle cx="2.5" cy="3" r="1" fill="#4a7fc1"/><circle cx="1" cy="-5" r="1" fill="#f3c63c"/></g>';
+const HEART = '<path d="M0 10.5C-15 0-12.5-10.5-6-10.5-2.8-10.5-.9-8.6 0-6.4.9-8.6 2.8-10.5 6-10.5 12.5-10.5 15 0 0 10.5Z" fill="#e0405a" stroke="#a02740" stroke-width=".7" stroke-linejoin="round"/>'
+  + '<ellipse cx="-6" cy="-5.6" rx="2" ry="2.8" transform="rotate(35 -6 -5.6)" fill="#fff" opacity=".35"/>';
 
 export const FEASTS = {
   yalda: {
@@ -50,6 +55,12 @@ export const FEASTS = {
     songs: ['jingle-bells', 'we-wish-you-a-merry-christmas', 'silent-night', 'auld-lang-syne'],
     snow: true,
   },
+  valentine: {
+    title: 'Happy Valentine’s Day!',
+    line: 'Play a song for someone you love: your family, a friend, or your cat.',
+    things: [HEART, flowerSvg(3)],
+    songs: ['soltan-e-ghalbha', 'jan-e-maryam', 'greensleeves', 'spanish-romance'],
+  },
 };
 
 // Today's feast, or null.
@@ -66,6 +77,7 @@ export function feastNow(date = new Date()) {
   if ((m === 12 && d >= 28) || (m === 1 && d <= 13)) return 'nowruz';
   const gm = date.getMonth() + 1, gd = date.getDate();
   if ((gm === 12 && gd >= 24) || (gm === 1 && gd === 1)) return 'winter';
+  if (gm === 2 && (gd === 13 || gd === 14)) return 'valentine';
   return null;
 }
 

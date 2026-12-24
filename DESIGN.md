@@ -518,8 +518,9 @@ me), the finger it waits for, tapped, strikes its key, and the song goes on.
   Bedar included): sabzeh
   and a goldfish. The winter
   holidays (December 24 to January 1): a tree, a snowflake, snow falling
-  on the list. Persian dates by the browser's Persian calendar.
-  `?feast=yalda` (nowruz, winter) before the `#` shows one on any day.
+  on the list. Valentine's (February 13 and 14): a heart and the rose of
+  Hannah's flowers, for family and friends too. Persian dates by the browser's Persian calendar.
+  `?feast=yalda` (nowruz, winter, valentine) before the `#` shows one on any day.
 
 ## The cats
 

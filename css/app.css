@@ -1651,6 +1651,7 @@ a.icon { color: inherit; }
 }
 .feast[hidden] { display: none; }
 .practice .feast { border-left-color: #5aa845; }   /* (green: Yalda's watermelon, the holidays' tree, Nowruz's sabzeh) */
+.practice .feast[data-feast=valentine] { border-left-color: var(--accent); }
 .feast .things { display: flex; gap: 4px; flex: none; }
 .feast .thing { width: 64px; height: 64px; cursor: pointer; overflow: visible; }
 .feast .thing.hop { animation: thing-hop .5s cubic-bezier(.3, .7, .4, 1); }
