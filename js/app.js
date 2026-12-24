@@ -1406,9 +1406,26 @@ $('#beat').addEventListener('click', () => {
   player.setBeat(settings.beat);
   syncButtons();
 });
+// With the cats on, one sits on the Piano card's keys.  Turned on or off,
+// it jumps on or off: what the switch does, seen.  Each time it's back,
+// it's the next finger's.
+const cardCat = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+cardCat.setAttribute('class', 'card-cat');
+$('.piano-link svg').append(cardCat);
+let cardFinger = 1, cardJump = 0;
+function showCardCat() {
+  cardCat.innerHTML = catSvg(catFor(cardFinger));
+  const cat = cardCat.firstElementChild;
+  for (const [k, v] of Object.entries({ x: 35, y: 24, width: 30, height: 33 })) cat.setAttribute(k, v);
+}
+showCardCat();
 // The cats' switch, on the song list: for every song, and the piano.
 $('#cats').addEventListener('click', () => {
   settings.cats = !settings.cats;
+  if (settings.cats) { cardFinger = cardFinger % 5 + 1; showCardCat(); }
+  cardCat.setAttribute('class', `card-cat ${settings.cats ? 'coming' : 'leaving'}`);
+  clearTimeout(cardJump);   // (once: not again each time the list is shown)
+  cardJump = setTimeout(() => cardCat.setAttribute('class', 'card-cat'), 520);
   store.set('cats', settings.cats);
   if (!settings.cats) { clearCats(); pianoCats.clear(); }
   syncButtons();

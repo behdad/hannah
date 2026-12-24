@@ -403,6 +403,11 @@ not in the middle of a song. Off, everything of theirs goes: the cats on the key
 fingertips (their numbers stay), the party at a song's end, the row
 between a loop's rounds. The app's then plain, for grownups.
 
+What the switch does is seen by it: a cat with its flower sits on the
+Piano card's keys, and jumps off when they're turned off. Turned on
+again, the next finger's cat jumps on. (On the card, not the logo: its
+keys are big enough, and the logo's the same on every page.)
+
 Each finger has its own cat, which jumps onto the key that finger plays
 as the note sounds and hops off when it ends; a toggle turns them off.
 The flowers are Hannah's: 1 (the thumb) a sunflower, 2 a lily, 3 a rose,

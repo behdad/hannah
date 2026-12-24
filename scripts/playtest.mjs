@@ -549,6 +549,19 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/'; await wait(300);
     return lit && piano && lit2 && piano2;`);
   titleKey ? ok("the title's keys play, and the piano card's: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
+  // The cats' switch, seen: the Piano card's cat jumps off, and another on.
+  const cardCat = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const sw = document.querySelector('#cats'), cat = document.querySelector('.card-cat');
+    const there = () => getComputedStyle(cat).display !== 'none', moving = () => getComputedStyle(cat).animationName;
+    if (!window.__hannah.settings.cats) { sw.click(); await wait(700); }
+    const r = { on: there(), still: moving() }, was = cat.innerHTML;
+    sw.click(); r.leaves = moving(); await wait(700); r.off = !there();
+    sw.click(); r.comes = moving(); await wait(700); r.back = there() && moving() === 'none'; r.another = cat.innerHTML !== was;
+    return r;`);
+  cardCat.on && cardCat.still === 'none' && cardCat.leaves === 'cat-off' && cardCat.off && cardCat.comes === 'cat-jump' && cardCat.back && cardCat.another
+    ? ok("the cats' switch: the Piano card's cat jumps off, and the next one on")
+    : fail(`the Piano card's cat went wrong: ${JSON.stringify(cardCat)}`);
   checkErrors("the title's keys");
 });
 

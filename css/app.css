@@ -266,6 +266,11 @@ h1 .mirror-keys { touch-action: manipulation; }
 html.dark .piano-link .b { fill: #2a2326; }
 .piano-link .k.on { fill: var(--right-bg); }
 .piano-link .b.on { fill: var(--accent); }
+/* (Its cat, with the cats on: it jumps as they do on any keys.) */
+.card-cat { pointer-events: none; transform-box: fill-box; transform-origin: 50% 100%; }
+.card-cat.coming { animation: cat-jump .5s cubic-bezier(.3, .7, .4, 1) both; }
+.card-cat.leaving { animation: cat-off .5s ease-in both; }
+.no-cats .card-cat:not(.leaving) { display: none; }
 /* (White as the piano's; the cards on it faintly tinted, with a line
    round them in place of a shadow.) */
 .practice.card { padding: 0 22px 22px; --tile: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
@@ -1095,7 +1100,7 @@ a.icon { color: inherit; }
   100% { transform: translateY(60%) scale(.6); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat, .cat.leaving { animation-duration: .01s; }
+  .cat, .cat.leaving, .card-cat { animation-duration: .01s; }
 }
 
 /* The sheet music. */
