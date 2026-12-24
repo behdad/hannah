@@ -1232,6 +1232,31 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // The piano: the notes of a chord named together, each over its key, none
+  // over another or off the screen; one let go, its name goes, a moment later.
+  const got = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    location.hash = '#/piano'; await wait(900);
+    const kb = document.querySelector('#piano-keyboard'), box = m => kb.querySelector('.key[data-midi="' + m + '"]').getBoundingClientRect();
+    const down = [60, 61, 63, 64, 67];
+    down.forEach((m, i) => { const r = box(m); kb.querySelector('.key[data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.bottom - 8, pointerId: 20 + i })); });
+    await wait(500);
+    const spans = () => [...document.querySelectorAll('#piano-note span')], r = {}, at = spans().map(s => s.getBoundingClientRect());
+    r.all = spans().map(s => s.dataset.midi).join() === down.join();
+    r.over = at.every((a, i) => { const k = box(down[i]); return Math.abs(a.x + a.width / 2 - k.x - k.width / 2) < 3 && a.bottom <= k.top + 1; });
+    r.apart = at.every((a, i) => a.left >= 0 && a.right <= innerWidth && at.every((c, j) => i === j || a.right <= c.left || c.right <= a.left || a.bottom <= c.top + 1 || c.bottom <= a.top + 1));
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 20 })); await wait(80);
+    r.stays = spans().length === 5; await wait(350);
+    r.goes = spans().map(s => s.dataset.midi).join() === down.slice(1).join();
+    for (let i = 1; i < 5; i++) window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 20 + i }));
+    await wait(400); r.read = spans().length === 4;
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  Object.values(got).every(Boolean) ? ok("the piano names a chord's notes, each over its key") : fail('naming a chord went wrong: ' + JSON.stringify(got));
+  checkErrors('naming a chord');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Updating itself: a newer build found is loaded, though not in the
   // middle of a song; "Updated", seen, the first time a build is, and
   // not on a first visit.

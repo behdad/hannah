@@ -701,6 +701,7 @@ function buildPiano(range) {
   pianoKb.setLabels(labels());
   pianoCats.clear();
   drawOctaveMap(...range);
+  $('#piano-note').replaceChildren();   // (over keys that have moved)
 }
 // No fingers on the piano to choose its cats: the five flowered ones
 // take turns, a different one at each tap.
@@ -709,11 +710,52 @@ const nextCat = () => (lastCat = 1 + (lastCat + Math.floor(Math.random() * 4)) %
 // A key struck, by her or played back: its cat, its name, big.
 function pianoStruck(midi) {
   pianoCats.on(midi, nextCat());
-  const p = $('#piano-note');
-  p.textContent = keyName(midi);
-  p.lang = settings.names === 'persian' ? 'fa' : 'en';
-  p.classList.toggle('black', isBlack(midi));
-  p.classList.remove('struck'); void p.offsetWidth; p.classList.add('struck');
+  namePiano(midi);
+}
+// The names of the keys held down together, each over its key, a black
+// one's a row higher than the white ones': as big as fits, side by side.
+// They stay once let go, to be read.  A key let go while others are held:
+// its name goes too, but not at once, so a chord let go a finger at a time
+// stays whole, and a tune's notes, overlapping a little, pass.
+let nameTimer = 0;
+function namePiano(struck = null) {
+  clearTimeout(nameTimer);
+  const down = Object.keys(pianoKb.keys).map(Number).filter(m => m === struck || pianoKb.keys[m].classList.contains('pressed')).sort((a, b) => a - b);
+  if (!down.length) return;
+  const p = $('#piano-note'), had = new Map([...p.children].map(s => [+s.dataset.midi, s]));
+  const persian = settings.names === 'persian';
+  const names = down.map(m => {
+    const s = had.get(m) || document.createElement('span');
+    s.dataset.midi = m;
+    s.textContent = keyName(m);
+    s.lang = persian ? 'fa' : 'en';
+    s.className = (isBlack(m) ? 'black' : '') + (m === struck ? ' struck' : '');
+    return s;
+  });
+  p.replaceChildren(...names);
+  // The size: from a big one, down till every name fits between its
+  // neighbours in its row, and the rows in the room over the keys.
+  const area = p.getBoundingClientRect(), BIG = 100, LINE = persian ? 1.5 : 1.15;
+  p.style.fontSize = `${BIG}px`;
+  const at = names.map((s, i) => { const k = pianoKb.keys[down[i]].getBoundingClientRect(); return { s, black: isBlack(down[i]), x: k.left + k.width / 2 - area.left, w: s.offsetWidth }; });
+  const rows = [at.filter(n => !n.black), at.filter(n => n.black)].filter(r => r.length);
+  let fit = Math.min(1, area.height / (rows.length * LINE * BIG), ...at.map(n => (area.width - 16) / n.w));
+  for (const r of rows) r.forEach((n, i) => { if (i) fit = Math.min(fit, 0.92 * (n.x - r[i - 1].x) / ((n.w + r[i - 1].w) / 2)); });
+  const size = BIG * fit;
+  p.style.fontSize = `${size}px`;
+  rows.forEach((r, up) => r.forEach(n => {
+    const half = n.w * fit / 2;
+    n.s.style.left = `${Math.max(half + 4, Math.min(area.width - half - 4, n.x)) - half}px`;
+    n.s.style.bottom = `${up * LINE * size}px`;
+    n.s.style.lineHeight = LINE;
+  }));
+  // (The same one again: it jumps again.)
+  if (had.has(struck)) had.get(struck).getAnimations().forEach(a => { a.cancel(); a.play(); });
+}
+function pianoLift(midi) {
+  pianoCats.off(midi);
+  clearTimeout(nameTimer);
+  nameTimer = setTimeout(namePiano, 250);
 }
 pianoKb.onPress = (midi, velocity) => {
   if (pianoHeld.has(midi)) return;
@@ -725,7 +767,7 @@ pianoKb.onPress = (midi, velocity) => {
 pianoKb.onRelease = midi => {
   pianoHeld.get(midi)?.();
   pianoHeld.delete(midi);
-  pianoCats.off(midi);
+  pianoLift(midi);
   recorder.release(midi);
 };
 
@@ -909,7 +951,7 @@ const recorder = (() => {
         key()?.classList.add('pressed');
         pianoStruck(n.m);
       }, (playFrom - now() + n.t) * 1000));
-      timers.push(setTimeout(() => { key()?.classList.remove('pressed'); pianoCats.off(n.m); }, (playFrom - now() + n.t + n.d) * 1000));
+      timers.push(setTimeout(() => { key()?.classList.remove('pressed'); pianoLift(n.m); }, (playFrom - now() + n.t + n.d) * 1000));
     }
     timers.push(setTimeout(stopPlay, (playFrom - now() + length(r)) * 1000 + 300));
     clearInterval(clock); clock = setInterval(render, 100);
@@ -1914,7 +1956,10 @@ function route() {
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { layoutPlayer(); layoutPiano(); }, 120);
+  resizeTimer = setTimeout(() => {
+    layoutPlayer(); layoutPiano();
+    if (!$('#piano').hidden) { $('#piano-note').replaceChildren(); namePiano(); }   // (over the keys where they are now)
+  }, 120);
 });
 window.addEventListener('hashchange', () => {
   growing?.();

@@ -888,12 +888,13 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .piano-keys { height: clamp(220px, 62vh, 560px); }
 .piano-stage { flex: 1; display: grid; place-items: center; min-height: 0; }
 #piano-sub { display: block; font-size: 13px; color: var(--muted); }
-#piano-note { margin: 0; font: 700 clamp(56px, 14vh, 120px)/1 var(--sans); color: var(--accent); }
-#piano-note[lang=fa] { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
-#piano-note.black { color: var(--accent-dark); }
-#piano-note.struck { animation: struck .35s ease-out; }
+#piano-note { position: absolute; inset: 8px 0 6px; margin: 0; font: 700 100px/1.15 var(--sans); color: var(--accent); pointer-events: none; }
+#piano-note span { position: absolute; white-space: nowrap; transform-origin: 50% 100%; }
+#piano-note [lang=fa] { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
+#piano-note .black { color: var(--accent-dark); }
+#piano-note .struck { animation: struck .35s ease-out; }
 @keyframes struck { from { transform: scale(1.25); opacity: .4; } }
-@media (prefers-reduced-motion: reduce) { #piano-note.struck { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #piano-note .struck { animation: none; } }
 /* (At the bar's end: touched once in a while, but big enough to drag.) */
 .octaves { justify-self: end; display: flex; }
 #octave-map { display: block; width: 212px; height: 32px; box-sizing: content-box; padding: 8px 0; overflow: visible; cursor: grab; touch-action: none; }
@@ -1226,6 +1227,7 @@ a.icon { color: inherit; }
   .take .take-book { padding: 8px 10px; }
   .take .take-share, .take .take-del { padding: 6px; }
   .piano-stage { padding-top: 64px; }
+  #piano-note { top: 68px; }   /* (under the recorder) */
   .book { top: 84px; }
 }
 /* A phone (narrow, or short: held sideways): the bar smaller, so the
@@ -1260,7 +1262,6 @@ a.icon { color: inherit; }
    played named under the recorder, smaller. */
 @media (max-height: 500px) {
   .piano-keys { height: 50vh; }
-  #piano-note { font-size: 40px; }
 }
 
 /* The two hands, side by side as they sit at the piano (the left hand
