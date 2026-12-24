@@ -557,12 +557,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/'; await wait(300);
     const c = document.querySelector('.piano-link [data-midi="62"]');
     c.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    const lit2 = c.classList.contains('on');
+    const quiet = !document.querySelector('.piano-link .on');
     await wait(500);
     const piano2 = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
     location.hash = '#/'; await wait(300);
-    return lit && kept && home && lit2 && piano2;`);
-  titleKey ? ok("the title's keys only play, each with its mirror's, the search kept, and its name brings every song back; the piano card's play and open the piano") : fail("the title's keys didn't light up with their mirrors, or did more than play, or the name didn't bring every song back, or the card's didn't open the piano");
+    return lit && kept && home && quiet && piano2;`);
+  titleKey ? ok("the title's keys only play, each with its mirror's, the search kept, and its name brings every song back; the piano card's, tapped, open the piano silently") : fail("the title's keys didn't light up with their mirrors, or did more than play, or the name didn't bring every song back, or the card's didn't open the piano, or not silently");
   // The card's keys grow into the piano's, and back: they start in its place, and all's put away after.
   const grew = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -597,14 +597,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     await go('#/');
     const back = play.classList.contains('leaving');
     await wait(700);
-    // (Chosen from its level, back into its level, not Keep playing; the lowest one in sight, pushed down by that, still in sight.)
+    // (Chosen from its level, back into its level, not Keep playing; the lowest one in sight, pushed down by that, where it was on the screen.)
     localStorage.removeItem('hannah.recent'); await go('#/settings'); await go('#/'); await wait(100);
     const low = [...document.querySelectorAll('#home [data-row]:not([data-row=recent]) .song')].filter(c => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right < innerWidth && r.bottom < innerHeight; }).at(-1);
     const href = low.getAttribute('href'), row = low.closest('[data-row]').dataset.row;
+    const top = low.getBoundingClientRect().top;
     low.click(); await wait(900); await go('#/');
     for (const a of document.getAnimations()) if (a.effect.target === play || a.effect.target === title) a.currentTime = 415;
     const again = document.querySelector('[data-row="' + row + '"] .song[href="' + href + '"]');
-    const same = near(at(title), at(again.querySelector('.t'))) && again.getBoundingClientRect().bottom <= innerHeight && !!document.querySelector('[data-row=recent] .song');
+    const same = near(at(title), at(again.querySelector('.t'))) && Math.abs(again.getBoundingClientRect().top - top) < 2 && !!document.querySelector('[data-row=recent] .song');
     await wait(700);
     return { start, full, back, same, done: !document.querySelector('.leaving') && play.hidden };`);
   Object.values(opens).every(Boolean) ? ok("a song's card opens into its page, and back") : fail("a song's card opening went wrong: " + JSON.stringify(opens));

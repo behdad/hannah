@@ -287,17 +287,17 @@ function renderSongs() {
 // plays as it's crossed, and that's all.  The title's play as they're
 // touched, and only play (home is the name over them), each with its
 // mirror's, as the name's a palindrome: round the D in the middle, C with
-// E, as two hands in contrary motion; a tap on the card's
-// plays its key, and then opens the piano (tapped).  (Up or down
+// E, as two hands in contrary motion; a tap on the card's only opens the
+// piano, silently (it's a link).  (Up or down
 // is still a scroll: app.css.  No menu on the title's, nor on the falling
 // notes: right-click or a long press.)
 for (const el of [$('.mirror-keys'), $('.falling-view')]) el.addEventListener('contextmenu', e => e.preventDefault());
-function playable(el, tapped) {
+function playable(el, mirror) {
   const keyAt = e => { const k = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-midi]'); return k && el.contains(k) ? k : null; };
   const play = key => {
     unlock();
     const midi = +key.dataset.midi;
-    for (const m of new Set(tapped ? [midi] : [midi, 2 * 62 - midi])) {
+    for (const m of new Set(mirror ? [midi, 2 * 62 - midi] : [midi])) {
       const k = el.querySelector(`[data-midi="${m}"]`);
       playNote(m, 0, 0.6);
       k.classList.add('on');
@@ -311,7 +311,7 @@ function playable(el, tapped) {
     slid = false;
     at = e.target.closest('[data-midi]');
     id = at && e.button === 0 ? e.pointerId : null;
-    if (id !== null && !tapped) { play(at); slid = true; }
+    if (id !== null && mirror) { play(at); slid = true; }
   });
   window.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return;
@@ -326,19 +326,10 @@ function playable(el, tapped) {
   });
   for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => { if (e.pointerId === id) id = null; });
   el.addEventListener('dragstart', e => e.preventDefault());   // (the card's a link: not dragged off as one)
-  if (tapped) el.addEventListener('click', e => {
-    if (slid) { e.preventDefault(); return; }
-    const key = e.target.closest('[data-midi]');
-    if (key) play(key);
-    tapped(key, e);
-  });
+  el.addEventListener('click', e => { if (slid) e.preventDefault(); });
 }
-playable($('.mirror-keys'));
-playable($('.piano-link'), (key, e) => {
-  if (!key) return;   // (its words: the link itself)
-  e.preventDefault();
-  setTimeout(() => { location.hash = '#/piano'; }, 120);
-});
+playable($('.mirror-keys'), true);
+playable($('.piano-link'), false);
 
 $('#search').addEventListener('input', renderSongs);
 $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; renderSongs(); } });
@@ -1816,6 +1807,7 @@ window.addEventListener('hashchange', () => {
   if (from) from.classList.add('leaving');
   if (from?.id === 'play') lastSong = song?.id;
   route();
+  if (from?.id === 'play' && shown()?.id === 'home') backToCard();
   grow(from, shown());
 });
 
@@ -1864,22 +1856,25 @@ function growPiano(open) {
 // The song's page, cut to its card's shape and in its colour (a sheet of it
 // over all but the bar, thinning out), opens to the whole screen.  A
 // song may have two cards (in Keep playing, and in its level): it opens
-// from the one tapped, and goes back into the one in the same row, the
-// list scrolled to it if need be (Keep playing, new there, may have
-// pushed it down).
+// from the one tapped, and goes back into the one in the same row.
 let tapped = {};
 const rowOf = card => card.closest('[data-row]')?.dataset.row;
-$('#home').addEventListener('click', e => { const c = e.target.closest('.song'); if (c) tapped = { href: c.getAttribute('href'), row: rowOf(c) }; }, true);
+$('#home').addEventListener('click', e => { const c = e.target.closest('.song'); if (c) tapped = { href: c.getAttribute('href'), row: rowOf(c), top: box(c).top }; }, true);
+const cardsOf = id => [...document.querySelectorAll(`#home .song[href="#/play/${id}"]`)];
+const tappedCard = id => tapped.href === `#/play/${id}` && cardsOf(id).find(c => rowOf(c) === tapped.row);
+// Back from a song: the list scrolled so its card is where it was on the
+// screen when tapped (Keep playing, new above it, may have pushed it
+// down); or in the middle, if that's off the screen by now (turned).
+function backToCard() {
+  const card = tappedCard(lastSong);
+  if (!card) return;
+  const r = box(card), middle = tapped.top + r.height / 2, there = middle > 0 && middle < innerHeight;
+  $('#home').scrollTop += r.top - (there ? tapped.top : (innerHeight - r.height) / 2);
+}
 function growSong(open) {
   const id = open ? song?.id : lastSong;
-  const href = `#/play/${id}`, cards = [...document.querySelectorAll(`#home .song[href="${href}"]`)];
-  let card = tapped.href === href && cards.find(c => rowOf(c) === tapped.row);
-  if (card && !open) {
-    const r = box(card), over = r.bottom + 16 - innerHeight;
-    if (over > 0) $('#home').scrollTop += over;
-    else if (r.top < 16) $('#home').scrollTop += r.top - 16;
-  }
-  if (!card || outOfSight(box(card))) card = cards.find(c => !outOfSight(box(c)));
+  let card = tappedCard(id);
+  if (!card || outOfSight(box(card))) card = cardsOf(id).find(c => !outOfSight(box(c)));
   if (!card) return null;
   const page = $('#play'), title = $('#song-title'), name = card.querySelector('.t');
   const p = box(page), c = box(card), t = box(title), n = box(name);

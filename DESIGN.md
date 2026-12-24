@@ -267,7 +267,7 @@ one played to the end away from it.
 the song's page, in the card's color till it's nearly there, its name
 going up to its place in the bar's corner; the piano's keys grow into the
 piano's. Going back, each folds into its card: a song's in the row it was
-chosen from, not Keep playing, the list scrolled to show it if need be. So it's seen where a page
+chosen from, not Keep playing, and where it was on the screen. So it's seen where a page
 came from and how to get back. Under half a second, and the page can be
 used meanwhile; plainly, with no animation, when the card's out of sight
 or with reduced motion.
@@ -281,7 +281,7 @@ the right's; slid along, they're two hands in contrary motion. They only
 play, the search and all as they were: the name over them is home, every
 song back.
 
-The Piano card on the front page, or a key on it (played, then opened),
+The Piano card on the front page (its keys too, silently)
 opens a piano with no song (`#/piano`; a finger slid along its keys
 plays them, just for fun, a trail of them fading behind it, and opens
 nothing),
