@@ -1946,8 +1946,10 @@ function growPiano(open) {
   if (!small || box(small).right > card.right) small = svg.querySelector('[data-midi="48"]');
   // (The card scrolled away: nothing to grow from, or go back to.)
   if (!big || outOfSight(card)) return null;
-  const b = box(big), s = box(small), x = s.width / b.width, y = s.height / b.height;
-  const anims = [growth(wrap, { transform: `translate(${s.left - w.left - (b.left - w.left) * x}px, ${s.top - w.top - (b.top - w.top) * y}px) scale(${x}, ${y})` }, { transform: 'none' }, open)];
+  // (Its keys as they're seen: the card's edge cuts their tops off.)
+  const b = box(big), s = box(small), x = s.width / b.width;
+  const top = Math.max(s.top, card.top), y = (Math.min(s.bottom, card.bottom) - top) / (b.bottom - w.top);
+  const anims = [growth(wrap, { transform: `translate(${s.left - w.left - (b.left - w.left) * x}px, ${top - w.top}px) scale(${x}, ${y})` }, { transform: 'none' }, open)];
   // In the card's colours at first (its black keys are red), turning into
   // their own: a sheet of the card's over each black key, thinning out.
   const red = getComputedStyle(svg.querySelector('.b')).fill, line = getComputedStyle(svg.querySelector('.gaps')).fill;
