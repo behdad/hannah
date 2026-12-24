@@ -1654,7 +1654,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const after = []; r.away = true;
     while (s.state !== 'over') { r.away = r.away && away(); after.push(s.cat.note); press(s.cat.note.midi); until(() => s.state !== 'caught'); }
     r.back = after.indexOf(missed) === 2; r.faster = s.pace > 0.5; r.same = s.chosen.length === 5 && !s.result.fresh.length;
-    r.over = s.done.length === 12 && /^11 of 12/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
+    r.over = s.done.length === 10 && document.querySelectorAll('.space-row .star').length === 7 && /^9 of 10/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
     document.querySelector('#space-play').click(); r.again = s.done.length === 0 && document.querySelectorAll('.faller').length === 1;
     // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
     const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
@@ -1695,6 +1695,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     drag(7, 9); r.end = ids() === 'E5 F5 G5' && document.querySelector('#space-count').textContent === '3 notes'; drag(9, 14); r.least = ids() === 'F5 G5'; drag(10, 9);
     location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.kept = ids() === 'E5 F5 G5';
     s.weights.clear(); tap('#space-play'); s.manual = true; const came = new Set(); while (s.state !== 'over') { if (s.state === 'falling') { came.add(s.cat.note.id); press(s.cat.note.midi); } s.step(0.05); }
+    r.perfect = s.result.perfect && document.querySelector('#space-card h3').textContent === 'Perfect round!' && document.querySelectorAll('.space-row .star').length === 10 && document.querySelectorAll('.space-party span').length === 7;
     r.onlyHigh = [...came].sort().join() === 'E5,F5,G5' && ids() === 'D5 E5 F5 G5' && s.weight(s.notes[11]) < 1;
     // The left hand's, on the bass staff; known, two more; both hands'.
     tap('[data-space-hand=left]'); r.left = ids() === 'F3 G3 A3 B3 C4' && all(); tap('#space-play'); s.manual = true;
@@ -1722,7 +1723,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/space'; await wait(200); s.manual = false; enter(); await wait(600); r.moves = s.cat.at > 0.01;
     location.hash = '#/'; await wait(100);
     return r;`);
-  Object.values(r).every(Boolean) ? ok('Space Cats: a round of twelve, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));
+  Object.values(r).every(Boolean) ? ok('Space Cats: a round of ten, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));
   checkErrors('Space Cats');
 });
 

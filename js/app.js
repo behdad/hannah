@@ -15,7 +15,7 @@ import { catFor, catSvg, flowerSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
-import { SpaceCats, NOTES as SPACE_NOTES } from './space.js';
+import { SpaceCats, NOTES as SPACE_NOTES, DOGS, dogSvg } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
@@ -960,10 +960,11 @@ $('#space-blacks').addEventListener('click', () => { space.blacks = !space.black
   for (const type of ['pointerup', 'pointercancel']) el.addEventListener(type, e => { if (drag?.id === e.pointerId) { drag = null; keepSpace(); } });
 }
 for (const b of document.querySelectorAll('[data-space-hand]')) b.addEventListener('click', () => { spaceHand = b.dataset.spaceHand; chooseSpace(); keepSpace(); layoutSpace(); });
+const STAR = '<path d="M0-11 3.2-3.8 11-3 5.2 2.3 6.8 10 0 6-6.8 10-5.2 2.3-11-3-3.2-3.8Z" fill="#ffc93c" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>';
 function syncSpace() {
   const on = spaceOn(), done = on || space.state === 'over' ? space.done : [];
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
-    `<i${done[i] ? ' class="done"' : ''}>${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');
+    `<i class="${done[i] ? 'done' : ''}${space.state === 'caught' && !space.paused && i === done.length - 1 ? ' new' : ''}">${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}${done[i]?.first ? `<svg class="star" viewBox="-13 -13 26 26">${STAR}</svg>` : ''}</i>`).join('');   // (a gold star: at the first key)
   $('#space-card').hidden = on && !space.paused;
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
@@ -980,9 +981,9 @@ function syncSpace() {
     return;
   }
   const { result } = space, over = space.state === 'over';
-  $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
+  $('#space-card h3').textContent = over ? result.perfect ? 'Perfect round!' : `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
   const say = $('#space-card p'), names = over ? [...new Set(result.found.map(spaceName))] : [];   // (once, though in two octaves)
-  say.textContent = !over ? 'Read the note, and play its key before the cat lands!' : names.length ? 'You found: ' : 'Another round?';
+  say.textContent = !over ? 'Read the note, and play its key before the cat lands!' : names.length ? (result.perfect ? 'Every note on the first try: ' : 'On the first try: ') : 'Another round?';
   if (names.length) {
     const b = document.createElement('b');
     b.textContent = names.join(settings.names === 'persian' ? '، ' : ', ');
@@ -1002,9 +1003,17 @@ function syncSpace() {
   if (result.caught && !space.still) {
     const layer = document.createElement('div');
     layer.className = 'celebrate';
-    burst(layer, 10 + result.caught);
+    // (A perfect round: gold stars among the flowers, and the cats and the dogs jump for joy.)
+    if (result.perfect) {
+      burst(layer, 60, { most: 54, spread: 1.6, things: [STAR] });
+      const row = document.createElement('div');
+      row.className = 'space-party';
+      row.innerHTML = [dogSvg(DOGS[0]), ...[1, 2, 3, 4, 5].map(k => `${catSvg(catFor(k))}<i class="helmet"></i>`), dogSvg(DOGS[1])]
+        .map((svg, i) => `<span class="${i % 6 ? '' : 'dog-too'}" style="animation-delay:-${(i * 0.17).toFixed(2)}s">${svg}</span>`).join('');
+      layer.append(row);
+    } else burst(layer, 10 + result.caught);
     $('#space .stage').append(layer);
-    setTimeout(() => layer.remove(), 4500);
+    setTimeout(() => layer.remove(), result.perfect ? 7000 : 4500);
   }
 }
 const spacePlay = () => { unlock(); if (spaceOn()) { space.pause(); return; } octave = spaceHand === 'left' ? -1 : 0; space.start(); };   // (a computer's keys: from middle C, or the C below)

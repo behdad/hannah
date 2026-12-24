@@ -396,16 +396,21 @@ note and finding its key fast, where the falling notes show her which.
   is changed only between rounds, as the keys go with it.
 - *Black keys*, a switch by it: those in the window come too, each as
   the lower key's sharp or the upper's flat, to be read both ways.
-- A round is those notes, no more. Eleven of its twelve found at the
+- A round is those notes, no more. Nine of its ten found at the
   first key struck, and the window is a note wider for the next, on
   the side with more room; the card says which, and she can drag it
   back.
+- A cat caught at the first key has a gold star on its flower in the
+  bar; one after other keys, the flower alone: a wrong key takes nothing
+  away. Ten stars are a *Perfect round!*: gold stars among the
+  flowers, and the cats and the dogs all jump for joy on the keys.
 - One found at once comes less often from then on; one missed, more.
 - Each cat caught, the next comes down a little faster (11 seconds at
   first, 4 at the fastest), so a round builds; one landing slows it. A
   finger slid along the keys plays only its first: else a slide would
   find any.
-- A round is twelve cats, two minutes at most, a flower in the bar for each found. Nobody
+- A round is ten cats, under two minutes, a flower in the bar for each
+  found, two rows of the five. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
 - The space bar starts a round, pauses it, and goes on (Enter too, but

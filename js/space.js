@@ -1,7 +1,7 @@
 // Space Cats: a game of reading notes.  A cat floats down, hung from a
 // note on a staff; its key played, the cat bursts into its flower.  Come
 // down before that, the dogs running about below chase it off, and its key
-// lights up; the note's back soon.  Twelve cats to a round.  Nobody loses:
+// lights up; the note's back soon.  Ten cats to a round.  Nobody loses:
 // each cat caught, the next comes a little faster, and one landed,
 // slower; and another note for the next round, when she knows these.
 //
@@ -29,10 +29,10 @@ function between(a, b) {
   if (!blacks.has(a)) blacks.set(a, [notes(a.id.replace(/\d/, '#$&'), a.hand)[0], notes(b.id.replace(/\d/, 'b$&'), b.hand)[0]]);
   return blacks.get(a);
 }
-const FIRST = 5, ROUND = 12;
+const FIRST = 5, ROUND = 10;   // (a round: each finger's flower twice)
 const KNOWN = 0.9;   // so much of a round found at once: another note in the next
 const SLOW = 11, FAST = 4;          // seconds to come down
-const QUICKER = 0.08, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
+const QUICKER = 0.1, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
 const CAUGHT = 1.3, LANDED = 2.6;   // seconds, till the next cat
 const FLOWERING = 700;              // ms
 
@@ -60,13 +60,13 @@ export function noteSvg({ diatonic, hand, alter }) {
 // a collar with a star.  One with a floppy ear and a white chest, one
 // with spots, an ear up and a patch on its eye.  PLACEHOLDERS, as the
 // cats' coats are.
-const DOGS = [
+export const DOGS = [
   { coat: '#c98d55', dark: '#8f5c30', collar: '#4aa8b5', marks: '<path d="M52 53Q70 53 72 40Q62 38 52 53Z" fill="#f4e6d4"/>',
     ear: 'M68 10Q56 14 60 32Q68 34 72 16Z' },
   { coat: '#efe4d6', dark: '#a98b6b', collar: '#c84e4e', marks: '<g fill="#a98b6b"><ellipse cx="29" cy="34" rx="7" ry="5"/><ellipse cx="47" cy="44" rx="5.5" ry="4"/><ellipse cx="80" cy="19" rx="6.5" ry="7"/></g>',
     ear: 'M62 17Q60 2 65-3Q73 2 75 11Z' },
 ];
-const dogSvg = ({ coat, dark, collar, marks, ear }) => `<svg viewBox="0 0 100 70">
+export const dogSvg = ({ coat, dark, collar, marks, ear }) => `<svg viewBox="0 0 100 70">
   <path class="tail" d="M18 34 Q4 26 7 12" fill="none" stroke="${coat}" stroke-width="7" stroke-linecap="round"/>
   <g stroke="${dark}" stroke-width="7" stroke-linecap="round"><path class="leg a" d="M26 46V64"/><path class="leg b" d="M35 46V64"/><path class="leg b" d="M57 46V64"/><path class="leg a" d="M66 46V64"/></g>
   <rect x="14" y="27" width="58" height="26" rx="13" fill="${coat}"/>
@@ -138,7 +138,7 @@ export class SpaceCats {
     this.stop();
     this.pace = (this.pace || 0) * 0.4;   // 0 slow … 1 fast (another round: not from the very slowest)
     this.atOnce = 0;          // how many found at the first key struck
-    this.done = [];           // the cats so far: { note, finger, caught }
+    this.done = [];           // the cats so far: { note, finger, caught, first (at the first key) }
     this.found = new Set();   // the notes whose key she found at once
     this.back = [];           // the ones missed: { note, wait }
     this.last = null;
@@ -279,6 +279,7 @@ export class SpaceCats {
       return false;
     }
     if (first) {
+      c.first = true;
       this.atOnce++;
       this.found.add(c.note);
       this.weights.set(c.note, Math.max(0.25, (this.weights.get(c.note) ?? 1) / 2));
@@ -320,7 +321,7 @@ export class SpaceCats {
   }
 
   finish(caught, state) {
-    this.done.push({ note: this.cat.note, finger: this.cat.finger, caught });
+    this.done.push({ note: this.cat.note, finger: this.cat.finger, caught, first: !!this.cat.first });
     this.state = state;
     this.time = 0;
     this.onChange?.();
@@ -372,7 +373,7 @@ export class SpaceCats {
     const { done, found } = this;
     this.stop();
     this.state = 'over';
-    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, found: [...found].sort((a, b) => a.midi - b.midi), fresh: this.atOnce >= ROUND * KNOWN ? this.grow() : [] };
+    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, perfect: this.atOnce === ROUND, found: [...found].sort((a, b) => a.midi - b.midi), fresh: this.atOnce >= ROUND * KNOWN ? this.grow() : [] };
     this.onChange?.();
   }
 
