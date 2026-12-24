@@ -1276,26 +1276,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   }
   await b.send('Emulation.setDeviceMetricsOverride', { width: 1180, height: 820, deviceScaleFactor: 1, mobile: true });
   await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));`);
+  // (The page's height isn't from dvh, too tall on Android just updated: css/app.css.)
+  got.push(await b.js(`return ![...document.styleSheets].some(s => { try { return [...s.cssRules].some(r => r.selectorText === 'main' && /dvh/.test(r.cssText)); } catch { return false; } });`));
   got.every(Boolean) ? ok('the piano on a phone held sideways: tall keys, the recorder in the bar') : fail('the piano on a phone held sideways went wrong: ' + got.join());
   checkErrors('the piano on a phone held sideways');
-});
-
-PARTS.push(async ({ b, ok, fail, checkErrors }) => {
-  // Told a screen taller than what's seen of it (a phone, just updated):
-  // the page fits what's seen, and is the whole screen again once it is.
-  const fit = await b.js(`
-    const wait = ms => new Promise(r => setTimeout(r, ms));
-    location.hash = '#/piano'; await wait(700);
-    const bottom = () => Math.round(document.querySelector('.piano-keys').getBoundingClientRect().bottom), whole = innerHeight, r = [bottom() === whole];
-    Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => whole - 58 });
-    window.dispatchEvent(new Event('resize')); await wait(500); r.push(bottom() === whole - 58);
-    location.hash = '#/settings'; await wait(300); r.push(!document.querySelector('#screens').hidden); location.hash = '#/piano'; await wait(700);
-    delete window.innerHeight; Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => whole });
-    window.dispatchEvent(new Event('resize')); await wait(500); r.push(bottom() === whole);
-    location.hash = '#/'; await wait(300);
-    return r.join();`);
-  fit === 'true,true,true,true' ? ok('the page fits the screen as seen') : fail('fitting the screen went wrong: ' + fit);
-  checkErrors('fitting the screen');
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {

@@ -1967,58 +1967,14 @@ function route() {
   }
 }
 
-// The page as tall as the screen (main's 100dvh).  Installed on Android,
-// loaded again as it's come back to, it could be told a height too big, the
-// system's bars not yet there, and the keys ran off the bottom: so it's
-// measured again a few times, and the smallest height told is taken.  (Not
-// while typing: the keyboard on screen isn't to squash the page.)
-function fitScreen() {
-  if (document.hidden || document.activeElement?.closest?.('input, textarea')) return;
-  const main = $('main'), was = main.offsetHeight, v = window.visualViewport;
-  main.style.height = '';
-  const seen = Math.floor(Math.min(innerHeight, document.documentElement.clientHeight, v ? v.height * v.scale + 1 : Infinity));
-  const told = main.offsetHeight;
-  if (seen > 0 && told > seen + 2) main.style.height = `${seen}px`;
-  noteScreen(told, main.offsetHeight);
-  if (Math.abs(main.offsetHeight - was) > 1) relayout();
-}
-const fitSoon = () => { for (const ms of [0, 100, 300, 600, 1000, 2000, 3000, 5000, 8000]) setTimeout(fitScreen, ms); };
-// The heights told since the page was loaded, each as it changes: kept on
-// this device only, the last three loads', and shown at the end of
-// Settings where one changed with the width the same, to find out why.
-const screens = [];
-let touches = 0;
-function noteScreen(told, used) {
-  const v = window.visualViewport;
-  const now = [innerWidth, told, innerHeight, document.documentElement.clientHeight, v ? Math.round(v.height) : 0, outerHeight, screen.availHeight, used].join(' ');
-  if (screens.at(-1)?.now === now || screens.length >= 12) return;
-  screens.push({ at: Math.round(performance.now()), touches, now });
-  store.set('screens', [screens, ...kept].slice(0, 3));
-}
-const kept = store.get('screens', []);
-const changed = load => load.some((s, i) => i && s.now.split(' ')[0] === load[i - 1].now.split(' ')[0]);
-function showScreens() {
-  const loads = store.get('screens', []), p = $('#screens');
-  p.hidden = !loads.some(changed);
-  p.textContent = 'Screen sizes, to find a bug (width; heights: page, inner, client, visual, outer, screen, used)\n'
-    + loads.map(l => l.map(s => `${(s.at / 1000).toFixed(1)}s, ${s.touches} touches: ${s.now}`).join('\n')).join('\n—\n');
-}
-window.addEventListener('hashchange', showScreens);
-showScreens();
-window.addEventListener('pointerdown', () => { touches++; fitScreen(); setTimeout(fitScreen, 150); }, true);
-fitSoon();
-window.addEventListener('resize', fitSoon);
-window.visualViewport?.addEventListener('resize', fitSoon);
-document.addEventListener('visibilitychange', fitSoon);
 let resizeTimer;
-window.addEventListener('resize', relayout);
-function relayout() {
+window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     layoutPlayer(); layoutPiano();
     if (!$('#piano').hidden) { $('#piano-note').replaceChildren(); namePiano(); }   // (over the keys where they are now)
   }, 120);
-}
+});
 window.addEventListener('hashchange', () => {
   growing?.();
   const from = shown();
@@ -2194,10 +2150,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
   const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };
   const look = () => { check(); update(); };
-  // (Come back to: a moment later, the screen as it'll be: see fitScreen.)
-  const back = () => setTimeout(look, 1200);
-  document.addEventListener('visibilitychange', back);
-  window.addEventListener('focus', back);
+  document.addEventListener('visibilitychange', look);
+  window.addEventListener('focus', look);
   window.addEventListener('hashchange', look);
   setTimeout(check, 2000);   // (opened: the page may have come from the copy, on a slow connection)
   setInterval(look, 5 * 60e3);

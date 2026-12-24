@@ -111,10 +111,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; touch-action: manipulation; }
-main { height: 100%; height: 100dvh; }
+/* (Not 100dvh: installed on Android, loaded again, Chrome counts in it an
+   address bar that isn't there, till the screen's touched, and the keys
+   ran off the bottom.) */
+main { height: 100%; }
 .screen { height: 100%; }
-/* (Heights told by the screen, where they went wrong: app.js.) */
-#screens { font-size: 12px; color: var(--muted); white-space: pre-wrap; user-select: text; }
 /* The page left, over the one come to, as a card on the front page grows
    into its page, or back (app.js): the piano's keys, or a song's page,
    over both. */
