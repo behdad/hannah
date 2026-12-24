@@ -396,15 +396,30 @@ const chordLine = {
     box.hidden = !this.list.some(c => !c.none);
     box.lang = settings.names === 'persian' ? 'fa' : 'en';
     this.shown = null;
+    // (Its room beside the words, the same all through the song: as wide as
+    // the widest it will be, every one of them laid there unseen.)
+    const room = $('#chord-room'), seen = new Set();
+    room.textContent = '';
+    if (box.hidden) return;
+    for (let i = -1; i < this.list.length; i++) {
+      const p = document.createElement('p');
+      p.className = 'chord-pill';
+      p.lang = box.lang;
+      this.write(p, i);
+      if (!seen.has(p.textContent)) { seen.add(p.textContent); room.append(p); }
+    }
   },
   update(beat) {
     if (!this.list?.length) return;
     const i = this.list.findLastIndex(c => c.t <= beat + 0.02);
     if (i === this.shown) return;
     this.shown = i;
+    this.write($('#chord-line'), i);
+  },
+  // The chord `i`, and the next.
+  write(box, i) {
     const now = i >= 0 ? this.list[i] : null;
     const next = this.list.slice(i + 1).find(c => !c.none);
-    const box = $('#chord-line');
     box.textContent = '';
     const b = document.createElement('b');
     b.textContent = now && !now.none ? chordName(now, chordNaming()) : '–';

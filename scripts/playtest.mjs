@@ -425,8 +425,16 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/play/jingle-bells?view=sheet&sound=off&cats=off&names=none&chords=off'; await new Promise(r => setTimeout(r, 900));
     const off = document.querySelectorAll('.score .chord').length;
     location.hash = '#/play/jingle-bells?view=falling&sound=off&cats=off&names=none&chords=on'; await new Promise(r => setTimeout(r, 300));
-    return { sheet, line, shown, off };`);
-  chordsSeen.sheet.slice(0, 2).join() === 'C,F' && chordsSeen.line === 'Fa' && chordsSeen.shown && !chordsSeen.off
+    // (Persian names are long: never over the words, which stay where they are.)
+    let clear = true;
+    for (const id of ['jingle-bells', 'arusak-e-ghashang-e-man']) {
+      location.hash = '#/play/' + id + '?view=falling&names=persian&chords=on&fingers=on'; await new Promise(r => setTimeout(r, 500));
+      const edge = document.querySelector('#lyric-line').getBoundingClientRect().left;
+      for (const c of window.__hannah.song.chords) { p.onBeat(c.t); if (document.querySelector('#chord-line').getBoundingClientRect().right > edge || document.querySelector('#lyric-line').getBoundingClientRect().left !== edge) clear = false; }
+    }
+    location.hash = '#/play/jingle-bells?view=falling&names=none'; await new Promise(r => setTimeout(r, 300));
+    return { sheet, line, shown, off, clear };`);
+  chordsSeen.sheet.slice(0, 2).join() === 'C,F' && chordsSeen.line === 'Fa' && chordsSeen.shown && !chordsSeen.off && chordsSeen.clear
     ? ok(`chords: on the sheet music ${chordsSeen.sheet.join(' ')}; beside the words, in solfège, ${chordsSeen.line}; none when turned off`)
     : fail(`chords: ${JSON.stringify(chordsSeen)}`);
   checkErrors('chords');
