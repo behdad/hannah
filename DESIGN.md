@@ -16,7 +16,8 @@ for the mouse.
   home on every other page); then the app's two halves, a card
   each, alike: *Piano*, with keys along it (see Just a piano), and
   *Practice a song*, with the menu and the search, and all the songs on it
-  under them, on pink, to say they're its (on a phone, edge to edge); their
+  under them, their cards faintly tinted on its white (on a phone, edge
+  to edge); their
   names in the logo's letters and red, over the rows' headings. One page, not a choice to make first: the songs,
   what most visits are for, are there without a tap.
   The songs: the built-in ones, a row for each level (★ to

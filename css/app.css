@@ -274,8 +274,11 @@ h1 .mirror-keys { touch-action: manipulation; }
 html.dark .piano-link .b { fill: #2a2326; }
 .piano-link .k.on { fill: var(--right-bg); }
 .piano-link .b.on { fill: var(--accent); }
-.practice.card { padding: 0 22px 22px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
-.practice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 96px; margin: 0 -22px; padding: 12px 22px; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
+/* (White as the piano's; the cards on it faintly tinted, with a line
+   round them in place of a shadow.) */
+.practice.card { padding: 0 22px 22px; --tile: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.practice .song, .practice .feast { background: var(--tile); border-width: 1px 1px 1px 5px; border-style: solid; border-top-color: var(--accent-border); border-right-color: var(--accent-border); border-bottom-color: var(--accent-border); box-shadow: none; }
+.practice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 80px; margin: 0 -22px -6px; padding: 14px 22px 4px; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
 .find { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .search {
   display: inline-flex;
@@ -437,7 +440,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 /* Which hands play it: a hand each, in the hands' colours, the lines
    between the fingers in the card's white (the left mirrored, its thumb
    on the right). */
-.song .hands svg { width: 17px; height: 19px; stroke: var(--surface); stroke-width: 1.2; stroke-linejoin: round; }
+.song .hands svg { width: 17px; height: 19px; stroke: var(--tile); stroke-width: 1.2; stroke-linejoin: round; }
 .song .hands .right { fill: var(--right); }
 .song .hands .left { fill: var(--left); transform: scaleX(-1); }
 
@@ -1161,7 +1164,7 @@ a.icon { color: inherit; }
   .songs { --edge: 28px; }
   .songs .more.next { right: -22px; }
   .practice.card { margin-left: -28px; margin-right: -28px; padding: 0 28px 20px; border-radius: 0; }
-  .practice-head { margin: 0 -28px; padding: 12px 28px 14px; border-radius: 0; }
+  .practice-head { margin: 0 -28px -6px; padding: 12px 28px 4px; border-radius: 0; }
   .piano-link .words, .practice .words { font-size: 14.5px; }
   .practice .find { flex: 1 0 100%; flex-wrap: nowrap; }
   .search { flex: 1; min-width: 0; }
