@@ -93,8 +93,11 @@ export class Keyboard {
       const w = parseFloat(d.style.width), written = w < 20 ? 'cs' : this.written;   // (a long song's keys on a phone: no room)
       label.textContent = written !== 'cs' || m % 12 === 0 ? whiteName(+m, this.labels) : '';
       label.lang = this.labels === 'persian' ? 'fa' : '';
-      // (Big: as big as the key has room for.)
+      // (Big: as big as the key has room for.  Then, on a key narrower than
+      // it, any name's made smaller to fit: the next key would cut it off.)
       label.style.fontSize = written === 'big' ? `${Math.max(11, Math.min(28, w * .4))}px` : '';
+      const wide = label.offsetWidth, room = w - 1;
+      if (wide > room) label.style.fontSize = `${parseFloat(getComputedStyle(label).fontSize) * room / wide}px`;
     }
   }
 
