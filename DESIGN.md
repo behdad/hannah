@@ -51,9 +51,9 @@ for the mouse.
   lavender, holidays pink (no amber and red by the green: a traffic
   light), rags and blues purple, Romani orange. It's a card's
   background, pale (an Iranian song's turquoise, whatever its style; a
-  strong strip on the edge looked like a level), a dot
-  beside each choice in the menu (all of them in one for All songs), and
-  the menu's own tint and dot once chosen. And a search
+  strong strip on the edge looked like a level), each
+  choice's in the open menu (where the browser lets it be styled), and
+  the menu's own once chosen. And a search
   (any word of the title, the Persian title, the meaning or the
   composer, ignoring case, accents and punctuation; "/" goes to it). No newest-first
   order: songs come seldom.
