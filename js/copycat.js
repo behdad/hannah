@@ -2,7 +2,7 @@
 // song, two notes of it, and she plays them back; then three, and so on to
 // its end, when it's told which song it was.  Each note is sung by the cat
 // of the finger that plays it.  Only which notes counts, not when.  Nobody
-// loses: a wrong key, and they sing it again.
+// loses: a wrong key, and she tries another; then they sing it again.
 //
 // It all goes by step(seconds), so a test can play it on a clock of its own.
 
@@ -12,8 +12,8 @@ const START = 2;                       // notes, at first
 const SHORTEST = 6, LONGEST = 10, IDEAL = 8;   // an opening's notes
 const QUICK = 0.3, LONG = 1.3;         // seconds between two: slowed to the one, cut to the other
 const PRAISE = 0.9, SIGH = 1.9;        // seconds, before they sing again
-const OOPS = ['Oops! Not that one.', 'Almost! Listen again.', 'Hmm, not quite.'];   // (said by a cat, in turn)
-const HELP = 2;                        // so many misses at a note: its key lights
+const OOPS = ['Oops! Try another key.', 'Almost! Try again.', 'Not quite: try again!'];   // (said by a cat, in turn)
+const AGAIN = 2, HELP = 3;             // so many misses at a note: sung again; its key lights
 
 // A song's opening, to sing: { song, notes: [{ midi, pitch, finger, at, for }], hard },
 // at and for in seconds; or null if it doesn't suit.  The melody as in
@@ -147,7 +147,7 @@ export class Copycat {
     this.to('turn', this.count === START ? 'Now you! Start on the lit key' : 'Your turn!');
     this.hint();
   }
-  // The first key lit, to start from; and one missed twice.
+  // The first key lit, to start from; and one missed often.
   hint() {
     this.unlight();
     const n = this.tune.notes[this.at];
@@ -167,16 +167,20 @@ export class Copycat {
     this.sky.querySelector('.nearly')?.remove();
     if (!off) {
       this.unlight();
-      this.missed[this.at] = 0;   // (found: its key not lit again, unless missed twice again)
+      this.missed[this.at] = 0;   // (found: its key not lit again, unless missed as often again)
       this.perform(this.at++);
+      this.sky.querySelector('.cc-say b').textContent = 'Your turn!';   // (started: no key lit now)
       if (this.at < this.count) this.hint(); else this.to('right', this.count === this.tune.notes.length ? 'You did it!' : 'Purrfect!');
     } else if (off % 12 === 0) this.nearly(n, off > 0);   // (its note, in another octave: no miss)
     else {
-      this.missed[this.at]++;
+      // (Another try, from where she is; then sung again; then its key lit.
+      // The first cat says it, with room for it: not whose note it was.)
+      const m = ++this.missed[this.at];
       this.misses++;
-      this.unlight();
-      this.to('wrong', 'We’ll sing it again…');
-      this.bubble(1, OOPS[(this.misses - 1) % OOPS.length]);   // (always the first cat, with room for it: not whose note it was)
+      if (this.lit) this.bubble(1, 'Try the lit key!');
+      else if (m === AGAIN) { this.to('wrong', 'We’ll sing it again…'); this.bubble(1, 'Let’s hear it again.'); }
+      else if (m >= HELP) { this.hint(); this.bubble(1, 'Try the lit key!'); }
+      else this.bubble(1, OOPS[(this.misses - 1) % OOPS.length]);
     }
   }
 
@@ -216,7 +220,7 @@ export class Copycat {
 }
 
 // Where she is in them, easy to hard, after a tune with so many misses.
-export const skillAfter = (skill, misses, all) => clamp(0, skill + (misses === 0 ? 5 : misses < 3 ? 3 : misses < 6 ? 1 : -3), Math.max(0, all - 1));
+export const skillAfter = (skill, misses, all) => clamp(0, skill + (misses === 0 ? 5 : misses < 4 ? 3 : misses < 9 ? 1 : -3), Math.max(0, all - 1));
 // The next one: from the few about there, not one of those just heard.
 export function pickTune(all, skill, recent = [], random = Math.random) {
   const start = clamp(0, skill, all.length - 8), near = all.slice(start, start + 8), fresh = near.filter(t => !recent.includes(t.song.id));

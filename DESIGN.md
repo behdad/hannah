@@ -451,9 +451,10 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   time. In her first three tunes each key lights as it's sung, to see
   what to do; after that only the first, to start from: a game of
   listening, not of watching. Keys pressed while they sing only sound.
-- Nothing to lose. A wrong key, and a cat says so ("Oops! Not that
-  one."), a moment to read it, and they sing it again; the same note
-  missed twice, its key lights, till she plays it (not in every turn after). The right note in another octave is no
+- Nothing to lose. A wrong key, and a cat says so ("Oops! Try another
+  key."), and she tries again from there; a second, and they sing it
+  again; a third, and the key lights, till she plays it (not in every
+  turn after). The right note in another octave is no
   miss: "Higher" or "Lower". *Again*, the space bar or a tap on the sky:
   sung again, any time in her turn, at no cost.
 - A flower for each note stands in the sky as high as the note is, so the

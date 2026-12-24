@@ -1644,18 +1644,20 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     until(() => c.at === 2); r.shown = lit() === String(n[1]);
     r.turn = until(() => c.state === 'turn') && c.count === 2 && lit() === String(n[0]);
     // In another octave: said so, and she keeps her place.
-    press(n[0]); press(n[1] - 12);
+    press(n[0]); r.said = $('.cc-say b').textContent === 'Your turn!'; press(n[1] - 12);
     r.octave = c.state === 'turn' && c.at === 1 && c.misses === 0 && $('#copy .nearly').textContent.includes('Higher');
-    // Missed, sung again; missed twice, lit till it's played.
+    // Missed: another try, from there; missed twice, sung again; three times, lit till it's played.
     press(n[1] + 1);
-    r.missed = c.state === 'wrong' && $('#copy .nearly').textContent.startsWith('Oops') && until(() => c.state === 'turn') && c.count === 2;
-    press(n[0]); r.unlit = lit() === ''; press(n[1] + 1); until(() => c.state === 'turn'); press(n[0]);
-    r.helped = lit() === String(n[1]);
+    r.missed = c.state === 'turn' && c.at === 1 && lit() === '' && $('#copy .nearly').textContent.startsWith('Oops');
+    press(n[1] + 1);
+    r.sungAgain = c.state === 'wrong' && until(() => c.state === 'turn') && c.count === 2;
+    press(n[0]); r.unlit = lit() === ''; press(n[1] + 1);
+    r.helped = c.state === 'turn' && c.at === 1 && lit() === String(n[1]);
     press(n[1]);
     r.right = c.state === 'right' && lit() === '' && until(() => c.state === 'turn') && c.count === 3;
     press(n[0]); r.once = lit() === '' && c.at === 1;
     $('.cc-again').click();
-    r.again = c.state === 'sing' && c.misses === 2 && until(() => c.state === 'turn') && c.count === 3;
+    r.again = c.state === 'sing' && c.misses === 3 && until(() => c.state === 'turn') && c.count === 3;
     let turns = 0;
     while (c.state === 'turn' && turns++ < 12) { for (const m of n.slice(0, c.count)) press(m); until(() => c.state === 'turn' || c.state === 'over'); }
     r.over = c.state === 'over' && !$('#copy-card').hidden && $('#copy-card h3').textContent === 'That was Gol-e Gandom!' && $('#copy-card .fa').textContent === 'گل گندم' && $('#copy-song').getAttribute('href') === '#/play/gol-e-gandom';
