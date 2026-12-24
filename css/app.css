@@ -755,16 +755,13 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 }
 #lyric-line[lang=fa] { font-family: 'Vazirmatn', var(--sans); }
 /* The chord now, the next one smaller, by the left hand, which mostly
-   plays it, whether there are words or not; the words in the middle.  On
-   a narrower screen they take all the room left; on a phone held upright,
-   a line of their own under the hands. */
-.overhead .lines { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; gap: 8px; align-items: center; align-self: start; }
+   plays it, whether there are words or not; the words from there to the
+   right hand, which plays the tune they're sung to.  (The chord's room
+   the same whatever its name: the words stay still.)  On a phone held
+   upright, the words have a line of their own under the hands. */
+.overhead .lines { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; align-items: center; align-self: start; }
 #chord-line { grid-column: 1; justify-self: start; }
 #lyric-line { grid-column: 2; }
-@media (max-width: 1099px) {
-  /* (The chord's room the same whatever its name: the words stay still.) */
-  .overhead .lines { grid-template-columns: 150px minmax(0, 1fr); }
-}
 @media (max-width: 599px) {
   .overhead .lines.with-words { display: contents; }
   .with-words #chord-line { grid-area: 1 / 1; align-self: start; }

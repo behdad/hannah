@@ -384,9 +384,9 @@ flips light and dark).
   help).
 - *The hands:* with the fingers on, the play-along view shows the
   left hand in the top left corner and the right hand in the right one,
-  the chord by the left one (which mostly plays it) and the words in the
-  middle (on a phone held upright, under them); with no words, nothing's
-  in the middle: in the middle, with the words below, they covered
+  the chord by the left one (which mostly plays it), and the words from
+  there to the right one (which plays the tune they're sung to; on a
+  phone held upright, under them); with no words, nothing's in the middle: in the middle, with the words below, they covered
   a third of the falling notes. On a wide screen they're no farther
   apart than on a tablet, to be seen at a glance. No card behind them,
   only a thin edge around each, in the page's white, so a lit finger is
