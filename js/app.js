@@ -11,10 +11,11 @@ import { Player } from './player.js';
 import { unlock, playNote, audioContext } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
-import { catFor, catSvg } from './cats.js';
+import { catFor, catSvg, flowerSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
-import { celebrate, roundDone, petalsUp } from './celebrate.js';
+import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
+import { SpaceCats, NOTES as SPACE_NOTES } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
@@ -846,6 +847,76 @@ pianoKb.onRelease = midi => {
   recorder.release(midi);
 };
 
+// ---- Space Cats ----
+// The game (space.js): its keys, the same all along; the card before and
+// after a round; the round so far in the bar, a flower for each cat found.
+const spaceKb = new Keyboard($('#space-keyboard'));
+const spaceHeld = new Map();
+const space = new SpaceCats({
+  sky: $('#sky'), kb: spaceKb, known: store.get('spaceNotes', 0), onChange: syncSpace,
+  show(midi, on) {
+    const k = spaceKb.keys[midi];
+    if (on) spaceKb.light(midi, 'right', { name: keyName(midi) }); else spaceKb.unlight(midi);
+    k?.classList.toggle('await', on);
+  },
+});
+const spaceOn = () => space.state !== 'ready' && space.state !== 'over';
+spaceKb.onPress = (midi, velocity) => {
+  if (spaceHeld.has(midi)) return;
+  unlock();
+  spaceHeld.set(midi, playNote(midi, 0, 4, velocity));
+  space.strike(midi);
+};
+spaceKb.onRelease = midi => { spaceHeld.get(midi)?.(); spaceHeld.delete(midi); };
+// (The notes', and as many more as fit, a finger wide.)
+function layoutSpace() {
+  if ($('#space').hidden) return;
+  spaceKb.build($('#space-keyboard').clientWidth >= 700 ? [55, 84] : [60, 79], { exact: true });
+  spaceKb.setLabels(labels());
+  for (const m of spaceHeld.keys()) spaceKb.keys[m]?.classList.add('pressed');
+  if (space.lit) space.show(space.lit.midi, true);
+  space.moved();
+}
+function syncSpace() {
+  const on = spaceOn(), done = on || space.state === 'over' ? space.done : [];
+  $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
+    `<i${done[i] ? ' class="done"' : ''}>${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');
+  $('#space-card').hidden = on;
+  wakeLock(on || player.playing);
+  if (on) return;
+  const { result } = space, over = space.state === 'over';
+  $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
+  const say = $('#space-card p'), names = over ? [...new Set(result.found.map(n => keyName(n.midi)))] : [];   // (once, though in two octaves)
+  say.textContent = !over ? 'Read the note, and play its key before the cat lands!' : names.length ? 'You found: ' : 'Another round?';
+  if (names.length) {
+    const b = document.createElement('b');
+    b.textContent = names.join(settings.names === 'persian' ? '، ' : ', ');
+    if (settings.names === 'persian') { b.lang = 'fa'; b.dir = 'rtl'; }
+    say.append(b);
+  }
+  $('#space-play').textContent = over ? 'Play again' : 'Play';
+  if (!over) return;
+  store.set('spaceNotes', space.known);
+  if (result.caught && !space.still) {
+    const layer = document.createElement('div');
+    layer.className = 'celebrate';
+    burst(layer, 10 + result.caught);
+    $('#space .stage').append(layer);
+    setTimeout(() => layer.remove(), 4500);
+  }
+}
+$('#space-play').addEventListener('click', () => { unlock(); space.start(); });
+function leaveSpace() {
+  if (spaceOn()) store.set('spaceNotes', space.known);
+  space.stop();
+  for (const m of [...spaceHeld.keys()]) spaceKb.onRelease(m);
+  $('#space .celebrate')?.remove();
+  wakeLock(player.playing);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && spaceOn()) wakeLock(true); });
+// (The front page's card: one of them, and some stars.)
+$('.space-cat').innerHTML = `${catSvg(catFor(4))}<i class="helmet"></i>`;
+
 // Record: what she plays, kept (each note's key, when, how long; its
 // clock starts at the first note), and played back, the keys lit and
 // the cats on them as when she played.  Every recording goes in her
@@ -1174,7 +1245,7 @@ const midiFor = code => {
   return step === undefined ? null : 60 + 12 * octave + step;
 };
 // (The keyboard on screen: the song's, or the piano's.)
-const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : null;
+const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : null;
 document.addEventListener('keydown', e => {
   const kb = onScreen();
   if (!kb || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -1990,6 +2061,7 @@ function syncUrl() {
 
 function show(name) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== name;
+  syncNowPlaying();
 }
 
 // Leaving a song while it plays, it plays on (the bar at the bottom: its
@@ -2002,7 +2074,7 @@ function leaveSong() {
   syncPlaying();
 }
 function syncNowPlaying() {
-  const on = away && !!song;
+  const on = away && !!song && $('#piano').hidden && $('#space').hidden;   // (not over keys to play: it's paused there)
   $('#now-playing').hidden = !on;
   document.body.classList.toggle('playing-on', on);
   if (!on) return;
@@ -2017,6 +2089,7 @@ function route() {
   routed = true;
   // (Off the piano: its recording stopped and kept, its playing back stopped.)
   if (!location.hash.startsWith('#/piano')) recorder.stop();
+  if (!$('#space').hidden) leaveSpace();
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
   if (m) openSong(m[1]);
   else if (location.hash.startsWith('#/piano')) {
@@ -2033,6 +2106,12 @@ function route() {
       if (q.get('take')) recorder.open(+q.get('take'));
       else recorder.receive(q.get('rec'));
     }
+  } else if (location.hash.startsWith('#/space')) {
+    if (player.playing) playPause();
+    leaveSong();
+    show('space');
+    layoutSpace();
+    syncSpace();
   } else if (location.hash.startsWith('#/settings')) {
     leaveSong();
     show('settings');
@@ -2049,7 +2128,7 @@ let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    layoutPlayer(); layoutPiano();
+    layoutPlayer(); layoutPiano(); layoutSpace();
     if (!$('#piano').hidden) { $('#piano-note').replaceChildren(); namePiano(); }   // (over the keys where they are now)
   }, 120);
 });
@@ -2244,7 +2323,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     } catch {}
     update();
   };
-  const quiet = () => !player.playing && !away && !recorder.busy && !listener?.on && !held.size && !pianoHeld.size
+  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !listener?.on && !held.size && !pianoHeld.size
     && !document.activeElement?.closest?.('input, textarea, select')
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
   const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };
@@ -2282,4 +2361,4 @@ if (ios && !standalone() && !store.get('iosHint', false)) $('#ios-install').hidd
 $('#ios-install button').addEventListener('click', () => { store.set('iosHint', true); $('#ios-install').hidden = true; });
 
 // For the playtest (scripts/playtest.mjs).
-window.__hannah = { player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };
+window.__hannah = { space, SPACE_NOTES, player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };

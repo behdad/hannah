@@ -1614,6 +1614,51 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   checkErrors('back');
 });
 
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
+  // Space Cats, on a clock of its own: the right key's flower, a wrong
+  // one's nothing, a landing's lit key and the note back, a round's end.
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    document.querySelector('.space-link').click(); await wait(300);
+    const s = window.__hannah.space, notes = window.__hannah.SPACE_NOTES, r = {};
+    const press = m => { s.kb.onPress(m); s.kb.onRelease(m); };
+    const until = (is, max = 900) => { for (let i = 0; i < max && !is(); i++) s.step(0.05); return is(); };
+    const away = () => { const k = s.kb.geometry.keys[s.cat.note.midi]; return Math.abs(s.cat.x - k.x - k.w / 2) >= k.w * 2.4; };
+    r.staff = notes.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79' && notes.every(n => s.kb.keys[n.midi]);
+    document.querySelector('#space-play').click(); s.manual = true;
+    r.starts = s.state === 'falling' && s.known === 3 && document.querySelector('#space-card').hidden;
+    // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
+    press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling' && s.streak === 0;
+    press(s.cat.note.midi); r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
+    press(60); r.once = s.done.length === 1;
+    // Hands slid over all the keys: none of it counts.
+    until(() => s.state === 'falling');
+    const known = s.known; if (s.cat.note.midi === 55) r.never = 1; for (let m = 55; m <= 84; m++) press(m); r.slid = s.done.length === 2 && s.known === known && s.found.size === 0;
+    // One lands: its key lit; the note back after two others.
+    until(() => s.state === 'falling'); const missed = s.cat.note;
+    r.lands = until(() => s.state === 'landed') && s.kb.keys[missed.midi].dataset.hand === 'right' && !s.done[2].caught;
+    until(() => s.state === 'falling'); r.unlit = !document.querySelector('#space-keyboard [data-hand]');
+    const after = []; r.away = true;
+    while (s.state !== 'over') { r.away = r.away && away(); after.push(s.cat.note); press(s.cat.note.midi); until(() => s.state !== 'caught'); }
+    r.back = after.indexOf(missed) === 2; r.grows = s.known > 3 && s.pace > 0;
+    r.over = s.done.length === 20 && /^19 of 20/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
+    document.querySelector('#space-play').click(); r.again = s.done.length === 0 && s.known > 3 && document.querySelectorAll('.faller').length === 1;
+    // Turned mid-round: on with it.  Left: all put away.
+    dispatchEvent(new Event('resize')); await wait(250); r.turned = s.state === 'falling' && away();
+    location.hash = '#/'; await wait(200); r.left = s.state === 'ready' && !document.querySelector('.faller, .dog');
+    // A song playing on: paused, its bar not over the keys, here or on the piano; there again on the front page.
+    const bar = () => !document.querySelector('#now-playing').hidden, p = window.__hannah.player;
+    location.hash = '#/play/hot-cross-buns?sound=off'; await wait(400); p.seek(0); await p.play(); location.hash = '#/'; await wait(200); r.bar = bar();
+    location.hash = '#/space'; await wait(200); r.noBar = !bar() && !p.playing; location.hash = '#/piano'; await wait(200); r.noBar2 = !bar(); location.hash = '#/'; await wait(200); r.barBack = bar();
+    // (By itself, on the real clock.)
+    location.hash = '#/space'; await wait(200); s.manual = false; document.querySelector('#space-play').click(); await wait(600); r.moves = s.cat.at > 0.01;
+    location.hash = '#/'; await wait(100);
+    return r;`);
+  Object.values(r).every(Boolean) ? ok('Space Cats: a round of twenty, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));
+  checkErrors('Space Cats');
+});
+
 const WORKERS = Math.max(1, +(process.env.WORKERS || 8));
 const lines = PARTS.map(() => []);
 const timer = setTimeout(() => { console.log('  ✗ timed out'); process.exit(1); }, 300000);

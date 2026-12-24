@@ -10,7 +10,7 @@ const CHEERS = ['Bravo!', 'Wonderful!', 'Well played!', 'Beautiful!', 'Encore!',
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // Flowers up from the keys, then drifting down and away.
-function burst(layer, n, { most = 46, spread = 0.5, things = [] } = {}) {
+export function burst(layer, n, { most = 46, spread = 0.5, things = [] } = {}) {
   for (let i = 0; i < n; i++) {
     const f = document.createElement('span');
     f.className = 'bloom';

@@ -16,9 +16,10 @@ for the mouse.
 
 - **The front page** (`#/`): the name, what it is in a line, Settings,
   dark mode and the cats in the top right corner (the left is the way
-  home on every other page); then the app's two halves, a card
-  each, alike: *Piano*, with keys along it (see Just a piano), and
-  *Practice a song*, with the menu and the search, and all the songs on it
+  home on every other page); then the app's parts, a card
+  each: *Piano*, with keys along it (see Just a piano), beside it the game
+  *Space Cats*, a piece of its night sky (under it on a phone held
+  upright), and *Practice a song*, with the menu and the search, and all the songs on it
   under them on its white (on a phone, edge
   to edge); their
   names in the logo's letters and red, over the rows' headings. One page, not a choice to make first: the songs,
@@ -363,6 +364,31 @@ browser never sends to a server: nothing is uploaded, the link is the
 recording. Opened, the recording goes in that device's songbook (once:
 the same one again is just chosen), ready to play, and the address is
 the piano's again.
+
+## Space Cats
+
+A game (`#/space`, space.js) of what the songs don't practise: reading a
+note and finding its key fast, where the falling notes show her which.
+
+- A cat in a glass helmet floats down, hung from its note on a staff. Its
+  key struck, the cat bursts into its flower (the five take turns). Come
+  down first, two dogs, who run about under it all the while, chase it
+  off, and its key lights up with its name. That note is back after two
+  others.
+- Nothing gives the key away: the cat never comes down over it, or near
+  it, and the dogs follow the cat. The octave counts.
+- It starts with C, D and E from middle C; three found in a row at once
+  bring another note, up to G5, and it goes faster; a cat landing slows
+  it. Only the first key struck for a cat counts for that: a hand slid
+  along all the keys finds any. How many notes she's at is kept, on the
+  device, for the next round.
+- A round is twenty cats, a flower in the bar for each found. Nobody
+  loses: at the end, how many flowered, the notes found at once, and Play
+  again.
+- The keys stay the same all along (G3 to C6; on a narrow screen C4 to
+  G5), and a MIDI keyboard plays them. Its cats are there with the cats
+  turned off too: they're the game.
+- The dogs' look is a placeholder, as the cats' coats are.
 
 ## Settings
 
@@ -746,6 +772,7 @@ The address always says what's on screen, so it can be copied and sent
   on another tablet. And `loop=5-8` while measures are looped, by the
   numbers the sheet music prints (a pickup is 0): a teacher can send just
   what to practise.
+- `#/space`: the game.
 
 Opening one sets those as if chosen here (they're kept). After that the
 address follows each change, replacing itself rather than adding a step

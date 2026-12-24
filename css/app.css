@@ -273,8 +273,9 @@ h1 .mirror-keys { touch-action: pan-y; }
    piano, with keys along it, and the songs, all of them on it under
    their menu and search. */
 .tagline { margin: -4px 0 0; color: var(--muted); }
-.piano-link, .practice { max-width: 1100px; margin: 14px auto 0; }
-.piano-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
+.pair-up, .practice { max-width: 1100px; margin: 14px auto 0; }
+.pair-up { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; }
+.piano-link .words b, .space-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
 .piano-link .words, .practice .words { color: var(--muted); font-size: 16px; }
 .piano-link { display: flex; align-items: center; gap: 28px; height: 96px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .piano-link .words { flex: none; }
@@ -293,6 +294,22 @@ html.dark .piano-link .b { fill: #2a2326; }
 .card-cat.coming { animation: cat-jump .5s cubic-bezier(.3, .7, .4, 1) both; }
 .card-cat.leaving { animation: cat-off .5s ease-in both; }
 .no-cats .card-cat:not(.leaving) { display: none; }
+/* Space Cats: a piece of its night sky. */
+.space-link.card, .sky {
+  --star: radial-gradient(circle, #fff 0 1px, transparent 1.6px);
+  background:
+    var(--star) 12px 18px / 211px 173px, var(--star) 90px 57px / 157px 239px, var(--star) 47px 121px / 283px 131px, var(--star) 151px 33px / 337px 197px,
+    radial-gradient(circle, #ffe9b8 0 1.6px, transparent 2.4px) 30px 44px / 263px 227px,
+    linear-gradient(#251b3d, #4a2a56 60%, #7d3f5f);
+}
+.space-link { position: relative; display: flex; align-items: center; height: 96px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.space-link .words b { color: #fff; margin: 0; }
+.space-cat { position: absolute; right: 26px; top: 14px; width: 62px; animation: float 5s ease-in-out infinite alternate; }
+.space-cat svg, .flyer > svg { display: block; width: 100%; overflow: visible; }
+@keyframes float { from { transform: translateY(-3px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
+/* A glass helmet, over a cat's head (cats.js: 100 wide). */
+.helmet { position: absolute; left: 3%; top: -9%; width: 98%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .6) 0 7%, transparent 16%), rgba(255, 214, 226, .16); }
+@media (prefers-reduced-motion: reduce) { .space-cat { animation: none; } }
 /* (White as the piano's; the cards on it faintly tinted, with a line
    round them in place of a shadow.) */
 .practice.card { padding: 0 22px 22px; --tile: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
@@ -506,7 +523,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 
 /* ---- The player ---- */
 
-#play, #piano {
+#play, #piano, #space {
   display: flex;
   flex-direction: column;
   background: var(--page);
@@ -918,6 +935,55 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   padding-top: 6px;
   padding-bottom: env(safe-area-inset-bottom);
 }
+/* ---- Space Cats (space.js) ---- */
+#space .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#space .bar { grid-template-columns: auto minmax(0, 1fr); }
+.sky { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+/* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
+.faller { position: absolute; left: 0; top: 0; width: 13em; font-size: clamp(8.2px, min(3cqh, 3.4cqw), 17px); will-change: transform; transform-origin: 50% 0; }
+.chute { width: 13em; height: 10em; border-radius: 4.5em 4.5em 1em 1em; background: #fffdfb; box-shadow: 0 .3em 1em rgba(0, 0, 0, .35); }
+.staff { display: block; width: 100%; height: 100%; }
+.staff .lines { stroke: #6f676a; stroke-width: 1.4; }
+.chute, .ropes, .flyer { animation: fade-in .35s ease-out; }
+@keyframes fade-in { from { opacity: 0; } }
+.staff .stem { stroke: #221c1e; stroke-width: 1.3; }
+.staff text { font: 40px/1 var(--music); fill: #221c1e; }
+.ropes { display: block; width: 100%; height: 2em; }
+.ropes path { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 1.2; }
+.flyer { position: relative; width: 5.6em; margin: 0 auto; }
+.faller.landed .ropes { visibility: hidden; }
+/* Its key found: the cat's gone, in its flower. */
+.faller.flowers .chute, .faller.flowers .ropes { opacity: 0; transition: opacity .25s; }
+.faller.flowers .flyer > svg, .faller.flowers .helmet { opacity: 0; transform: scale(.3); transition: opacity .18s, transform .18s; }
+.flyer b { position: absolute; inset: 0; animation: open-flower .7s cubic-bezier(.2, .9, .4, 1) both; }
+.flyer b svg, .petal svg { display: block; width: 100%; overflow: visible; }
+.petal { position: absolute; left: 50%; top: 50%; width: 2.6em; margin: -1.3em; animation: petal-out .7s ease-out both; }
+@keyframes open-flower { from { transform: scale(.2) rotate(-60deg); } 55% { transform: scale(1.7); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes petal-out { from { transform: scale(.4); } 60% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+/* The dogs below. */
+.dog { position: absolute; left: 0; bottom: 0; width: clamp(56px, 15cqh, 84px); will-change: transform; }
+.dog svg { display: block; width: 100%; overflow: visible; }
+.dog .leg, .dog .tail { transform-box: fill-box; transform-origin: 50% 0; }
+.dog .tail { transform-origin: 100% 100%; animation: wag .28s ease-in-out infinite alternate; }
+.dog.runs svg { animation: bound .17s ease-in-out infinite alternate; }
+.dog.runs .leg { animation: leg .17s ease-in-out infinite alternate; }
+.dog.runs .leg.b { animation-direction: alternate-reverse; }
+@keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+@keyframes bound { from { transform: none; } to { transform: translateY(-7%); } }
+@keyframes leg { from { transform: rotate(-32deg); } to { transform: rotate(32deg); } }
+@media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
+/* The round so far, in the bar. */
+.space-row { justify-self: end; display: grid; grid-template-columns: repeat(20, minmax(0, 28px)); width: 100%; justify-content: end; gap: 4px; }
+.space-row i { aspect-ratio: 1; display: grid; place-items: center; }
+.space-row i:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-border); }
+.space-row i.done:empty::before { background: var(--muted); }
+.space-row svg { display: block; width: 100%; }
+@media (max-width: 760px) { .space-row { grid-template-columns: repeat(10, 16px); gap: 2px; } .space-row i:empty::before { width: 6px; height: 6px; } }
+.space-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: min(430px, calc(100% - 32px)); box-sizing: border-box; padding: 22px 24px 24px; border-radius: 16px; text-align: center; background: var(--surface); box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
+.space-card h3 { margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
+.space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
+.space-card [lang=fa] { font-family: 'Vazirmatn', var(--sans); }
+.space-card button { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
 /* Just a piano: the keys big (most of the screen), the note played named
    above them, big, as it's struck. */
 .piano-keys { height: clamp(220px, 62vh, 560px); }
@@ -1219,6 +1285,8 @@ a.icon { color: inherit; }
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }
+  .pair-up { grid-template-columns: minmax(0, 1fr); }
+  .space-link { height: 80px; padding-left: 16px; }
   .piano-link { height: 80px; gap: 16px; padding-left: 16px; }
   /* (A phone: from edge to edge.) */
   .songs { --edge: 28px; }
@@ -1306,7 +1374,7 @@ a.icon { color: inherit; }
   .drum span.mid { font-size: 15px; }
   .title h2 { font-size: 17px; }
   #song-title { font-size: 15px; }
-  #play .keys-wrap { height: clamp(96px, 25vh, 200px); }
+  #play .keys-wrap, #space .keys-wrap { height: clamp(96px, 25vh, 200px); }
   .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }
