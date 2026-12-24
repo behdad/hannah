@@ -922,7 +922,8 @@ function leaveSpace() {
   $('#space .celebrate')?.remove();
   wakeLock(player.playing);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && spaceOn() && !space.paused) wakeLock(true); });
+// (Gone to another app or tab: paused, to go on with when she's back.)
+document.addEventListener('visibilitychange', () => { if (document.hidden) space.pause(true); });
 // (The front page's card: one of them, and some stars.)
 $('.space-cat').innerHTML = `${catSvg(catFor(4))}<i class="helmet"></i>`;
 
@@ -1250,7 +1251,8 @@ let octave = 0;
 const fromKey = new Map();   // code → midi it started, so letting go stops that one
 const midiFor = code => {
   const w = WHITE_ROW.indexOf(code);
-  const step = w >= 0 ? WHITE_STEPS[w] : BLACK_ROW[code];
+  // (Enter, next in the row, only in a round of Space Cats: its highest note, G.)
+  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && spaceOn() && !space.paused ? 19 : BLACK_ROW[code];
   return step === undefined ? null : 60 + 12 * octave + step;
 };
 // (The keyboard on screen: the song's, or the piano's.)

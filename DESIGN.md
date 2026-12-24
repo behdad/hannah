@@ -386,7 +386,10 @@ note and finding its key fast, where the falling notes show her which.
 - A round is twenty cats, a flower in the bar for each found. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
-- The space bar starts a round, pauses it, and goes on.
+- The space bar starts a round, pauses it, and goes on; going to another
+  app or tab pauses it too. No pause button: a round is short, and a cat
+  that lands costs nothing. On a computer's keyboard, the piano's keys,
+  and Enter, next in their row, for the highest note.
 - The keys stay the same all along (G3 to C6; on a narrow screen C4 to
   G5), and a MIDI keyboard plays them. Its cats are there with the cats
   turned off too: they're the game.

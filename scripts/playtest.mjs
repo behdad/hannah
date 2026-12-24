@@ -1647,6 +1647,11 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
     const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
     space(); const at = s.cat.at; s.step(1); press(s.cat.note.midi); r.paused = s.paused && card() && s.cat.at === at && s.state === 'falling';
+    // Enter: the high G, in a round; not while paused.
+    const enter = () => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })); };
+    let got = []; const strike = s.strike; s.strike = m => { got.push(m); return false; }; enter(); space(); enter(); s.strike = strike; r.enter = got.join() === '79';
+    // Gone to another app: paused.
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; r.hidden = s.paused && card();
     space(); s.step(1); r.on = !s.paused && !card() && s.cat.at > at;
     // Turned mid-round: on with it.  Left: all put away.
     dispatchEvent(new Event('resize')); await wait(250); r.turned = s.state === 'falling' && away();
