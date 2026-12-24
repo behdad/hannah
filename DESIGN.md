@@ -53,11 +53,19 @@ for the mouse.
   cache-busted: they change seldom, and the service worker fetches an
   unversioned file from the network first.
 - **Player** (`#/play/<id>`): one bar on top, in three parts: back and
-  the song's title (under it, who wrote it: a tap searches the songs for
-  them, when there are others); play (play/pause, and where the song is: dragged back to
+  the song's title (two lines if it needs them; a small chevron by it: a
+  tap opens a card with all the rest about the song: its Persian title,
+  its meaning, who wrote it, where a tap searches the songs for them when
+  there are others, its level, and Share); play (play/pause, and where the song is: dragged back to
   the start to start over; played to the end, Play starts over)
   in the middle, centred when the sides leave room; the switches (sound,
-  wait and listen, view, beat, tempo, cats), icons only, each with its title: she learns them.
+  wait and listen, view, beat and tempo), icons only, each with its title: she learns them.
+  Back is the logo (HANNAH over its keys, small) after a chevron, one
+  button, as on the piano and Settings: the way home looks the same
+  everywhere, and says whose page it is to one who came by a song's link.
+  On a phone, a song's title needs the room: the chevron alone.
+  Only what's used while playing is on the bar, and all of that, a tap
+  away: no menu to open with hands on the piano.
   Below it the view, then the keyboard; nothing floats over the music.
   Made for a tablet in landscape.
   Held upright, the switches go to a row of their own under the bar.
@@ -99,7 +107,7 @@ for the mouse.
   screen in time, 3 2 1, so she knows when to start and how fast. The
   screen is kept awake while a song plays, and it plays on when the app
   goes to the background.
-- **The beat** (a metronome, by the tempo; on until she turns it off,
+- **The beat** (a metronome, in the tempo's pill; on until she turns it off,
   and kept): a click on each beat, a wood block's, the first of a bar
   higher, at the tempo chosen; the count-in clicks too. A beat as it's
   felt: a dotted quarter in 6/8, 12/8 and 3/8, a half in 2/2. A song
@@ -373,7 +381,8 @@ hear what each finger holds down.
 
 ## The cats
 
-Off, everything of theirs goes: the cats on the keys, the flowers on the
+Their switch is on the song list, by Settings and dark mode: chosen once,
+not in the middle of a song. Off, everything of theirs goes: the cats on the keys, the flowers on the
 fingertips (their numbers stay), the party at a song's end, the row
 between a loop's rounds. The app's then plain, for grownups.
 
@@ -486,7 +495,7 @@ top, the next in view below.
 
 ## Sharing
 
-A song's share button, by its title: its address (which says the tempo,
+A song's share button, on the card its title opens: its address (which says the tempo,
 the view, who plays and the rest, so it opens the same) through the
 device's share sheet where there is one (a tablet, a phone), else copied,
 "Link copied" coming and going over the keys. Every link shows the same

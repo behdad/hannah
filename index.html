@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 00:17Z">
+  <meta name="hannah-built" content="2026-12-24 00:31Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,9 +65,15 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=b6ed3eea4f">
+  <link rel="stylesheet" href="css/app.css?v=d08e65aac7">
 </head>
 <body>
+  <!-- The title's keys, small: in the logo that leads home from every page. -->
+  <svg width="0" height="0" style="position: absolute"><symbol id="logo-keys" viewBox="0 0 70 15">
+    <rect class="logo-w" x="0.75" y="0.75" width="68.5" height="13.5" rx="1.5" />
+    <path class="logo-gap" d="M10 1.5v12M20 1.5v12M30 1.5v12M40 1.5v12M50 1.5v12M60 1.5v12" />
+    <path class="logo-b" d="M7 .75h6v8.5h-6zM27 .75h6v8.5h-6zM37 .75h6v8.5h-6zM57 .75h6v8.5h-6z" />
+  </symbol></svg>
   <main>
     <section id="home" class="screen">
       <header class="home-head">
@@ -76,6 +82,7 @@
             <svg viewBox="0 0 24 24"><path d="M19.45 10.49 L21.92 10.70 L21.92 13.30 L19.45 13.51 L18.33 16.20 L19.93 18.09 L18.09 19.93 L16.20 18.33 L13.51 19.45 L13.30 21.92 L10.70 21.92 L10.49 19.45 L7.80 18.33 L5.91 19.93 L4.07 18.09 L5.67 16.20 L4.55 13.51 L2.08 13.30 L2.08 10.70 L4.55 10.49 L5.67 7.80 L4.07 5.91 L5.91 4.07 L7.80 5.67 L10.49 4.55 L10.70 2.08 L13.30 2.08 L13.51 4.55 L16.20 5.67 L18.09 4.07 L19.93 5.91 L18.33 7.80Z" /><circle cx="12" cy="12" r="3.2" /></svg>
           </button>
           <button type="button" class="icon theme-btn" title="Dark"></button>
+          <button type="button" id="cats" class="icon on" title="Cats on the keys"><svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M12 21.5c-4.7 0-8.5-2.8-8.5-7.2 0-2 .6-3.8 1.5-5.2L4.6 2.6l5.3 3.6a9 9 0 0 1 4.2 0l5.3-3.6-.4 6.5c.9 1.4 1.5 3.2 1.5 5.2 0 4.4-3.8 7.2-8.5 7.2zM9 13.2a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm6 0a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm-3 4.1-1.2 1.1h2.4z" /></svg></button>
         </div>
         <!-- A palindrome over a keyboard that mirrors too: A to G, around D. -->
         <h1>
@@ -129,8 +136,9 @@
     <section id="piano" class="screen" hidden>
       <header class="bar">
         <div class="bar-start">
-          <a href="#/" class="icon" title="Songs">
+          <a href="#/" class="home-link" title="Songs">
             <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+            <span class="logo"><b>Hannah</b><svg viewBox="0 0 70 15"><use href="#logo-keys" /></svg></span>
           </a>
           <div class="title">
             <h2>Piano</h2>
@@ -140,9 +148,6 @@
         <div class="transport octaves">
           <!-- Where the keys on screen are, on a whole piano (app.js). -->
           <svg id="octave-map" viewBox="-0.5 -0.5 53 8"></svg>
-        </div>
-        <div class="controls">
-          <button type="button" id="piano-cats" class="toggle on" title="Cats on the keys"><svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M12 21.5c-4.7 0-8.5-2.8-8.5-7.2 0-2 .6-3.8 1.5-5.2L4.6 2.6l5.3 3.6a9 9 0 0 1 4.2 0l5.3-3.6-.4 6.5c.9 1.4 1.5 3.2 1.5 5.2 0 4.4-3.8 7.2-8.5 7.2zM9 13.2a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm6 0a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm-3 4.1-1.2 1.1h2.4z" /></svg></button>
         </div>
       </header>
       <div class="piano-stage">
@@ -184,8 +189,9 @@
 
     <section id="settings" class="screen" hidden>
       <header class="settings-head">
-        <button type="button" id="settings-back" class="icon" title="Songs">
+        <button type="button" id="settings-back" class="home-link" title="Songs">
           <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+          <span class="logo"><b>Hannah</b><svg viewBox="0 0 70 15"><use href="#logo-keys" /></svg></span>
         </button>
         <h2>Settings</h2>
       </header>
@@ -237,16 +243,23 @@
     <section id="play" class="screen" hidden>
       <header class="bar">
         <div class="bar-start">
-          <button type="button" id="back" class="icon" title="Songs">
+          <button type="button" id="back" class="home-link" title="Songs">
             <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+            <span class="logo"><b>Hannah</b><svg viewBox="0 0 70 15"><use href="#logo-keys" /></svg></span>
           </button>
-          <div class="title">
-            <h2 id="song-title"></h2>
-            <span id="song-sub"></span>
+          <!-- The title: tapped, the rest about the song, and Share (app.js). -->
+          <div class="about">
+            <button type="button" id="song-about" class="title" title="About this song">
+              <span id="song-title"></span>
+              <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div id="song-info" class="song-info" hidden>
+              <h2 id="info-title"></h2>
+              <div id="song-sub"></div>
+              <p id="info-level"></p>
+              <button type="button" id="share" class="toggle share"><svg viewBox="0 0 24 24"><path d="M12 3.5v11" /><path d="M8 7.5l4-4 4 4" /><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2" /></svg> Share this song</button>
+            </div>
           </div>
-          <button type="button" id="share" class="icon share" title="Share this song">
-            <svg viewBox="0 0 24 24"><path d="M12 3.5v11" /><path d="M8 7.5l4-4 4 4" /><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2" /></svg>
-          </button>
         </div>
         <div class="transport">
           <button type="button" id="playpause" class="big" title="Play">
@@ -270,7 +283,7 @@
             </button>
             <button type="button" data-plays="right" class="on" title="The app plays the right hand (tap: you play it)"><svg viewBox="0 0 24 24" class="hand-icon"><path d="M15 22H9.5Q7.6 22 7.6 20V17L4.2 12.6A1.5 1.5 0 0 1 6.6 10.8L8 12.67V5.5A1.5 1.5 0 0 1 11 5.5V10V3.5A1.5 1.5 0 0 1 14 3.5V10V4.5A1.5 1.5 0 0 1 17 4.5V10V7.5A1.25 1.25 0 0 1 19.5 7.5V16Q19.5 22 15 22Z" /></svg></button>
           </div>
-          <div class="seg waits">
+          <div class="seg pair waits">
             <button type="button" id="wait" title="Wait for me: the song waits at each of your notes till you play it on the keys here">
               <svg viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11" /><path d="M8 3v2.5c0 2.5 4 4 4 6.5s-4 4-4 6.5V21M16 3v2.5c0 2.5-4 4-4 6.5s4 4 4 6.5V21" /><path d="M9.5 19.5 12 17l2.5 2.5z" class="fill" /></svg>
             </button>
@@ -279,7 +292,7 @@
               <i class="listen-level"><b></b></i>
             </button>
           </div>
-          <div class="seg">
+          <div class="seg pair">
             <button type="button" data-view="falling" class="on" title="Play along: notes falling to the keys">
               <svg viewBox="0 0 24 24"><rect x="5" y="3" width="4" height="8" rx="1.5" class="fill" /><rect x="14" y="8" width="4" height="10" rx="1.5" class="fill" /><path d="M2 21h20" /></svg>
             </button>
@@ -287,16 +300,10 @@
               <svg viewBox="0 0 24 24"><path d="M2 6h20M2 10h20M2 14h20" opacity=".5" /><ellipse cx="9" cy="16" rx="3" ry="2.2" class="fill" /><path d="M12 16V3" /></svg>
             </button>
           </div>
-          <button type="button" id="beat" class="toggle on" title="A beat to keep time: a click on each beat">
-            <svg viewBox="0 0 24 24"><path d="M7.5 21h9L13.6 4.2a1.6 1.6 0 0 0-3.2 0z" /><path d="M12 16.5 17 7" /><circle cx="17" cy="7" r="1.6" class="fill" /><path d="M8.2 17h7.6" /></svg>
-          </button>
           <div class="speed" title="Tempo, in beats a minute: flick or scroll; tap a number to choose it, the middle one for the song's own">
-            <span class="q">♩</span> =
+            <button type="button" id="beat" class="on" title="A beat to keep time: a click on each beat"><svg viewBox="0 0 24 24"><path d="M7.5 21h9L13.6 4.2a1.6 1.6 0 0 0-3.2 0z" /><path d="M12 16.5 17 7" /><circle cx="17" cy="7" r="1.6" class="fill" /><path d="M8.2 17h7.6" /></svg></button>
             <div id="tempo" class="drum"></div>
           </div>
-          <button type="button" id="cats" class="toggle on" title="Cats on the keys">
-            <svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M12 21.5c-4.7 0-8.5-2.8-8.5-7.2 0-2 .6-3.8 1.5-5.2L4.6 2.6l5.3 3.6a9 9 0 0 1 4.2 0l5.3-3.6-.4 6.5c.9 1.4 1.5 3.2 1.5 5.2 0 4.4-3.8 7.2-8.5 7.2zM9 13.2a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm6 0a1.3 1.6 0 1 0 0 3.2 1.3 1.6 0 1 0 0-3.2zm-3 4.1-1.2 1.1h2.4z" /></svg>
-          </button>
         </div>
       </header>
 
@@ -357,6 +364,6 @@
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=fbb9c1ce4a">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=771c872472"></script>
+  <script type="module" src="js/app.js?v=a52b915a9a"></script>
 </body>
 </html>

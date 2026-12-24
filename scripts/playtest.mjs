@@ -550,15 +550,21 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   const composer = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     location.hash = '#/play/happy-farmer'; await wait(400);
+    const info = document.querySelector('#song-info'), shut = info.hidden;
+    document.querySelector('#song-about').click();
+    const about = shut && !info.hidden && info.innerText;
+    document.querySelector('#play .stage').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const away = info.hidden;
+    document.querySelector('#song-about').click();
     document.querySelector('#song-sub a.composer').click(); await wait(400);
     const n = document.querySelectorAll('#songs .song').length, q = document.querySelector('#search').value;
     document.querySelector('#search').value = ''; document.querySelector('#search').dispatchEvent(new Event('input'));
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
     const focused = document.activeElement === document.querySelector('#search');
     document.activeElement.blur();
-    return { n, q, focused };`);
-  composer.q === 'Robert Schumann' && composer.n === 5 && composer.focused
-    ? ok("a song's composer finds their songs (Schumann: 5); \"/\" goes to the search")
+    return { n, q, focused, about, away };`);
+  composer.q === 'Robert Schumann' && composer.n === 5 && composer.focused && /Robert Schumann/.test(composer.about) && /★/.test(composer.about) && composer.away
+    ? ok("the title tapped tells about the song, a tap elsewhere shuts it; its composer finds their songs (Schumann: 5); \"/\" goes to the search")
     : fail(`the composer's link or "/": ${JSON.stringify(composer)}`);
   checkErrors("the composer's link");
 });
@@ -907,7 +913,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   const shared = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     location.hash = '#/play/gol-e-gandom'; await wait(900);
-    document.querySelector('#share').click(); await wait(300);
+    document.querySelector('#song-about').click(); document.querySelector('#share').click(); await wait(300);
     const t = document.querySelector('#toast'), r = { shown: !t.hidden && t.textContent };
     await wait(2400);
     r.gone = t.hidden;
@@ -1101,18 +1107,18 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Space plays and pauses, even with a button focused (without pressing it).
   const space = await b.js(`
-    const p = window.__hannah.player, cats = document.querySelector('#cats');
+    const p = window.__hannah.player, beat = document.querySelector('#beat');
     p.seek(p.leadIn());
-    cats.focus();
-    const before = cats.classList.contains('on');
+    beat.focus();
+    const before = beat.classList.contains('on');
     const key = type => document.activeElement.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true, cancelable: true }));
     key('keydown'); key('keyup');
     await new Promise(r => setTimeout(r, 500));
     const playing = p.playing;
     key('keydown'); key('keyup');
     await new Promise(r => setTimeout(r, 100));
-    return { playing, paused: !p.playing, catsSame: cats.classList.contains('on') === before };`);
-  space.playing && space.paused && space.catsSame ? ok('space plays and pauses, even with a button focused')
+    return { playing, paused: !p.playing, beatSame: beat.classList.contains('on') === before };`);
+  space.playing && space.paused && space.beatSame ? ok('space plays and pauses, even with a button focused')
     : fail(`space: ${JSON.stringify(space)}`);
   checkErrors('space');
 });

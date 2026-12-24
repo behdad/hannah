@@ -643,7 +643,6 @@ function layoutPiano() {
   pianoKb.setLabels(labels());
   pianoCats.clear();
   drawOctaveMap(pianoLow, pianoLow + 12 * n);
-  $('#piano-cats').classList.toggle('on', settings.cats);
 }
 // No fingers on the piano to choose its cats: the five flowered ones
 // take turns, a different one at each tap.
@@ -982,13 +981,6 @@ const recorder = (() => {
     store.set('pianoLow', pianoLow);
   });
 }
-$('#piano-cats').addEventListener('click', () => {
-  settings.cats = !settings.cats;
-  store.set('cats', settings.cats);
-  if (!settings.cats) pianoCats.clear();
-  syncButtons();
-  layoutPiano();
-});
 
 // A computer's keyboard plays the piano too, laid out as one: the middle
 // row is the white keys from middle C (A S D F G H J K L ; '), the row
@@ -1050,18 +1042,14 @@ function openSong(id) {
   song = prepare(s);
   song.chords = chordsOf(song);
   fromUrl(s);
-  // Its level in stars before its title, as on the song list.
-  $('#song-title').textContent = '';
-  const lv = document.createElement('span');
-  lv.className = 'stars';
-  lv.textContent = stars(s.level);
-  lv.title = `Level ${s.level} of 5`;
-  $('#song-title').append(lv, s.title);
-  // Under the title: its Persian title (an Iranian song), its meaning, its composer.
+  $('#song-title').textContent = s.title;
+  // Its title tapped: its Persian title (an Iranian song), its meaning, its composer, a line each; its level.
+  closeInfo();
+  $('#info-title').textContent = s.title;
+  $('#info-level').innerHTML = `<span class="stars">${stars(s.level)}</span>${LEVELS[s.level]}`;
   $('#song-sub').textContent = '';
   // (The composer, a link to their other songs.)
-  [s.titleFa, s.meaning && `“${s.meaning}”`, s.composer].filter(Boolean).forEach((t, i) => {
-    if (i) $('#song-sub').append(' · ');
+  [s.titleFa, s.meaning && `“${s.meaning}”`, s.composer].filter(Boolean).forEach(t => {
     const others = t === s.composer && composerSearch(s);
     const b = document.createElement(others ? 'a' : 'bdi');
     b.textContent = t;
@@ -1242,7 +1230,15 @@ function toast(text) {
   toastTimer = setTimeout(() => t.classList.add('gone'), 1600);
 }
 $('#toast').addEventListener('transitionend', e => { if (e.target.classList.contains('gone')) e.target.hidden = true; });
-$('#share').addEventListener('click', () => { if (song) shareLink(location.href, song.title, `${song.title}, on the piano`); });
+// About the song: under its title, tapped; away with a tap anywhere else.
+function closeInfo() { $('#song-info').hidden = true; $('#song-about').classList.remove('open'); }
+$('#song-about').addEventListener('click', () => {
+  $('#song-info').hidden = !$('#song-info').hidden;
+  $('#song-about').classList.toggle('open', !$('#song-info').hidden);
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.about')) closeInfo(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+$('#share').addEventListener('click', () => { closeInfo(); if (song) shareLink(location.href, song.title, `${song.title}, on the piano`); });
 // A link: to the share sheet, or else copied.
 function shareLink(url, title, text) {
   // (Copied the old way where the clipboard says no.)
@@ -1399,11 +1395,11 @@ $('#beat').addEventListener('click', () => {
   player.setBeat(settings.beat);
   syncButtons();
 });
+// The cats' switch, on the song list: for every song, and the piano.
 $('#cats').addEventListener('click', () => {
   settings.cats = !settings.cats;
   store.set('cats', settings.cats);
-  if (!settings.cats) clearCats();
-  else for (const n of player.on) catOn(n.midi, n.finger);
+  if (!settings.cats) { clearCats(); pianoCats.clear(); }
   syncButtons();
 });
 // Tempo, in beats a minute, on a drum: a short strip of numbers to flick
@@ -1495,7 +1491,6 @@ function syncButtons() {
   $('#beat').classList.toggle('on', settings.beat);
   $('#wait').classList.toggle('on', settings.wait);
   $('#listen').classList.toggle('on', settings.listen);
-  $('#piano-cats').classList.toggle('on', settings.cats);
   $('.speed').classList.toggle('changed', !!song && bpm() !== song.tempo);
   if (song) sheet.setTempo(bpm());
   // The tempo she plays at, in beats (quarter notes) a minute, as on a metronome.

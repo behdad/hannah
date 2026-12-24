@@ -291,6 +291,7 @@ h1 .mirror-keys { touch-action: manipulation; }
 #song-sub a.composer:hover { color: var(--accent-link); }
 /* Beside the title, on its left (the install button on its right). */
 .home-head .corner { position: absolute; top: 16px; left: 0; display: flex; gap: 8px; }
+.icon.on { background: var(--accent); color: var(--on-accent); }
 .home-head .install { position: absolute; top: 0; right: 0; color: var(--ink); }
 .hint {
   max-width: 1100px;
@@ -483,8 +484,7 @@ h1 .mirror-keys { touch-action: manipulation; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.title h2 .stars { font-size: 13px; letter-spacing: 0; margin-right: 8px; vertical-align: 2px; }
-#song-sub { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#song-sub > * { display: block; width: fit-content; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .controls { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .controls .seg { box-shadow: none; }
 .controls .seg button { padding: 7px 12px; }
@@ -499,9 +499,9 @@ h1 .mirror-keys { touch-action: manipulation; }
    (joined to the red hands, straight-edged); gray and crossed out when
    none does. */
 .plays { gap: 0; }
-.plays [data-plays=left] { border-radius: 999px 0 0 999px; }
-.plays [data-plays=right] { border-radius: 0 999px 999px 0; }
-.plays #sound { padding: 7px 8px; color: var(--muted); border-radius: 0; }
+.plays [data-plays=left] { border-radius: 999px 0 0 999px; padding-right: 5px; }
+.plays [data-plays=right] { border-radius: 0 999px 999px 0; padding-left: 5px; }
+.plays #sound { padding: 7px 5px; color: var(--muted); border-radius: 0; }
 /* (A song for one hand has no button for the other: the speaker is that
    end of the pill, and round.) */
 .plays [data-plays=left][hidden] + #sound { border-radius: 999px 0 0 999px; padding-left: 12px; }
@@ -525,10 +525,49 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
   cursor: pointer;
 }
 .icon svg { width: 22px; height: 22px; }
-/* Share, by the song's title: smaller, quieter than Back. */
-.icon.share { flex: none; width: 34px; height: 34px; background: none; color: var(--muted); }
-.icon.share:hover { color: var(--accent); }
-.icon.share svg { width: 20px; height: 20px; }
+/* Home, from every other page: back's chevron and the logo (the title,
+   small), one button. */
+.home-link {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 44px; padding: 0 6px 0 0;
+  border: 0; border-radius: var(--radius); background: none;
+  color: var(--accent); text-decoration: none; cursor: pointer;
+}
+.home-link:hover { color: var(--accent-dark); }
+.home-link > svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.logo { display: inline-flex; flex-direction: column; gap: 3px; }
+.logo b { font: 400 20px/1 var(--title); text-transform: uppercase; letter-spacing: 2px; margin-right: -2px; }
+.logo svg { width: 0; min-width: 100%; height: auto; aspect-ratio: 70 / 15; display: block; }
+.logo-w { fill: var(--white-key); stroke: var(--accent); stroke-width: 1.5; }
+.logo-gap { stroke: var(--accent-border); stroke-width: 1; }
+.logo-b { fill: var(--accent-dark); stroke: none; }
+html.dark .logo-b { fill: #2a2326; }
+/* A song's title: two lines if it needs them; its chevron says there's
+   more: tapped, a card about the song under it, and Share. */
+.about { position: relative; min-width: 0; margin-left: -8px; }
+button.title {
+  display: flex; align-items: center; gap: 6px; max-width: 100%;
+  padding: 0 6px 0 8px; margin: 0; min-height: 44px;
+  border: 0; border-radius: var(--radius); background: none; text-align: left; cursor: pointer;
+}
+button.title:hover, button.title.open { background: var(--accent-surface); }
+#song-title {
+  min-width: 0;
+  font: 700 18px/1.2 var(--heading); padding-bottom: 2px; color: var(--accent-dark);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+button.title svg { width: 16px; height: 16px; color: var(--accent); stroke-width: 2.6; transition: rotate .15s; }
+button.title.open svg { rotate: 180deg; }
+.song-info {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 10;
+  width: max-content; max-width: min(360px, calc(100vw - 130px));
+  padding: 16px 18px; border-radius: var(--radius);
+  background: var(--surface); box-shadow: 0 6px 28px rgba(0, 0, 0, .22);
+}
+.song-info h2 { margin: 0 0 4px; font: 700 21px/1.2 var(--heading); color: var(--accent-dark); }
+.song-info p { margin: 8px 0 14px; color: var(--muted); font-size: 15px; }
+.song-info .share { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; color: var(--accent-dark); font-weight: 700; }
 /* A word that comes and goes (Link copied), over the keys. */
 .toast {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
@@ -537,12 +576,11 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
   box-shadow: var(--shadow); pointer-events: none; transition: opacity .4s;
 }
 .toast.gone { opacity: 0; }
-/* Wait for me, and Listen (waiting for her own piano, heard): a pill of
-   two, joined when both are on. */
-.waits { gap: 0; }
-.waits #wait.on + #listen.on { border-radius: 0 999px 999px 0; }
-.waits #wait.on:has(+ #listen.on) { border-radius: 999px 0 0 999px; }
-.controls .waits button { padding: 7px 10px; }
+/* Wait for me, and Listen (waiting for her own piano, heard); the falling
+   notes, and the sheet: each two the halves of a pill, red when on. */
+.pair { gap: 0; }
+.controls .pair button:first-child { border-radius: 999px 0 0 999px; padding: 7px 8px 7px 12px; }
+.controls .pair button:last-child { border-radius: 0 999px 999px 0; padding: 7px 12px 7px 8px; }
 .waits button:not(.on) { color: var(--muted); }
 /* Listening: under the microphone, how loud it hears (while it's open). */
 .waits #listen { position: relative; }
@@ -568,11 +606,14 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
   gap: 4px;
   border: 1px solid var(--accent-border);
   border-radius: 999px;
-  padding: 0 6px 0 14px;
+  padding: 0 6px 0 3px;
   font-size: 15px;
   color: var(--ink);
   height: 46px;
 }
+/* The click on each beat, by the number of them: one pill. */
+.speed #beat { display: inline-flex; align-items: center; height: 38px; padding: 0 11px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+.speed #beat.on { background: var(--accent); color: var(--on-accent); }
 /* The drum: three numbers seen, the middle one chosen. */
 .drum {
   --item: 14px;
@@ -603,7 +644,6 @@ button svg .fill, label svg .fill, a.icon svg .fill, .piano-link svg .fill { fil
 .drum span.own:not(.mid) { color: var(--accent); }
 /* Not the song's own tempo: in the accent, to say so. */
 .speed.changed .drum span.mid { color: var(--accent); }
-.speed .q { font-family: var(--music); font-size: 17px; line-height: 0; vertical-align: -1px; }
 
 .stage { flex: 1; position: relative; min-height: 0; }
 .view { position: absolute; inset: 0; }
@@ -1090,14 +1130,19 @@ a.icon { color: inherit; }
 @media (max-width: 640px) {
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }
+  /* (No room for three beside the title: the cats on its other side.) */
+  .home-head .corner { right: 0; pointer-events: none; }
+  .corner .icon { pointer-events: auto; }
+  .corner #cats { margin-left: auto; }
   .title h2 { font-size: 17px; }
-  #song-sub, #piano-sub { display: none; }
+  #piano-sub { display: none; }
 }
-/* A small tablet: the title in the room of the stars, and of some of the
-   song's line. */
+/* A small tablet: the title in the room of some of the song's line, and
+   of a smaller logo. */
 @media (max-width: 1100px) and (min-height: 501px) {
-  .transport { width: 200px; }
-  .title h2 .stars { display: none; }
+  .transport { width: 250px; }
+  #play .home-link { gap: 0; padding-right: 0; }
+  #play .logo b { font-size: 16px; letter-spacing: 1.5px; margin-right: -1.5px; }
 }
 /* Too narrow for the switches beside play (a phone or a tablet held
    upright; not a phone sideways, too short for it): they go to a row of
@@ -1107,7 +1152,6 @@ a.icon { color: inherit; }
   .bar .controls { grid-column: 1 / -1; justify-self: stretch; justify-content: safe center; overflow-x: auto; scrollbar-width: none; }
   .bar .controls::-webkit-scrollbar { display: none; }
   .transport { width: clamp(150px, 38vw, 300px); }
-  .title h2 .stars { display: none; }
 }
 /* (The piano's bar has just the one switch: beside the map, always.) */
 #piano .bar { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
@@ -1118,22 +1162,26 @@ a.icon { color: inherit; }
   .bar { gap: 8px; padding-top: 4px; padding-bottom: 4px; }
   .bar-start { gap: 6px; }
   .bar .icon { width: 34px; height: 34px; }
+  /* (A song's title needs the logo's room: the chevron alone.) */
+  #play .logo { display: none; }
+  #play .home-link { width: 34px; padding: 0; justify-content: center; }
+  #play .home-link > svg { width: 24px; height: 24px; }
   .bar .icon svg { width: 20px; height: 20px; }
   .big { width: 38px; height: 38px; }
   .big svg { width: 22px; height: 22px; }
   .controls { gap: 5px; }
   .controls .seg { padding: 2px; }
-  .controls .seg button, .controls .toggle, .controls .waits button { padding: 5px 8px; }
+  .controls .seg button, .controls .toggle, .controls .pair button:first-child, .controls .pair button:last-child { padding: 5px 8px; }
   .controls svg, .plays .hand-icon { width: 18px; height: 18px; }
-  .speed { height: 36px; padding-left: 10px; }
+  .speed { height: 36px; padding-left: 2px; }
+  .speed #beat { height: 30px; padding: 0 8px; }
   .drum { --item: 11px; height: 36px; padding: calc((36px - var(--item)) / 2) 0; }
   .drum span { font-size: 10px; }
   .drum span.mid { font-size: 15px; }
   .title h2 { font-size: 17px; }
-  #song-sub { font-size: 12px; }
+  #song-title { font-size: 15px; }
   #play .keys-wrap { height: clamp(96px, 25vh, 200px); }
   .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
-  .title h2 .stars { display: none; }
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }
 /* Just a piano, on a phone held sideways: the keys most of it, the note
