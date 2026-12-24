@@ -282,8 +282,8 @@ function renderSongs() {
   }
 }
 
-// The title's keys play: each its note, lit while it sounds, and then
-// the piano opens, to play on.  (No menu on them, nor on the falling
+// The title's keys play, just for fun: each its note, lit while it
+// sounds.  (The piano's the card's to open; the title is home.  No menu on them, nor on the falling
 // notes: right-click or a long press.)
 for (const el of [$('.mirror-keys'), $('.falling-view')]) el.addEventListener('contextmenu', e => e.preventDefault());
 $('.mirror-keys').addEventListener('pointerdown', e => {
@@ -294,7 +294,6 @@ $('.mirror-keys').addEventListener('pointerdown', e => {
   playNote(+key.dataset.midi, 0, 0.6);
   key.classList.add('on');
   setTimeout(() => key.classList.remove('on'), 350);
-  setTimeout(() => { location.hash = '#/piano'; }, 300);
 });
 
 // The piano's card: its keys too (a tap, not a scroll that starts there).
@@ -364,8 +363,9 @@ $('#style').addEventListener('change', e => {
   syncButtons();
   renderSongs();
 });
-// The name: back to every song (the menu to All songs, the search cleared).
-$('h1 .name').addEventListener('click', () => {
+// The title, name and keys: back to every song (the menu to All songs,
+// the search cleared).
+for (const el of [$('h1 .name'), $('.mirror-keys')]) el.addEventListener('click', () => {
   settings.style = 'all';
   store.set('style', 'all');
   $('#style').value = 'all';

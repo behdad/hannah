@@ -531,15 +531,17 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
-  // The title's keys play, and light up, and then the piano opens.
+  // The title's keys play, light up, and stay here; the card's open the piano.
   const titleKey = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     location.hash = '#/'; await wait(200);
     const k = document.querySelector('.mirror-keys [data-midi="62"]');
     k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
     const lit = k.classList.contains('on');
+    const s = document.querySelector('#search'); s.value = 'bach'; s.dispatchEvent(new Event('input'));
+    k.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     await wait(500);
-    const piano = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
+    const home = location.hash === '#/' && document.querySelector('#piano').hidden && s.value === '';
     location.hash = '#/'; await wait(300);
     const c = document.querySelector('.piano-link [data-midi="62"]');
     c.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -547,8 +549,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     await wait(500);
     const piano2 = location.hash === '#/piano' && !document.querySelector('#piano').hidden;
     location.hash = '#/'; await wait(300);
-    return lit && piano && lit2 && piano2;`);
-  titleKey ? ok("the title's keys play, and the piano card's: D lights up, then the piano opens") : fail("the title's D key didn't light up, or the piano didn't open");
+    return lit && home && lit2 && piano2;`);
+  titleKey ? ok("the title's keys play and stay on the front page, every song back; the piano card's play and open the piano") : fail("the title's D key didn't light up, or left the front page, or the card's didn't open the piano");
   // Slid along, the card's keys play and the piano stays shut: with a finger, and a mouse.
   const ends = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
     window.__lit = new Set();
