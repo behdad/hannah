@@ -1312,6 +1312,7 @@ for (const [id, by] of [['#walk-slower', -4], ['#walk-faster', 4]]) $(id).addEve
 $('#walk-times').innerHTML = TIMES.map((t, i) => `<button type="button" data-walk-time="${i}">${t.meter.time.join('/')}</button>`).join('');
 $('#walk-times').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ time: +b.dataset.walkTime }); });
 $('#walk-notes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseWalk({ notes: +b.dataset.walkNotes }); });
+$('#walk-rests').innerHTML = walkIcon('r');
 $('#walk-rests').addEventListener('click', () => chooseWalk({ rests: !walkChoice.rests }));
 $('#walk-fog').addEventListener('click', () => chooseWalk({}, !walkFog));
 function chooseWalk(change, fog = walkFog) {

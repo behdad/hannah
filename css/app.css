@@ -1139,7 +1139,10 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .walk-pick, .walk-tempo { display: flex; align-items: center; height: 48px; border-radius: 14px; background: var(--accent-surface); }
 .walk-pick button { min-width: 58px; height: 48px; display: grid; place-items: center; padding: 0 8px; border: 0; border-radius: 14px; background: none; font: 700 19px/1 var(--sans); color: var(--muted); cursor: pointer; }
 .walk-pick svg { height: 34px; }
-.walk-pick .rhythm, .walk-tempo .rhythm { --note: currentColor; }
+#walk-rests { min-width: 58px; display: grid; place-items: center; }
+#walk-rests[hidden] { display: none; }
+#walk-rests svg { height: 40px; }
+.walk-pick .rhythm, #walk-rests .rhythm, .walk-tempo .rhythm { --note: currentColor; }
 .walk-pick .on, .walk-toggle.on { background: var(--accent); color: #fff; }
 .walk-toggle { height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--accent-surface); font: 700 18px var(--sans); color: var(--muted); cursor: pointer; }
 .walk-tempo button { width: 46px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }

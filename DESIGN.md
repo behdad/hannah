@@ -539,8 +539,8 @@ Copycat which note, heard; this is when.
   or 6/8, as many Iranian songs are, counted to six, every eighth clicked,
   the first and the fourth stronger); the notes, each choice adding to the
   one before (quarters and halves, eighths, dotted ones; in 6/8, which has
-  no beat of a quarter, eighths and dotted ones, then quarters); and *Rests*
-  and *Fog*, on or off. Rhythms are made of pieces a beat or two long, so
+  no beat of a quarter, eighths and dotted ones, then quarters); and rests
+  (their sign, as the notes are) and *Fog*, on or off. Rhythms are made of pieces a beat or two long, so
   any choice has plenty, each with what's new in it, and a rest if they're on.
 - At least four of a round's five rhythms right at the first try, and the
   card's set for what's next: fog; then rests; then more notes; then the
