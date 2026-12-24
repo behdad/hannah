@@ -967,6 +967,11 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .petal { position: absolute; left: 50%; top: 50%; width: 2.6em; margin: -1.3em; animation: petal-out .7s ease-out both; }
 @keyframes open-flower { from { transform: scale(.2) rotate(-60deg); } 55% { transform: scale(1.7); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
 @keyframes petal-out { from { transform: scale(.4); } 60% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+/* The note's name, as its cat flowers. */
+.its-name { position: absolute; inset: 0; display: grid; place-items: center; font: 400 min(52cqh, 40cqw)/1 var(--title); color: #fff; text-shadow: 0 4px 30px rgba(37, 27, 61, .7); pointer-events: none; animation: its-name 1.25s ease-out both; }
+.its-name[lang=fa] { font-family: 'Vazirmatn', var(--sans); font-weight: 700; font-size: min(42cqh, 34cqw); }
+@keyframes its-name { from { opacity: 0; transform: scale(.6); } 14% { opacity: 1; transform: scale(1.04); } 22% { transform: none; } 78% { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .its-name { animation: none; } }
 /* The dogs below. */
 .dog { position: absolute; left: 0; bottom: 0; width: clamp(56px, 15cqh, 84px); will-change: transform; }
 .dog svg { display: block; width: 100%; overflow: visible; }

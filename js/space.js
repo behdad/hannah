@@ -24,7 +24,7 @@ export const FEWEST = 2;
 const FIRST = 3, ROUND = 20;
 const SLOW = 11, FAST = 4;          // seconds to come down
 const QUICKER = 0.05, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
-const CAUGHT = 0.9, LANDED = 2.6;   // seconds, till the next cat
+const CAUGHT = 1.3, LANDED = 2.6;   // seconds, till the next cat
 const FLOWERING = 700;              // ms
 
 // A note on its hand's staff, 13 by 10 staff spaces (10 units each; the
@@ -61,10 +61,10 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
 // `sky`: where they come down; `kb`: the keys under it.  onChange: a cat
 // caught or landed, or a round's start or end; show(note, on): its key
-// lit, or not.
+// lit, or not; name(note): { text, lang }, as the notes are named.
 export class SpaceCats {
-  constructor({ sky, kb, onChange, show, random = Math.random }) {
-    Object.assign(this, { sky, kb, onChange, show, random, state: 'ready', manual: false });
+  constructor({ sky, kb, onChange, show, name, random = Math.random }) {
+    Object.assign(this, { sky, kb, onChange, show, name, random, state: 'ready', manual: false });
     this.choose(NOTES.right);
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -135,6 +135,7 @@ export class SpaceCats {
   }
 
   next() {
+    this.sky.querySelector('.its-name')?.remove();
     if (this.done.length >= ROUND) { this.end(); return; }
     const note = this.last = this.pick(), finger = 1 + this.done.length % 5;
     const el = document.createElement('div');
@@ -217,6 +218,7 @@ export class SpaceCats {
     if (first) { this.found.add(c.note); this.learn(); }
     this.pace = Math.min(1, this.pace + QUICKER);
     this.flower(c);
+    this.say(c.note);
     this.finish(true, 'caught');
     return true;
   }
@@ -257,6 +259,16 @@ export class SpaceCats {
     }).join('')));
     el.classList.add('flowers');
     setTimeout(() => el.remove(), FLOWERING);
+  }
+
+  // Its name, big, in the middle of the sky, to remember it by: gone
+  // before the next cat comes, not to be taken for its.
+  say(note) {
+    const el = document.createElement('div'), { text, lang } = this.name(note);
+    el.className = 'its-name';
+    el.lang = lang;
+    el.textContent = text;
+    this.sky.append(el);
   }
 
   end() {

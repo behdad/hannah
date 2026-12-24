@@ -371,7 +371,9 @@ A game (`#/space`, space.js) of what the songs don't practise: reading a
 note and finding its key fast, where the falling notes show her which.
 
 - A cat in a glass helmet floats down, hung from its note on a staff. Its
-  key struck, the cat bursts into its flower (the five take turns). Come
+  key struck, the cat bursts into its flower (the five take turns), and
+  the note's name fills the middle of the sky, to remember it by, gone
+  before the next cat. Come
   down first, two dogs, who run about under it all the while, chase it
   off, and its key lights up with its name. That note is back after two
   others.

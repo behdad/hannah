@@ -854,6 +854,7 @@ const spaceKb = new Keyboard($('#space-keyboard'));
 const spaceHeld = new Map();
 const space = new SpaceCats({
   sky: $('#sky'), kb: spaceKb, onChange: syncSpace,
+  name: n => ({ text: keyName(n.midi), lang: settings.names === 'persian' ? 'fa' : '' }),
   show({ midi, hand }, on) {
     const k = spaceKb.keys[midi];
     if (on) spaceKb.light(midi, hand, { name: keyName(midi) }); else spaceKb.unlight(midi);

@@ -1631,10 +1631,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.starts = s.state === 'falling' && s.known === 3 && document.querySelector('#space-card').hidden;
     // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
     press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling' && s.streak === 0;
-    press(s.cat.note.midi); r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
+    press(s.cat.note.midi); const said = () => document.querySelector('.its-name')?.textContent; r.name = said() === s.cat.note.step; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
     press(60); r.once = s.done.length === 1;
     // Hands slid over all the keys: none of it counts.
-    until(() => s.state === 'falling');
+    until(() => s.state === 'falling'); r.nameGone = !said();
     const known = s.known; if (s.cat.note.midi === 55) r.never = 1; for (let m = 55; m <= 84; m++) press(m); r.slid = s.done.length === 2 && s.known === known && s.found.size === 0;
     // One lands: its key lit; the note back after two others.
     until(() => s.state === 'falling'); const missed = s.cat.note;
