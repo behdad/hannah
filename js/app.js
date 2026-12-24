@@ -1487,7 +1487,7 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
   for (const b of document.querySelectorAll('[data-chords]')) b.classList.toggle('on', b.dataset.chords === String(settings.chords));
-  // Not every song: the menu says so, in the accent.
+  // Not every song: the menu says so, in the kind's tint.
   $('.style').classList.toggle('chosen', settings.style !== 'all');
   $('.style').className = $('.style').className.replace(/\s*cat-\S+/g, '') + ` cat-${settings.style}`;
   // The sheet music's first choice: with what's chosen above.

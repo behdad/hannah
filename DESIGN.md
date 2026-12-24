@@ -41,8 +41,8 @@ for the mouse.
   an Iranian song's Persian title, the meaning (one line), who wrote it,
   short ("Traditional · Fars", "Hassan Radmard": the whole credit is on
   the song's own page), and a hand for each hand it's played with, in
-  the hands' colours. A menu of which songs (filled in
-  the kind's colour when not all songs; the name HANNAH clears it and
+  the hands' colours. A menu of which songs (tinted as
+  the kind's cards when not all songs; the name HANNAH clears it and
   the search): all, Iranian, or a style: children's, folk and popular,
   classical, holidays, rags and blues, Romani; a style is listed once a
   song has it; Iranian is any style, as an Iranian birthday song is a
@@ -53,7 +53,7 @@ for the mouse.
   background, pale (an Iranian song's turquoise, whatever its style; a
   strong strip on the edge looked like a level), a dot
   beside each choice in the menu (all of them in one for All songs), and
-  the menu's own once chosen. And a search
+  the menu's own tint and dot once chosen. And a search
   (any word of the title, the Persian title, the meaning or the
   composer, ignoring case, accents and punctuation; "/" goes to it). No newest-first
   order: songs come seldom.

@@ -223,13 +223,13 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
-  // The menu goes red when not every song; the name brings every song back.
+  // The menu takes the kind's tint when not every song; the name brings every song back.
   const reset = await b.js(`
     location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
     const st = document.querySelector('#style'); st.value = 'classical'; st.dispatchEvent(new Event('change'));
     const s = document.querySelector('#search'); s.value = 'bach'; s.dispatchEvent(new Event('input'));
-    // (Filled in the chosen kind's colour, as its cards have it.)
-    const probe = document.body.appendChild(document.createElement('i')); probe.className = 'cat-classical'; probe.style.background = 'var(--cat)';
+    // (Tinted as the chosen kind's cards are.)
+    const probe = document.body.appendChild(document.createElement('i')); probe.className = 'cat-classical'; probe.style.background = 'var(--cat-bg)';
     const colour = getComputedStyle(probe).backgroundColor; probe.remove();
     const red = document.querySelector('.style').classList.contains('chosen') && /^rgb\\(/.test(colour) && getComputedStyle(st).backgroundColor === colour;
     const few = document.querySelectorAll('#songs .song').length;
