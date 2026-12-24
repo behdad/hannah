@@ -881,9 +881,16 @@ function syncSpace() {
   const on = spaceOn(), done = on || space.state === 'over' ? space.done : [];
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
     `<i${done[i] ? ' class="done"' : ''}>${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');
-  $('#space-card').hidden = on;
-  wakeLock(on || player.playing);
-  if (on) return;
+  $('#space-card').hidden = on && !space.paused;
+  wakeLock(on && !space.paused || player.playing);
+  if (on) {
+    if (space.paused) {
+      $('#space-card h3').textContent = 'Paused';
+      $('#space-card p').textContent = 'The cat is waiting for you.';
+      $('#space-play').textContent = 'Go on';
+    }
+    return;
+  }
   const { result } = space, over = space.state === 'over';
   $('#space-card h3').textContent = over ? `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
   const say = $('#space-card p'), names = over ? [...new Set(result.found.map(n => keyName(n.midi)))] : [];   // (once, though in two octaves)
@@ -905,7 +912,9 @@ function syncSpace() {
     setTimeout(() => layer.remove(), 4500);
   }
 }
-$('#space-play').addEventListener('click', () => { unlock(); space.start(); });
+const spacePlay = () => { unlock(); if (spaceOn()) space.pause(); else space.start(); };
+$('#space-play').addEventListener('click', spacePlay);
+
 function leaveSpace() {
   if (spaceOn()) store.set('spaceNotes', space.known);
   space.stop();
@@ -913,7 +922,7 @@ function leaveSpace() {
   $('#space .celebrate')?.remove();
   wakeLock(player.playing);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && spaceOn()) wakeLock(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && spaceOn() && !space.paused) wakeLock(true); });
 // (The front page's card: one of them, and some stars.)
 $('.space-cat').innerHTML = `${catSvg(catFor(4))}<i class="helmet"></i>`;
 
@@ -1442,6 +1451,13 @@ for (const type of ['keydown', 'keyup']) {
       e.preventDefault();
       e.stopPropagation();
       if (type === 'keydown' && !e.repeat) recorder.space();
+      return;
+    }
+    // In Space Cats: a round started, paused, gone on with.
+    if (!$('#space').hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (type === 'keydown' && !e.repeat) spacePlay();
       return;
     }
     // (Away from the song, with it playing on: space still plays and

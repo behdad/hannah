@@ -1644,6 +1644,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.back = after.indexOf(missed) === 2; r.grows = s.known > 3 && s.pace > 0;
     r.over = s.done.length === 20 && /^19 of 20/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
     document.querySelector('#space-play').click(); r.again = s.done.length === 0 && s.known > 3 && document.querySelectorAll('.faller').length === 1;
+    // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
+    const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
+    space(); const at = s.cat.at; s.step(1); press(s.cat.note.midi); r.paused = s.paused && card() && s.cat.at === at && s.state === 'falling';
+    space(); s.step(1); r.on = !s.paused && !card() && s.cat.at > at;
     // Turned mid-round: on with it.  Left: all put away.
     dispatchEvent(new Event('resize')); await wait(250); r.turned = s.state === 'falling' && away();
     location.hash = '#/'; await wait(200); r.left = s.state === 'ready' && !document.querySelector('.faller, .dog');
@@ -1652,7 +1656,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/play/hot-cross-buns?sound=off'; await wait(400); p.seek(0); await p.play(); location.hash = '#/'; await wait(200); r.bar = bar();
     location.hash = '#/space'; await wait(200); r.noBar = !bar() && !p.playing; location.hash = '#/piano'; await wait(200); r.noBar2 = !bar(); location.hash = '#/'; await wait(200); r.barBack = bar();
     // (By itself, on the real clock.)
-    location.hash = '#/space'; await wait(200); s.manual = false; document.querySelector('#space-play').click(); await wait(600); r.moves = s.cat.at > 0.01;
+    location.hash = '#/space'; await wait(200); s.manual = false; space(); await wait(600); r.moves = s.cat.at > 0.01;
     location.hash = '#/'; await wait(100);
     return r;`);
   Object.values(r).every(Boolean) ? ok('Space Cats: a round of twenty, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));

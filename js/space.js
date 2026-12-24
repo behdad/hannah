@@ -2,8 +2,8 @@
 // note on a staff; its key played, the cat bursts into its flower.  Come
 // down before that, the dogs running about below chase it off, and its key
 // lights up; the note's back soon.  Twenty cats to a round.  Nobody loses:
-// more notes come, and faster, as she knows them, and slower as she
-// doesn't.
+// each cat caught, the next comes a little faster, and one landed,
+// slower; more notes join as she knows them.
 //
 // Where a cat comes down says nothing of its key (never over it), nor do
 // the dogs, who follow the cat.
@@ -16,7 +16,8 @@ import { catSvg, catFor, flowerSvg } from './cats.js';
 // The notes, in the order they join: from middle C up.
 export const NOTES = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'].map(parsePitch);
 const FIRST = 3, ROUND = 20;
-const SLOW = 11, FAST = 5;          // seconds to come down
+const SLOW = 11, FAST = 4;          // seconds to come down
+const QUICKER = 0.05, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
 const CAUGHT = 0.9, LANDED = 2.6;   // seconds, till the next cat
 const FLOWERING = 700;              // ms
 
@@ -59,9 +60,17 @@ export class SpaceCats {
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  // Paused, or on with it.
+  pause(on = !this.paused) {
+    if (this.state === 'ready' || this.state === 'over') return;
+    this.paused = on;
+    this.sky.classList.toggle('paused', on);
+    this.onChange?.();
+  }
+
   start() {
     this.stop();
-    this.pace = 0;            // 0 slow … 1 fast
+    this.pace = (this.pace || 0) * 0.4;   // 0 slow … 1 fast (another round: not from the very slowest)
     this.streak = 0;
     this.done = [];           // the cats so far: { note, finger, caught }
     this.found = new Set();   // the notes whose key she found at once
@@ -94,6 +103,8 @@ export class SpaceCats {
     this.lit = this.cat = null;
     this.dogs = [];
     this.sky.replaceChildren();
+    this.sky.classList.remove('paused');
+    this.paused = false;
     this.state = 'ready';
   }
 
@@ -144,6 +155,7 @@ export class SpaceCats {
   }
 
   step(s) {
+    if (this.paused) return;
     this.time += s;
     if (this.state === 'falling') {
       this.cat.at += s / (SLOW + (FAST - SLOW) * this.pace);
@@ -182,27 +194,27 @@ export class SpaceCats {
   // A key struck: its cat's?  Only the first key for each cat says she
   // knows it (a hand slid along all of them finds any).
   strike(midi) {
-    if (this.state !== 'falling') return false;
+    if (this.state !== 'falling' || this.paused) return false;
     const c = this.cat, right = midi === c.note.midi, first = !c.tried;
     c.tried = true;
     if (!right) { this.streak = 0; return false; }
     if (first) { this.found.add(c.note); this.learn(); }
+    this.pace = Math.min(1, this.pace + QUICKER);
     this.flower(c);
     this.finish(true, 'caught');
     return true;
   }
 
-  // Three found at once, one after another: another note, and faster.
+  // Three found at once, one after another: another note.
   learn() {
     if (++this.streak % 3) return;
-    this.pace = Math.min(1, this.pace + 0.12);
     if (this.known < NOTES.length) this.fresh = NOTES[this.known++];
   }
 
   land() {
     const c = this.cat;
     this.streak = 0;
-    this.pace = Math.max(0, this.pace - 0.15);
+    this.pace = Math.max(0, this.pace - EASIER);
     this.back.push({ note: c.note, wait: 3 });   // (after two others)
     c.flyer = c.el.querySelector('.flyer');
     c.el.classList.add('landed');

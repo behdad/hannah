@@ -972,6 +972,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @keyframes bound { from { transform: none; } to { transform: translateY(-7%); } }
 @keyframes leg { from { transform: rotate(-32deg); } to { transform: rotate(32deg); } }
 @media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
+.sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
 .space-row { justify-self: end; display: grid; grid-template-columns: repeat(20, minmax(0, 28px)); width: 100%; justify-content: end; gap: 4px; }
 .space-row i { aspect-ratio: 1; display: grid; place-items: center; }
