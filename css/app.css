@@ -278,7 +278,7 @@ h1 .mirror-keys { touch-action: pan-y; }
 .pair-up .piano-link { grid-column: 1 / -1; }
 .piano-link .words b, .space-link .words b, .copy-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
 .piano-link .words, .practice .words { color: var(--muted); font-size: 16px; }
-.piano-link { display: flex; align-items: center; gap: 28px; height: 96px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.piano-link { display: flex; align-items: center; gap: 28px; height: 78px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .piano-link .words { flex: none; }
 .piano-link svg { touch-action: pan-y; flex: 1; min-width: 0; height: 100%; display: block; }
 .piano-link .gaps { fill: var(--accent-border); }   /* (between the keys' round corners, at the card's edge) */
@@ -303,16 +303,16 @@ html.dark .piano-link .b { fill: #2a2326; }
     radial-gradient(circle, #ffe9b8 0 1.6px, transparent 2.4px) 30px 44px / 263px 227px,
     linear-gradient(#251b3d, #4a2a56 60%, #7d3f5f);
 }
-.space-link { position: relative; display: flex; align-items: center; height: 96px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.space-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .space-link .words { position: relative; z-index: 1; margin-bottom: 12px; }   /* (level with Copycat's) */
 .space-link .words b { color: #fff; margin: 0; }
-.space-cat { position: absolute; right: 26px; top: 14px; width: 62px; animation: float 5s ease-in-out infinite alternate; }
+.space-cat { position: absolute; right: 26px; top: 12px; width: 48px; animation: float 5s ease-in-out infinite alternate; }
 .space-cat svg, .flyer > svg { display: block; width: 100%; overflow: visible; }
 @keyframes float { from { transform: translateY(-3px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
 .pair-up .words small { display: block; margin-top: 3px; font: 400 16px/1.25 var(--sans); color: rgba(255, 255, 255, .85); }
 .pair-up .words small i { font-style: normal; white-space: nowrap; }
 /* Copycat: a piece of its roof, two of the cats on it. */
-.copy-link { position: relative; display: flex; align-items: center; height: 96px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.copy-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .copy-link.card, #copy .stage { background: linear-gradient(#141b3f, #2f3a78 60%, #6a5a96); }
 .copy-link .words { position: relative; z-index: 1; margin-bottom: 12px; }   /* (clear of the tiles) */
 .copy-link .words b { color: #fff; margin: 0; }
@@ -323,6 +323,15 @@ html.dark .piano-link .b { fill: #2a2326; }
 .copy-cats svg { display: block; width: 100%; overflow: visible; }
 .copy-cats span:last-child { animation: float 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: reduce) { .copy-cats span { animation: none !important; } }
+/* (A phone held sideways: lower still, the songs under them.) */
+@media (max-height: 500px) and (min-width: 641px) {
+  .piano-link, .space-link, .copy-link { height: 64px; }
+  .pair-up { gap: 10px; }
+  .pair-up .words b { font-size: 24px; }
+  .pair-up .words small { margin-top: 0; font-size: 14px; }
+  .space-cat { width: 40px; }
+  .copy-cats span { width: 38px; }
+}
 /* The stars that twinkle, each in its own time (app.js), over the still ones. */
 .night { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .night svg { position: absolute; fill: #fff; animation: twinkle 3s ease-in-out infinite; }
@@ -1475,14 +1484,14 @@ a.icon { color: inherit; }
   .pair-up { gap: 10px; }
   .pair-up .words b { font-size: 24px; }
   .pair-up .space-link .words b, .pair-up .copy-link .words b { font-size: 21px; }
-  .space-link, .copy-link { height: 80px; padding-left: 14px; }
+  .space-link, .copy-link { height: 76px; padding-left: 14px; }
   .pair-up .words small { max-width: 92px; margin-top: 1px; font-size: 13px; }
   .space-cat { right: 9px; width: 38px; }
   @media (max-width: 380px) { .space-cat { right: 5px; width: 34px; } .space-link, .copy-link { padding-left: 11px; } }
   .copy-cats { right: 9px; }
   .copy-cats span { width: 40px; }
   .copy-cats span:first-child { display: none; }
-  .piano-link { height: 80px; gap: 16px; padding-left: 16px; }
+  .piano-link { height: 66px; gap: 16px; padding-left: 16px; }
   /* (A phone: from edge to edge.) */
   .songs { --edge: 28px; }
   .songs .more.next { right: -22px; }
@@ -1743,14 +1752,15 @@ a.icon { color: inherit; }
 @keyframes cheer-cats { from { opacity: 0; } }
 
 /* A feast day's card at the top of the song list (feasts.js): its things
-   (a tap and they hop), a greeting, songs for the day. */
+   (a tap and they hop), a greeting, songs for the day, all in a line, so
+   the songs under it stay in sight. */
 .feast {
   display: flex;
   align-items: center;
   gap: 18px;
   max-width: 1100px;
-  margin: 18px auto 22px;
-  padding: 14px 22px;
+  margin: 14px auto 16px;
+  padding: 6px 16px;
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -1760,12 +1770,11 @@ a.icon { color: inherit; }
 .practice .feast { border-left-color: #5aa845; }   /* (green: Yalda's watermelon, the holidays' tree, Nowruz's sabzeh) */
 .practice .feast[data-feast=valentine] { border-left-color: var(--accent); }
 .feast .things { display: flex; gap: 4px; flex: none; }
-.feast .thing { width: 64px; height: 64px; cursor: pointer; overflow: visible; }
+.feast .thing { width: 40px; height: 40px; cursor: pointer; overflow: visible; }
 .feast .thing.hop { animation: thing-hop .5s cubic-bezier(.3, .7, .4, 1); }
 @keyframes thing-hop { 40% { transform: translateY(-18px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
-.feast h2 { margin: 0 0 2px; font: 400 30px/1.1 var(--title); color: var(--accent); }
-.feast p { margin: 0 0 8px; color: var(--ink); }
-.feast-songs { display: flex; flex-wrap: wrap; gap: 8px; }
+.feast h2 { flex: none; margin: 0; font: 400 25px/1.15 var(--title); color: var(--accent); }
+.feast-songs { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-right: 20px; mask-image: linear-gradient(to left, transparent, #000 24px); }   /* (more than fit: slid along, fading at the edge) */
 .feast-songs a {
   padding: 4px 12px;
   border-radius: 999px;
@@ -1774,10 +1783,12 @@ a.icon { color: inherit; }
   text-decoration: none;
   font-weight: 700;
   font-size: 15px;
+  white-space: nowrap;
 }
+.feast-songs::-webkit-scrollbar { display: none; }
 .feast-songs a::before { content: '♪ '; }
-/* (A phone: its things over its words.) */
-@media (max-width: 640px) { .feast { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 16px; } .feast .thing { width: 48px; height: 48px; } }
+/* (A phone: its songs under it, in a line too.) */
+@media (max-width: 640px) { .feast { flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px; } .feast .thing { width: 32px; height: 32px; } .feast h2 { font-size: 22px; } .feast-songs { flex-basis: 100%; } }
 /* Snow, falling on the song list (behind the cards). */
 #home .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 #home .snow i {

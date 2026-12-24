@@ -562,7 +562,8 @@ me), the finger it waits for, tapped, strikes its key, and the song goes on.
   not a score.
 - **Feast days** (feasts.js, as Eneri's): a card at the top of the song
   list with the day's things (a tap and they hop), a greeting and songs
-  for the day, and the things among the flowers when a song's played
+  for the day, slim, in one line (two on a phone), to leave the songs under
+  it in sight; and the things among the flowers when a song's played
   through. Yalda (Azar 29 and 30): a pomegranate and watermelon.
   Nowruz (Esfand 28 to Farvardin 13, about March 19 to April 2, Sizdah
   Bedar included): sabzeh

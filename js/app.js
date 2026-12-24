@@ -116,9 +116,9 @@ function renderFeast() {
   if (!f) return;
   box.dataset.feast = feast;
   box.innerHTML = `<div class="things">${f.things.map(t => thingSvg(t, 'thing')).join('')}</div>`
-    + '<div class="words"><h2></h2><p></p><div class="feast-songs"></div></div>';
+    + '<h2></h2><div class="feast-songs"></div>';
   box.querySelector('h2').textContent = f.title;
-  box.querySelector('p').textContent = f.line;
+  box.title = f.line;
   for (const id of f.songs) {
     const s = SONGS.find(x => x.id === id);
     if (!s) continue;
