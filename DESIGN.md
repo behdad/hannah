@@ -553,7 +553,9 @@ bar leaves room for, the lines flush to the width (each keeps the first
 line's room for the clef, key and time, so the bars line up down the
 page). Within a bar, notes are spaced by what they need (longer notes,
 more room); the line is at each note just as it's played, and its speed
-changes smoothly in between, not at once at each note. By each note, its finger and its name, as chosen (Settings). The score is
+changes smoothly in between, not at once at each note. It's on a layer of
+its own over the music (in it, the music around it was painted again at
+every frame: over half the time of each). By each note, its finger and its name, as chosen (Settings). The score is
 at most 1200px wide, centred: a line of music across a wide screen is
 hard to follow. While it plays, the line being played is kept at the
 top, the next in view below.

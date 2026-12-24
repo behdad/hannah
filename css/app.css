@@ -1137,7 +1137,8 @@ a.icon { color: inherit; }
 .score-tempo { font: 700 15px/1 var(--sans); color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer; white-space: nowrap; }
 .score-tempo .q { font-family: var(--music); font-size: 20px; line-height: 0; vertical-align: -2px; margin-right: 4px; }
 .score-by { font: italic 400 15px/1.3 var(--sans); text-align: right; }
-.score { display: block; margin: 0 auto; overflow: visible; cursor: pointer; touch-action: pan-y; }   /* tapped: the song goes there; dragged along: measures to loop */
+.score-box { position: relative; margin: 0 auto; }
+.score { display: block; overflow: visible; cursor: pointer; touch-action: pan-y; }   /* tapped: the song goes there; dragged along: measures to loop */
 .loop-band path { fill: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
 .loop-handle { cursor: ew-resize; touch-action: none; }
 .loop-handle line { stroke: var(--accent); stroke-width: 2; }
@@ -1175,7 +1176,7 @@ a.icon { color: inherit; }
 .score .note.on.left .head, .score .note.on.left .dot, .score .note.on.left .flag { fill: var(--left-ink); }
 .score .note.on.right .stem { stroke: var(--right); }
 .score .note.on.left .stem { stroke: var(--left); }
-.score .cursor { fill: var(--accent); opacity: .35; }
+.score-box .cursor { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--accent); opacity: .35; pointer-events: none; will-change: transform; }
 
 /* Narrower screens (a phone in landscape, a tablet held upright): the
    labels go, the icons stay. */

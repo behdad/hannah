@@ -227,7 +227,15 @@ export class Sheet {
     const svg = el('svg', { width, height: systems.length * this.system, viewBox: `0 0 ${width} ${systems.length * this.system}`, class: 'score' });
     this.svg = svg;
     this.systems = systems.map((sys, i) => this.drawSystem(svg, sys, i, width));
-    this.cursor = el('rect', { class: 'cursor', width: 2, height: 4 * S + this.gap + 4 * S + 2 * S, rx: 1 }, svg);
+    // The line following the beat, over the music on a layer of its own: in
+    // it, the music around it would be painted again at every frame.
+    const box = document.createElement('div');
+    box.className = 'score-box';
+    box.style.width = `${width}px`;
+    this.cursor = document.createElement('div');
+    this.cursor.className = 'cursor';
+    this.cursor.style.height = `${10 * S + this.gap}px`;
+    box.append(svg, this.cursor);
     // The loop: its band behind the music, its handles over it.
     this.band = el('g', { class: 'loop-band' });
     svg.prepend(this.band);
@@ -243,7 +251,7 @@ export class Sheet {
     el('circle', { class: 'hit', r: 20 }, off);
     el('circle', { r: 10 }, off);
     el('path', { d: 'M-3.5-3.5l7 7M3.5-3.5l-7 7' }, off);
-    this.container.append(this.heading(song, width), svg);
+    this.container.append(this.heading(song, width), box);
     this.current = -1;
     this.stack();
   }
@@ -801,8 +809,7 @@ export class Sheet {
     const i = this.systems.findIndex(s => beat < s.end);
     const sys = this.systems[i < 0 ? this.systems.length - 1 : i];
     if (!sys) return;
-    this.cursor.setAttribute('x', along(sys.anchors, beat) - 1);
-    this.cursor.setAttribute('y', sys.trebleTop - S);
+    this.cursor.style.transform = `translate(${(along(sys.anchors, beat) - 1).toFixed(2)}px, ${sys.trebleTop - S}px)`;
     if (i !== this.current && !this.drag) {
       this.current = i;
       // The box that scrolls: the one around the music (which is centred

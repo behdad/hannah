@@ -142,7 +142,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const out = [];
     for (let beat = 0; beat < p.song.length; beat += p.song.beatsPerBar * 8) {
       p.seek(beat); await new Promise(r => setTimeout(r, 600));
-      const c = document.querySelector('.score .cursor').getBoundingClientRect(), r = v.getBoundingClientRect();
+      const c = document.querySelector('.score-box .cursor').getBoundingClientRect(), r = v.getBoundingClientRect();
       if (c.top < r.top || c.bottom > r.bottom) out.push(beat);
     }
     return { out, scrolled: v.scrollTop };`);
@@ -1372,8 +1372,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // spaced (Für Elise's are).
   await b.go('#/play/fur-elise?view=sheet'); await sleep(500);
   const line = await b.js(`
-    const { sheet, player } = window.__hannah, c = document.querySelector('.score .cursor'); player.pause();
-    const at = t => { sheet.update(t); return +c.getAttribute('x') + 1; };
+    const { sheet, player } = window.__hannah, c = document.querySelector('.score-box .cursor'); player.pause();
+    const at = t => { sheet.update(t); return new DOMMatrix(c.style.transform).e + 1; };
     let off = 0, back = 0, jerk = 0;
     for (const s of sheet.systems) {
       const a = s.anchors;
