@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 18:46Z">
+  <meta name="hannah-built" content="2026-12-24 18:48Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=db3cf46b67">
+  <link rel="stylesheet" href="css/app.css?v=867bf75ef5">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -238,7 +238,7 @@
         <button type="button" id="space-pause" class="pause" hidden title="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></svg></button>
         <button type="button" class="ear small" hidden title="Listen: play it on your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg><i class="listen-level"><b></b></i></button>
         <div id="space-card" class="space-card">
-          <div class="say"><h3></h3><p></p></div>
+          <div class="say"><h3></h3><p></p><ol class="cc-steps"></ol></div>
           <div>
             <div id="space-choice" class="space-choice">
               <div class="space-picks">
@@ -303,7 +303,7 @@
         <div id="walk-sky" class="sky"></div>
         <button type="button" id="walk-pause" class="pause" hidden title="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></svg></button>
         <div id="walk-card" class="space-card">
-          <div class="say"><h3></h3><p></p></div>
+          <div class="say"><h3></h3><p></p><ol class="cc-steps"></ol></div>
           <div>
             <div id="walk-choice" class="space-picks">
               <div class="hands-choice keys-choice"><button type="button" data-walk-stage="0" title="Quarter and half notes"></button><button type="button" data-walk-stage="1" title="With rests"></button><button type="button" data-walk-stage="2" title="With eighth notes"></button></div>
@@ -514,6 +514,6 @@
   <link rel="modulepreload" href="js/space.js?v=ab746be579">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=f795b4e4b9"></script>
+  <script type="module" src="js/app.js?v=48972b7799"></script>
 </body>
 </html>

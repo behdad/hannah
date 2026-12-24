@@ -1822,7 +1822,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
-  // Esc in a game: the round paused; on again, by the button; Esc twice, left.
+  // Esc in a game: the round paused; on again, by the button or Esc; left by the arrow.
   const r = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, h = window.__hannah, corners = [];
     const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -1831,20 +1831,21 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       location.hash = '#/' + id; await wait(300);
       play.click(); g.manual = true; g.step(0.8);
       const was = g.state, button = $('#' + id + '-pause'), at = button.getBoundingClientRect(); corners.push(at.right + ',' + at.top); button.click(); r[id + ' button'] = g.paused && button.hidden; play.click(); g.manual = true; esc();
-      r[id + ' paused'] = g.paused && !card.hidden && card.querySelector('h3').textContent === 'Paused' && card.textContent.includes('Esc again') && play.textContent === 'Go on' && !$('#' + id).hidden;
+      r[id + ' paused'] = g.paused && !card.hidden && card.querySelector('h3').textContent === 'Paused' && play.textContent === 'Go on' && !$('#' + id).hidden && card.querySelectorAll('.cc-steps li').length > 1 && card.querySelector('.cc-steps').clientHeight > 0;
       play.click(); g.manual = true;
       r[id + ' on'] = !g.paused && card.hidden && g.state === was;
+      esc(); esc(); g.manual = true; r[id + ' esc on'] = !g.paused && card.hidden && g.state === was && !$('#' + id).hidden;
       if (id === 'copy') {
         for (let i = 0; i < 400 && g.state !== 'turn'; i++) g.step(0.05);
         const n = g.tune.notes[0].midi; esc(); g.strike(n); r.still = g.at === 0; play.click(); r.turn = g.state === 'turn'; g.strike(n); r.goes = g.at === 1;
       }
-      esc(); esc(); await wait(300); r[id + ' left'] = !$('#home').hidden && g.state === 'ready' && !g.paused;
-      location.hash = '#/' + id; await wait(300); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused' && !card.textContent.includes('Esc again');
+      esc(); $('#' + id + ' .home-link').click(); await wait(300); r[id + ' left'] = !$('#home').hidden && g.state === 'ready' && !g.paused;
+      location.hash = '#/' + id; await wait(300); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused';
       esc(); await wait(300); r[id + ' card'] = !$('#home').hidden;
     }
     r.corner = new Set(corners).size === 1;
     return r;`);
-  Object.values(r).every(v => v === true) ? ok('Esc in the games: paused, and back to it; again, left') : fail('Esc in the games: ' + JSON.stringify(r));
+  Object.values(r).every(v => v === true) ? ok('Esc in the games: paused, and again, on; left by the arrow') : fail('Esc in the games: ' + JSON.stringify(r));
   checkErrors('Esc in the games');
 });
 

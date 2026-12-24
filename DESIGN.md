@@ -256,8 +256,8 @@ for the mouse.
   nearest the tap, on the line tapped: playing on from there, or paused
   there with its notes lit, as the slider would.
 - **Space** plays and pauses, wherever the focus is in the player.
-- **Esc** in a game's round pauses it, so a slip doesn't lose it: *Go on*
-  is back to it, Esc again leaves. Else it goes back to the songs, from a song, the piano or Settings; with
+- **Esc** in a game's round pauses it, and again goes on with it; a round is
+  left only by the arrow or the logo, so a slip doesn't lose it. Else it goes back to the songs, from a song, the piano or Settings; with
   About this song or the songbook open, it closes that first.
 - **A computer's keyboard** plays the piano, laid out as one: the middle
   row (A S D F G H J K L ; ') is the white keys from middle C, the row
@@ -383,7 +383,9 @@ note and finding its key fast, where the falling notes show her which.
   off, and its key lights up, its name big beside its staff: the notes she
   misses are the ones to learn. That note is back after two
   others.
-- How to play is said in the sky by the first cat, for a few seconds,
+- How to play, in a few steps, is on each game's card, before a round and
+  whenever it's paused: a tap on the sky does something else in each.
+- It's said in the sky too, by the first cat, for a few seconds,
   in the first round of a visit.
 - Nothing gives the key away: the cat never comes down over it, or near
   it, and the dogs follow the cat. The octave counts: its note in

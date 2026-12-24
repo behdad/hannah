@@ -867,6 +867,20 @@ const space = new SpaceCats({
     k?.classList.toggle('await', on);
   },
 });
+// How to play each game, in a few steps: on its card, before a round and
+// paused.  (The space bar, where there's likely one.)
+const SPACE_BAR = matchMedia('(hover: hover) and (pointer: fine)').matches ? ', or press the space bar,' : '';
+const HOW_TO = {
+  space: ['Read the cat’s note and play it, before the cat comes down.', `Not sure? Tap the sky${SPACE_BAR} to hear the note.`],
+  copy: ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!', `Forgot? Tap the sky${SPACE_BAR} to hear it again.`],
+  walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar' : ', or tap the garden'}.`, 'Count along, 1 2 3 4. On a rest, don’t jump.'],
+};
+function howTo(id, el = $(`#${id}-card .cc-steps`)) {
+  el.replaceChildren(...HOW_TO[id].map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  return el;
+}
+howTo('space');
+howTo('walk');
 const spaceOn = () => space.state !== 'ready' && space.state !== 'over';
 spaceKb.onPress = (midi, velocity) => {
   if (spaceHeld.has(midi)) return;
@@ -989,6 +1003,7 @@ function syncSpace() {
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
     `<i class="${done[i] ? done[i].caught && !done[i].first ? 'done faint' : 'done' : ''}${space.state === 'caught' && !space.paused && i === done.length - 1 ? ' new' : ''}">${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');   // (faint: caught, but not at the first key)
   $('#space-card').hidden = on && !space.paused;
+  $('#space-card .cc-steps').hidden = space.state === 'over';
   $('#space-pause').hidden = !on || space.paused;
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
@@ -1007,7 +1022,7 @@ function syncSpace() {
   const { result } = space, over = space.state === 'over';
   $('#space-card h3').textContent = over ? result.perfect ? 'Perfect round!' : `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
   const say = $('#space-card p'), names = over ? [...new Set(result.found.map(spaceName))] : [];   // (once, though in two octaves)
-  say.textContent = !over ? 'Choose the notes to practice' : names.length ? (result.perfect ? 'Every note on the first try: ' : 'On the first try: ') : 'Another round?';
+  say.textContent = !over ? '' : names.length ? (result.perfect ? 'Every note on the first try: ' : 'On the first try: ') : 'Another round?';
   if (names.length) {
     const b = document.createElement('b');
     b.textContent = names.join(settings.names === 'persian' ? '، ' : ', ');
@@ -1147,12 +1162,12 @@ function syncCopy() {
     $('#copy-card h3').append(name);
   }
   say.replaceChildren();
-  if (copy.paused) say.append('The cats are waiting for you.');
-  else if (!over) {
+  if (copy.paused) { const p = document.createElement('p'); p.textContent = 'The cats are waiting for you.'; say.append(p); }
+  if (!over) {
     const steps = document.createElement('ol');
     steps.className = 'cc-steps';
-    for (const t of ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!']) { const li = document.createElement('li'); li.textContent = t; steps.append(li); }
-    say.append(steps, 'Play it to the end to find out which song it is.');
+    say.append(howTo('copy', steps));
+    if (!copy.paused) say.append('Play it to the end to find out which song it is.');
   }
   if (song?.titleFa) {
     const fa = document.createElement('span');
@@ -1293,6 +1308,7 @@ function syncWalk() {
   $('#walk-card').hidden = walkOn();
   $('#walk-pause').hidden = !walkOn();
   $('#walk-choice').hidden = walk.paused;
+  $('#walk-card .cc-steps').hidden = over;
   wakeLock(walkOn() || player.playing);
   if (walkOn()) return;
   const h = $('#walk-card h3'), p = $('#walk-card p');
@@ -1300,7 +1316,7 @@ function syncWalk() {
   if (walk.paused) { h.textContent = 'Paused'; p.textContent = 'The cat is waiting for you.'; return; }
   if (!over) {
     h.textContent = 'Catwalk';
-    p.textContent = 'Each note is a flowerpot. Count along, 1 2 3 4, and jump on every note: any key, or tap the garden.';
+    p.textContent = '';
     chooseWalk(walkStage, walkFog);
     return;
   }
@@ -2031,17 +2047,16 @@ $('#song-about').addEventListener('click', () => {
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.about')) closeInfo(); }, true);
 // Esc: closes what's open over the page (About this song, the songbook),
-// or pauses a game's round (so it isn't lost by a slip: Go on is back to
-// it, Esc again leaves), or else goes back to the songs, as the logo does.
+// or pauses a game's round, and goes on with it (it's left by the arrow,
+// not lost by a slip), or else goes back to the songs, as the logo does.
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.repeat || !$('#home').hidden || e.target.closest?.('select')) return;
   if (!$('#play').hidden && !$('#song-info').hidden) closeInfo();
   else if (!$('#piano').hidden && !$('#book').hidden) $('#take-book').click();
   else {
-    const [game, id] = !$('#space').hidden ? [space, 'space'] : !$('#copy').hidden ? [copy, 'copy'] : !$('#walk').hidden ? [walk, 'walk'] : [];
-    if (game && !['ready', 'over'].includes(game.state) && !game.paused) {
-      game.pause(true);
-      $(`#${id}-card :is(p, .cc-tell)`).append(' Esc again to leave.');
+    const game = !$('#space').hidden ? space : !$('#copy').hidden ? copy : !$('#walk').hidden ? walk : null;
+    if (game && !['ready', 'over'].includes(game.state)) {
+      if (!game.paused) game.pause(true); else if (game === walk) walkPlay(); else game.pause(false);
       return;
     }
     location.hash = $('#play').hidden ? '#/' : songFrom;

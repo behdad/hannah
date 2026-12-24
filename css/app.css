@@ -1073,6 +1073,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (max-height: 500px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
 @media (max-width: 599px) { .cc-buttons { gap: 10px 8px; } .cc-buttons > * { padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; } }
 .cc-steps { width: fit-content; margin: 0 auto 10px; padding: 0 0 0 1.4em; text-align: left; line-height: 1.55; }
+.space-card p:empty { display: none; }
+.space-card .say > .cc-steps { margin-bottom: 16px; font-size: 18px; }
+@media (max-height: 500px) { .space-card .say > .cc-steps { margin: 0; font-size: 15px; } }
 .cc-steps li::marker { color: var(--accent); font-weight: 700; }
 @media (max-height: 500px) { .cc-steps { margin-bottom: 4px; line-height: 1.4; } }
 .cc-tell { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
