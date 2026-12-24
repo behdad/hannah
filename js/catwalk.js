@@ -30,7 +30,7 @@ const LAG = [-0.05, 0.25];     // a screen's or a speaker's delay, at most
 const TOLD = 0.17;              // and how long after it's struck a real piano's note is known to be one (listen.js)
 const PER_SECOND = 0.325;      // how much of the stage goes by,
 const WIDE = 1180;             // px: of one no wider than this (a tablet's): wider, more is seen, no faster (the fog too: app.css)
-const CAT_AT = 0.2;            // where on it the cat is
+const CAT_AT = 0.2;            // where on it the cat is (on a wider one, on a tablet's in its middle: as near the notes)
 
 // What to walk is chosen: { time, notes, rests }: which of these times; how
 // many of its notes, each choice adding to the one before; and rests or not.
@@ -431,7 +431,7 @@ export class Catwalk {
   // Where it all is, now.  A pot is under the cat in the middle of a jump
   // made on its note.
   draw() {
-    const { time, width } = this, speed = Math.min(width, WIDE) * PER_SECOND, cat = width * CAT_AT;
+    const { time, width } = this, go = Math.min(width, WIDE), speed = go * PER_SECOND, cat = (width - go) / 2 + go * CAT_AT;
     this.wallEl.style.transform = `translateX(${-((time * speed) % 96)}px)`;
     this.notes.forEach((n, i) => {
       const x = cat + (n.t + 0.2 - time) * speed, pot = this.potsEl.children[i], seen = x > -80 && x < width + 80;

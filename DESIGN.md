@@ -536,7 +536,8 @@ Copycat which note, heard; this is when.
   with only quarters and halves they don't: they'd have her jump twice as fast. A rhythm has six seconds to be read in, the
   last bar counted, 1 2 3 4.
 - The pots come in time, so they can be jumped by eye, without reading.
-  On a stage wider than a tablet's they come no faster: more of them are seen.
+  On a stage wider than a tablet's they come no faster: more of them are seen; and
+  the cat is nearer the middle, as far from the notes above as on a tablet.
   So each choice is played first with them in sight, and the count written under
   the notes (1 2 & 3 4); then in *Fog*: they come out of it too late to
   jump by, there's no count, and the notes have to say. No line moves

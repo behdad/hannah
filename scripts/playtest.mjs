@@ -1973,7 +1973,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       until(() => w.i === 1); const [a, , c] = w.notes; to(a.t - 0.15); w.strike(); r.soon = a.hit < -0.1 && w.faults.extra === 0; to(w.notes[1].t); w.strike(); to(c.t - 0.25); w.strike(); r.bump = w.faults.extra === 1 && c.hit === null && document.querySelectorAll('.cw-flyers .bumped').length === 1; }
     // As fast on a wide screen as on a tablet, a pot under the cat when it should be.
     { begin(); until(() => w.state === 'walk'); const x = (i = 0) => new DOMMatrix($('.cw-pots').children[i].style.transform).e + w.potWidth / 2, wide = w.width, go = width => { w.width = width; w.draw(); const a = x(); w.step(0.1); const b = x(); w.time -= 0.1; return (a - b) * 10; }, near = (a, b) => Math.abs(a - b) < 2.5;
-      r.pace = near(go(2560), 383.5) && near(go(1180), 383.5) && near(go(800), 260); w.width = 2560; to(w.notes[2].t + 0.2); r.under = Math.abs(x(2) - 512) < 1; w.width = wide; }
+      r.pace = near(go(2560), 383.5) && near(go(1180), 383.5) && near(go(800), 260); w.width = 2560; to(w.notes[2].t + 0.2); r.under = Math.abs(x(2) - 926) < 1; w.width = wide; }
     // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps; the button and Enter pause.
     begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
     r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';

@@ -1106,15 +1106,16 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @keyframes cw-flap { from { transform: none; } to { transform: scaleY(-.3); } }
 .cw-flyers .bumped svg { animation: cw-bumped .9s ease-in both; }
 @keyframes cw-bumped { 30% { transform: translateY(-30%) rotate(-28deg); } to { transform: translate(-30%, -210%) rotate(24deg); } }
-.cw-cat { left: 20cqw; width: var(--size); margin-left: calc(var(--size) / -2); transform: translateY(calc(var(--up, 0) * var(--size) * -1.05)); }
+.cw-cat { left: var(--cat); width: var(--size); margin-left: calc(var(--size) / -2); transform: translateY(calc(var(--up, 0) * var(--size) * -1.05)); }
 .cw-cat > svg { transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 90%; }
 .cw-cat.trips > svg { animation: cw-trip .5s ease-out; }
 @keyframes cw-trip { 25% { transform: translate(6%, 8%) rotate(26deg); } 60% { transform: rotate(-9deg); } }
 .cw-cat.joy > svg { animation: party-jump .28s cubic-bezier(.3, 0, .4, 1) 6 alternate; }
 .cw-top .nearly { position: static; border-radius: 999px; padding: .25em .9em .3em; font-size: clamp(18px, min(8cqh, 6cqw), 34px); animation-duration: 1.5s; }
 /* The fog: from a little ahead of the cat on. */
-/* (As near the cat, in time, on any stage: --go is what its speed's a share of, WIDE in catwalk.js.) */
-.cw-fog { --go: min(100cqw, 1180px); position: absolute; left: calc(20cqw + var(--go) * .09); right: 0; bottom: 0; height: 86cqh; opacity: 0; transition: opacity .6s; background: linear-gradient(90deg, transparent, #e4ecec calc(var(--go) * .07)); -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
+/* (Where the cat is, and the fog as near it, in time, on any stage: --go is what the speed's a share of, WIDE in catwalk.js.) */
+.cw-cat, .cw-fog { --go: min(100cqw, 1180px); --cat: calc((100cqw - var(--go)) / 2 + var(--go) * .2); }
+.cw-fog { position: absolute; left: calc(var(--cat) + var(--go) * .09); right: 0; bottom: 0; height: 86cqh; opacity: 0; transition: opacity .6s; background: linear-gradient(90deg, transparent, #e4ecec calc(var(--go) * .07)); -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
 .foggy .cw-fog { opacity: 1; }
 /* The rhythm, on its paper; what's going on, under it; the count, big. */
 .cw-top { position: absolute; left: 12px; right: 12px; top: 3.5cqh; display: flex; flex-direction: column; align-items: center; gap: 1.6cqh; pointer-events: none; }
