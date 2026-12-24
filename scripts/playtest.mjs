@@ -636,14 +636,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       .observe(document.querySelector('.piano-link svg'), { subtree: true, attributes: true, attributeFilter: ['class'] });
     return [48, 53].map(m => { const r = document.querySelector('.piano-link [data-midi="' + m + '"]').getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 12]; });`);
   const slid = [];
-  // (The cat put on a key they cross, to hop as it's played; and on one they don't, not to.)
-  const hops = [];
+  // (The cat, wherever it sits, runs after them and stays on the last key.)
+  const rests = [];
   for (const finger of [true, false]) {
     await b.js(`const sw = document.querySelector('#cats'), cat = document.querySelector('.card-cat');
-      for (let i = 0; i < 2000 && !(window.__hannah.settings.cats && (cat.firstElementChild.getAttribute('x') < 60) === ${finger}); i++) sw.click();
-      await new Promise(r => setTimeout(r, 700));
-      window.__hops = 0;
-      if (!cat.hop) { cat.hop = cat.animate; cat.animate = (...a) => { window.__hops++; return cat.hop(...a); }; }`);
+      for (let i = 0; i < 2000 && !(window.__hannah.settings.cats && +cat.firstElementChild.getAttribute('x') !== 55); i++) sw.click();
+      await new Promise(r => setTimeout(r, 700));`);
     const at = i => ({ x: ends[0][0] + (ends[1][0] - ends[0][0]) * i / 12, y: ends[0][1] });
     const send = (step, i) => finger
       ? b.send('Input.dispatchTouchEvent', { type: ['touchStart', 'touchMove', 'touchEnd'][step], touchPoints: step === 2 ? [] : [at(i)] })
@@ -652,10 +650,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     await send(0, 0);
     for (let i = 1; i <= 12; i++) await send(1, i);
     await send(2, 12);
-    hops.push(await b.js('return window.__hops;'));
+    rests.push(await b.js(`const c = document.querySelector('.card-cat'); await new Promise(r => setTimeout(r, 450)); return c.firstElementChild.getAttribute('x') + ' ' + getComputedStyle(c).transform;`));
     slid.push(await b.js(`await new Promise(r => setTimeout(r, 500)); return [...window.__lit].join() + ' ' + (document.querySelector('#piano').hidden && location.hash === '#/' ? 'shut' : 'open');`));
   }
-  slid.every(x => x === '48,50,52,53 shut') && hops.join() === '1,0' ? ok("slid along, the piano card's keys play and the piano stays shut; the cat hops on its own key") : fail(`the card's keys slid along went wrong: ${JSON.stringify({ slid, hops })}`);
+  slid.every(x => x === '48,50,52,53 shut') && rests.every(x => x === '55 none') ? ok("slid along, the piano card's keys play and the piano stays shut; the cat runs after them, and stays on the last") : fail(`the card's keys slid along went wrong: ${JSON.stringify({ slid, rests })}`);
   // The cats' switch, seen: the Piano card's cat jumps off, and another on.
   const cardCat = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));

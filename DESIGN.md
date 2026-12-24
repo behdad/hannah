@@ -430,8 +430,9 @@ between a loop's rounds. The app's then plain, for grownups.
 
 What the switch does is seen by it: a cat with its flower sits on the
 Piano card's keys, and jumps off when they're turned off. Turned on
-again, the next finger's cat jumps on, on another key. Its own
-key played, it hops. (On the card, not the logo: its
+again, the next finger's cat jumps on, on another key. A finger slid
+along the keys, it runs after it, a hop to each as it's played, and
+stays on the last. (On the card, not the logo: its
 keys are big enough, and the logo's the same on every page.)
 
 Each finger has its own cat, which jumps onto the key that finger plays

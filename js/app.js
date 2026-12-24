@@ -1445,19 +1445,37 @@ const cardCat = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 cardCat.setAttribute('class', 'card-cat');
 $('.piano-link svg').append(cardCat);
 let cardFinger = 1, cardKey = 40, cardJump = 0;   // (the key, by its x)
+// (On a white key, at its front; on a black one, at its front, higher.)
+const cardSpot = key => {
+  const [x, y, w, h] = ['x', 'y', 'width', 'height'].map(a => +key.getAttribute(a));
+  return { x: Math.max(0, x + w / 2 - 15), y: key.matches('.b') ? y + h - 35 : 24 };
+};
+let cardAt = null;
 function showCardCat() {
   cardCat.innerHTML = catSvg(catFor(cardFinger));
-  const cat = cardCat.firstElementChild;
-  for (const [k, v] of Object.entries({ x: cardKey - 5, y: 24, width: 30, height: 33 })) cat.setAttribute(k, v);
+  placeCardCat($(`.piano-link .k[x="${cardKey}"]`));
+}
+function placeCardCat(key) {
+  cardAt = cardSpot(key);
+  for (const [k, v] of Object.entries({ ...cardAt, width: 30, height: 33 })) cardCat.firstElementChild.setAttribute(k, v);
 }
 showCardCat();
-// Its own key played: it hops.
+// A finger slid along the card's keys: the cat runs after it, a hop to
+// each key as it's played, from wherever it has got to, and stays on the
+// last.
+let cardHop = null;
 function hopCardCat(key) {
-  if (!settings.cats || +key.getAttribute('x') !== cardKey || !key.matches('.piano-link .k')) return;
-  cardCat.animate([
-    { transform: 'none' }, { transform: 'translateY(-45%) scale(.95, 1.08)', offset: .4 },
+  if (!settings.cats || !key.closest('.piano-link')) return;
+  const now = new DOMMatrix(getComputedStyle(cardCat).transform), from = cardAt;
+  cardHop?.cancel();
+  placeCardCat(key);
+  cardKey = +key.getAttribute('x');
+  const x = from.x + now.e - cardAt.x, y = from.y + now.f - cardAt.y;
+  cardHop = cardCat.animate([
+    { transform: `translate(${x}px, ${y}px)` },
+    { transform: `translate(${x * .25}px, ${key.matches('.b') ? -4 : -14}px) scale(.95, 1.08)`, offset: .35 },
     { transform: 'scale(1.1, .88)', offset: .8 }, { transform: 'none' },
-  ], { duration: 380, easing: 'ease-out' });
+  ], { duration: 300, easing: 'ease-out' });
 }
 // The cats' switch, on the song list: for every song, and the piano.
 $('#cats').addEventListener('click', () => {
