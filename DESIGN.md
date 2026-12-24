@@ -47,10 +47,11 @@ for the mouse.
   classical, holidays, rags and blues, Romani; a style is listed once a
   song has it; Iranian is any style, as an Iranian birthday song is a
   holiday one too. Each kind has its colour: Iranian turquoise (as
-  Persian tiles), children's amber, folk green, classical blue, holidays
-  red, rags and blues purple, Romani orange. It's a card's
+  Persian tiles), children's sky blue, folk green, classical a grey
+  lavender, holidays pink (no amber and red by the green: a traffic
+  light), rags and blues purple, Romani orange. It's a card's
   background, pale (an Iranian song's turquoise, whatever its style; a
-  strong strip on the edge looked like a level: green, amber, red), a dot
+  strong strip on the edge looked like a level), a dot
   beside each choice in the menu (all of them in one for All songs), and
   the menu's own once chosen. And a search
   (any word of the title, the Persian title, the meaning or the
