@@ -2050,7 +2050,7 @@ async function hearGame() {
   syncGameEar();
   const level = () => {
     if (!L.on) return;
-    for (const b of document.querySelectorAll('.ear .listen-level b')) b.style.transform = `scaleX(${Math.min(1, L.level).toFixed(3)})`;
+    for (const b of document.querySelectorAll('.ear.small')) b.style.setProperty('--level', Math.min(1, L.level).toFixed(3));
     requestAnimationFrame(level);
   };
   requestAnimationFrame(level);

@@ -34,6 +34,7 @@ const KNOWN = 0.9;   // so much of a round found at once: another note in the ne
 const SLOW = 11, FAST = 4;          // seconds to come down
 const QUICKER = 0.1, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
 const CAUGHT = 1.3, LANDED = 2.6;   // seconds, till the next cat
+const EAR = 72;   // the microphone's corner, its width
 const FLOWERING = 700;              // ms
 
 // A note on its hand's staff, 13 by 10 staff spaces (10 units each; the
@@ -235,11 +236,12 @@ export class SpaceCats {
     this.draw();
   }
 
-  // Somewhere across the sky, but not over its key, or near it.
+  // Somewhere across the sky, but not over its key, or near it, nor under
+  // the microphone, top right.
   place() {
     const { el, note } = this.cat, W = this.sky.clientWidth, w = el.offsetWidth;
     const k = this.kb.geometry.keys[note.midi], key = k.x + k.w / 2, off = Math.max(w * 0.35, this.kb.geometry.whiteWidth * 2.5);
-    const free = [[w / 2 + 6, key - off], [key + off, W - w / 2 - 6]].filter(([a, b]) => b > a);
+    const free = [[w / 2 + 6, Math.min(key - off, W - w / 2 - EAR)], [key + off, W - w / 2 - EAR]].filter(([a, b]) => b > a);
     let r = this.random() * free.reduce((sum, [a, b]) => sum + b - a, 0);
     this.cat.x = W / 2;
     for (const [a, b] of free) { if (r <= b - a) { this.cat.x = a + r; break; } r -= b - a; }

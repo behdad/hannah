@@ -477,7 +477,7 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   last, are kept on the device. Nothing to choose: the song decides the
   notes.
 - **Listen, in both games** (a microphone, *My piano* on their cards, and
-  small in the corner in a round; off until she turns it on, and kept, for
+  small in the top right corner in a round; off until she turns it on, and kept, for
   both): her own piano for the keys, by the same listening as in the songs
   (see Listen). A game knows the note it waits for: heard, it's a key
   struck. Another note heard counts as a wrong key only if the right one
@@ -487,7 +487,8 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   first note may be any, so humming would pass for reading. While the
   cats sing it waits for nothing, and their last note rings out before her
   turn. Open in a round only: closed on the cards, paused, the page
-  hidden or left.
+  hidden or left. While it's open the corner's microphone is red and
+  glows, with a ring that grows with what it hears.
 - The keys are tall here: little goes on over them. They're the same all through a tune, with others round it: a range
   just as wide as the tune would give it away.
 
