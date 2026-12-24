@@ -729,7 +729,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   margin: 0;
   padding: 0 14px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1.5px solid var(--accent-border);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);   /* (to be read over the notes) */
   box-shadow: var(--shadow);
   font: 400 22px/1.4 var(--sans);
   color: var(--ink);
@@ -778,7 +779,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   margin: 0;
   padding: 6px 16px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1.5px solid var(--accent-border);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);   /* (to be read over the notes) */
   box-shadow: var(--shadow);
   font: 400 22px/1.4 var(--sans);
   color: var(--ink);
