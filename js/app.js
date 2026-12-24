@@ -197,6 +197,7 @@ const opened = () => new Set(store.get('open', []));
 function songRow(box, key, head, songs, played, at, grid = false, card = songCard) {
   const sec = document.createElement('section');
   sec.className = 'level';
+  sec.dataset.row = key;
   const n = `${songs.length} ${songs.length === 1 ? 'song' : 'songs'}`;
   const open = !grid && key !== 'recent' && opened().has(String(key));
   sec.innerHTML = `<h3>${head}${key === 'recent' ? '' : grid || songs.length < 5 ? `<span class="count">${n}</span>` : ''}</h3><div class="row-wrap"></div>`;
@@ -1862,14 +1863,23 @@ function growPiano(open) {
 
 // The song's page, cut to its card's shape and in its colour (a sheet of it
 // over all but the bar, thinning out), opens to the whole screen.  A
-// song may have two cards (in Keep playing, and in its level): the one
-// tapped, or, going back, the one nearest to where that was.
-let tappedCard = { left: 0, top: 0 };
-$('#home').addEventListener('click', e => { const c = e.target.closest('.song'); if (c) tappedCard = box(c); }, true);
+// song may have two cards (in Keep playing, and in its level): it opens
+// from the one tapped, and goes back into the one in the same row, the
+// list scrolled to it if need be (Keep playing, new there, may have
+// pushed it down).
+let tapped = {};
+const rowOf = card => card.closest('[data-row]')?.dataset.row;
+$('#home').addEventListener('click', e => { const c = e.target.closest('.song'); if (c) tapped = { href: c.getAttribute('href'), row: rowOf(c) }; }, true);
 function growSong(open) {
   const id = open ? song?.id : lastSong;
-  const far = c => Math.hypot(box(c).left - tappedCard.left, box(c).top - tappedCard.top);
-  const card = [...document.querySelectorAll(`#home .song[href="#/play/${id}"]`)].filter(c => !outOfSight(box(c))).sort((a, b) => far(a) - far(b))[0];
+  const href = `#/play/${id}`, cards = [...document.querySelectorAll(`#home .song[href="${href}"]`)];
+  let card = tapped.href === href && cards.find(c => rowOf(c) === tapped.row);
+  if (card && !open) {
+    const r = box(card), over = r.bottom + 16 - innerHeight;
+    if (over > 0) $('#home').scrollTop += over;
+    else if (r.top < 16) $('#home').scrollTop += r.top - 16;
+  }
+  if (!card || outOfSight(box(card))) card = cards.find(c => !outOfSight(box(c)));
   if (!card) return null;
   const page = $('#play'), title = $('#song-title'), name = card.querySelector('.t');
   const p = box(page), c = box(card), t = box(title), n = box(name);

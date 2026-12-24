@@ -266,7 +266,8 @@ one played to the end away from it.
 **A card opens into its page.** A song's card on the front page grows into
 the song's page, in the card's color till it's nearly there, its name
 going up to its place in the bar's corner; the piano's keys grow into the
-piano's. Going back, each folds into its card. So it's seen where a page
+piano's. Going back, each folds into its card: a song's in the row it was
+chosen from, not Keep playing, the list scrolled to show it if need be. So it's seen where a page
 came from and how to get back. Under half a second, and the page can be
 used meanwhile; plainly, with no animation, when the card's out of sight
 or with reduced motion.
@@ -290,7 +291,7 @@ an octave or more as it has room for (two on a tablet, white keys about
 screen and the note's name smaller), and at the bar's end, small (it's touched once in a while), a little keyboard of the whole piano with the
 keys on screen framed in red: drag the frame, or tap, to move them
 there, an octave at a time (the lowest C kept); no arrows, the map is
-enough and big enough to touch and a dot on middle C (the same in every naming: Do and دو have no octave
+enough and big enough to touch and a dot on middle C (the same in every naming: Do has no octave
 numbers), the note
 played named big above the keys (as the notes are named, letters if
 none is chosen) (a Persian name right to left, its sign after it: ♯دو), and the cats, on or off as in a song: with no fingers to go by, the
@@ -648,8 +649,9 @@ B♭ with none). A song with no left hand has no chords.
 
 Each C on the player's keyboard is named, to find your place, in the
 note names chosen in Settings: C4 in letters (and with fingers), with
-the octave as letter names number them; Do or دو in solfège or Persian,
-which don't number octaves. Middle C is in the accent colour in every
+the octave as letter names number them; دو۴ in Persian, numbered the
+same; just Do in solfège, as France numbers it one less (middle C is do3
+there) and Do4 would read wrong. Middle C is in the accent colour in every
 naming: the key she finds first.
 
 ## Addresses

@@ -597,7 +597,16 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     await go('#/');
     const back = play.classList.contains('leaving');
     await wait(700);
-    return { start, full, back, done: !document.querySelector('.leaving') && play.hidden };`);
+    // (Chosen from its level, back into its level, not Keep playing; the lowest one in sight, pushed down by that, still in sight.)
+    localStorage.removeItem('hannah.recent'); await go('#/settings'); await go('#/'); await wait(100);
+    const low = [...document.querySelectorAll('#home [data-row]:not([data-row=recent]) .song')].filter(c => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right < innerWidth && r.bottom < innerHeight; }).at(-1);
+    const href = low.getAttribute('href'), row = low.closest('[data-row]').dataset.row;
+    low.click(); await wait(900); await go('#/');
+    for (const a of document.getAnimations()) if (a.effect.target === play || a.effect.target === title) a.currentTime = 415;
+    const again = document.querySelector('[data-row="' + row + '"] .song[href="' + href + '"]');
+    const same = near(at(title), at(again.querySelector('.t'))) && again.getBoundingClientRect().bottom <= innerHeight && !!document.querySelector('[data-row=recent] .song');
+    await wait(700);
+    return { start, full, back, same, done: !document.querySelector('.leaving') && play.hidden };`);
   Object.values(opens).every(Boolean) ? ok("a song's card opens into its page, and back") : fail("a song's card opening went wrong: " + JSON.stringify(opens));
 
   // Esc: back to the songs, from a song (its About closed first), the piano (the songbook first) and Settings.

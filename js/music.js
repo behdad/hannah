@@ -125,11 +125,14 @@ const NAMES_IN = {
   persian: { C: 'دو', D: 'ر', E: 'می', F: 'فا', G: 'سل', A: 'لا', B: 'سی' },
 };
 // The name written on each C of the keyboard, to find your place: C4 in
-// letters (or with fingers), with its octave as letter names number them;
-// Do or دو in the others, which don't (middle C is marked by colour).
+// letters (or with fingers), with its octave as letter names number them,
+// and دو۴ in Persian, the same; just Do in solfège, whose own numbers are
+// one less in France (middle C, marked by colour in all, is do3 there).
 export function cName(midi, labels) {
-  if (labels === 'solfege' || labels === 'persian') return NAMES_IN[labels].C;
-  return `C${Math.floor(midi / 12) - 1}`;
+  const octave = Math.floor(midi / 12) - 1;
+  if (labels === 'solfege') return NAMES_IN.solfege.C;
+  if (labels === 'persian') return NAMES_IN.persian.C + '۰۱۲۳۴۵۶۷۸۹'[octave];
+  return `C${octave}`;
 }
 const ALTER_SIGN = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' };
 export const LABELS = ['fingers', 'letters', 'solfege', 'persian'];
