@@ -704,7 +704,9 @@ The address always says what's on screen, so it can be copied and sent
   on or off (the microphone still waits for a tap), fingers on or off, its notes named so (or `none`). An
   older link's `labels=` (fingers, or one naming) still opens as it
   meant. All of them, always, so a link means the same
-  on another tablet.
+  on another tablet. And `loop=5-8` while measures are looped, by the
+  numbers the sheet music prints (a pickup is 0): a teacher can send just
+  what to practise.
 
 Opening one sets those as if chosen here (they're kept). After that the
 address follows each change, replacing itself rather than adding a step

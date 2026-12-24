@@ -1098,6 +1098,27 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // A loop's in the song's address, by its measures' printed numbers, and
+  // opened from it; not the next song's; nonsense is no loop.
+  const looped = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms)), said = () => new URLSearchParams(location.hash.split('?')[1]).get('loop');
+    const loop = () => { const l = window.__hannah.sheet.loop, p = window.__hannah.player.loop; return l && p ? l.a + ',' + l.b + ' ' + said() : 'none ' + said(); };
+    const r = {}, open = async h => { location.hash = h; await wait(700); return loop(); };
+    r.plain = await open('#/play/jingle-bells?view=sheet&loop=2-3');   // (measures 1 and 2, from 0)
+    document.querySelector('#loop').click(); r.off = loop();
+    document.querySelector('#loop').click(); r.on = loop();
+    r.next = await open('#/play/hot-cross-buns');
+    r.pickup = await open('#/play/fur-elise?loop=1-4');
+    await open('#/'); r.long = await open('#/play/hot-cross-buns?loop=3-999');
+    const n = window.__hannah.song.bars.length; r.long = r.long === '2,' + (n - 1) + ' 3-' + n;
+    await open('#/'); r.bad = await open('#/play/jingle-bells?loop=9-2');
+    await open('#/'); return r;`);
+  const looks = { plain: '1,2 2-3', off: 'none null', on: '1,2 2-3', next: 'none null', pickup: '1,4 1-4', long: true, bad: 'none null' };
+  JSON.stringify(looped) === JSON.stringify(looks) ? ok('a loop is in the address, by its measures’ numbers, and opens from it') : fail('a loop in the address: ' + JSON.stringify(looped));
+  checkErrors('a loop in the address');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Copyable addresses: one opens a song as it says, and the address
   // follows changes; the song list's says its choices.

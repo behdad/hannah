@@ -1213,6 +1213,7 @@ function openSong(id) {
   away = false;
   song = prepare(s);
   song.chords = chordsOf(song);
+  const toLoop = loopFrom(query().get('loop'));
   fromUrl(s);
   $('#song-title').textContent = s.title;
   // Its title tapped: its Persian title (an Iranian song), its meaning, its composer, a line each; its level.
@@ -1245,6 +1246,7 @@ function openSong(id) {
   $('#seek').value = 0;
   syncPlaying();
   syncButtons();
+  if (toLoop) setLoop(toLoop);
   clearTimeout(turnTimer);
   turnTimer = setTimeout(hintTurn, 900);   // (once the page has opened)
 }
@@ -1351,6 +1353,17 @@ function setLoop(to) {
   player.setLoop(to && { from: song.bars[to.a].start, to: last.start + last.len });
   syncLoop();
   syncPlaying();
+  syncUrl();
+}
+// In the address: 5-8, the measures' numbers as the sheet music prints
+// them (from the first whole one: a pickup is 0).
+const firstNumber = () => song.bars[0].len < song.beatsPerBar - 1e-9 ? 0 : 1;
+const loopText = () => `${loop.a + firstNumber()}-${loop.b + firstNumber()}`;
+function loopFrom(text) {
+  const m = /^(\d+)-(\d+)$/.exec(text || '');
+  if (!m) return null;
+  const a = m[1] - firstNumber(), b = Math.min(m[2] - firstNumber(), song.bars.length - 1);
+  return a >= 0 && a <= b ? { a, b } : null;
 }
 function syncLoop(shown = loop) {
   $('#loop').classList.toggle('on', !!loop);
@@ -1912,6 +1925,7 @@ function syncUrl() {
     hash = `#/play/${song.id}?` + new URLSearchParams({
       tempo: bpm(), view: settings.view, plays: settings.plays,
       cats: settings.cats ? 'on' : 'off', beat: settings.beat ? 'on' : 'off', wait: settings.wait ? 'on' : 'off', listen: settings.listen ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
+      ...(loop ? { loop: loopText() } : {}),
     });
   } else if (!$('#home').hidden) {
     const q = new URLSearchParams();
