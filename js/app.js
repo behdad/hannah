@@ -27,14 +27,15 @@ const store = {
   set(k, v) { try { localStorage.setItem('hannah.' + k, JSON.stringify(v)); } catch {} },
 };
 const settings = {
-  // The hands the app plays: 'both', 'left', 'right' or 'none' (she plays
-  // the rest, on her piano).  (Was "mode": the app, or silent.)
+  // The hands in use: 'both', 'left', 'right' or 'none'.  The app plays
+  // them (she plays the rest, on her piano), or, waiting (below), she does.
+  // (Was "mode": the app, or silent.)
   plays: store.get('plays', store.get('mode', 'app') === 'me' ? 'none' : 'both'),
   view: store.get('view', 'falling'),   // 'falling' | 'sheet'
   cats: store.get('cats', true),
   beat: store.get('beat', true),   // the practice beat: a click on each beat (on unless turned off)
-  // Wait for me: the song waits at each of her notes (the hands the app
-  // doesn't play) till she strikes it on the keys here.
+  // Wait for me: the song waits at each note of the hands in use till she
+  // strikes it on the keys here.
   wait: store.get('wait', false),
   // Listen: waiting, for her notes played on her own piano, heard by the
   // microphone (opened only from a tap: Play, or this).
@@ -55,10 +56,10 @@ const settings = {
 const PLAYS = ['both', 'left', 'right', 'none'];
 let listener = null;   // the microphone's, once asked for (Listen, below)
 if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
-// Does the app play this hand?
-const appPlays = hand => settings.plays === 'both' || settings.plays === hand;
-// (Waiting with no hand of hers, the app playing both, waits for nothing: off.)
-if (settings.wait && settings.plays === 'both') settings.wait = false;
+// Is this hand in use (its hand lit in the bar)?  And does the app play it?
+// (Waiting, she plays it: the app's silent.)
+const inUse = hand => settings.plays === 'both' || settings.plays === hand;
+const appPlays = hand => !settings.wait && inUse(hand);
 if (!settings.wait) settings.listen = false;
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
 if (!['cs', 'small', 'big'].includes(settings.written)) settings.written = 'cs';
@@ -601,7 +602,7 @@ const player = new Player({
   // (A round of the loop: a cat for it, if she's playing any of it.)
   onRound: seconds => {
     rounds++;
-    if (!away && settings.cats && settings.plays !== 'both') roundDone($('#play .stage'), rounds, seconds * 1000);
+    if (!away && settings.cats && (settings.wait || settings.plays !== 'both')) roundDone($('#play .stage'), rounds, seconds * 1000);
   },
   // (Played to the end away from it: put away, and the bar goes.)
   onEnd: () => {
@@ -623,10 +624,10 @@ player.speed = settings.speed;
 // A note sounds when the app plays its hand.
 player.soundFor = n => appPlays(n.hand);
 // (The beat's clicks: soft with the app playing both hands; full once she plays, on her own piano.)
-player.softClicks = () => settings.plays === 'both';
-// Wait for me: the song waits for her notes, those of the hands the app
-// doesn't play.  (Again whenever the hands change.)
-const applyWait = () => player.setWait(settings.wait ? n => !appPlays(n.hand) : null);
+player.softClicks = () => !settings.wait && settings.plays === 'both';
+// Wait for me: the song waits for the notes of the hands in use; with none
+// (or none the song has), for them all.  (Again whenever the hands change.)
+const applyWait = () => player.setWait(settings.wait ? n => inUse(n.hand) || !song?.notes.some(o => inUse(o.hand)) : null);
 applyWait();
 // While it waits, the keys to strike beat (her finger's colour, as lit);
 // each struck one of a chord stops.
@@ -1500,24 +1501,20 @@ $('#sheet').addEventListener('click', e => {
   player.seek(t > 0 ? t : player.leadIn());
 });
 
-// The hands changed: what sounds, and what the song waits for (the app
-// playing both, nothing: waiting goes off).
+// The hands changed, or the waiting: what sounds, and what the song waits for.
 function handsChanged() {
-  if (settings.plays === 'both' && settings.wait) { settings.wait = false; store.set('wait', false); listenOff(); }
   player.resound();
   applyWait();
   syncButtons();
 }
-// Wait for me, on: the song waits for her hands (the app playing both,
-// she takes them both).
+// Wait for me: the song waits for the hands lit, and leaves them as they
+// are: off again, the app plays them as before.
 $('#wait').addEventListener('click', () => {
   unlock();
   settings.wait = !settings.wait;
   store.set('wait', settings.wait);
-  if (settings.wait && settings.plays === 'both') { settings.plays = 'none'; store.set('plays', 'none'); player.resound(); }
   if (!settings.wait) listenOff();
-  applyWait();
-  syncButtons();
+  handsChanged();
 });
 
 // ---- Listen ----
@@ -1583,7 +1580,7 @@ $('#listen').addEventListener('click', () => {
   store.set('listen', settings.listen);
   if (settings.listen) {
     if (!settings.wait) { settings.wait = true; store.set('wait', true); }
-    if (settings.plays === 'both') { settings.plays = 'none'; store.set('plays', 'none'); player.resound(); }
+    player.resound();
     applyWait();
     hear();
   } else deaf();
@@ -1605,7 +1602,7 @@ $('#sound').addEventListener('click', () => {
 for (const b of document.querySelectorAll('[data-plays]')) {
   b.addEventListener('click', () => {
     const h = b.dataset.plays, other = h === 'left' ? 'right' : 'left';
-    const on = !appPlays(h), keep = appPlays(other);
+    const on = !inUse(h), keep = inUse(other);
     settings.plays = on && keep ? 'both' : on ? h : keep ? other : 'none';
     store.set('plays', settings.plays);
     handsChanged();
@@ -1753,9 +1750,10 @@ function syncButtons() {
   $('#sound').classList.toggle('one', loud && settings.plays !== 'both');   // (one wave for one hand)
   $('#sound').title = loud ? 'Sound on (tap: silent, you play it all)' : 'Silent: you play (tap: the app plays both hands)';
   for (const b of document.querySelectorAll('[data-plays]')) {
-    const h = b.dataset.plays, on = appPlays(h);
+    const h = b.dataset.plays, on = inUse(h);
     b.classList.toggle('on', on);
-    b.title = on ? `The app plays the ${h} hand (tap: you play it)` : `You play the ${h} hand (tap: the app plays it)`;
+    b.title = settings.wait ? (on ? `The song waits for your ${h} hand (tap: leave it out)` : `The ${h} hand is left out (tap: the song waits for it)`)
+      : on ? `The app plays the ${h} hand (tap: you play it)` : `You play the ${h} hand (tap: the app plays it)`;
     // (Only the hands the song has.)
     b.hidden = !!song && !song.notes.some(n => n.hand === h);
   }
@@ -1928,7 +1926,7 @@ function fromUrl(s) {
     // (An older link's sound=on or off: both hands, or neither.)
     const plays = q.get('plays') ?? { on: 'both', off: 'none' }[q.get('sound')];
     if (PLAYS.includes(plays)) { settings.plays = plays; store.set('plays', plays); player.resound(); }
-    if (['on', 'off'].includes(q.get('wait'))) { settings.wait = q.get('wait') === 'on' && settings.plays !== 'both'; store.set('wait', settings.wait); }
+    if (['on', 'off'].includes(q.get('wait'))) { settings.wait = q.get('wait') === 'on'; store.set('wait', settings.wait); }
     // (Listening is only asked for here: the microphone waits for a tap.)
     if (['on', 'off'].includes(q.get('listen'))) { settings.listen = q.get('listen') === 'on' && settings.wait; store.set('listen', settings.listen); }
     if (!settings.wait && settings.listen) { settings.listen = false; store.set('listen', false); }

@@ -158,24 +158,25 @@ for the mouse.
   the tempo, the beat, waiting, listening. Paused, she can look anywhere.
   It's the song's only: another song starts with none.
 - **Wait for me** (an hourglass, by the hands, in a pill with Listen; off until she turns it
-  on, and kept): the song waits at each of her notes, those of the
-  hands the app doesn't play, till she strikes it on the keys here, then
-  plays on at the tempo to the next. The app's own notes wait with
-  hers and sound as she strikes it; the beat waits too. While it waits
+  on, and kept): the song waits at each note of the
+  hands lit in the bar till she strikes it on the keys here, then plays
+  on at the tempo to the next; the beat waits too. A hand not lit is left
+  out, silent, so she can practise one alone. Lit always means in use:
+  without waiting the app plays those hands, waiting she does, and the
+  app is silent. So turning it on or off never changes the hands, and
+  off again, the song plays on as it did. With none lit, or none the
+  song has, it waits for them all. While it waits
   the keys to strike beat, in their hand's colour, ringed; a chord's
   keys count one by one, together or not (several at once on glass is
   hard for small hands), and the song goes on when all are struck. A
   key struck up to a beat early counts, so she can play at speed. A
   wrong key, struck while it waits, sounds (it's a piano) and darkens
   for a moment: no buzzer, no score. Struck is enough, not held for its
-  length. Turned on with the app playing both hands, she takes both;
-  the app then given both hands back, waiting goes off (there's nothing
-  of hers to wait for). These keys, the computer's, or (Listen) her own
+  length. These keys, the computer's, or (Listen) her own
   piano:
 - **Listen** (a microphone, by the hourglass; off until she turns it
   on, and kept): waiting for her, as above, but for her own piano, heard
-  through the microphone (listen.js). It turns waiting on (and she takes
-  both hands, if the app had them); waiting turned off turns it off.
+  through the microphone (listen.js). It turns waiting on; waiting turned off turns it off.
   It doesn't transcribe: it knows the notes it waits for, and checks for
   each whether it was just struck and sounds: a strike (the sound's
   spectrum jumping all over at once, in a short window, 43 ms, and the
@@ -421,7 +422,7 @@ me), the finger it waits for, tapped, strikes its key, and the song goes on.
   view while the next round is counted in, so never over the music as it
   plays (while she plays, the cats on the keys are enough); all five
   there, they hop, with flowers, and it starts from one again. So going over a hard bit is something to
-  collect, not a score; not when the app plays both hands.
+  collect, not a score; not when the app plays both hands (unless it waits for her).
 - **A green check** on a song's card in the list once it's been played
   to the end on this device (here or away from it): what's been tried,
   and what's still new. The app can't tell who played (without the
@@ -706,7 +707,7 @@ The address always says what's on screen, so it can be copied and sent
 - `#/?style=folk&q=gol`: the song list, as chosen (only what differs
   from all songs and no search).
 - `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&beat=on&wait=on&listen=off&fingers=on&names=letters`:
-  a song, at that tempo, in that view, the hands the app plays (`both`,
+  a song, at that tempo, in that view, the hands lit (`both`,
   `left`, `right` or `none`; an older link's `sound=on` or `off` is both
   or none), cats
   on or off, the beat on or off, waiting for her on or off, listening
