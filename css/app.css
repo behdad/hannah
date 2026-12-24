@@ -1051,9 +1051,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .hands-choice .clef { height: 19px; }
 .hands-choice .clef.treble { height: 32px; margin: -5px 0; }
 .hands-choice .clef text { font: 40px/1 var(--music); fill: currentColor; }
-.count { margin: 12px 0 10px; font-size: 17px; }
-.space-picks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-bottom: 12px; }
-.space-picks .count { margin: 0; }
+.space-picks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-bottom: 16px; }
 /* The keys, as the hands: filled is on.  (Not white and black themselves:
    which was on couldn't be told.) */
 .keys-choice button { min-width: 78px; padding: 0 14px; }
@@ -1094,7 +1092,6 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   .space-card p { margin: 0; font-size: 16px; }
   .space-choice { width: min(500px, 60vw); margin-bottom: 12px; }
   .space-picks { gap: 8px 12px; margin-bottom: 10px; }
-  .count { font-size: 15px; }
   .keys-choice button { min-width: 62px; padding: 0 10px; }
   .hands-choice button { min-width: 108px; height: 42px; padding: 0 12px; font-size: 15px; }
   .space-range { height: 62px; }

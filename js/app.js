@@ -912,7 +912,7 @@ function drawRange(el, named = true) {
   const across = `left:${from / n * 100}%;width:${(to - from + 1) / n * 100}%`;
   // (The colour in one piece, and the lines between the keys over it, one
   // drawing: keys with edges of their own left gaps, and uneven lines.)
-  el.innerHTML = `<b class="on" style="${across}"></b>`
+  el.innerHTML = (pool.some(o => !o.alter) ? `<b class="on" style="${across}"></b>` : '')   // (only black ones: the white stay white)
     + `<svg viewBox="0 0 ${n} 1" preserveAspectRatio="none"><path d="${notes.map((o, i) => i ? `M${i} 0V1` : '').join('')}"/></svg>`
     + notes.map((o, i) => `<i class="w${pool.includes(o) ? ' in' : ''}" lang="${lang}"><span>${named ? keyName(o.midi) : ''}</span></i>`).join('')
     + notes.map((o, i) => i + 1 < n && notes[i + 1].midi - o.midi === 2 ? `<i class="b${blacks && i >= from && i < to ? ' in' : ''}" style="left:${(i + 1) / n * 100}%"></i>` : '').join('')
@@ -926,7 +926,6 @@ function syncChoice() {
   for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', spaceHand === 'both' || b.dataset.spaceHand === spaceHand);
   drawRange($('#space-range'));
   if (spaceOn()) drawRange($('#space-map'), false);
-  $('#space-count').textContent = `${new Set(space.pool.map(o => o.midi)).size} notes`;
   for (const b of document.querySelectorAll('[data-space-keys]')) b.classList.toggle('on', space[b.dataset.spaceKeys]);
 }
 // (As the hands: the only one on, tapped, is the other's turn.)
@@ -1002,7 +1001,7 @@ function syncSpace() {
   const { result } = space, over = space.state === 'over';
   $('#space-card h3').textContent = over ? result.perfect ? 'Perfect round!' : `${result.caught} of ${result.cats} cats in flower!` : 'Space Cats';
   const say = $('#space-card p'), names = over ? [...new Set(result.found.map(spaceName))] : [];   // (once, though in two octaves)
-  say.textContent = !over ? 'Read the note, and play its key before the cat lands!' : names.length ? (result.perfect ? 'Every note on the first try: ' : 'On the first try: ') : 'Another round?';
+  say.textContent = !over ? 'Choose the notes to practice' : names.length ? (result.perfect ? 'Every note on the first try: ' : 'On the first try: ') : 'Another round?';
   if (names.length) {
     const b = document.createElement('b');
     b.textContent = names.join(settings.names === 'persian' ? '، ' : ', ');
