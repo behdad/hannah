@@ -2204,8 +2204,8 @@ function buildDrum() {
 }
 function setBpm(b, behavior = 'smooth') {
   if (!song) return;
-  settings.speed = b / song.tempo;
-  store.set('speed', settings.speed);
+  // (The drum come to rest where it was: nothing chosen, nothing to keep.)
+  if (b !== bpm()) { settings.speed = b / song.tempo; store.set('speed', settings.speed); }
   player.setSpeed(settings.speed);
   syncButtons();
   // The drum to it (not heard as the drum's own scrolling).
@@ -2468,7 +2468,7 @@ function show(name) {
 let away = false;
 function leaveSong() {
   if (song && (away || player.playing)) away = true;
-  else { player.pause(); clearCats(); song = null; away = false; }
+  else { player.pause(); clearCats(); song = null; away = false; if (toHear) heardSong(); }
   deaf();
   syncPlaying();
 }
@@ -2486,6 +2486,25 @@ $('#np-play').addEventListener('click', playPause);
 
 // (Back from a song: to the songs, or to Copycat, if that's what named it.)
 let songFrom = '#/';
+// The song Copycat named, opened from its card: to hear, whatever her
+// settings: the app plays both hands, at its own tempo, not waiting, the
+// notes falling.  Only while it's open: they aren't kept (one she changes
+// there is), and hers are back after.
+let toHear = null;   // (its id)
+function hearSong(id) {
+  toHear = id;
+  Object.assign(settings, { plays: 'both', wait: false, listen: false, speed: 1, view: 'falling' });
+  player.setSpeed(1);
+}
+function heardSong() {
+  toHear = null;
+  for (const [k, plain] of Object.entries({ plays: 'both', wait: false, listen: false, speed: 1, view: 'falling' })) settings[k] = store.get(k, plain);
+  if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
+  if (!settings.wait) settings.listen = false;
+  player.setSpeed(settings.speed);
+  applyWait();
+  syncButtons();
+}
 function route() {
   routed = true;
   // (Off the piano: its recording stopped and kept, its playing back stopped.)
@@ -2495,6 +2514,8 @@ function route() {
   if ($('#play').hidden || !m) songFrom = m && !$('#copy').hidden ? '#/copy' : '#/';
   $('#back').title = songFrom === '#/' ? 'Songs' : 'Copycat';
   if (!$('#copy').hidden || !m && !location.hash.startsWith('#/copy')) leaveCopy(!!m);
+  if (toHear && m && m[1] !== toHear) heardSong();
+  if (m && songFrom === '#/copy' && $('#play').hidden && m[1] === copy.result?.song.id) hearSong(m[1]);
   if (m) openSong(m[1]);
   else if (location.hash.startsWith('#/piano')) {
     // (A song playing on: paused, so the piano is heard alone.)

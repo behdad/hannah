@@ -450,7 +450,10 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   the fingering gives each note its own finger, it's that finger's cat. She plays them back; then they sing one note more, and so on to
   the end, when she has played the whole opening, and the card tells which
   song it was, with a way to it. Not told before: guessing it is part of it.
-  Back from that song (the arrow, Esc) comes back to the card.
+  Back from that song (the arrow, Esc) comes back to the card. It opens
+  to be heard, whatever her settings: the app plays both hands, at its
+  own tempo, not waiting, the notes falling. Only while it's open: her
+  own settings are back after, but for any she changes there (kept).
   With misses, it can be tried again, the same tune from its start.
 - Only which notes counts, not when: they sing in rhythm, she takes her
   time. In her first three tunes each key lights as it's sung, to see

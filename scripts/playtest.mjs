@@ -1785,8 +1785,17 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // Its song played, and back (the arrow, Esc): the card as it was, counted once.
     const skill = localStorage.getItem('hannah.copySkill');
     const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    // (Opened to be heard, whatever her settings, which are back after; one changed there is kept.)
+    const H = window.__hannah.settings, hers = { plays: 'none', wait: true, speed: 0.5, view: 'sheet' }, had = {};
+    for (const k in hers) { had[k] = H[k]; H[k] = hers[k]; localStorage.setItem('hannah.' + k, JSON.stringify(hers[k])); }
     $('#copy-song').click(); await wait(300); r.song = !$('#play').hidden && $('#back').title === 'Copycat';
+    r.toHear = H.plays === 'both' && !H.wait && H.speed === 1 && window.__hannah.player.speed === 1 && !$('.falling-view').hidden && $('.sheet-view').hidden && localStorage.getItem('hannah.plays') === '"none"';
     $('#back').click(); await wait(300);
+    r.hers = Object.keys(hers).every(k => H[k] === hers[k]) && window.__hannah.player.speed === 0.5;
+    $('#copy-song').click(); await wait(300); $('#wait').click(); $('#back').click(); await wait(300);
+    r.changed = H.wait === true && H.plays === 'none';
+    for (const k in had) { H[k] = had[k]; localStorage.setItem('hannah.' + k, JSON.stringify(had[k])); }
+    window.__hannah.player.setSpeed(H.speed);
     r.back = !$('#copy').hidden && $('#copy-card h3').textContent === 'That was Gol-e Gandom!' && localStorage.getItem('hannah.copySkill') === skill;
     $('#copy-song').click(); await wait(300); esc(); await wait(300); r.esc = !$('#copy').hidden && c.state === 'over';
     location.hash = '#/'; await wait(300); r.fresh = c.state === 'ready';
