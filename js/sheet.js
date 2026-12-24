@@ -79,6 +79,27 @@ const el = (name, attrs = {}, parent) => {
   return e;
 };
 
+// Where the line is at `beat`: at each note just as it's played, and its
+// speed changing smoothly in between, as the notes aren't evenly spaced
+// (at one speed from note to note, it would lurch at each).  A cubic
+// through the anchors, never going back (Fritsch and Carlson's slopes).
+function along(a, beat) {
+  if (beat <= a[0].t) return a[0].x;
+  const n = a.length - 1;
+  if (beat >= a[n].t) return a[n].x;
+  const j = a.findIndex((p, i) => beat < a[i + 1].t);
+  const h = i => a[i + 1].t - a[i].t, v = i => (a[i + 1].x - a[i].x) / h(i);
+  // The speed at note i: a mean of those on its two sides.
+  const slope = i => {
+    if (i === 0) return v(0);
+    if (i === n) return v(n - 1);
+    const p = v(i - 1), q = v(i), w = 2 * h(i) + h(i - 1), u = h(i) + 2 * h(i - 1);
+    return p <= 0 || q <= 0 ? 0 : (w + u) / (w / p + u / q);
+  };
+  const d = h(j), s = (beat - a[j].t) / d, r = 1 - s;
+  return a[j].x * (1 + 2 * s) * r * r + a[j + 1].x * (3 - 2 * s) * s * s + d * s * r * (slope(j) * r - slope(j + 1) * s);
+}
+
 export class Sheet {
   constructor(container) {
     this.container = container;
@@ -756,15 +777,7 @@ export class Sheet {
     const i = this.systems.findIndex(s => beat < s.end);
     const sys = this.systems[i < 0 ? this.systems.length - 1 : i];
     if (!sys) return;
-    const a = sys.anchors;
-    let x = a[0].x;
-    if (beat >= a[0].t) {
-      for (let j = 0; j + 1 < a.length; j++) {
-        if (beat >= a[j].t && beat <= a[j + 1].t) { x = a[j].x + (a[j + 1].x - a[j].x) * (beat - a[j].t) / ((a[j + 1].t - a[j].t) || 1); break; }
-        x = a[j + 1].x;
-      }
-    }
-    this.cursor.setAttribute('x', x - 1);
+    this.cursor.setAttribute('x', along(sys.anchors, beat) - 1);
     this.cursor.setAttribute('y', sys.trebleTop - S);
     if (i !== this.current && !this.drag) {
       this.current = i;

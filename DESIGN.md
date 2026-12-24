@@ -548,7 +548,8 @@ steady pace, as the falling notes do: as many to a line as the busiest
 bar leaves room for, the lines flush to the width (each keeps the first
 line's room for the clef, key and time, so the bars line up down the
 page). Within a bar, notes are spaced by what they need (longer notes,
-more room). By each note, its finger and its name, as chosen (Settings). The score is
+more room); the line is at each note just as it's played, and its speed
+changes smoothly in between, not at once at each note. By each note, its finger and its name, as chosen (Settings). The score is
 at most 1200px wide, centred: a line of music across a wide screen is
 hard to follow. While it plays, the line being played is kept at the
 top, the next in view below.

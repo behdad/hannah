@@ -1307,6 +1307,29 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // The sheet music's line: on each note just as it's played, and never
+  // going back, nor changing speed at once, though the notes are unevenly
+  // spaced (Für Elise's are).
+  await b.go('#/play/fur-elise?view=sheet'); await sleep(500);
+  const line = await b.js(`
+    const { sheet, player } = window.__hannah, c = document.querySelector('.score .cursor'); player.pause();
+    const at = t => { sheet.update(t); return +c.getAttribute('x') + 1; };
+    let off = 0, back = 0, jerk = 0;
+    for (const s of sheet.systems) {
+      const a = s.anchors;
+      for (const p of a.slice(0, -1)) off = Math.max(off, Math.abs(at(p.t + 1e-7) - p.x));
+      let x = at(a[0].t + 1e-7), v = null;
+      for (let t = a[0].t + .005; t < a.at(-1).t - 1e-6; t += .005) {
+        const y = at(t), w = (y - x) / .005;
+        back = Math.max(back, x - y); if (v !== null) jerk = Math.max(jerk, Math.abs(w - v)); x = y; v = w;
+      }
+    }
+    return { lines: sheet.systems.length, off, back, jerk };`);
+  line.lines > 3 && line.off < .1 && line.back <= 0 && line.jerk < 200 ? ok('the sheet music’s line runs smoothly, and is on each note as it’s played') : fail('the sheet music’s line: ' + JSON.stringify(line));
+  checkErrors('the sheet music’s line');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // A MIDI keyboard (a pretend one, as Linux names them): connected in
   // Settings, its keys play the song and the piano; its buttons' port and
   // Linux's own are left alone.

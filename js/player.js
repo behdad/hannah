@@ -159,7 +159,7 @@ export class Player {
   // The clock: the audio clock if it was running when the beat was last
   // anchored, else performance.now() (kept till the next anchor, so the
   // beat never jumps between the two).
-  now() { return this.useAudio ? audioContext().currentTime : performance.now() / 1000; }
+  now() { return this.useAudio ? steady(audioContext(), this.frame) : performance.now() / 1000; }
   // An audio-clock time for a beat, whichever clock the beat runs on.
   audioTimeOf(beat) { return this.useAudio ? this.timeOf(beat) : audioContext().currentTime + this.timeOf(beat) - this.now(); }
   leadIn() { return -LEAD_IN; }
@@ -190,9 +190,10 @@ export class Player {
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(this.tick);
     // Frames stop while the page is hidden; a timer keeps the sound going
-    // (a page playing sound keeps its timers running).
+    // (a page playing sound keeps its timers running).  Not while frames
+    // come: a turn between two would put the clock ahead of the next.
     clearInterval(this.pump);
-    this.pump = setInterval(() => { if (this.playing) this.advance(); }, PUMP);
+    this.pump = setInterval(() => { if (this.playing && performance.now() - (this.framed ?? 0) > PUMP) this.advance(); }, PUMP);
   }
 
   pause() {
@@ -362,8 +363,11 @@ export class Player {
   }
 
   // A frame: the clock, then the keys and cats and the views.
-  tick() {
-    if (!this.playing || !this.advance()) return;
+  tick(time) {
+    this.frame = this.framed = time;
+    const on = this.playing && this.advance();
+    this.frame = undefined;
+    if (!on) return;
     const beat = this.beat, notes = this.song.notes;
     for (const n of this.on) {
       if (beat >= n.t + n.dur || beat < n.t) { this.on.delete(n); this.onNoteOff?.(n); }
@@ -384,6 +388,19 @@ export class Player {
     while (lo < hi) { const mid = (lo + hi) >> 1; if (notes[mid].t < from) lo = mid + 1; else hi = mid; }
     return lo;
   }
+}
+
+// The audio clock, evenly.  Its own time moves in steps (a block of sound
+// at a time: 10 ms, more on a phone), so what follows it frame by frame
+// would jerk along; so performance.now(), kept to it by a small correction
+// each time.  Far from it (at the start, or the sound held up), it's the
+// audio clock's own again; never backwards.  `frame`: the time of the frame
+// being drawn (ms), if one is: even, though its work may start late.
+let off = 0, last = 0, of = null;
+function steady(ctx, frame) {
+  const p = performance.now() / 1000, t = ctx.currentTime, d = t - (p + off);
+  if (ctx !== of) { of = ctx; last = 0; off = t - p; } else if (Math.abs(d) > 0.1) off = t - p; else off += d * 0.02;
+  return last = Math.max(last, (frame === undefined ? p : Math.min(p, frame / 1000)) + off);
 }
 
 // The beat as it's felt, in quarter notes.
