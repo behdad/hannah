@@ -873,7 +873,7 @@ const SPACE_BAR = matchMedia('(hover: hover) and (pointer: fine)').matches ? ', 
 const HOW_TO = {
   space: ['Read the cat’s note and play it, before the cat comes down.', `Not sure? Tap the sky${SPACE_BAR} to hear the note.`],
   copy: ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!', `Forgot? Tap the sky${SPACE_BAR} to hear it again.`],
-  walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar' : ', or tap the garden'}.`, 'Count along with the clicks. The pterodactyl is a rest: stay down!'],
+  walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar' : ', or tap the garden'}.`, 'Count along. The pterodactyl is a rest: stay down!'],
 };
 function howTo(id, el = $(`#${id}-card .cc-steps`)) {
   el.replaceChildren(...HOW_TO[id].map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));

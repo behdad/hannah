@@ -1881,7 +1881,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/'; await wait(300);
     $('.walk-link').click(); await wait(300);
     const w = window.__hannah.walk, { rhythms, parse, BEAT, STAGES, fromSong } = await import('./js/catwalk.js'), { SONGS } = await import('./js/songs.js'), { prepare } = await import('./js/music.js');
-    r.bars = [0, 1, 2, 3].every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === STAGES[k].meter.bar))) return false; } return true; });
+    r.bars = [0, 1, 2, 3, 4].every(k => { for (let i = 0; i < 40; i++) { const all = rhythms(k); if (new Set(all).size !== 5 || !all.every(x => x.split(' | ').length === 2 && x.split(' | ').every(bar => parse(bar).reduce((a, n) => a + n.beats, 0) === STAGES[k].meter.bar))) return false; } return true; });
     const Q = 'q q q r | e e q h', begin = (fog = false) => { w.lag = 0; w.start(2, fog, [Q, Q, Q, Q, Q]); w.manual = true; };
     const until = is => { for (let i = 0; i < 4000 && !is(); i++) w.step(0.01); return is(); };
     const to = t => { while (w.time < t - 1e-9) w.step(Math.min(0.01, t - w.time)); };
@@ -1891,7 +1891,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     begin(); w.strike(); r.free = w.faults.extra === 0;   // (while it's read: only a hop)
     r.counted = until(() => $('.cw-count').textContent === '1') && until(() => $('.cw-count').textContent === '4') && until(() => w.state === 'walk') && $('.cw-count').textContent === '';
     begin(); jumps();
-    r.right = w.done.length === 1 && w.done[0].first && document.querySelectorAll('.cw-paper .on').length === 7 && !$('.cw-pots .tipped');
+    r.right = w.done.length === 1 && w.done[0].first && document.querySelectorAll('.cw-paper .on').length === 8 && $('.cw-paper [data-r]').getAttribute('class') === 'on' && !$('.cw-pots .tipped');
     until(() => w.i === 1); jumps(i => i ? 0 : 0.2); r.oneLate = w.done[1].first && w.late === 1;
     until(() => w.i === 2); jumps(i => [-0.2, 0.2][i] || 0);
     r.wobbly = w.done.length === 2 && w.early === 1 && w.late === 2;
@@ -1903,7 +1903,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.missed = w.done.length === 3 && w.faults.missed === 1 && w.faults.extra === 0 && document.querySelectorAll('.cw-pots .tipped').length === 1 && w.beat > before;
     until(() => w.state === 'show'); until(() => w.state === 'read'); jumps(() => 0, [4, 5]); r.goesOn = w.done.length === 4 && !w.done[3].right && until(() => w.i === 4);
     // A tap in a rest; two keys at once are one jump.
-    { const [a, b2, c] = w.notes; for (const n of [a, b2, c]) { to(n.t); w.strike(); to(n.t + 0.02); w.strike(); } r.together = w.faults.extra === 0; to(c.t + BEAT); w.strike(); r.rest = w.faults.extra === 1 && $('.cw-top .nearly').textContent.includes('rest') && $('.cw-flyers').children.length === 1 && !!$('.cw-flyers .bumped') && w.notes[3].hit === null; }
+    { const [a, b2, c] = w.notes; for (const n of [a, b2, c]) { to(n.t); w.strike(); to(n.t + 0.02); w.strike(); } r.together = w.faults.extra === 0; to(c.t + BEAT); w.strike(); r.rest = w.faults.extra === 1 && $('.cw-top .nearly').textContent.includes('rest') && $('.cw-flyers').children.length === 1 && !!$('.cw-flyers .bumped') && $('.cw-paper [data-r]').getAttribute('class') === 'missed' && w.notes[3].hit === null; }
     until(() => w.state === 'show'); until(() => w.state === 'read'); jumps();
     r.over = until(() => w.state === 'over') && !$('#walk-card').hidden && $('#walk-card h3').textContent === '4 of 5 rhythms!' && w.result.good === 2 && !w.result.up && document.querySelectorAll('#walk-row svg').length === 4;
     // A slow speaker: all of them as late, soon allowed for; and the next stage, or fog.
@@ -1926,6 +1926,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.told = until(() => w.state === 'over') && w.result.good === 5 && $('#walk-card').textContent.includes('The last one was from ' + w.song.song.title) && !$('#walk-song').hidden && $('#walk-song').getAttribute('href') === '#/play/' + w.song.song.id;
     $('#walk-song').click(); await wait(300); r.toSong = !$('#play').hidden && $('#back').title === 'Catwalk';
     $('#back').click(); await wait(300); r.fromSong = !$('#walk').hidden && $('#walk-card h3').textContent === 'Perfect walk!' && !$('#walk-song').hidden;
+    // Short rests: kept, coloured; a tap in one bumps into its flyer; one just before the note's its own, early.
+    { const X = 'x e e x e e | q x d'; w.lag = 0; w.start(4, false, [X, X, X, X, X]); w.manual = true; jumps();
+      r.short = w.done.length === 1 && w.done[0].first && document.querySelectorAll('.cw-paper [data-r].on').length === 3 && document.querySelectorAll('.cw-flyers .small').length === 3;
+      until(() => w.i === 1); const [a, , c] = w.notes; to(a.t - 0.15); w.strike(); r.soon = a.hit < -0.1 && w.faults.extra === 0; to(w.notes[1].t); w.strike(); to(c.t - 0.25); w.strike(); r.bump = w.faults.extra === 1 && c.hit === null && document.querySelectorAll('.cw-flyers .bumped').length === 1; }
     // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps; the button and Enter pause.
     begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
     r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';

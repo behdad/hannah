@@ -529,11 +529,13 @@ Copycat which note, heard; this is when.
   So a stage is played first with them in sight, and the count written under
   the notes (1 2 & 3 4); then in *Fog*: they come out of it too late to
   jump by, there's no count, and the notes have to say. No line moves
-  along the notes, for the same reason: a note is coloured once it's jumped.
-- Four stages, chosen on the card, and Fog by them: quarters and halves;
+  along the notes, for the same reason: a note is coloured once it's jumped,
+  and a rest once it's kept.
+- Five stages, chosen on the card, and Fog by them: quarters and halves;
   rests; eighths; and 6/8, as many Iranian songs are. That one is counted
   to six, every eighth clicked, the first and the fourth stronger, a
-  dotted quarter a second. At least four of a round's five rhythms right at the
+  dotted quarter a second; and 6/8 with rests, an eighth's and a quarter's:
+  many of those songs open on one (rest, 3, 4, 5: Gol-e Gandom). At least four of a round's five rhythms right at the
   first try, and the next round is in fog, or the next stage.
 - On the beat is within 0.13 s. Within 0.3 (less between eighths) it's
   still that note's jump, and *Early!* or *Late!* comes up, big, under the notes, where she's
@@ -544,7 +546,7 @@ Copycat which note, heard; this is when.
 - A rhythm not right: the cat shows how it goes, sounded, and she has it
   once more; then on, right or not. A flower in the bar for each, in full
   for the first try, faint for the second. The five cats take a rhythm each.
-- The last rhythm of a round is a song's: the first two bars of its tune, near the start, with only what the
+- The last rhythm of a round is a song's: the first two bars of its tune, early on, with only what the
   stage has. The card then tells which song, and plays four bars of it,
   with a way to the song, as Copycat has.
 - It runs on the audio's clock, less the speaker's delay as the browser

@@ -28,20 +28,22 @@ const CAT_AT = 0.2;            // where on it the cat is
 
 // The stages, each with something new: its bars, of quarters and halves (q,
 // h), a quarter's rest (r) and eighths (e); in 6/8, a dotted quarter and a
-// dotted half too (d, D).  `next`: what's said of it, come to.
+// dotted half too (d, D), and an eighth's rest (x).  `next`: what's said of it, come to.
 export const STAGES = [
   { meter: FOUR, next: '', bars: ['q q q q', 'q q h', 'h q q', 'h h'], has: 'h', icon: 'q h' },
   { meter: FOUR, next: 'Next, rests: when the pterodactyl flies over, stay down!', bars: ['q q q r', 'q r q r', 'q r q q', 'h q r', 'q q r q', 'h r q', 'q r h', 'q q h'], has: 'r', icon: 'q r' },
   { meter: FOUR, next: 'Next, eighth notes: two jumps in a beat!', bars: ['e e q q q', 'q q e e q', 'q e e h', 'e e e e h', 'q e e q r', 'e e q e e q', 'h e e q', 'e e q r q', 'q r e e q', 'q q h'], has: 'e', icon: 'e e' },
   { meter: SIX, next: 'Next, 6/8: a beat of three. Count to six!', bars: ['d d', 'e e e d', 'd e e e', 'q e d', 'd q e', 'q e q e', 'e e e q e', 'q e e e e', 'q e e q'], has: 'e', icon: 'e e e' },
+  { meter: SIX, next: 'Next, rests in 6/8: the pterodactyl is back!', bars: ['r e e q', 'q e e q', 'r e e e e', 'r e d', 'x e e d', 'x e e q e', 'q x d', 'q x q e', 'd x e e', 'q e d'], has: 'rx', icon: 'r e e' },
 ];
-const LENGTH = { q: 1, h: 2, r: 1, e: 0.5, d: 1.5, D: 3 };
+const LENGTH = { q: 1, h: 2, r: 1, e: 0.5, d: 1.5, D: 3, x: 0.5 };
+const isRest = kind => kind === 'r' || kind === 'x';
 
 // So many rhythms for a round, two bars each, no two the same, each with
 // what's new in it.
 export function rhythms(stage, count = WALKS, random = Math.random, not = '') {
   const { bars, has } = STAGES[stage], all = [];
-  for (const a of bars) for (const b of bars) if (a !== b && `${a}${b}`.includes(has) && `${a} | ${b}` !== not) all.push(`${a} | ${b}`);
+  for (const a of bars) for (const b of bars) if (a !== b && [...has].some(k => `${a}${b}`.includes(k)) && `${a} | ${b}` !== not) all.push(`${a} | ${b}`);
   const some = [];
   while (some.length < count) some.push(...all.splice(Math.floor(random() * all.length), 1));
   // (The one with the fewest notes first.)
@@ -52,33 +54,33 @@ export function rhythms(stage, count = WALKS, random = Math.random, not = '') {
 export function parse(rhythm) {
   let at = 0;
   return rhythm.split(/[ |]+/).map(kind => {
-    const it = { kind, at, beats: LENGTH[kind], rest: kind === 'r' };
+    const it = { kind, at, beats: LENGTH[kind], rest: isRest(kind) };
     at += it.beats;
     return it;
   });
 }
 
-// A song's rhythm for a stage: the first two bars of its tune, near its
-// start, of only what the stage has, its new thing too: { song, rhythm,
+// A song's rhythm for a stage: the first two bars of its tune, early on,
+// of only what the stage has, its new thing too: { song, rhythm,
 // tune }, or null.  The tune: from there, two bars more, to hear which song
 // it is: [{ midi, at, for }], in seconds, at the song's own tempo.
 export function fromSong(song, stage) {
   const { meter, has, bars } = STAGES[stage], knows = new Set(bars.join(' '));
-  if (stage === STAGES.length - 1) knows.add('D');
+  if (meter === SIX) knows.add('D');
   if (song.time.join() !== meter.time.join()) return null;
   const kinds = bar => {
     let at = 0;
     const out = bar.right.map(it => {
-      const k = Object.keys(LENGTH).find(x => LENGTH[x] === it.dur && (x === 'r') === it.rest), was = at;
+      const k = Object.keys(LENGTH).find(x => LENGTH[x] === it.dur && isRest(x) === it.rest), was = at;
       at += it.dur;
       // (Not across a beat: that's harder than any stage.)
       return k && knows.has(k) && (it.dur >= meter.group || Math.floor(was / meter.group) === Math.floor((at - 1e-6) / meter.group) || k === 'q') && (k !== 'q' || meter === SIX || was % 1 === 0) ? k : null;
     });
     return at === meter.bar && !out.includes(null) ? out.join(' ') : null;
   };
-  for (let i = 0; i < Math.min(8, song.bars.length - 1); i++) {
+  for (let i = 0; i < Math.min(16, song.bars.length - 1); i++) {
     const a = kinds(song.bars[i]), b = a && kinds(song.bars[i + 1]), rhythm = `${a} | ${b}`;
-    if (!b || !rhythm.includes(has) || rhythm.replace(/[^qhedD]/g, '').length < 4) continue;
+    if (!b || ![...has].some(k => rhythm.includes(k)) || rhythm.replace(/[^qhedD]/g, '').length < 4) continue;
     const from = song.bars[i].start, to = from + 4 * meter.bar, beat = 60 / song.tempo;
     const tune = song.notes.filter(n => n.hand === 'right' && n.t >= from - 1e-6 && n.t < to - 1e-6).map(n => ({ midi: n.midi, at: (n.t - from) * beat, for: n.dur * beat }));
     return { song, rhythm, tune };
@@ -87,18 +89,18 @@ export function fromSong(song, stage) {
 }
 
 // Written out, on one line, as SVG: only how long, no notes to name.  Each
-// note a <g data-n>, to colour.  `counts`: how it's counted, under it.
+// note a <g data-n>, each rest a <g data-r>, to colour.  `counts`: how it's counted, under it.
 const S = 10, LINE = 41, STEM = 1.2;   // a staff's space; the line; and as in sheet.js
 export function drawRhythm(rhythm, { bare = false, counts = false, meter = FOUR } = {}) {
   const text = (ch, x, y) => `<text x="${x}" y="${y}">${ch}</text>`, digit = n => String.fromCodePoint(0xE080 + n);
-  let x = bare ? 2 : 42, out = '', n = 0;
+  let x = bare ? 2 : 42, out = '', n = 0, rests = 0;
   if (!bare) out += text(digit(meter.time[0]), 12, LINE - S) + text(digit(meter.time[1]), 12, LINE + S);
-  const items = parse(rhythm), WIDE = bare ? { q: 24, h: 24, r: 24, e: 21 } : { q: 46, h: 66, r: 46, e: 35, d: 56, D: 86 };
+  const items = parse(rhythm), WIDE = bare ? { q: 24, h: 24, r: 24, e: 21, x: 16 } : { q: 46, h: 66, r: 46, e: 35, d: 56, D: 86, x: 35 };
   const beatOf = it => Math.floor(it.at / meter.group + 1e-6), short = it => it?.kind === 'e';
   items.forEach((it, i) => {
     if (i && it.at % meter.bar === 0) { out += `<path class="barline" d="M${x - 8} ${LINE - 20}v40"/>`; x += 12; }
     const { kind } = it, right = x + 11.8 - STEM / 2;
-    if (it.rest) out += `<g class="rest">${text('\uE4E5', x, LINE)}</g>`;
+    if (it.rest) out += `<g data-r="${rests++}">${text(kind === 'x' ? '\uE4E6' : '\uE4E5', x, LINE)}</g>`;
     else {
       // (Eighths of one beat are beamed; one alone has its flag.)
       const joins = o => short(it) && short(o) && beatOf(o) === beatOf(it);
@@ -211,18 +213,19 @@ export class Catwalk {
     this.faults = { missed: 0, extra: 0, near: 0 };
     const items = parse(this.rhythms[this.i]);
     this.items = items;
-    this.notes = items.filter(it => !it.rest).map(it => ({ t: at + it.at * this.meter.quarter, beats: it.beats, hit: null }));
+    this.notes = items.filter(it => !it.rest).map(it => ({ t: at + it.at * this.meter.quarter, beats: it.beats, hit: null, waits: items[items.indexOf(it) - 1]?.rest ? items[items.indexOf(it) - 1].beats * this.meter.quarter : 0 }));
     this.notes.forEach((n, i) => {
       // (So early, and so late: up to halfway to the next.)
       const near = o => o ? Math.min(NEAR, 0.49 * Math.abs(o.t - n.t)) : NEAR;
-      n.before = near(this.notes[i - 1]);
+      // (After a rest, only into the rest's second half.)
+      n.before = n.waits ? Math.min(NEAR, n.waits / 2) : near(this.notes[i - 1]);
       n.after = near(this.notes[i + 1]);
     });
     this.potsEl.innerHTML = this.notes.map(() => `<span style="width:${this.potWidth}px">${POT}</span>`).join('');
     // (Over the cat in the middle of a jump it would make on the rest.)
     this.rests = items.filter(it => it.rest);
-    this.flyersEl.innerHTML = this.rests.map(() => `<span>${FLYER}</span>`).join('');
-    for (const g of this.paperEl.querySelectorAll('[data-n]')) g.removeAttribute('class');
+    this.flyersEl.innerHTML = this.rests.map(it => `<span${it.kind === 'x' ? ' class="small"' : ''}>${FLYER}</span>`).join('');
+    for (const g of this.paperEl.querySelectorAll('[data-n], [data-r]')) g.removeAttribute('class');
   }
   read(at) {
     const again = this.again, bars = this.bars(again ? 3 : 6), last = this.song && this.i === WALKS - 1;
@@ -251,6 +254,10 @@ export class Catwalk {
       if (n.hit === null && this.time >= n.t) { n.hit = 0; this.jump(n.t, n); this.mark(n, 'on'); }
     }
     if (this.state === 'walk' || this.state === 'read') this.passed();
+    // (A rest kept, by its middle, is coloured as a note jumped.)
+    if (this.state === 'walk' || this.state === 'show') this.rests.forEach((it, i) => {
+      if (it.kept === undefined && this.time - (this.state === 'walk' ? this.lag : 0) >= this.walkFrom + (it.at + it.beats / 2) * this.meter.quarter) { it.kept = true; this.markRest(i, 'on'); }
+    });
     // (Hers judged when the last tap could have come.)
     while (this.on && this.time >= this.end + (this.state === 'walk' ? Math.max(0, this.lag) : 0)) this.next();
     if (this.on) this.draw();
@@ -323,7 +330,10 @@ export class Catwalk {
       this.faults.extra++;
       const at = (t - this.walkFrom) / this.meter.quarter, it = this.items.findLast(o => o.at <= at);
       if (it.rest) {
-        this.flyersEl.children[this.rests.indexOf(it)].classList.add('bumped');
+        const i = this.rests.indexOf(it);
+        it.kept = false;
+        this.markRest(i, 'missed');
+        this.flyersEl.children[i].classList.add('bumped');
         this.trip();
       }
       this.tell(it.rest ? 'Stay down! A rest' : it.kind === 'h' ? 'Hold it: 2 beats' : 'dD'.includes(it.kind) ? 'Hold it!' : 'One jump a note');
@@ -339,11 +349,12 @@ export class Catwalk {
   }
 
   jump(at, note) {
-    const next = note && this.notes[this.notes.indexOf(note) + 1];
     this.jumped = at;
-    this.air = next ? Math.min(0.5, (next.t - note.t) * 0.92) : 0.5;
+    // (Down again by what's next, a note or a rest.)
+    this.air = note ? Math.min(0.5, note.beats * this.meter.quarter * 0.92) : 0.5;
   }
   mark(n, how) { this.paperEl.querySelector(`[data-n="${this.notes.indexOf(n)}"]`)?.setAttribute('class', how); }
+  markRest(i, how) { this.paperEl.querySelector(`[data-r="${i}"]`)?.setAttribute('class', how); }
   tip(n) {
     const pot = this.potsEl.children[this.notes.indexOf(n)];
     if (!pot || pot.classList.contains('tipped')) return;
@@ -381,7 +392,7 @@ export class Catwalk {
     const u = (time - this.jumped) / this.air, up = u >= 0 && u < 1;
     const run = Math.abs(Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2)));   // (little hops, two a beat)
     this.rests.forEach((it, i) => {
-      const x = cat + (this.walkFrom + it.at * this.meter.quarter + 0.2 - time) * speed, el = this.flyersEl.children[i], seen = x > -160 && x < width + 160;
+      const x = cat + (this.walkFrom + it.at * this.meter.quarter + Math.min(0.2, it.beats * this.meter.quarter / 2) - time) * speed, el = this.flyersEl.children[i], seen = x > -160 && x < width + 160;
       el.style.display = seen ? '' : 'none';
       if (seen) el.style.transform = `translateX(${x.toFixed(1)}px)`;
     });
