@@ -506,8 +506,9 @@ Copycat which note, heard; this is when.
 
 - A cat runs along a garden wall and flowerpots come at it, one for each
   note of a rhythm written above, two bars of 4/4: how long each is, on one
-  line, no pitches. A tap is a jump: any key, the space bar, or the garden
-  itself. A rest is clear wall: no jump.
+  line, no pitches. A tap is a jump: any key, or the space bar. A rest is clear wall: no jump. The keys, though any will do:
+  rhythm is practised at a piano. The garden's hills and sky are after
+  Windows XP's.
 - The beat (80) clicks from the start of a round to its end, whatever is
   missed: going on is part of it. A rhythm has two bars to be read in, the
   second counted, 1 2 3 4.
@@ -520,7 +521,8 @@ Copycat which note, heard; this is when.
   rests; eighths. At least four of a round's five rhythms right at the
   first try, and the next round is in fog, or the next stage.
 - On the beat is within 0.13 s. Within 0.3 (less between eighths) it's
-  still that note's jump, and the cat says *Early!* or *Late!*; a quarter of a
+  still that note's jump, and *Early!* or *Late!* comes up, big, under the notes, where she's
+  looking; a quarter of a
   rhythm's jumps may be that, and it's still right. A note not jumped knocks its pot over;
   a tap in a rest, or a second in a half, is said to be one. How long a
   key is held doesn't count.
@@ -532,7 +534,8 @@ Copycat which note, heard; this is when.
   (a tablet's screen, a Bluetooth speaker the browser says nothing of) shows
   as taps all late by the same: their median, up to 0.25 s, is allowed for
   from the next rhythm on, and kept on the device.
-- Gone to another app or tab, it's paused; on again from the start of
+- A tap on the garden pauses it, or Enter, and goes on; so does going to
+  another app or tab pause it. On again from the start of
   that rhythm, counted in.
 - No microphone here yet: hearing a note takes a while, and not always the
   same, which is what's measured.

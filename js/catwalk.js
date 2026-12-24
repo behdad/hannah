@@ -77,7 +77,7 @@ export function drawRhythm(rhythm, { bare = false, counts = false } = {}) {
   return `<svg class="rhythm" viewBox="0 0 ${width} ${height}" style="--w:${width}">${line}${out}</svg>`;
 }
 
-const POT = '<svg viewBox="0 0 40 46"><path d="M20 20Q11 17 9 8Q18 9 20 20Q22 6 31 5Q31 15 20 20" fill="#4f9a4b"/><path d="M7 24H33L29.5 45H10.5Z" fill="#c96f45"/><rect x="4.5" y="18.5" width="31" height="8" rx="2" fill="#dd8558"/></svg>';
+const POT = '<svg viewBox="0 0 40 46"><path d="M20 20Q11 17 9 8Q18 9 20 20Q22 6 31 5Q31 15 20 20" fill="#256a33" stroke="#e2f3bf" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 24H33L29.5 45H10.5Z" fill="#c96f45"/><rect x="4.5" y="18.5" width="31" height="8" rx="2" fill="#dd8558"/></svg>';
 const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
@@ -165,8 +165,10 @@ export class Catwalk {
     this.items = items;
     this.notes = items.filter(it => !it.rest).map(it => ({ t: at + it.at * BEAT, beats: it.beats, hit: null }));
     this.notes.forEach((n, i) => {
-      const gaps = [this.notes[i - 1], this.notes[i + 1]].filter(Boolean).map(o => Math.abs(o.t - n.t));
-      n.near = Math.min(NEAR, 0.49 * Math.min(...gaps));
+      // (So early, and so late: up to halfway to the next.)
+      const near = o => o ? Math.min(NEAR, 0.49 * Math.abs(o.t - n.t)) : NEAR;
+      n.before = near(this.notes[i - 1]);
+      n.after = near(this.notes[i + 1]);
     });
     this.potsEl.innerHTML = this.notes.map(() => `<span style="width:${this.potWidth}px">${POT}</span>`).join('');
     for (const g of this.paperEl.querySelectorAll('[data-n]')) g.removeAttribute('class');
@@ -206,7 +208,7 @@ export class Catwalk {
 
   // The notes gone by with no jump.
   passed(all = false) {
-    for (const n of this.notes) if (n.hit === null && (all || this.time - this.lag > n.t + n.near)) {
+    for (const n of this.notes) if (n.hit === null && (all || this.time - this.lag > n.t + n.after)) {
       n.hit = NaN;
       this.faults.missed++;
       this.mark(n, 'missed');
@@ -254,7 +256,7 @@ export class Catwalk {
     if (together) return;
     this.struckAt = this.time;
     if (this.state === 'show') return;   // (the cat's own turn)
-    const n = this.state !== 'cheer' && this.notes.find(o => Math.abs(t - o.t) <= o.near);
+    const n = this.state !== 'cheer' && this.notes.find(o => t >= o.t - o.before && t <= o.t + o.after);
     this.jump(this.time, n && n.hit === null ? n : null);
     if (this.state === 'cheer') return;
     if (n && n.hit === null) {
@@ -265,11 +267,11 @@ export class Catwalk {
       this.faults.near++;
       this[off < 0 ? 'early' : 'late']++;
       this.mark(n, 'near');
-      this.bubble(off < 0 ? 'Early!' : 'Late!');
+      this.tell(off < 0 ? 'Early!' : 'Late!');
     } else if (t > this.walkFrom && t < this.walkFrom + 2 * BAR * BEAT) {
       this.faults.extra++;
       const at = (t - this.walkFrom) / BEAT, it = this.items.findLast(o => o.at <= at);
-      this.bubble(it.rest ? 'Shh! A rest' : it.kind === 'h' ? 'Hold it: 2 beats' : 'One jump a note');
+      this.tell(it.rest ? 'Shh! A rest' : it.kind === 'h' ? 'Hold it: 2 beats' : 'One jump a note');
     }
   }
   // Late by the same each time, it's the tablet or its speaker, not her:
@@ -295,13 +297,14 @@ export class Catwalk {
     void this.catEl.offsetWidth;
     this.catEl.classList.add('trips');
   }
-  bubble(text) {
-    this.catEl.querySelector('.nearly')?.remove();
+  // (Under what's going on, by the notes, where she's looking.)
+  tell(text) {
+    this.sky.querySelector('.nearly')?.remove();
     const b = document.createElement('div');
     b.className = 'nearly';
     b.textContent = text;
     b.addEventListener('animationend', () => b.remove());
-    this.catEl.append(b);
+    this.sky.querySelector('.cw-top').append(b);
   }
 
   // Where it all is, now.  A pot is under the cat in the middle of a jump

@@ -1216,8 +1216,8 @@ tossable($('.copy-link'), $('.copy-cats').children, { sound: (cat, hard) => { un
 tossable($('.space-link'), [$('.space-cat')], { floats: true, sound: (cat, hard) => { unlock(); playNote(SPARKS[Math.floor(Math.random() * SPARKS.length)], 0, 0.6, 0.5 * hard); } });
 
 // ---- Catwalk ----
-// The game (catwalk.js): any of its keys is a jump, and so are the space bar
-// and a tap on the garden.  Its clock is the audio's, less the speaker's
+// The game (catwalk.js): any of its keys is a jump, and so is the space bar;
+// a tap on the garden, or Enter, pauses.  Its clock is the audio's, less the speaker's
 // delay: so what's seen, and when she's to tap, is as the click is heard.
 const walkKb = new Keyboard($('#walk-keyboard'), { slides: false });
 const walkHeld = new Map();
@@ -1285,7 +1285,7 @@ function syncWalk() {
   if (walk.paused) { h.textContent = 'Paused'; p.textContent = 'The cat is waiting for you.'; return; }
   if (!over) {
     h.textContent = 'Catwalk';
-    p.textContent = 'Each note is a flowerpot. Count along, 1 2 3 4, and jump on every note: any key, or tap the garden.';
+    p.textContent = 'Each note is a flowerpot. Count along, 1 2 3 4, and jump on every note: any key will do. A tap on the garden pauses.';
     chooseWalk(walkStage, walkFog);
     return;
   }
@@ -1322,14 +1322,16 @@ function walkPlay() {
   octave = 0;
   walk.start(walkStage, walkFog);
 }
+const walkPause = () => { if (walkOn()) walk.pause(); else walkPlay(); };   // (or on with it, or a round started)
 $('#walk-play').addEventListener('click', walkPlay);
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || $('#walk').hidden || $('#walk-card').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'Enter' || $('#walk').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  if (!e.repeat) walkPlay();
+  if (!e.repeat) walkPause();
 }, true);
-$('#walk-sky').addEventListener('pointerdown', e => { if (walkOn()) { e.preventDefault(); walkTap(); } });
+// (Not right by the keys, where a finger slips while playing.)
+$('#walk-sky').addEventListener('click', e => { if (walk.on && e.clientY < box($('#walk-sky')).bottom - 30) walkPause(); });
 // (Away: paused, and on from the start of that rhythm, counted in.)
 window.addEventListener('blur', () => walk.pause());
 document.addEventListener('visibilitychange', () => { if (document.hidden) walk.pause(); });
@@ -1667,7 +1669,7 @@ const fromKey = new Map();   // code → midi it started, so letting go stops th
 const midiFor = code => {
   const w = WHITE_ROW.indexOf(code);
   // (Enter, next in the row, only in a round of a game: its highest note, G.)
-  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && (spaceOn() && !space.paused || copyOn() || walkOn()) ? 19 : BLACK_ROW[code];
+  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && (spaceOn() && !space.paused || copyOn()) ? 19 : BLACK_ROW[code];
   return step === undefined ? null : 60 + 12 * octave + step;
 };
 // (The keyboard on screen: the song's, or the piano's.)

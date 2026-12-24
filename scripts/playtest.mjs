@@ -1851,7 +1851,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.missed = w.done.length === 3 && w.faults.missed === 1 && w.faults.extra === 0 && document.querySelectorAll('.cw-pots .tipped').length === 1 && w.beat > before;
     until(() => w.state === 'show'); until(() => w.state === 'read'); jumps(() => 0, [4, 5]); r.goesOn = w.done.length === 4 && !w.done[3].right && until(() => w.i === 4);
     // A tap in a rest; two keys at once are one jump.
-    { const [a, b2, c] = w.notes; for (const n of [a, b2, c]) { to(n.t); w.strike(); to(n.t + 0.02); w.strike(); } r.together = w.faults.extra === 0; to(c.t + BEAT); w.strike(); r.rest = w.faults.extra === 1 && $('.cw-cat .nearly').textContent.includes('rest'); }
+    { const [a, b2, c] = w.notes; for (const n of [a, b2, c]) { to(n.t); w.strike(); to(n.t + 0.02); w.strike(); } r.together = w.faults.extra === 0; to(c.t + BEAT); w.strike(); r.rest = w.faults.extra === 1 && $('.cw-top .nearly').textContent.includes('rest'); }
     until(() => w.state === 'show'); until(() => w.state === 'read'); jumps();
     r.over = until(() => w.state === 'over') && !$('#walk-card').hidden && $('#walk-card h3').textContent === '4 of 5 rhythms!' && w.result.good === 2 && !w.result.up && document.querySelectorAll('#walk-row svg').length === 4;
     // A slow speaker: all of them as late, soon allowed for; and the next stage, or fog.
@@ -1863,15 +1863,21 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     $('#walk-play').click(); w.lag = 0; w.manual = true; r.fog = w.fog && $('#walk-sky').classList.contains('foggy') && !$('.cw-paper .count');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
     until(() => w.state === 'over'); r.stageNext = $('[data-walk-stage="1"]').classList.contains('on') && !$('#walk-fog').classList.contains('on');
-    // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps.
+    // Away: paused; and on, from that rhythm's start.  In a round, the space bar is a jump; the garden and Enter pause, and go on.
     begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
     r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';
     $('#walk-play').click(); w.manual = true; r.on = w.i === 1 && w.state === 'read' && $('#walk-card').hidden && w.done.length === 1;
+    const garden = up => $('#walk-sky').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 300, clientY: $('#walk-sky').getBoundingClientRect().bottom - up }));
+    const enter = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+    garden(5); r.slip = !w.paused; garden(200); r.tapped = w.paused; garden(200); r.tapOn = !w.paused && w.state === 'read'; w.manual = true;
+    enter(); r.enter = w.paused; enter(); r.enterOn = !w.paused && w.on; w.manual = true;
+    const press = m => { $('#walk-keyboard [data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 })); };
     const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
-    to(w.notes[0].t); space('keydown'); space('keyup'); to(w.notes[1].t); $('#walk-sky').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-    to(w.notes[2].t); const k = $('#walk-keyboard [data-midi="64"]'); k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 }));
+    to(w.notes[0].t); space('keydown'); space('keyup'); to(w.notes[1].t); press(62);
+    to(w.notes[2].t); press(64);
+    r.early = (to(w.notes[3].t - 0.2), w.strike(), $('.cw-say + .nearly').textContent === 'Early!');
     r.ways = w.notes.slice(0, 3).every(n => Math.abs(n.hit) < 0.02) && w.faults.extra === 0;
-    jumps(() => 0, [0, 1, 2]); window.dispatchEvent(new Event('blur')); $('#walk-play').click(); w.manual = true; r.cheered = w.i === 2 && w.done.length === 2;
+    jumps(() => 0, [0, 1, 2, 3]); window.dispatchEvent(new Event('blur')); $('#walk-play').click(); w.manual = true; r.cheered = w.i === 2 && w.done.length === 2;
     location.hash = '#/'; await wait(300); r.left = w.state === 'ready' && !$('#walk-sky').childElementCount;
     return r;`);
   Object.values(r).every(v => v === true) ? ok('Catwalk: on the beat, early, late, missed, in a rest; shown again; fog and the next stage; paused, and left') : fail('Catwalk: ' + JSON.stringify(r));
