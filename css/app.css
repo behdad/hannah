@@ -1263,12 +1263,11 @@ a.icon { color: inherit; }
   .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }
-/* Just a piano, on a phone held sideways: the keys over half of it, the
-   rest the bar and the names' two rows. */
+/* Just a piano, on a phone held sideways: the keys half of it, the other
+   half the bar and the names' two rows. */
 @media (max-height: 500px) {
   .piano-keys .key.black { height: 63%; }   /* (as on a real piano) */
-  .piano-stage { flex: 0 0 calc(25% + 12px); }
-  .piano-keys { flex: 1; height: auto; min-height: 0; }
+  .piano-keys { height: 50%; }
 }
 /* (A small one: the recorder closer together, the octaves' map smaller.) */
 @media (max-height: 500px) and (max-width: 760px) {

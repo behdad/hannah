@@ -1264,7 +1264,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
-  // The piano on a phone held sideways: its keys over half the screen, down
+  // The piano on a phone held sideways: its keys half the screen, down
   // to its bottom; the recorder in the bar, on one line, clear of the map.
   const got = [];
   for (const [width, height] of [[952, 427], [952, 340], [667, 375]]) {
@@ -1272,13 +1272,13 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     got.push(await b.js(`
       location.hash = '#/'; await new Promise(r => setTimeout(r, 200)); location.hash = '#/piano'; await new Promise(r => setTimeout(r, 900));
       const q = s => document.querySelector(s).getBoundingClientRect(), k = q('.piano-keys'), t = q('.take'), what = q('.take-info');
-      return k.height > innerHeight * .52 && Math.abs(k.bottom - innerHeight) < 1 && t.bottom <= q('#piano .bar').bottom && t.right <= q('#octave-map').left && what.height < 24;`));
+      return Math.abs(k.height - innerHeight / 2) < 1 && Math.abs(k.bottom - innerHeight) < 1 && t.bottom <= q('#piano .bar').bottom && t.right <= q('#octave-map').left && what.height < 24;`));
   }
   await b.send('Emulation.setDeviceMetricsOverride', { width: 1180, height: 820, deviceScaleFactor: 1, mobile: true });
   await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));`);
   // (The page's height isn't from dvh, too tall on Android just updated: css/app.css.)
   got.push(await b.js(`return ![...document.styleSheets].some(s => { try { return [...s.cssRules].some(r => r.selectorText === 'main' && /dvh/.test(r.cssText)); } catch { return false; } });`));
-  got.every(Boolean) ? ok('the piano on a phone held sideways: tall keys, the recorder in the bar') : fail('the piano on a phone held sideways went wrong: ' + got.join());
+  got.every(Boolean) ? ok('the piano on a phone held sideways: the keys half the screen, the recorder in the bar') : fail('the piano on a phone held sideways went wrong: ' + got.join());
   checkErrors('the piano on a phone held sideways');
 });
 
