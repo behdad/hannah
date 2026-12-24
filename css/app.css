@@ -154,7 +154,7 @@ h1 .name {
 /* (Its own width isn't counted: the name sets it. A little past the name
    on each side: a thin outline ending where heavy letters do looks
    narrower than they are.) */
-h1 .mirror-keys, .logo svg { width: 0; min-width: 103.2%; margin: 0 -1.6%; height: auto; aspect-ratio: 70 / 15; display: block; }
+h1 .mirror-keys, .logo svg { width: 0; min-width: 101.6%; margin: 0 -0.8%; height: auto; aspect-ratio: 70 / 15; display: block; }
 h1 .mirror-keys * { vector-effect: non-scaling-stroke; }
 h1 .mirror-keys .w { fill: var(--white-key); stroke: var(--accent); stroke-width: 1; }
 h1 .mirror-keys .gap { stroke: var(--accent-border); stroke-width: 1; }
