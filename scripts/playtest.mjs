@@ -1625,7 +1625,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const press = m => { s.kb.onPress(m); s.kb.onRelease(m); };
     const until = (is, max = 900) => { for (let i = 0; i < max && !is(); i++) s.step(0.05); return is(); };
     const away = () => { const k = s.kb.geometry.keys[s.cat.note.midi]; return Math.abs(s.cat.x - k.x - k.w / 2) >= k.w * 2.4; };
-    r.staff = notes.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79' && notes.every(n => s.kb.keys[n.midi]);
+    r.staff = notes.right.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79' && notes.right.every(n => s.kb.keys[n.midi]);
+    r.bass = notes.left.map(n => n.step + n.octave + ':' + n.midi).join() === 'C4:60,B3:59,A3:57,G3:55,F3:53,E3:52,D3:50,C3:48,B2:47,A2:45,G2:43,F2:41' && notes.both.length === 23;
     document.querySelector('#space-play').click(); s.manual = true;
     r.starts = s.state === 'falling' && s.known === 3 && document.querySelector('#space-card').hidden;
     // A wrong key, one that isn't on the screen, then the right one: found, but not counted as known.
@@ -1656,11 +1657,23 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     space(); s.step(1); r.on = !s.paused && !card() && s.cat.at > at;
     // Turned mid-round: on with it.  Left: all put away.
     dispatchEvent(new Event('resize')); await wait(250); r.turned = s.state === 'falling' && away();
+    r.levels = getComputedStyle(document.querySelector('#songs .stars')).position === 'static';
     location.hash = '#/'; await wait(200); r.left = s.state === 'ready' && !document.querySelector('.faller, .dog');
     // A song playing on: paused, its bar not over the keys, here or on the piano; there again on the front page.
     const bar = () => !document.querySelector('#now-playing').hidden, p = window.__hannah.player;
     location.hash = '#/play/hot-cross-buns?sound=off'; await wait(400); p.seek(0); await p.play(); location.hash = '#/'; await wait(200); r.bar = bar();
     location.hash = '#/space'; await wait(200); r.noBar = !bar() && !p.playing; location.hash = '#/piano'; await wait(200); r.noBar2 = !bar(); location.hash = '#/'; await wait(200); r.barBack = bar();
+    // The left hand's, two of them, then both hands': their keys there, kept.
+    location.hash = '#/space'; await wait(200);
+    const tap = q => document.querySelector(q).click(), all = () => s.notes.every(n => s.kb.keys[n.midi]);
+    tap('[data-space-hand=left]'); const three = s.known === 3; tap('#space-fewer'); tap('#space-fewer');
+    r.two = three && s.known === 2 && document.querySelector('#space-names').textContent === 'B C' && all() && s.notes.length === 12;
+    tap('#space-play'); s.manual = true; const seen = new Set();
+    for (let i = 0; i < 8; i++) { until(() => s.state === 'falling'); seen.add(s.cat.note.midi); press(100); press(s.cat.note.midi); }
+    r.left = [...seen].sort().join() === '59,60' && document.querySelector('.faller .staff').textContent.includes('\uE062');
+    location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.kept = s.known === 2 && document.querySelector('[data-space-hand=left]').classList.contains('on');
+    tap('[data-space-hand=both]'); for (let i = 0; i < 30; i++) tap('#space-more'); r.both = s.known === 23 && all();
+    tap('[data-space-hand=right]'); r.eachHand = s.known > 3; location.hash = '#/'; await wait(200);
     // (By itself, on the real clock.)
     location.hash = '#/space'; await wait(200); s.manual = false; space(); await wait(600); r.moves = s.cat.at > 0.01;
     location.hash = '#/'; await wait(100);

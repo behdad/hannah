@@ -15,7 +15,7 @@ import { catFor, catSvg, flowerSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
-import { SpaceCats, NOTES as SPACE_NOTES } from './space.js';
+import { SpaceCats, NOTES as SPACE_NOTES, FEWEST } from './space.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
@@ -853,10 +853,10 @@ pianoKb.onRelease = midi => {
 const spaceKb = new Keyboard($('#space-keyboard'));
 const spaceHeld = new Map();
 const space = new SpaceCats({
-  sky: $('#sky'), kb: spaceKb, known: store.get('spaceNotes', 0), onChange: syncSpace,
-  show(midi, on) {
+  sky: $('#sky'), kb: spaceKb, onChange: syncSpace,
+  show({ midi, hand }, on) {
     const k = spaceKb.keys[midi];
-    if (on) spaceKb.light(midi, 'right', { name: keyName(midi) }); else spaceKb.unlight(midi);
+    if (on) spaceKb.light(midi, hand, { name: keyName(midi) }); else spaceKb.unlight(midi);
     k?.classList.toggle('await', on);
   },
 });
@@ -868,20 +868,55 @@ spaceKb.onPress = (midi, velocity) => {
   space.strike(midi);
 };
 spaceKb.onRelease = midi => { spaceHeld.get(midi)?.(); spaceHeld.delete(midi); };
-// (The notes', and as many more as fit, a finger wide.)
+// Which hand's notes, and how many she's at with each (kept).
+let spaceHand = store.get('spaceHand', 'right');
+const spaceKnown = (n => typeof n === 'number' ? { right: n } : n)(store.get('spaceNotes', {}));
+function chooseSpace(hand = spaceHand, known = spaceKnown[hand]) {
+  const [lo, hi] = spaceRange(hand);
+  space.choose(SPACE_NOTES[hand].filter(n => n.midi >= lo && n.midi <= hi), known);
+}
+function keepSpace() {
+  spaceKnown[spaceHand] = space.known;
+  store.set('spaceNotes', spaceKnown);
+  store.set('spaceHand', spaceHand);
+}
+// The keys: the hand's notes', and as many more as fit, a finger wide.  (On
+// a phone held upright, both hands' are the ones nearest middle C.)
+const spaceRange = hand => $('#space-keyboard').clientWidth >= 700
+  ? { right: [55, 84], left: [36, 65], both: [41, 79] }[hand] : { right: [60, 79], left: [41, 60], both: [48, 67] }[hand];
+let spaceKeys = null;
 function layoutSpace() {
   if ($('#space').hidden) return;
-  spaceKb.build($('#space-keyboard').clientWidth >= 700 ? [55, 84] : [60, 79], { exact: true });
+  // (In a round, the same keys, though the screen's turned.)
+  if (!spaceOn()) {
+    spaceKeys = spaceRange(spaceHand);
+    if (space.state === 'ready') chooseSpace(); else chooseSpace(spaceHand, space.known);
+  }
+  spaceKb.build(spaceKeys, { exact: true });
   spaceKb.setLabels(labels());
   for (const m of spaceHeld.keys()) spaceKb.keys[m]?.classList.add('pressed');
-  if (space.lit) space.show(space.lit.midi, true);
+  if (space.lit) space.show(space.lit, true);
   space.moved();
+  syncChoice();
 }
+// The card's choices: the hand, and how many notes, named.
+function syncChoice() {
+  for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', b.dataset.spaceHand === spaceHand);
+  $('#space-count').textContent = `${space.known} notes`;
+  $('#space-fewer').disabled = space.known <= FEWEST;
+  $('#space-more').disabled = space.known >= space.notes.length;
+  const names = $('#space-names');
+  names.textContent = space.notes.slice(0, space.known).sort((a, b) => a.midi - b.midi).map(n => keyName(n.midi)).join(' ');
+  names.lang = settings.names === 'persian' ? 'fa' : '';
+}
+for (const b of document.querySelectorAll('[data-space-hand]')) b.addEventListener('click', () => { spaceHand = b.dataset.spaceHand; chooseSpace(); keepSpace(); layoutSpace(); });
+for (const [id, by] of [['#space-fewer', -1], ['#space-more', 1]]) $(id).addEventListener('click', () => { space.choose(space.notes, space.known + by); keepSpace(); syncChoice(); });
 function syncSpace() {
   const on = spaceOn(), done = on || space.state === 'over' ? space.done : [];
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
     `<i${done[i] ? ' class="done"' : ''}>${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');
   $('#space-card').hidden = on && !space.paused;
+  $('#space-choice').hidden = on;
   wakeLock(on && !space.paused || player.playing);
   if (on) {
     if (space.paused) {
@@ -902,8 +937,9 @@ function syncSpace() {
     say.append(b);
   }
   $('#space-play').textContent = over ? 'Play again' : 'Play';
+  syncChoice();
   if (!over) return;
-  store.set('spaceNotes', space.known);
+  keepSpace();
   if (result.caught && !space.still) {
     const layer = document.createElement('div');
     layer.className = 'celebrate';
@@ -912,11 +948,11 @@ function syncSpace() {
     setTimeout(() => layer.remove(), 4500);
   }
 }
-const spacePlay = () => { unlock(); if (spaceOn()) space.pause(); else space.start(); };
+const spacePlay = () => { unlock(); if (spaceOn()) { space.pause(); return; } octave = spaceHand === 'left' ? -1 : 0; space.start(); };   // (a computer's keys: from middle C, or the C below)
 $('#space-play').addEventListener('click', spacePlay);
 
 function leaveSpace() {
-  if (spaceOn()) store.set('spaceNotes', space.known);
+  if (spaceOn()) keepSpace();
   space.stop();
   for (const m of [...spaceHeld.keys()]) spaceKb.onRelease(m);
   $('#space .celebrate')?.remove();
@@ -927,7 +963,19 @@ function leaveSpace() {
 // not count as hidden: it only loses the focus.)
 window.addEventListener('blur', () => space.pause(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) space.pause(true); });
-// (The front page's card: one of them, and some stars.)
+// The stars that twinkle: scattered, one to each square of a grid (none
+// in a clump), every fifth a big one, each at its own pace.
+function twinkle(el, cols, rows) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  el.innerHTML = Array.from({ length: cols * rows }, (_, i) => {
+    const size = i % 5 === 2 ? r(13, 19) : r(5, 9), slow = r(1.8, 4.5);
+    return `<svg viewBox="-6 -6 12 12" style="left:${((i % cols + r(.1, .85)) / cols * 100).toFixed(1)}%;top:${((Math.floor(i / cols) + r(.1, .85)) / rows * 100).toFixed(1)}%;`
+      + `width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${slow.toFixed(2)}s;animation-delay:-${r(0, slow).toFixed(2)}s"><path d="M0-6Q.7-.7 6 0Q.7.7 0 6Q-.7.7-6 0Q-.7-.7 0-6Z"/></svg>`;
+  }).join('');
+}
+twinkle($('#space .night'), 7, 4);
+twinkle($('.space-link .night'), 5, 2);
+// (The front page's card: one of them.)
 $('.space-cat').innerHTML = `${catSvg(catFor(4))}<i class="helmet"></i>`;
 
 // Record: what she plays, kept (each note's key, when, how long; its

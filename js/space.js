@@ -13,28 +13,37 @@
 import { parsePitch } from './music.js';
 import { catSvg, catFor, flowerSvg } from './cats.js';
 
-// The notes, in the order they join: from middle C up.
-export const NOTES = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'].map(parsePitch);
+// The notes for each hand, in the order they join: from middle C up for
+// the right, on the treble staff, and down for the left, on the bass; for
+// both, out from middle C, one side and the other.
+const notes = (names, hand) => names.split(' ').map(n => ({ ...parsePitch(n), hand }));
+const right = notes('C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5', 'right');
+const left = notes('C4 B3 A3 G3 F3 E3 D3 C3 B2 A2 G2 F2', 'left');
+export const NOTES = { left, right, both: right.flatMap((n, i) => i ? [left[i], n] : [n]) };
+export const FEWEST = 2;
 const FIRST = 3, ROUND = 20;
 const SLOW = 11, FAST = 4;          // seconds to come down
 const QUICKER = 0.05, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
 const CAUGHT = 0.9, LANDED = 2.6;   // seconds, till the next cat
 const FLOWERING = 700;              // ms
 
-// A note on a treble staff, 13 by 10 staff spaces (10 units each; the
+// A note on its hand's staff, 13 by 10 staff spaces (10 units each; the
 // glyphs as in sheet.js: Bravura's, 40 to the em, a head's origin at its left).
-export function noteSvg({ diatonic }) {
+export function noteSvg({ diatonic, hand }) {
   const S = 10, bottom = 7 * S, x = 8 * S, w = 1.18 * S;
-  const y = d => bottom - (d - 30) * S / 2;   // (30: E4, the bottom line)
+  const low = hand === 'left' ? 18 : 30;   // the bottom line: G2, or E4
+  const y = d => bottom - (d - low) * S / 2;
   const line = (x1, x2, at) => `<path d="M${x1} ${at}H${x2}"/>`;
   let lines = '';
   for (let i = 0; i < 5; i++) lines += line(8, 122, bottom - i * S);
-  for (let d = 28; d >= diatonic; d -= 2) lines += line(x - 5, x + w + 5, y(d));
-  for (let d = 40; d <= diatonic; d += 2) lines += line(x - 5, x + w + 5, y(d));
-  const up = diatonic < 34, at = y(diatonic), sx = up ? x + w - 0.6 : x + 0.6;
+  for (let d = low - 2; d >= diatonic; d -= 2) lines += line(x - 5, x + w + 5, y(d));
+  for (let d = low + 10; d <= diatonic; d += 2) lines += line(x - 5, x + w + 5, y(d));
+  const up = diatonic < low + 4, at = y(diatonic), sx = up ? x + w - 0.6 : x + 0.6;
+  // (The G clef on the G line, the F clef on the F line.)
+  const clef = hand === 'left' ? `<text x="12" y="${bottom - 3 * S}">\uE062</text>` : `<text x="12" y="${bottom - S}">\uE050</text>`;
   return `<svg class="staff" viewBox="0 0 130 100"><g class="lines">${lines}</g>`
     + `<path class="stem" d="M${sx} ${at + (up ? -1.7 : 1.7)}V${at + (up ? -35 : 35)}"/>`
-    + `<text x="12" y="${bottom - S}">\uE050</text><text x="${x}" y="${at}">\uE0A4</text></svg>`;
+    + `${clef}<text x="${x}" y="${at}">\uE0A4</text></svg>`;
 }
 
 // A dog, running to the right.  PLACEHOLDER, as the cats' coats are.
@@ -51,13 +60,19 @@ const dogSvg = (coat, dark) => `<svg viewBox="0 0 100 70">
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
 // `sky`: where they come down; `kb`: the keys under it.  onChange: a cat
-// caught or landed, or a round's start or end; show(midi, on): its key
+// caught or landed, or a round's start or end; show(note, on): its key
 // lit, or not.
 export class SpaceCats {
-  constructor({ sky, kb, known = 0, onChange, show, random = Math.random }) {
+  constructor({ sky, kb, onChange, show, random = Math.random }) {
     Object.assign(this, { sky, kb, onChange, show, random, state: 'ready', manual: false });
-    this.known = clamp(FIRST, known, NOTES.length);   // how many of the notes, so far
+    this.choose(NOTES.right);
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // The notes to play with, and how many of them to start with.
+  choose(notes, known = FIRST) {
+    this.notes = notes;
+    this.known = clamp(FEWEST, known, notes.length);
   }
 
   // Paused, or on with it.
@@ -99,7 +114,7 @@ export class SpaceCats {
   // Put away: nothing left moving, or on the page.
   stop() {
     cancelAnimationFrame(this.raf);
-    if (this.lit) this.show?.(this.lit.midi, false);
+    if (this.lit) this.show?.(this.lit, false);
     this.lit = this.cat = null;
     this.dogs = [];
     this.sky.replaceChildren();
@@ -113,8 +128,9 @@ export class SpaceCats {
     const due = this.back.findIndex(b => b.wait <= 0 && b.note !== this.last);
     if (due >= 0) return this.back.splice(due, 1)[0].note;
     if (this.fresh) { const n = this.fresh; this.fresh = null; return n; }
-    const some = NOTES.slice(0, this.known).filter(n => n !== this.last && !this.back.some(b => b.note === n));
-    const from = some.length ? some : NOTES.slice(0, this.known).filter(n => n !== this.last);
+    // (Not the same one twice running, but with so few that she'd know the next.)
+    const all = this.notes.slice(0, this.known).filter(n => n !== this.last || this.known < 4);
+    const some = all.filter(n => !this.back.some(b => b.note === n)), from = some.length ? some : all;
     return from[Math.floor(this.random() * from.length)];
   }
 
@@ -167,7 +183,7 @@ export class SpaceCats {
       c.run += s * this.sky.clientWidth * 0.75 * c.way;
       c.flyer.style.transform = `translate(${c.run}px, ${this.still ? 0 : -Math.abs(Math.sin(this.time * 11)) * 16}px)`;
       if (this.time >= LANDED) {
-        this.show?.(this.lit.midi, false);
+        this.show?.(this.lit, false);
         this.lit = null;
         c.el.remove();
         this.next();
@@ -181,7 +197,7 @@ export class SpaceCats {
   chase(s) {
     const W = this.sky.clientWidth, c = this.cat, landed = this.state === 'landed';
     this.dogs.forEach((d, i) => {
-      const w = d.el.offsetWidth, goal = landed ? c.x + c.run - c.way * w * (1.1 + i) : c.x + (i ? 1 : -1) * w * 0.8;
+      const w = d.el.offsetWidth, goal = landed ? c.x + c.run - c.way * w * (1.1 + i) : clamp(w / 2, c.x + (i ? 1 : -1) * w * 0.8, W - w / 2);
       const far = this.state === 'caught' ? 0 : goal - d.x, speed = W * (landed ? 0.8 : 0.3 - 0.07 * i) * s;
       d.x += clamp(-speed, far, speed);
       const runs = Math.abs(far) > 3;
@@ -208,7 +224,7 @@ export class SpaceCats {
   // Three found at once, one after another: another note.
   learn() {
     if (++this.streak % 3) return;
-    if (this.known < NOTES.length) this.fresh = NOTES[this.known++];
+    if (this.known < this.notes.length) this.fresh = this.notes[this.known++];
   }
 
   land() {
@@ -221,7 +237,7 @@ export class SpaceCats {
     c.run = 0;
     c.way = c.x < this.sky.clientWidth / 2 ? 1 : -1;   // (the long way, to be seen)
     this.lit = c.note;
-    this.show?.(c.note.midi, true);
+    this.show?.(c.note, true);
     this.finish(false, 'landed');
   }
 
@@ -247,7 +263,7 @@ export class SpaceCats {
     const { done, found } = this;
     this.stop();
     this.state = 'over';
-    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, found: NOTES.filter(n => found.has(n)) };
+    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, found: [...found].sort((a, b) => a.midi - b.midi) };
     this.onChange?.();
   }
 

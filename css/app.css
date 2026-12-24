@@ -295,7 +295,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 .card-cat.leaving { animation: cat-off .5s ease-in both; }
 .no-cats .card-cat:not(.leaving) { display: none; }
 /* Space Cats: a piece of its night sky. */
-.space-link.card, .sky {
+.space-link.card, #space .night {
   --star: radial-gradient(circle, #fff 0 1px, transparent 1.6px);
   background:
     var(--star) 12px 18px / 211px 173px, var(--star) 90px 57px / 157px 239px, var(--star) 47px 121px / 283px 131px, var(--star) 151px 33px / 337px 197px,
@@ -303,10 +303,17 @@ html.dark .piano-link .b { fill: #2a2326; }
     linear-gradient(#251b3d, #4a2a56 60%, #7d3f5f);
 }
 .space-link { position: relative; display: flex; align-items: center; height: 96px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.space-link .words { position: relative; z-index: 1; }
 .space-link .words b { color: #fff; margin: 0; }
 .space-cat { position: absolute; right: 26px; top: 14px; width: 62px; animation: float 5s ease-in-out infinite alternate; }
 .space-cat svg, .flyer > svg { display: block; width: 100%; overflow: visible; }
 @keyframes float { from { transform: translateY(-3px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
+/* The stars that twinkle, each in its own time (app.js), over the still ones. */
+.night { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.night svg { position: absolute; fill: #fff; animation: twinkle 3s ease-in-out infinite; }
+.night svg:nth-child(3n) { fill: #ffe9b8; }
+@keyframes twinkle { 0%, 100% { opacity: .12; transform: scale(.55); } 50% { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .night svg { animation: none; opacity: .7; } }
 /* A glass helmet, over a cat's head (cats.js: 100 wide). */
 .helmet { position: absolute; left: 3%; top: -9%; width: 98%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .6) 0 7%, transparent 16%), rgba(255, 214, 226, .16); }
 @media (prefers-reduced-motion: reduce) { .space-cat { animation: none; } }
@@ -974,17 +981,36 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
 .sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
-.space-row { justify-self: end; display: grid; grid-template-columns: repeat(20, minmax(0, 28px)); width: 100%; justify-content: end; gap: 4px; }
+.space-row { justify-self: end; display: grid; grid-template-columns: repeat(20, minmax(0, 19px)); width: 100%; justify-content: end; padding-right: 6px; }
 .space-row i { aspect-ratio: 1; display: grid; place-items: center; }
 .space-row i:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-border); }
 .space-row i.done:empty::before { background: var(--muted); }
-.space-row svg { display: block; width: 100%; }
-@media (max-width: 760px) { .space-row { grid-template-columns: repeat(10, 16px); gap: 2px; } .space-row i:empty::before { width: 6px; height: 6px; } }
+.space-row svg { display: block; width: 24px; margin: 0 -3px; }
+@media (max-width: 760px) { .space-row { grid-template-columns: repeat(10, 14px); row-gap: 2px; } .space-row svg { width: 16px; margin: 0 -1px; } .space-row i:empty::before { width: 6px; height: 6px; } }
 .space-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: min(430px, calc(100% - 32px)); box-sizing: border-box; padding: 22px 24px 24px; border-radius: 16px; text-align: center; background: var(--surface); box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
 .space-card h3 { margin: 0 0 6px; font: 400 34px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }
 .space-card p { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
 .space-card [lang=fa] { font-family: 'Vazirmatn', var(--sans); }
-.space-card button { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+#space-play { border: 0; border-radius: 999px; padding: 11px 34px; font: 700 20px var(--sans); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+/* Before a round: which hand's notes, and how many to start with. */
+.space-choice { margin: 0 0 16px; }
+.hands-choice { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--accent-surface); }
+.hands-choice button { border: 0; border-radius: 999px; background: none; padding: 9px 16px; font: 700 16px var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.hands-choice .on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.count { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 17px; }
+.count b { min-width: 74px; }
+.count button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--accent-border); background: var(--surface); color: var(--accent); font: 700 24px/1 var(--sans); cursor: pointer; }
+.count button:disabled { opacity: .35; cursor: default; }
+.names-chosen { min-height: 1.4em; margin-top: 6px; color: var(--muted); font-size: 16px; word-spacing: 3px; }
+/* (A phone held sideways: beside what it says, not under.) */
+@media (max-height: 500px) {
+  .space-card { display: flex; align-items: center; gap: 24px; width: min(640px, calc(100% - 24px)); padding: 14px 24px; }
+  .space-card .say { flex: 1; }
+  .space-card p { margin: 0; }
+  .space-choice { margin-bottom: 8px; }
+  .count { margin-top: 6px; }
+  .names-chosen { margin-top: 2px; font-size: 14px; }
+}
 /* Just a piano: the keys big (most of the screen), the note played named
    above them, big, as it's struck. */
 .piano-keys { height: clamp(220px, 62vh, 560px); }

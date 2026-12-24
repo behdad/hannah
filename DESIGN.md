@@ -377,12 +377,17 @@ note and finding its key fast, where the falling notes show her which.
   others.
 - Nothing gives the key away: the cat never comes down over it, or near
   it, and the dogs follow the cat. The octave counts.
-- It starts with C, D and E from middle C; three found in a row at once
-  bring another note, up to G5. Each cat caught, the next comes down a
-  little faster (11 seconds at first, 4 at the fastest), so a round
-  builds; one landing slows it. Only the first key struck for a cat
-  counts for a new note: a hand slid along all the keys finds any. How
-  many notes she's at is kept, on the device, for the next round.
+- Before a round she chooses the hand (left, right or both) and how many
+  notes to start with, from two; they're named under it. No "how hard":
+  which notes, and how many, she and her teacher can tell. The right
+  hand's go up from middle C to G5, on the treble staff; the left's down
+  to F2, on the bass; both hands', out from middle C.
+- Three found in a row at once bring another note. Each cat caught, the
+  next comes down a little faster (11 seconds at first, 4 at the
+  fastest), so a round builds; one landing slows it. Only the first key
+  struck for a cat counts for a new note: a hand slid along all the keys
+  finds any. How many notes she's at, for each hand, is kept, on the
+  device, for the next round.
 - A round is twenty cats, a flower in the bar for each found. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
@@ -390,8 +395,8 @@ note and finding its key fast, where the falling notes show her which.
   app or tab pauses it too. No pause button: a round is short, and a cat
   that lands costs nothing. On a computer's keyboard, the piano's keys,
   and Enter, next in their row, for the highest note.
-- The keys stay the same all along (G3 to C6; on a narrow screen C4 to
-  G5), and a MIDI keyboard plays them. Its cats are there with the cats
+- The keys stay the same all through a round, a finger wide (on a phone
+  held upright, both hands' notes are only those near middle C), and a MIDI keyboard plays them. Its cats are there with the cats
   turned off too: they're the game.
 - The dogs' look is a placeholder, as the cats' coats are.
 
