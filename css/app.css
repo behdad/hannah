@@ -256,7 +256,8 @@ h1 .mirror-keys { touch-action: manipulation; }
   pointer-events: none;
 }
 /* What it is, under the name; then its two halves, a card each alike: the
-   piano, with keys along it, and the songs, with their menu and search. */
+   piano, with keys along it, and the songs, all of them on it under
+   their menu and search. */
 .tagline { margin: -4px 0 0; color: var(--muted); }
 .piano-link, .practice { max-width: 1100px; margin: 14px auto 0; }
 .piano-link .words b, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
@@ -269,7 +270,8 @@ h1 .mirror-keys { touch-action: manipulation; }
 html.dark .piano-link .b { fill: #2a2326; }
 .piano-link .k.on { fill: var(--right-bg); }
 .piano-link .b.on { fill: var(--accent); }
-.practice { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 96px; padding: 12px 22px; }
+.practice.card { padding: 0 22px 22px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.practice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 96px; margin: 0 -22px; padding: 12px 22px; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
 .find { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .search {
   display: inline-flex;
@@ -1146,7 +1148,9 @@ a.icon { color: inherit; }
   h1 .name { font-size: 40px; }
   .home-head .install { position: static; }
   .piano-link { height: 80px; gap: 16px; padding-left: 16px; }
-  .practice { padding: 12px 16px 14px; }
+  /* (A phone: from edge to edge.) */
+  .practice.card { margin-left: -28px; margin-right: -28px; padding: 0 28px 20px; border-radius: 0; }
+  .practice-head { margin: 0 -28px; padding: 12px 28px 14px; border-radius: 0; }
   .piano-link .words, .practice .words { font-size: 14.5px; }
   .practice .find { flex: 1 0 100%; flex-wrap: nowrap; }
   .search { flex: 1; min-width: 0; }
@@ -1354,7 +1358,7 @@ a.icon { color: inherit; }
   align-items: center;
   gap: 18px;
   max-width: 1100px;
-  margin: 4px auto 22px;
+  margin: 18px auto 22px;
   padding: 14px 22px;
   border-radius: var(--radius);
   background: var(--surface);
@@ -1381,6 +1385,8 @@ a.icon { color: inherit; }
   font-size: 15px;
 }
 .feast-songs a::before { content: '♪ '; }
+/* (A phone: its things over its words.) */
+@media (max-width: 640px) { .feast { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 16px; } .feast .thing { width: 48px; height: 48px; } }
 /* Snow, falling on the song list (behind the cards). */
 #home .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 #home .snow i {
