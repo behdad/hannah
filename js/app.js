@@ -713,7 +713,7 @@ function pianoStruck(midi) {
   namePiano(midi);
 }
 // The names of the keys held down together, each over its key, a black
-// one's a row higher than the white ones': as big as fits, side by side.
+// one's always a row higher than the white ones': each has its place.
 // They stay once let go, to be read.  A key let go while others are held:
 // its name goes too, but not at once, so a chord let go a finger at a time
 // stays whole, and a tune's notes, overlapping a little, pass.
@@ -732,23 +732,37 @@ function namePiano(struck = null) {
     s.className = (isBlack(m) ? 'black' : '') + (m === struck ? ' struck' : '');
     return s;
   });
-  p.replaceChildren(...names);
-  // The size: from a big one, down till every name fits between its
-  // neighbours in its row, and the rows in the room over the keys.
-  const area = p.getBoundingClientRect(), BIG = 100, LINE = persian ? 1.5 : 1.15;
+  // The size: the same however many are held, so none jumps as another
+  // joins it: as big as lets every key's name on screen lie beside its
+  // neighbours', in two rows.  (On many narrow keys that's tiny: STEADY at
+  // least, smaller only if those held need it.)
+  const area = p.getBoundingClientRect(), BIG = 100, STEADY = 28, LINE = persian ? 1.5 : 1.15;
+  const all = Object.keys(pianoKb.keys).map(Number).sort((a, b) => a - b).map(m => {
+    const s = document.createElement('span');
+    s.textContent = keyName(m);
+    s.lang = persian ? 'fa' : 'en';
+    return { m, s };
+  });
   p.style.fontSize = `${BIG}px`;
-  const at = names.map((s, i) => { const k = pianoKb.keys[down[i]].getBoundingClientRect(); return { s, black: isBlack(down[i]), x: k.left + k.width / 2 - area.left, w: s.offsetWidth }; });
-  const rows = [at.filter(n => !n.black), at.filter(n => n.black)].filter(r => r.length);
-  let fit = Math.min(1, area.height / (rows.length * LINE * BIG), ...at.map(n => (area.width - 16) / n.w));
-  for (const r of rows) r.forEach((n, i) => { if (i) fit = Math.min(fit, 0.92 * (n.x - r[i - 1].x) / ((n.w + r[i - 1].w) / 2)); });
+  p.replaceChildren(...all.map(n => n.s));
+  for (const n of all) {
+    const k = pianoKb.keys[n.m].getBoundingClientRect();
+    Object.assign(n, { black: isBlack(n.m), x: k.left + k.width / 2 - area.left, w: n.s.offsetWidth });
+  }
+  const inRows = list => [list.filter(n => !n.black), list.filter(n => n.black)].filter(r => r.length);
+  const beside = rows => Math.min(...rows.flatMap(r => r.slice(1).map((n, i) => 0.92 * (n.x - r[i].x) / ((n.w + r[i].w) / 2))));
+  const at = all.filter(n => down.includes(n.m)), rows = inRows(at);
+  at.forEach((n, i) => { n.s = names[i]; });
+  const fit = Math.min(1, area.height / (2 * LINE * BIG), Math.max(STEADY / BIG, beside(inRows(all))), beside(rows));
   const size = BIG * fit;
+  p.replaceChildren(...names);
   p.style.fontSize = `${size}px`;
-  rows.forEach((r, up) => r.forEach(n => {
+  for (const n of at) {
     const half = n.w * fit / 2;
     n.s.style.left = `${Math.max(half + 4, Math.min(area.width - half - 4, n.x)) - half}px`;
-    n.s.style.bottom = `${up * LINE * size}px`;
+    n.s.style.bottom = `${n.black ? LINE * size : 0}px`;
     n.s.style.lineHeight = LINE;
-  }));
+  }
   // (The same one again: it jumps again.)
   if (had.has(struck)) had.get(struck).getAnimations().forEach(a => { a.cancel(); a.play(); });
 }

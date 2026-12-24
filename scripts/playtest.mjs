@@ -1239,17 +1239,24 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/piano'; await wait(900);
     const kb = document.querySelector('#piano-keyboard'), box = m => kb.querySelector('.key[data-midi="' + m + '"]').getBoundingClientRect();
     const down = [60, 61, 63, 64, 67];
-    down.forEach((m, i) => { const r = box(m); kb.querySelector('.key[data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.bottom - 8, pointerId: 20 + i })); });
+    let one = 0;
+    for (const [i, m] of down.entries()) { if (i === 1) one = getComputedStyle(document.querySelector('#piano-note')).fontSize; const r = box(m); kb.querySelector('.key[data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.bottom - 8, pointerId: 20 + i })); }
     await wait(500);
     const spans = () => [...document.querySelectorAll('#piano-note span')], r = {}, at = spans().map(s => s.getBoundingClientRect());
+    r.steady = getComputedStyle(document.querySelector('#piano-note')).fontSize === one;
     r.all = spans().map(s => s.dataset.midi).join() === down.join();
     r.over = at.every((a, i) => { const k = box(down[i]); return Math.abs(a.x + a.width / 2 - k.x - k.width / 2) < 3 && a.bottom <= k.top + 1; });
     r.apart = at.every((a, i) => a.left >= 0 && a.right <= innerWidth && at.every((c, j) => i === j || a.right <= c.left || c.right <= a.left || a.bottom <= c.top + 1 || c.bottom <= a.top + 1));
     window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 20 })); await wait(80);
     r.stays = spans().length === 5; await wait(350);
+    const top = m => Math.round(document.querySelector('#piano-note [data-midi="' + m + '"]').getBoundingClientRect().bottom), black = top(61);
     r.goes = spans().map(s => s.dataset.midi).join() === down.slice(1).join();
     for (let i = 1; i < 5; i++) window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 20 + i }));
     await wait(400); r.read = spans().length === 4;
+    // (A black key alone: in the same place as with white ones.)
+    { const q = box(61); kb.querySelector('.key[data-midi="61"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: q.x + q.width / 2, clientY: q.bottom - 8, pointerId: 30 })); }
+    await wait(500); r.alone = spans().length === 1 && top(61) === black;
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 30 }));
     location.hash = '#/'; await wait(300);
     return r;`);
   Object.values(got).every(Boolean) ? ok("the piano names a chord's notes, each over its key") : fail('naming a chord went wrong: ' + JSON.stringify(got));

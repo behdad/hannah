@@ -299,9 +299,9 @@ there, an octave at a time (the lowest C kept); no arrows, the map is
 enough and big enough to touch and a dot on middle C (the same in every naming: Do has no octave
 numbers), the note
 played named big, right over its key (as the notes are named, letters if
-none is chosen), all of a chord's together, the black keys' a row higher
-when there are white ones too,
-as big as fits side by side (a Persian name right to left, its sign after it: ♯دو), and the cats, on or off as in a song: with no fingers to go by, the
+none is chosen), all of a chord's together, the black keys' always a row higher
+than the white ones', each in its place,
+one size however many are held, so none jumps as another joins it (a Persian name right to left, its sign after it: ♯دو), and the cats, on or off as in a song: with no fingers to go by, the
 five flowered ones take turns, a different one at each tap. A song
 playing on is paused, so the piano is heard alone; the computer's keys
 play it too.
