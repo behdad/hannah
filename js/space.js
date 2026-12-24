@@ -81,11 +81,11 @@ const dogSvg = ({ coat, dark, collar, marks, ear }) => `<svg viewBox="0 0 100 70
   <path d="M71 45l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6Z" fill="#ffd45e"/>
 </svg>`;
 
-// A shooting star, its tail a piece of the circle it falls along (260
-// across the half of it, the middle straight below), thinner to its end.
+// A shooting star, its tail a piece of the circle it falls along (a
+// big one, its middle 720 straight below), thinner to its end.
 const SHOOTING = (() => {
-  const at = (deg, r) => `${(r * Math.sin(deg * Math.PI / 180)).toFixed(1)} ${(260 - r * Math.cos(deg * Math.PI / 180)).toFixed(1)}`;
-  const side = way => Array.from({ length: 13 }, (_, i) => at(-26 + 26 * i / 12, 260 + way * 1.9 * i / 12));
+  const at = (deg, r) => `${(r * Math.sin(deg * Math.PI / 180)).toFixed(1)} ${(720 - r * Math.cos(deg * Math.PI / 180)).toFixed(1)}`;
+  const side = way => Array.from({ length: 13 }, (_, i) => at(-10 + 10 * i / 12, 720 + way * 1.9 * i / 12));
   return `<svg width="1" height="1"><linearGradient id="tail"><stop stop-color="#ffd9a0" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>`
     + `<path d="M${[...side(1), ...side(-1).reverse()].join('L')}Z" fill="url(#tail)"/><circle r="5" fill="#ffe9b8" opacity=".35"/><circle r="2.4" fill="#fff"/></svg>`;
 })();

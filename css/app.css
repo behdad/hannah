@@ -989,8 +989,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @keyframes joy { from { transform: none; } to { transform: translateY(-38%) rotate(-7deg); } }
 /* A shooting star: down along a circle, to one side or the other. */
 .shooting { position: absolute; transform: scaleX(var(--way)); pointer-events: none; }
-.shooting svg { display: block; overflow: visible; transform-origin: 0 260px; animation: shoot 1.1s ease-in both; }
-@keyframes shoot { from { transform: rotate(-8deg); opacity: 0; } 25% { opacity: 1; } 65% { opacity: 1; } to { transform: rotate(62deg); opacity: 0; } }
+.shooting svg { display: block; overflow: visible; transform-origin: 0 720px; animation: shoot 1.1s ease-in both; }
+@keyframes shoot { from { transform: rotate(9deg); opacity: 0; } 25% { opacity: 1; } 65% { opacity: 1; } to { transform: rotate(36deg); opacity: 0; } }
 /* The sky of Solaris (Lem's, and Tarkovsky's): two suns, a blue one and
    a red one going down, dim, so a note's name over them reads; and the
    ocean that's alive, three waves of it with swirls, drifting past each
