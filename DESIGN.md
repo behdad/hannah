@@ -146,8 +146,9 @@ for the mouse.
   still goes there), or by the button at the end of the song's line,
   which works in both views: the measure the song's at and the next. They're
   on a faint pink band, behind the notes, with a handle at each end to
-  change it and an × to stop; an end goes to the bar line nearest the
-  finger, so a measure is taken in, or let go, at its middle; the song's line shows the stretch too,
+  change it and an × to stop; a handle goes with the finger, and,
+  let go, to the bar line nearest (so a measure is taken in, or let go,
+  at its middle); the song's line shows the stretch too,
   with a grip at each end (not a drag on the falling notes: they move,
   and show three seconds). Each round is counted in, a measure, for her hands
   to get back, in time with the round before. While there's a loop,

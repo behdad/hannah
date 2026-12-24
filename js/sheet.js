@@ -327,12 +327,21 @@ export class Sheet {
     this.band.textContent = '';
     this.grips.style.display = loop ? '' : 'none';
     if (!loop) return;
-    for (const sys of this.systems) {
-      const own = sys.spans.filter(s => s.index >= loop.a && s.index <= loop.b);
-      if (!own.length) continue;
-      const x0 = own[0].x0, x1 = own.at(-1).x1, y0 = sys.trebleTop - 1.5 * S, y1 = sys.trebleTop + 4 * S + this.gap + 5.5 * S;
-      const starts = own[0].index === loop.a, ends = own.at(-1).index === loop.b;
-      const l = starts ? 8 : 0, r = ends ? 8 : 0;
+    // From where to where: a line of music, and a place across it.
+    const place = (bar, x) => { const i = this.systems.findIndex(s => s.spans.some(q => q.index === bar)); return { i, x: this.systems[i].spans.find(q => q.index === bar)[x] }; };
+    const before = (p, q) => p.i < q.i || (p.i === q.i && p.x < q.x);
+    let from = place(loop.a, 'x0'), to = place(loop.b, 'x1');
+    // (An end being dragged: with the finger.)
+    if (this.drag?.at) {
+      const { at, still } = this.drag;
+      from = place(still, 'x0'); to = place(still, 'x1');
+      if (before(at, from)) from = at; else if (before(to, at)) to = at;
+    }
+    for (let i = from.i; i <= to.i; i++) {
+      const sys = this.systems[i], starts = i === from.i, ends = i === to.i;
+      const x0 = starts ? from.x : sys.spans[0].x0, x1 = ends ? to.x : sys.spans.at(-1).x1;
+      const y0 = sys.trebleTop - 1.5 * S, y1 = sys.trebleTop + 4 * S + this.gap + 5.5 * S;
+      const round = Math.min(8, (x1 - x0) / 2), l = starts ? round : 0, r = ends ? round : 0;
       el('path', { d: `M${x0 + l} ${y0}H${x1 - r}q${r} 0 ${r} ${r}V${y1 - r}q0 ${r} ${-r} ${r}H${x0 + l}q${-l} 0 ${-l} ${-l}V${y0 + l}q0 ${-l} ${l} ${-l}z` }, this.band);
       const grip = (end, x) => {
         const h = this.grips.querySelector(`[data-end=${end}]`), [hit, line, dot] = h.children;
@@ -374,15 +383,22 @@ export class Sheet {
       if (from?.id === e.pointerId) {
         const dx = Math.abs(e.clientX - from.x), dy = Math.abs(e.clientY - from.y);
         if (dx < 12 || dx < dy) return;
-        this.drag = { id: e.pointerId, still: this.barAt(from.x, from.y), off: 0, loop: null };
+        this.drag = { id: e.pointerId, still: this.barAt(from.x, from.y), loop: null };
         from = null;
         take(e);
       }
       if (this.drag?.id !== e.pointerId) return;
-      // To the bar line nearest: a measure is taken in, or let go, at its
-      // middle, not as soon as the finger's in it.
-      const { still, off } = this.drag, edge = this.edgeAt(e.clientX, e.clientY, off);
-      this.drag.loop = edge > still ? { a: still, b: edge - 1 } : { a: edge, b: still };
+      const { still, off } = this.drag;
+      if (off === undefined) {
+        // Drawn along the music: every measure the finger's been in, whole.
+        const at = this.barAt(e.clientX, e.clientY);
+        this.drag.loop = { a: Math.min(still, at), b: Math.max(still, at) };
+      } else {
+        // A handle: it goes with the finger, and, let go, to the bar line
+        // nearest: a measure is taken in, or let go, at its middle.
+        const { x, sys } = this.lineAt(e.clientX, e.clientY), { edge } = this.drag.at = this.placeAt(sys, x + off);
+        this.drag.loop = edge > still ? { a: still, b: edge - 1 } : { a: edge, b: still };
+      }
       this.drawLoop();
     });
     const done = e => {
@@ -746,12 +762,14 @@ export class Sheet {
     const { x, sys } = this.lineAt(clientX, clientY);
     return (sys.spans.find(s => x < s.x1) || sys.spans.at(-1)).index;
   }
-  // The bar line nearest there across, on that line of music (`off` to the
-  // side of it): the index of the measure after it.
-  edgeAt(clientX, clientY, off = 0) {
-    const { x, sys } = this.lineAt(clientX, clientY), at = x + off;
-    const next = sys.spans.find(s => at < (s.x0 + s.x1) / 2);
-    return next ? next.index : sys.spans.at(-1).index + 1;
+  // A place across a line of music, kept on it, and the bar line nearest
+  // (the index of the measure after it).
+  placeAt(sys, x) {
+    const next = sys.spans.find(s => x < (s.x0 + s.x1) / 2);
+    return {
+      i: this.systems.indexOf(sys), x: Math.max(sys.spans[0].x0, Math.min(sys.spans.at(-1).x1, x)),
+      edge: next ? next.index : sys.spans.at(-1).index + 1,
+    };
   }
   // The beat tapped at (a point on the screen): the note (or rest) nearest
   // it across, on the line it's on (or nearest); null off the music.

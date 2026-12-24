@@ -327,7 +327,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   await drag(m1.x, m1.y, m1.x + 4, m1.y - 150);
   seen.scroll = await range();
   await b.js(`document.querySelector('.sheet-view').scrollTo(0, 0); await new Promise(r => setTimeout(r, 100));`);
-  await drag(m1.x, m1.y, m2.x + 8, m2.y);
+  await drag(m1.x, m1.y, m2.x0 + 6, m2.y);
   seen.chosen = await range();
   // Two rounds, on a made-up clock.
   Object.assign(seen, await b.js(`
@@ -356,6 +356,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   await drag(h.x, h.y, h.x + some, h.y); seen.before = await range();
   await drag(h.x, h.y, h.x - some, h.y); seen.within = await range();
   await drag(h.x, h.y, h.x + some * 1.5, h.y); seen.past = await range();
+  // (Held, its handle's with the finger, wherever that is.)
+  const line = () => b.js(`return document.querySelector('.loop-handle[data-end=b] line').getBoundingClientRect().left;`);
+  const from3 = await line();
+  await touch('touchStart', from3 + 5, h.y); await touch('touchMove', from3 - 20, h.y); await touch('touchMove', from3 - 32, h.y); await sleep(50);
+  seen.follows = Math.round(await line() - from3); await touch('touchEnd'); await sleep(100);
+  seen.settles = Math.round(await line() - from3) + ' ' + await range();
   const h3 = await b.js(`const r = document.querySelector('.loop-handle[data-end=b] line').getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2 };`);
   await drag(h3.x, h3.y, m1.x, h3.y);
   seen.handle = await range();
@@ -370,7 +376,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     return [!!window.__hannah.player.loop, document.querySelector('#loop').classList.contains('on')].join();`);
   seen.button = await b.js(`window.__hannah.player.seek(0); document.querySelector('#loop').click(); return document.querySelector('#seek-loop').hidden;`) || await range();
   await b.js(`document.querySelector('#loop').click();`);
-  const want = { scroll: 'none', chosen: '1,2,4,12', rounds: 1, lit: false, out: false, counts: '4321', held: '1,2,4,12', before: '1,2,4,12', within: '1,2,4,12', past: '1,3,4,16', handle: '1,1,4,8', line: '1,3,4,16', off: 'false,false', button: '0,1,0,8' };
+  const want = { scroll: 'none', chosen: '1,2,4,12', rounds: 1, lit: false, out: false, counts: '4321', held: '1,2,4,12', before: '1,2,4,12', within: '1,2,4,12', past: '1,3,4,16', follows: -37, settles: '0 1,3,4,16', handle: '1,1,4,8', line: '1,3,4,16', off: 'false,false', button: '0,1,0,8' };
   // Small cheers: a cat for a round (one of five); none when the app plays.
   const cheer = await b.js(`
     const h = window.__hannah, p = h.player, n = s => document.querySelectorAll(s).length, sum = {};
