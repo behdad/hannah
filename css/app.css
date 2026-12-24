@@ -1030,7 +1030,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* The moon, the town, and the roof they sing on. */
 #sky, #copy-sky, #walk-sky { touch-action: none; user-select: none; -webkit-user-select: none; }
 .cc-town { position: absolute; inset: 0; pointer-events: none; container-type: size; }
-.cc-town b { position: absolute; right: max(9%, 92px); top: 12%; width: clamp(44px, min(20cqh, 17cqw), 120px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 40%, #e9d9a4 0 9%, transparent 10%), radial-gradient(circle at 62% 64%, #e9d9a4 0 12%, transparent 13%), radial-gradient(circle at 66% 28%, #e9d9a4 0 6%, transparent 7%), #f6ebc3; box-shadow: 0 0 0 .7em rgba(246, 235, 195, .1), 0 0 4em 1.2em rgba(246, 235, 195, .25); }
+.cc-town b { position: absolute; right: max(9%, 128px); top: 12%; width: clamp(44px, min(20cqh, 17cqw), 120px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 40%, #e9d9a4 0 9%, transparent 10%), radial-gradient(circle at 62% 64%, #e9d9a4 0 12%, transparent 13%), radial-gradient(circle at 66% 28%, #e9d9a4 0 6%, transparent 7%), #f6ebc3; box-shadow: 0 0 0 .7em rgba(246, 235, 195, .1), 0 0 4em 1.2em rgba(246, 235, 195, .25); }
 .cc-town svg { position: absolute; left: 50%; bottom: 9cqh; width: 760cqh; height: 38cqh; transform: translateX(-50%); }   /* (its houses over and over, to any width) */
 .cc-town i { position: absolute; left: 0; right: 0; bottom: 0; height: 11cqh; background: var(--tiles); border-top: 5px solid #a55f68; }
 .cc-cats { position: absolute; left: 0; right: 0; bottom: calc(11cqh - 1px); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 4cqw, 46px); pointer-events: none; }
@@ -1104,6 +1104,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .foggy .cw-fog { opacity: 1; }
 /* The rhythm, on its paper; what's going on, under it; the count, big. */
 .cw-top { position: absolute; left: 12px; right: 12px; top: 3.5cqh; display: flex; flex-direction: column; align-items: center; gap: 1.6cqh; pointer-events: none; }
+/* (Narrower: the paper under the pause button.) */
+@media (max-width: 1000px) and (min-height: 501px) { .cw-top { top: 68px; } }
 .cw-paper { max-width: 100%; box-sizing: border-box; padding: 6px 16px 4px; border-radius: 14px; background: #fffdfb; box-shadow: 0 3px 14px rgba(15, 40, 95, .35); }
 .cw-paper .rhythm { display: block; height: min(29cqh, 150px, calc((100cqw - 56px) * 80 / var(--w))); max-width: 100%; }
 .cw-paper .rhythm:not(:has(.count)) { height: min(25cqh, 122px, calc((100cqw - 56px) * 65 / var(--w))); }
@@ -1126,14 +1128,16 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .ear { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 20px; font: 700 18px var(--sans); background: none; color: var(--accent); cursor: pointer; }
 .ear svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ear[data-on] { background: var(--right-bg); color: var(--accent-dark); }
-.ear.small { position: absolute; right: 16px; top: 16px; z-index: 3; width: 42px; height: 42px; padding: 0; justify-content: center; border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(20, 25, 60, .6); color: #fff; opacity: .75; }
+.ear.small { position: absolute; right: 68px; top: 16px; z-index: 3; width: 42px; height: 42px; padding: 0; justify-content: center; border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(20, 25, 60, .6); color: #fff; opacity: .75; }
+.pause { position: absolute; right: 16px; top: 16px; z-index: 3; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(20, 25, 60, .6); color: #fff; opacity: .75; cursor: pointer; }
+.pause svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .ear.small[data-on] { border-color: #fff; background: var(--accent); opacity: 1; }
 .ear.small svg { width: 21px; height: 21px; }
 /* (Open: a ring round it, that grows with what it hears.) */
 .ear.small.hearing { box-shadow: 0 0 0 calc(2px + var(--level, 0) * 12px) rgba(255, 255, 255, .45), 0 0 14px 4px rgba(255, 120, 120, .7); }
 .ear.small.hearing .listen-level { display: block; }
 .ear.small .listen-level b { transform: scaleX(var(--level, 0)); }
-@media (max-height: 500px) { .ear.small { width: 38px; height: 38px; right: 14px; top: 14px; } }
+@media (max-height: 500px) { .pause { width: 38px; height: 38px; right: 14px; top: 14px; } .ear.small { width: 38px; height: 38px; right: 60px; top: 14px; } }
 /* (A narrow screen: Copycat's words under it, and the moon under them.) */
 @media (max-width: 600px) { .cc-say { top: 72px; } .cc-town b { right: 9%; top: 136px; } }
 /* The dogs below. */
@@ -1171,7 +1175,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
 .sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
-.space-row { display: grid; grid-template-columns: repeat(5, 28px); grid-auto-rows: 27px; margin: -4px 0; }   /* (two rows, a hand each, in the bar's height) */
+.space-row { display: grid; grid-template-columns: repeat(5, 28px); grid-auto-rows: 27px; margin: -5px 0; }   /* (two rows, a hand each, in the bar's height) */
 .space-row i { display: grid; place-items: center; }
 .space-row i:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-border); }
 .space-row .faint svg { opacity: .38; }

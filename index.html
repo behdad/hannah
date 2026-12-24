@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 18:41Z">
+  <meta name="hannah-built" content="2026-12-24 18:46Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=3f4c0bbe9c">
+  <link rel="stylesheet" href="css/app.css?v=db3cf46b67">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -235,6 +235,7 @@
         <!-- (Its two suns, and its ocean.) -->
         <div class="solaris"><b class="blue"></b><b class="red"></b><i></i><i></i><i></i></div>
         <div id="sky" class="sky"></div>
+        <button type="button" id="space-pause" class="pause" hidden title="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></svg></button>
         <button type="button" class="ear small" hidden title="Listen: play it on your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg><i class="listen-level"><b></b></i></button>
         <div id="space-card" class="space-card">
           <div class="say"><h3></h3><p></p></div>
@@ -271,6 +272,7 @@
         <div class="night"></div>
         <div class="cc-town"><b></b><svg viewBox="-2400 0 6000 300"><g id="cc-houses"><path fill="#262b59" d="M-20 300V203L22 175L64 203V300ZM64 300V167L104 141L144 167V300ZM144 300V205L185 178L227 205V300ZM231 300V210L267 186L303 210V300ZM303 300V223L361 185L419 223V300ZM423 300V189L479 152L536 189V300ZM536 300V186L594 148L652 186V300ZM652 300V226L696 197L740 226V300ZM740 300V224H862V300ZM866 300V195H968V300ZM968 300V185H1098V300ZM1102 300V186H1207V300ZM1207 300V186H1281V300Z"/><path fill="#f2c97a" d="M-10 269h8v11h-8zM30 217h8v11h-8zM74 259h8v11h-8zM74 285h8v11h-8zM94 181h8v11h-8zM94 233h8v11h-8zM94 285h8v11h-8zM114 259h8v11h-8zM154 245h8v11h-8zM154 271h8v11h-8zM174 245h8v11h-8zM194 219h8v11h-8zM194 271h8v11h-8zM241 250h8v11h-8zM313 289h8v11h-8zM353 289h8v11h-8zM433 203h8v11h-8zM453 229h8v11h-8zM453 255h8v11h-8zM473 203h8v11h-8zM473 229h8v11h-8zM473 281h8v11h-8zM493 255h8v11h-8zM546 278h8v11h-8zM566 226h8v11h-8zM566 252h8v11h-8zM586 200h8v11h-8zM606 252h8v11h-8zM626 252h8v11h-8zM626 278h8v11h-8zM702 266h8v11h-8zM722 266h8v11h-8zM750 264h8v11h-8zM770 238h8v11h-8zM790 238h8v11h-8zM810 238h8v11h-8zM830 264h8v11h-8zM876 235h8v11h-8zM896 209h8v11h-8zM896 235h8v11h-8zM916 235h8v11h-8zM936 235h8v11h-8zM978 225h8v11h-8zM1018 199h8v11h-8zM1018 225h8v11h-8zM1018 251h8v11h-8zM1038 199h8v11h-8zM1038 251h8v11h-8zM1038 277h8v11h-8zM1058 225h8v11h-8zM1112 200h8v11h-8zM1132 226h8v11h-8zM1132 252h8v11h-8zM1152 200h8v11h-8zM1152 278h8v11h-8zM1172 252h8v11h-8zM1192 278h8v11h-8zM1237 278h8v11h-8zM1257 200h8v11h-8z"/></g><use href="#cc-houses" x="-2400" /><use href="#cc-houses" x="-1200" /><use href="#cc-houses" x="1200" /><use href="#cc-houses" x="2400" /></svg><i></i></div>
         <div id="copy-sky" class="sky"></div>
+        <button type="button" id="copy-pause" class="pause" hidden title="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></svg></button>
         <button type="button" class="ear small" hidden title="Listen: play it on your own piano, or sing it, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg><i class="listen-level"><b></b></i></button>
         <div id="copy-card" class="space-card">
           <div class="say"><h3></h3><div class="cc-tell"></div></div>
@@ -299,6 +301,7 @@
           <svg class="hills" viewBox="0 0 1200 300" preserveAspectRatio="none"><defs><linearGradient id="cw-far" x2="0" y2="1"><stop stop-color="#7db544" /><stop offset="1" stop-color="#4c8f2c" /></linearGradient><linearGradient id="cw-near" x2=".25" y2="1"><stop stop-color="#a5d150" /><stop offset=".45" stop-color="#6cb033" /><stop offset="1" stop-color="#3d8424" /></linearGradient></defs><path fill="url(#cw-far)" d="M0 92C150 58 330 70 520 118S900 170 1200 120V300H0Z" /><path fill="url(#cw-near)" d="M0 214C230 206 420 150 640 92S1010 34 1200 74V300H0Z" /></svg>
         </div>
         <div id="walk-sky" class="sky"></div>
+        <button type="button" id="walk-pause" class="pause" hidden title="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></svg></button>
         <div id="walk-card" class="space-card">
           <div class="say"><h3></h3><p></p></div>
           <div>
@@ -486,7 +489,7 @@
       "./js/sheet.js": "./js/sheet.js?v=0210ab1623",
       "./js/songs.js": "./js/songs.js?v=15cb7c34c4",
       "./js/sound.js": "./js/sound.js?v=3ecc98f4e7",
-      "./js/space.js": "./js/space.js?v=3df26546e2",
+      "./js/space.js": "./js/space.js?v=ab746be579",
       "./js/toss.js": "./js/toss.js?v=ed8ba416f0"
     }
   }
@@ -508,9 +511,9 @@
   <link rel="modulepreload" href="js/sheet.js?v=0210ab1623">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=3ecc98f4e7">
-  <link rel="modulepreload" href="js/space.js?v=3df26546e2">
+  <link rel="modulepreload" href="js/space.js?v=ab746be579">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=05cf97d702"></script>
+  <script type="module" src="js/app.js?v=f795b4e4b9"></script>
 </body>
 </html>

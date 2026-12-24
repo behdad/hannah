@@ -182,7 +182,7 @@ export class SpaceCats {
     this.told = true;
     const how = document.createElement('div'), W = this.sky.clientWidth, { x, el } = this.cat, half = el.offsetWidth / 2 + 20;
     how.className = 'how';
-    how.textContent = 'Read the note and play it to save the cat!';
+    how.textContent = 'Read the note and play it to save the cat! Tap the sky to hear it.';
     if (W >= 700) {
       how.classList.add('beside');
       how.style[x < W / 2 ? 'left' : 'right'] = `${x < W / 2 ? x + half : W - x + half}px`;
@@ -298,6 +298,9 @@ export class SpaceCats {
 
   // The note it waits for.
   get due() { return this.state === 'falling' && !this.paused ? this.cat.note : null; }
+
+  // The cat's note, sounded, if she asks: only heard, no key lit.
+  hear() { if (this.due) this.sound?.(this.due.midi); }
 
   // A key struck: its cat's?  Only the first key for each cat says she
   // knows it (a hand slid along all of them finds any).

@@ -423,10 +423,12 @@ note and finding its key fast, where the falling notes show her which.
   palindrome, as Hannah is. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
-- The space bar starts a round, pauses it, and goes on (Enter too, but
-  for pausing: in a round it's a note); a tap on the sky
-  pauses it and goes on too (not on the cat, or right by the keys), so
-  there's no button for it; going to another app or tab pauses it. On a computer's keyboard, the piano's keys,
+- A tap on the sky or the cat, or the space bar, sounds the cat's note, as
+  often as she likes: only heard, no key lit, to find by ear as well as by
+  eye. It costs nothing.
+- A button in the corner, the same in every game, pauses a round, and Esc; a tap on the sky, the
+  space bar or Enter goes on (and the last two start one; in a round Enter's
+  a note). Going to another app or tab pauses it. On a computer's keyboard, the piano's keys,
   and Enter, next in their row, for the highest note.
 - The keys stay the same all through a round, a finger wide (on a phone
   held upright, both hands' notes are only those near middle C), and a MIDI keyboard plays them. Its cats are there with the cats
@@ -485,7 +487,7 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   (they can set). They make no sound: Copycat is for the ear. A tap on
   one is the sky's (in Copycat, the tune again).
 - **Listen, in these two games** (a microphone, *My piano* on their cards, and
-  small in the top right corner in a round; off until she turns it on, and kept, for
+  small in a round, by the pause button in the top right corner; off until she turns it on, and kept, for
   both): her own piano for the keys, by the same listening as in the songs
   (see Listen). A game knows the note it waits for: heard, it's a key
   struck. Another note heard counts as a wrong key only if the right one
@@ -507,7 +509,8 @@ Copycat which note, heard; this is when.
 
 - A cat runs along a garden wall and flowerpots come at it, one for each
   note of a rhythm written above, two bars of 4/4: how long each is, on one
-  line, no pitches. A tap is a jump: any key, or the space bar. A rest is clear wall: no jump. The keys, though any will do:
+  line, no pitches. A tap is a jump: any key, the space bar, or
+  anywhere on the garden. A rest is clear wall: no jump. The keys, though any will do:
   rhythm is practised at a piano. The garden's hills and sky are after
   Windows XP's.
 - The beat (80) clicks from the start of a round to its end, whatever is
@@ -535,8 +538,8 @@ Copycat which note, heard; this is when.
   (a tablet's screen, a Bluetooth speaker the browser says nothing of) shows
   as taps all late by the same: their median, up to 0.25 s, is allowed for
   from the next rhythm on, and kept on the device.
-- A tap on the garden pauses it, as it's pressed, or Enter, and goes on
-  (on the wall, just over the keys, it's a finger that missed them: a jump); so does going to
+- Paused by the button in the corner, the same one in every game, or
+  Enter, or Esc; so does going to
   another app or tab pause it. On again from the start of
   that rhythm, counted in.
 - No microphone here yet: hearing a note takes a while, and not always the

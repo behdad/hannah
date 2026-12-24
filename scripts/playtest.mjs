@@ -1824,13 +1824,13 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Esc in a game: the round paused; on again, by the button; Esc twice, left.
   const r = await b.js(`
-    const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, h = window.__hannah;
+    const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, h = window.__hannah, corners = [];
     const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     for (const id of ['space', 'copy', 'walk']) {
       const g = h[id], card = $('#' + id + '-card'), play = $('#' + id + '-play');
       location.hash = '#/' + id; await wait(300);
       play.click(); g.manual = true; g.step(0.8);
-      const was = g.state; esc();
+      const was = g.state, button = $('#' + id + '-pause'), at = button.getBoundingClientRect(); corners.push(at.right + ',' + at.top); button.click(); r[id + ' button'] = g.paused && button.hidden; play.click(); g.manual = true; esc();
       r[id + ' paused'] = g.paused && !card.hidden && card.querySelector('h3').textContent === 'Paused' && card.textContent.includes('Esc again') && play.textContent === 'Go on' && !$('#' + id).hidden;
       play.click(); g.manual = true;
       r[id + ' on'] = !g.paused && card.hidden && g.state === was;
@@ -1842,6 +1842,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       location.hash = '#/' + id; await wait(300); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused' && !card.textContent.includes('Esc again');
       esc(); await wait(300); r[id + ' card'] = !$('#home').hidden;
     }
+    r.corner = new Set(corners).size === 1;
     return r;`);
   Object.values(r).every(v => v === true) ? ok('Esc in the games: paused, and back to it; again, left') : fail('Esc in the games: ' + JSON.stringify(r));
   checkErrors('Esc in the games');
@@ -1889,13 +1890,13 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     $('#walk-play').click(); w.lag = 0; w.manual = true; r.fog = w.fog && $('#walk-sky').classList.contains('foggy') && !$('.cw-paper .count');
     for (let i = 0; i < 5; i++) { until(() => w.i === i); jumps(); }
     until(() => w.state === 'over'); r.stageNext = $('[data-walk-stage="1"]').classList.contains('on') && !$('#walk-fog').classList.contains('on');
-    // Away: paused; and on, from that rhythm's start.  In a round, the space bar is a jump; the garden and Enter pause, and go on.
+    // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps; the button and Enter pause.
     begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
     r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';
     $('#walk-play').click(); w.manual = true; r.on = w.i === 1 && w.state === 'read' && $('#walk-card').hidden && w.done.length === 1;
     const garden = up => $('#walk-sky').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 300, clientY: $('#walk-sky').getBoundingClientRect().bottom - up }));
     const enter = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
-    { const j = w.jumped; w.step(0.3); garden(5); garden(60); r.slip = !w.paused && w.jumped > j; } garden(200); r.tapped = w.paused; garden(200); r.tapOn = !w.paused && w.state === 'read'; w.manual = true;
+    { const j = w.jumped; w.step(0.3); garden(200); r.garden = !w.paused && w.jumped > j; } $('#walk-pause').click(); r.button = w.paused && $('#walk-pause').hidden; garden(200); r.tapOn = !w.paused && w.state === 'read'; w.manual = true;
     enter(); r.enter = w.paused; enter(); r.enterOn = !w.paused && w.on; w.manual = true;
     const press = m => { $('#walk-keyboard [data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 })); };
     const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
@@ -1973,13 +1974,16 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     document.querySelector('#space-play').click(); r.again = s.done.length === 0 && document.querySelectorAll('.faller').length === 1 && !how();
     // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
     const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
-    space(); const at = s.cat.at; s.step(1); press(s.cat.note.midi); r.paused = s.paused && card() && s.cat.at === at && s.state === 'falling';
+    // In a round, its cat's note is heard, only heard; a button pauses.
+    const heard = [], was = s.sound; s.sound = m => heard.push(m); space(); r.heard = heard.join() === String(s.cat.note.midi) && !s.paused && !document.querySelector('#space-keyboard [data-hand]') && s.state === 'falling';
+    document.querySelector('#space-pause').click(); r.button = document.querySelector('#space-pause').hidden; const at = s.cat.at; s.step(1); press(s.cat.note.midi); r.paused = s.paused && card() && s.cat.at === at && s.state === 'falling';
     // Enter: the high G, in a round; not while paused.
     const enter = () => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })); };
     let got = []; const strike = s.strike; s.strike = m => { got.push(m); return false; }; const wasPaused = s.paused; enter(); const going = !s.paused && !got.length; enter(); s.strike = strike; r.enter = wasPaused && going && got.join() === '79';
-    // A tap on the sky: paused, and on; not on the cat, or by the keys.
+    // A tap on the sky or the cat: its note heard; not by the keys; paused, on again.
     const sky = document.querySelector('#sky'), foot = sky.getBoundingClientRect().bottom, hit = (el, y) => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 5, clientY: y })); return s.paused; };
-    r.tap = [hit(s.cat.el.querySelector('.staff'), 200), hit(sky, foot - 10), hit(sky, foot - 100), hit(sky, foot - 100)].join() === 'false,false,true,false';
+    heard.length = 0; r.tap = [hit(s.cat.el.querySelector('.staff'), 200), hit(sky, foot - 10), hit(sky, foot - 100)].join() === 'false,false,false' && heard.length === 2;
+    document.querySelector('#space-pause').click(); r.tapOn = s.paused && !hit(sky, foot - 100) && heard.length === 2; s.sound = was;
     // The small piano tapped: paused, with the window, not the hands; the notes changed, for the next cat on, the missed one left out gone.
     document.querySelector('#space-map').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const seen = q => document.querySelector(q).getClientRects().length > 0, now = s.cat.note;

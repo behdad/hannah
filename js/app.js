@@ -989,6 +989,7 @@ function syncSpace() {
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
     `<i class="${done[i] ? done[i].caught && !done[i].first ? 'done faint' : 'done' : ''}${space.state === 'caught' && !space.paused && i === done.length - 1 ? ' new' : ''}">${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');   // (faint: caught, but not at the first key)
   $('#space-card').hidden = on && !space.paused;
+  $('#space-pause').hidden = !on || space.paused;
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
   $('#space-map').classList.toggle('shown', on);
@@ -1051,13 +1052,23 @@ document.addEventListener('keydown', e => {
 }, true);
 // (The small piano in the bar: paused, to change the notes on the card.)
 $('#space-map').addEventListener('click', () => { if (spaceOn()) space.pause(); });
-// (A tap on the sky pauses the round, and goes on: not on the cat, which a
-// child will tap, nor by the keys, where a finger slips while playing.)
+// (A tap on the sky, or the cat, sounds its note; paused, goes on.  Not by
+// the keys, where a finger slips while playing.)
 $('#sky').addEventListener('click', e => {
-  if (spaceOn() && !e.target.closest('.faller') && e.clientY < box($('#sky')).bottom - 30) space.pause();
+  if (!spaceOn() || e.clientY > box($('#sky')).bottom - 30) return;
+  if (space.paused) space.pause(false); else space.hear();
 });
 
+let spaceSaid = null;   // (stops the last one)
+space.sound = midi => {
+  unlock();
+  spaceSaid?.();
+  listener?.hush(midi, 1.4);
+  spaceSaid = playNote(midi, 0, 1.2, 0.85);
+};
+
 function leaveSpace() {
+  spaceSaid?.();
   if (spaceOn()) keepSpace();
   space.stop();
   deaf();
@@ -1123,6 +1134,7 @@ function syncCopy() {
   syncGameEar();
   $('#copy-ear').hidden = over;
   $('#copy-card').hidden = on;
+  $('#copy-pause').hidden = !on;
   $('#copy-card').classList.toggle('told', over);
   wakeLock(on || player.playing);
   if (on) return;
@@ -1192,7 +1204,7 @@ document.addEventListener('keydown', e => {
   if (!e.repeat) copyPlay();
 }, true);
 // (In her turn, a tap on the sky or the cats: sung again.)
-$('#copy-sky').addEventListener('click', () => copy.again());
+$('#copy-sky').addEventListener('click', () => { if (copy.paused) copy.pause(false); else copy.again(); });
 // (The moon, and Space Cats' suns, to pull about: silent, the one a game for the ear.)
 tossable($('#space .stage'), document.querySelectorAll('.solaris b'), { floats: true, under: $('#sky') });
 tossable($('#copy .stage'), [$('.cc-town b')], { floats: true, under: $('#copy-sky') });
@@ -1218,8 +1230,8 @@ tossable($('.copy-link'), $('.copy-cats').children, { sound: (cat, hard) => { un
 tossable($('.space-link'), [$('.space-cat')], { floats: true, sound: (cat, hard) => { unlock(); playNote(SPARKS[Math.floor(Math.random() * SPARKS.length)], 0, 0.6, 0.5 * hard); } });
 
 // ---- Catwalk ----
-// The game (catwalk.js): any of its keys is a jump, and so is the space bar;
-// a tap on the garden (not its wall), or Enter, pauses.  Its clock is the audio's, less the speaker's
+// The game (catwalk.js): any of its keys is a jump, and so are the space
+// bar and a tap on the garden; Enter pauses.  Its clock is the audio's, less the speaker's
 // delay: so what's seen, and when she's to tap, is as the click is heard.
 const walkKb = new Keyboard($('#walk-keyboard'), { slides: false });
 const walkHeld = new Map();
@@ -1279,6 +1291,7 @@ function syncWalk() {
   $('#walk-row').innerHTML = Array.from({ length: walk.total }, (_, i) =>
     `<i class="${done[i] ? done[i].right && !done[i].first ? 'done faint' : 'done' : ''}${walk.state === 'cheer' && i === done.length - 1 ? ' new' : ''}">${done[i]?.right ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].cat)}</svg>` : ''}</i>`).join('');
   $('#walk-card').hidden = walkOn();
+  $('#walk-pause').hidden = !walkOn();
   $('#walk-choice').hidden = walk.paused;
   wakeLock(walkOn() || player.playing);
   if (walkOn()) return;
@@ -1287,7 +1300,7 @@ function syncWalk() {
   if (walk.paused) { h.textContent = 'Paused'; p.textContent = 'The cat is waiting for you.'; return; }
   if (!over) {
     h.textContent = 'Catwalk';
-    p.textContent = 'Each note is a flowerpot. Count along, 1 2 3 4, and jump on every note: any key will do. A tap on the garden pauses.';
+    p.textContent = 'Each note is a flowerpot. Count along, 1 2 3 4, and jump on every note: any key, or tap the garden.';
     chooseWalk(walkStage, walkFog);
     return;
   }
@@ -1332,11 +1345,10 @@ document.addEventListener('keydown', e => {
   e.stopImmediatePropagation();
   if (!e.repeat) walkPause();
 }, true);
-// (As it's pressed, not let go: the beat's going on.  The wall, right over
-// the keys, is where a finger lands that missed them: a jump, as she meant.)
+// (A tap anywhere on the garden: a jump, as it's pressed; paused, goes on.)
 $('#walk-sky').addEventListener('pointerdown', e => {
   if (!walk.on || e.button) return;
-  if (e.clientY < box($('.cw-wall')).top) walkPause(); else if (walkOn()) walkTap();
+  if (walk.paused) walkPlay(); else walkTap();
 });
 // (Away: paused, and on from the start of that rhythm, counted in.)
 window.addEventListener('blur', () => walk.pause());
@@ -1349,6 +1361,9 @@ function leaveWalk() {
 }
 $('.walk-cat').innerHTML = catSvg(catFor(3));
 tossable($('.walk-link'), [$('.walk-cat')], { sound: (cat, hard) => { unlock(); playNote(64, 0, 0.5, 0.7 * hard); } });
+
+// The games' pause: a button in the same corner of each, in a round.
+for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id}-pause`).addEventListener('click', () => game.pause(true));
 
 // Record: what she plays, kept (each note's key, when, how long; its
 // clock starts at the first note), and played back, the keys lit and
@@ -1878,11 +1893,11 @@ for (const type of ['keydown', 'keyup']) {
       if (type === 'keydown' && !e.repeat) recorder.space();
       return;
     }
-    // In Space Cats: a round started, paused, gone on with.
+    // In Space Cats: a round started, or gone on with; in it, the cat's note heard.
     if (!$('#space').hidden) {
       e.preventDefault();
       e.stopPropagation();
-      if (type === 'keydown' && !e.repeat) spacePlay();
+      if (type === 'keydown' && !e.repeat) { if (spaceOn() && !space.paused) space.hear(); else spacePlay(); }
       return;
     }
     // In Copycat: a tune started, or in her turn sung again.
