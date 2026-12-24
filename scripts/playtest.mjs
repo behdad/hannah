@@ -555,12 +555,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const sw = document.querySelector('#cats'), cat = document.querySelector('.card-cat');
     const there = () => getComputedStyle(cat).display !== 'none', moving = () => getComputedStyle(cat).animationName;
     if (!window.__hannah.settings.cats) { sw.click(); await wait(700); }
-    const r = { on: there(), still: moving() }, was = cat.innerHTML;
+    const r = { on: there(), still: moving() }, was = cat.innerHTML, at = cat.firstElementChild.getAttribute('x');
     sw.click(); r.leaves = moving(); await wait(700); r.off = !there();
-    sw.click(); r.comes = moving(); await wait(700); r.back = there() && moving() === 'none'; r.another = cat.innerHTML !== was;
+    sw.click(); r.comes = moving(); await wait(700); r.back = there() && moving() === 'none'; r.another = cat.innerHTML !== was; r.moved = cat.firstElementChild.getAttribute('x') !== at;
     return r;`);
-  cardCat.on && cardCat.still === 'none' && cardCat.leaves === 'cat-off' && cardCat.off && cardCat.comes === 'cat-jump' && cardCat.back && cardCat.another
-    ? ok("the cats' switch: the Piano card's cat jumps off, and the next one on")
+  cardCat.on && cardCat.still === 'none' && cardCat.leaves === 'cat-off' && cardCat.off && cardCat.comes === 'cat-jump' && cardCat.back && cardCat.another && cardCat.moved
+    ? ok("the cats' switch: the Piano card's cat jumps off, and the next one on, on another key")
     : fail(`the Piano card's cat went wrong: ${JSON.stringify(cardCat)}`);
   checkErrors("the title's keys");
 });

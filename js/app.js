@@ -1408,21 +1408,29 @@ $('#beat').addEventListener('click', () => {
 });
 // With the cats on, one sits on the Piano card's keys.  Turned on or off,
 // it jumps on or off: what the switch does, seen.  Each time it's back,
-// it's the next finger's.
+// it's the next finger's, and on another key.
 const cardCat = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 cardCat.setAttribute('class', 'card-cat');
 $('.piano-link svg').append(cardCat);
-let cardFinger = 1, cardJump = 0;
+let cardFinger = 1, cardKey = 40, cardJump = 0;   // (the key, by its x)
 function showCardCat() {
   cardCat.innerHTML = catSvg(catFor(cardFinger));
   const cat = cardCat.firstElementChild;
-  for (const [k, v] of Object.entries({ x: 35, y: 24, width: 30, height: 33 })) cat.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ x: cardKey - 5, y: 24, width: 30, height: 33 })) cat.setAttribute(k, v);
 }
 showCardCat();
 // The cats' switch, on the song list: for every song, and the piano.
 $('#cats').addEventListener('click', () => {
   settings.cats = !settings.cats;
-  if (settings.cats) { cardFinger = cardFinger % 5 + 1; showCardCat(); }
+  if (settings.cats) {
+    cardFinger = cardFinger % 5 + 1;
+    // (Any white key in view, a phone's few too, but the two at the ends.)
+    const edge = $('.piano-link svg').getBoundingClientRect().right;
+    const keys = [...document.querySelectorAll('.piano-link .k')].filter(k => k.getBoundingClientRect().right <= edge + 1)
+      .slice(1, -1).map(k => +k.getAttribute('x')).filter(x => x !== cardKey);
+    if (keys.length) cardKey = keys[Math.floor(Math.random() * keys.length)];
+    showCardCat();
+  }
   cardCat.setAttribute('class', `card-cat ${settings.cats ? 'coming' : 'leaving'}`);
   clearTimeout(cardJump);   // (once: not again each time the list is shown)
   cardJump = setTimeout(() => cardCat.setAttribute('class', 'card-cat'), 520);

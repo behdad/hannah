@@ -405,7 +405,7 @@ between a loop's rounds. The app's then plain, for grownups.
 
 What the switch does is seen by it: a cat with its flower sits on the
 Piano card's keys, and jumps off when they're turned off. Turned on
-again, the next finger's cat jumps on. (On the card, not the logo: its
+again, the next finger's cat jumps on, on another key. (On the card, not the logo: its
 keys are big enough, and the logo's the same on every page.)
 
 Each finger has its own cat, which jumps onto the key that finger plays
@@ -418,6 +418,8 @@ number and its cat go together. A key she taps herself has no finger:
 it gets a plain cat with no flower. In `js/cats.js`: a table by finger
 and one drawing. **The coats are placeholders** until Hannah says how
 her cats look.
+Each cat has an outline, darker than its coat, so the white and cream
+ones show on a white key, and no coat's so dark that the face is lost.
 
 ## Language
 
