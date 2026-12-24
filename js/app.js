@@ -850,7 +850,7 @@ pianoKb.onRelease = midi => {
 // ---- Space Cats ----
 // The game (space.js): its keys, the same all along; the card before and
 // after a round; the round so far in the bar, a flower for each cat found.
-const spaceKb = new Keyboard($('#space-keyboard'));
+const spaceKb = new Keyboard($('#space-keyboard'), { slides: false });   // (a finger slid along them all would find any note)
 const spaceHeld = new Map();
 const space = new SpaceCats({
   sky: $('#sky'), kb: spaceKb, onChange: syncSpace,

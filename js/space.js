@@ -240,6 +240,7 @@ export class SpaceCats {
     c.way = c.x < this.sky.clientWidth / 2 ? 1 : -1;   // (the long way, to be seen)
     this.lit = c.note;
     this.show?.(c.note, true);
+    this.say(c, true);
     this.finish(false, 'landed');
   }
 
@@ -263,14 +264,19 @@ export class SpaceCats {
 
   // Its name, big, to remember it by, in the staff's place, where she's
   // looking: gone before the next cat comes, not to be taken for its.
-  say({ note, el: from, x, y }) {
+  // (Landed: the staff's still there, and the name beside it, where
+  // there's more room.)
+  say({ note, el: from, x, y }, beside = false) {
     const el = document.createElement('div'), { text, lang } = this.name(note);
-    el.className = 'its-name';
+    el.className = 'its-name' + (beside ? ' beside' : '');
     el.lang = lang;
     el.textContent = text;
     this.sky.append(el);
-    const chute = from.querySelector('.chute').offsetHeight, w = el.offsetWidth, h = el.offsetHeight;
-    el.style.left = `${clamp(4, x - w / 2, this.sky.clientWidth - w - 4)}px`;
+    const chute = from.querySelector('.chute').offsetHeight, W = this.sky.clientWidth, half = from.offsetWidth / 2 + 16;
+    const room = Math.max(x, W - x) - half - 8;
+    if (beside && el.offsetWidth > room) el.style.fontSize = `${parseFloat(getComputedStyle(el).fontSize) * room / el.offsetWidth}px`;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = `${clamp(4, !beside ? x - w / 2 : x < W / 2 ? x + half : x - half - w, W - w - 4)}px`;
     el.style.top = `${clamp(0, y + chute / 2 - h / 2, this.sky.clientHeight - h)}px`;
   }
 

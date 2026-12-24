@@ -375,7 +375,8 @@ note and finding its key fast, where the falling notes show her which.
   its name, big, takes the staff's place, where she's looking, to
   remember it by, gone before the next cat. Come
   down first, two dogs, who run about under it all the while, chase it
-  off, and its key lights up with its name. That note is back after two
+  off, and its key lights up, its name big beside its staff: the notes she
+  misses are the ones to learn. That note is back after two
   others.
 - Nothing gives the key away: the cat never comes down over it, or near
   it, and the dogs follow the cat. The octave counts.
@@ -387,8 +388,8 @@ note and finding its key fast, where the falling notes show her which.
 - Three found in a row at once bring another note. Each cat caught, the
   next comes down a little faster (11 seconds at first, 4 at the
   fastest), so a round builds; one landing slows it. Only the first key
-  struck for a cat counts for a new note: a hand slid along all the keys
-  finds any. How many notes she's at, for each hand, is kept, on the
+  struck for a cat counts for a new note, and a finger slid along the
+  keys plays only its first: else a slide would find any. How many notes she's at, for each hand, is kept, on the
   device, for the next round.
 - A round is twenty cats, a flower in the bar for each found. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play

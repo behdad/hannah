@@ -970,6 +970,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* The note's name, as its cat flowers. */
 .its-name { position: absolute; z-index: 1; white-space: nowrap; font: 400 clamp(90px, min(38cqh, 40cqw), 220px)/1.15 var(--title); color: #fff; text-shadow: 0 4px 30px rgba(37, 27, 61, .7); pointer-events: none; animation: its-name 1.25s ease-out both; }
 .its-name[lang=fa] { font-family: 'Vazirmatn', var(--sans); font-weight: 700; font-size: clamp(80px, min(32cqh, 34cqw), 190px); }
+.its-name.beside { animation-duration: 2.55s; }
 @keyframes its-name { from { opacity: 0; transform: scale(.6); } 14% { opacity: 1; transform: scale(1.04); } 22% { transform: none; } 78% { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .its-name { animation: none; } }
 /* The dogs below. */

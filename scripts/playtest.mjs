@@ -1633,12 +1633,18 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     press(s.cat.note.midi + 1); press(21); r.wrong = s.state === 'falling' && s.streak === 0;
     press(s.cat.note.midi); const said = () => document.querySelector('.its-name')?.textContent; const nb = document.querySelector('.its-name').getBoundingClientRect(), cb = document.querySelector('.faller .chute').getBoundingClientRect(); r.name = said() === s.cat.note.step && Math.abs(nb.left + nb.width / 2 - cb.left - cb.width / 2) < 60 && nb.top < cb.bottom; r.right = s.state === 'caught' && s.done[0].caught && s.found.size === 0 && document.querySelectorAll('#space-row svg').length === 1;
     press(60); r.once = s.done.length === 1;
-    // Hands slid over all the keys: none of it counts.
+    // A finger slid along the keys: only its first.  Hands on all the keys: none of it counts.
     until(() => s.state === 'falling'); r.nameGone = !said();
+    { const got = [], was = s.kb.onPress; s.kb.onPress = m => got.push(m);
+      const at = (type, m) => { const b = s.kb.keys[m].getBoundingClientRect(); s.kb.keys[m].dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX: b.left + b.width / 2, clientY: b.bottom - 10 })); };
+      at('pointerdown', 72); at('pointermove', 74); at('pointermove', 76); const held = s.kb.keys[72].classList.contains('pressed'); at('pointerup', 76); s.kb.onPress = was;
+      r.noSlide = got.join() === '72' && held && !s.kb.keys[72].classList.contains('pressed'); }
     const known = s.known; if (s.cat.note.midi === 55) r.never = 1; for (let m = 55; m <= 84; m++) press(m); r.slid = s.done.length === 2 && s.known === known && s.found.size === 0;
     // One lands: its key lit; the note back after two others.
     until(() => s.state === 'falling'); const missed = s.cat.note;
     r.lands = until(() => s.state === 'landed') && s.kb.keys[missed.midi].dataset.hand === 'right' && !s.done[2].caught;
+    const mb = document.querySelector('.its-name.beside').getBoundingClientRect(), lb = document.querySelector('.faller.landed .chute').getBoundingClientRect();
+    r.beside = said() === missed.step && (mb.left >= lb.right || mb.right <= lb.left) && mb.left >= 0 && mb.right <= innerWidth;
     until(() => s.state === 'falling'); r.unlit = !document.querySelector('#space-keyboard [data-hand]');
     const after = []; r.away = true;
     while (s.state !== 'over') { r.away = r.away && away(); after.push(s.cat.note); press(s.cat.note.midi); until(() => s.state !== 'caught'); }

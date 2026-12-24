@@ -46,7 +46,8 @@ export function layout([a, b], width) {
 }
 
 export class Keyboard {
-  constructor(el, { onPress } = {}) {
+  // (slides: false, no glissando: a finger keeps the key it struck.)
+  constructor(el, { onPress, slides = true } = {}) {
     this.el = el;
     this.onPress = onPress;
     this.keys = {};
@@ -73,7 +74,7 @@ export class Keyboard {
       if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
       hold(e.pointerId, k);
     });
-    window.addEventListener('pointermove', e => { if (down.has(e.pointerId)) hold(e.pointerId, keyAt(e)); });
+    if (slides) window.addEventListener('pointermove', e => { if (down.has(e.pointerId)) hold(e.pointerId, keyAt(e)); });
     for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => hold(e.pointerId, null));
     // No menu (or a long press's text selection) on the keys: they're for playing.
     el.addEventListener('contextmenu', e => e.preventDefault());
