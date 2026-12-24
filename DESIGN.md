@@ -476,6 +476,18 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   fewer misses, and down after many; where she is, and what she heard
   last, are kept on the device. Nothing to choose: the song decides the
   notes.
+- **Listen, in both games** (a microphone, *My piano* on their cards, and
+  small in the corner in a round; off until she turns it on, and kept, for
+  both): her own piano for the keys, by the same listening as in the songs
+  (see Listen). A game knows the note it waits for: heard, it's a key
+  struck. Another note heard counts as a wrong key only if the right one
+  isn't heard within 0.3 s, and never the app's own notes or an overtone
+  of the note just played. Copycat takes her voice too, in her own key; a
+  voice's wrong notes only ring the key. Space Cats doesn't: a voice's
+  first note may be any, so humming would pass for reading. While the
+  cats sing it waits for nothing, and their last note rings out before her
+  turn. Open in a round only: closed on the cards, paused, the page
+  hidden or left.
 - The keys are tall here: little goes on over them. They're the same all through a tune, with others round it: a range
   just as wide as the tune would give it away.
 

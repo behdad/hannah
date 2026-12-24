@@ -871,6 +871,7 @@ spaceKb.onPress = (midi, velocity) => {
   if (spaceHeld.has(midi)) return;
   unlock();
   spaceHeld.set(midi, playNote(midi, 0, 4, velocity));
+  listener?.hush(midi, 1);
   space.strike(midi);
 };
 spaceKb.onRelease = midi => { spaceHeld.get(midi)?.(); spaceHeld.delete(midi); };
@@ -982,6 +983,7 @@ for (const b of document.querySelectorAll('[data-space-hand]')) b.addEventListen
   chooseSpace(); keepSpace(); layoutSpace(); });
 const STAR = '<path d="M0-11 3.2-3.8 11-3 5.2 2.3 6.8 10 0 6-6.8 10-5.2 2.3-11-3-3.2-3.8Z" fill="#ffc93c" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>';
 function syncSpace() {
+  syncGameEar();
   const on = spaceOn(), done = on || space.state === 'over' ? space.done : [];
   $('#space-row').innerHTML = Array.from({ length: space.total }, (_, i) =>
     `<i class="${done[i] ? done[i].caught && !done[i].first ? 'done faint' : 'done' : ''}${space.state === 'caught' && !space.paused && i === done.length - 1 ? ' new' : ''}">${done[i]?.caught ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].finger)}</svg>` : ''}</i>`).join('');   // (faint: caught, but not at the first key)
@@ -1057,6 +1059,7 @@ $('#sky').addEventListener('click', e => {
 function leaveSpace() {
   if (spaceOn()) keepSpace();
   space.stop();
+  deaf();
   for (const m of [...spaceHeld.keys()]) spaceKb.onRelease(m);
   $('#space .celebrate')?.remove();
   wakeLock(player.playing);
@@ -1087,7 +1090,8 @@ const copyKb = new Keyboard($('#copy-keyboard'), { slides: false });
 const copyHeld = new Map();
 const copy = new Copycat({
   sky: $('#copy-sky'), trail: $('#copy-trail'), onChange: syncCopy,
-  sing: (midi, seconds) => playNote(midi, 0, seconds * 0.95, 0.85),
+  sing: (midi, seconds) => { listener?.hush(midi, seconds + 0.1); return playNote(midi, 0, seconds * 0.95, 0.85); },
+  listening: () => !!listener?.on,
   light(note, on) {
     const { midi } = note;
     if (on) copyKb.light(midi, 'right', { name: settings.names === 'none' ? '' : labelFor(note, settings.names) }); else copyKb.unlight(midi);
@@ -1099,6 +1103,7 @@ copyKb.onPress = (midi, velocity) => {
   if (copyHeld.has(midi)) return;
   unlock();
   copyHeld.set(midi, playNote(midi, 0, 4, velocity));
+  listener?.hush(midi, 1);
   copy.strike(midi);
 };
 copyKb.onRelease = midi => { copyHeld.get(midi)?.(); copyHeld.delete(midi); };
@@ -1114,6 +1119,8 @@ function layoutCopy() {
 }
 function syncCopy() {
   const on = copyOn(), over = copy.state === 'over', { result } = copy;
+  syncGameEar();
+  $('#copy-ear').hidden = over;
   $('#copy-card').hidden = on;
   $('#copy-card').classList.toggle('told', over);
   wakeLock(on || player.playing);
@@ -1185,6 +1192,7 @@ document.addEventListener('keydown', e => {
 $('#copy-sky').addEventListener('click', () => copy.again());
 // (To the song it named: the card kept, to come back to.)
 function leaveCopy(kept) {
+  deaf();
   if (!kept || copy.state !== 'over') {
     copy.stop();
     copy.tune = null;
@@ -1927,6 +1935,7 @@ async function hear() {
   const ctx = audioContext();
   if (!ctx || !navigator.mediaDevices?.getUserMedia) { listenOff(); toast("This browser can't listen"); return; }
   listener ??= new Listener(ctx);
+  listener.pianoOnly = false;
   listener.want = () => {
     const notes = player.upcoming();
     const right = notes.filter(n => n.hand === 'right'), asked = right.length ? right : notes;
@@ -1984,7 +1993,93 @@ $('#listen').addEventListener('click', () => {
 });
 // (Hidden, closed; shown again while it plays, opened again: allowed
 // already, it needs no tap.)
-document.addEventListener('visibilitychange', () => { if (document.hidden) deaf(); else if (player.playing) hear(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) deaf(); else if (player.playing) hear(); else syncGameEar(); });
+
+// In the games too: her own piano for their keys (and in Copycat, her
+// voice).  Open in a round only, not on the cards, nor paused.  The note a
+// game waits for, heard, is a key struck; another, only if that one isn't
+// heard in the moment after: a stray sound isn't a mistake.
+let gameEar = store.get('gameListen', false), earOpening = false, wrongNote = 0;
+const gameNow = () => spaceOn() && !space.paused ? space : copyOn() ? copy : null;
+const cantHear = e => {
+  gameEar = false;
+  store.set('gameListen', false);
+  syncGameEar();
+  toast(!e ? "This browser can't listen" : e.name === 'NotAllowedError' ? 'The microphone is off for this page' : "Couldn't hear: no microphone");
+};
+async function hearGame() {
+  if (listener?.on || earOpening) return;
+  const ctx = audioContext();
+  if (!ctx || !navigator.mediaDevices?.getUserMedia) { cantHear(); return; }
+  listener ??= new Listener(ctx);
+  const L = listener;
+  let right = null;   // the last heard right: { midi, t }
+  const ofIt = (m, n) => [0, 12, 19, 24].includes(Math.abs(m - n));   // (the note, or its overtone's)
+  L.pianoOnly = gameNow() === space;
+  L.key = null;
+  L.also = new Set();
+  L.ahead = L.onLeap = null;
+  L.want = () => { const n = gameNow()?.due; return new Set(n ? [n.midi] : []); };
+  const ring = midi => {
+    const el = onScreen()?.keys[midi];
+    el?.classList.remove('heard'); void el?.offsetWidth; el?.classList.add('heard');
+  };
+  L.onHear = midi => {
+    const game = gameNow();
+    if (game?.due?.midi !== midi) return;
+    clearTimeout(wrongNote);
+    right = { midi, t: ctx.currentTime };
+    ring(midi);
+    game.strike(midi);
+  };
+  L.onSound = midi => {
+    const game = gameNow(), due = game?.due, now = ctx.currentTime;
+    if (!due || midi === due.midi) return;
+    if (right && now - right.t < 0.5 && ofIt(midi, right.midi)) return;
+    if ([...L.quiet].some(([m, t]) => now < t && ofIt(midi, m))) return;   // (the app's own)
+    ring(midi);
+    if (now - (L.singer ?? -Infinity) < 1) return;   // (a voice, feeling for the note: shown, not a miss)
+    clearTimeout(wrongNote);
+    wrongNote = setTimeout(() => { if (gameNow() === game && game.due === due) game.strike(midi); }, 300);
+  };
+  earOpening = true;
+  try { await L.start(); } catch (e) { earOpening = false; cantHear(e); return; }
+  earOpening = false;
+  // (Over, or turned off, while it was asked for.)
+  if (!gameEar || !gameNow() || document.hidden) { deaf(); return; }
+  syncGameEar();
+  const level = () => {
+    if (!L.on) return;
+    for (const b of document.querySelectorAll('.ear .listen-level b')) b.style.transform = `scaleX(${Math.min(1, L.level).toFixed(3)})`;
+    requestAnimationFrame(level);
+  };
+  requestAnimationFrame(level);
+}
+function syncGameEar() {
+  const game = gameNow();
+  if (gameEar && game && !document.hidden) hearGame();
+  else if (listener?.on && !song) deaf();
+  if (!game) clearTimeout(wrongNote);
+  for (const b of document.querySelectorAll('.ear')) {
+    b.toggleAttribute('data-on', gameEar);
+    b.classList.toggle('hearing', gameEar && !!listener?.on);
+    if (b.classList.contains('small')) b.hidden = !game;
+  }
+}
+for (const b of document.querySelectorAll('.ear')) {
+  b.addEventListener('click', async () => {
+    unlock();
+    gameEar = !gameEar;
+    store.set('gameListen', gameEar);
+    if (!gameEar) deaf();
+    syncGameEar();
+    // (On a card: allowed now, not in the middle of the first note; and closed till Play.)
+    if (gameEar && !gameNow()) {
+      if (!navigator.mediaDevices?.getUserMedia) { cantHear(); return; }
+      try { for (const t of (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks()) t.stop(); } catch (e) { cantHear(e); }
+    }
+  });
+}
 // The hands: each played by the app, or by her (silent here).  Both:
 // the app plays the song; neither: she does; one: she practises the
 // other with the app.

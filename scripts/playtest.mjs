@@ -1618,6 +1618,54 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
+  // Listen, in the games: a piano's note (tones, in place of the microphone)
+  // is a key struck; a wrong one a miss, after a moment; nothing heard while
+  // the cats sing; the microphone open in a round only.
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), h = window.__hannah, r = {};
+    const until = async is => { for (let i = 0; i < 80 && !is(); i++) await wait(50); return !!is(); };
+    location.hash = '#/copy'; await wait(300);
+    const c = h.copy, s = h.space;
+    $('#copy-ear').click(); await wait(300);
+    r.waits = !h.listener?.on && $('#copy-ear').hasAttribute('data-on');
+    h.copyPlay(h.tunes().find(t => t.song.id === 'ode-to-joy'));
+    r.opens = await until(() => h.listener?.on) && $('#copy .ear.small').classList.contains('hearing');
+    const L = h.listener, ctx = L.ctx, stream = L.stream;
+    const tone = async midi => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+      g.gain.value = 0.3; g.gain.setTargetAtTime(0, ctx.currentTime, 0.6);
+      o.connect(g); L.attach(g); o.start(); await wait(550); o.stop(); L.detach();
+    };
+    const n = c.tune.notes;
+    c.manual = true;
+    await tone(n[0].midi);
+    r.deafToCats = c.state === 'sing' && c.misses === 0;
+    for (let i = 0; i < 200 && c.state !== 'turn'; i++) c.step(0.05);
+    await wait(1200);   // (the app's own notes, over)
+    await tone(n[0].midi + 5);
+    r.wrong = c.state === 'turn' && c.at === 0 && c.misses === 1;
+    await tone(n[0].midi);
+    r.right = c.at === 1 && c.misses === 1;
+    L.stream = stream;
+    location.hash = '#/space'; await wait(300);
+    r.closed = !L.on && stream.getTracks()[0].readyState === 'ended' && $('#space-ear').hasAttribute('data-on');
+    $('#space-play').click(); s.manual = true;
+    r.again = await until(() => L.on);
+    const other = L.stream, due = s.due;
+    await tone(due.midi);
+    r.caught = s.done.length === 1 && s.done[0].first;
+    L.stream = other;
+    $('.ear.small[data-on]:not([hidden])').click();
+    r.off = !L.on && other.getTracks()[0].readyState === 'ended' && !$('#space-ear').hasAttribute('data-on');
+    location.hash = '#/'; await wait(300);
+    return r;`);
+  Object.values(r).every(v => v === true) ? ok('listen in the games: heard notes are keys struck, a wrong one a miss, the cats not heard; open in a round only') : fail('listen in the games: ' + JSON.stringify(r));
+  checkErrors('listen in the games');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
   // The games' cards' cats: dragged and thrown, inside their card, not opening it; tapped, it opens.
   const at = sel => b.js(`const r = document.querySelector('${sel}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];`);
   await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 400)); document.querySelector('#home').scrollTop = 0;`);

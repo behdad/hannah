@@ -190,6 +190,7 @@ export class Listener {
     this.quiet = new Map();  // midi → audio time till which it's the app's own
     this.pianoAt = new Map();  // midi → when last heard, by the piano's test
     this.key = null;         // her voice's key (see sing)
+    this.pianoOnly = false;  // no voices
   }
 
   // The microphone, asked for as it is (no echo cancelling, noise
@@ -412,6 +413,7 @@ export class Listener {
       }
       return;
     }
+    if (this.pianoOnly) return;   // (a voice's first note may be any: no good for reading one)
     v.sung = true;
     this.singer = now;
     // In her own key: how far from the song's notes she sings, set by

@@ -74,10 +74,11 @@ export function rangeFor(tune, wide) {
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
 // `sky`: over the keys, where it's drawn; `trail`: the tune's notes, in a row; sing(midi, seconds): a note
-// sounded; light(midi, on): its key; onChange: any change of state.
+// sounded; light(midi, on): its key; onChange: any change of state;
+// listening(): is the microphone open?
 export class Copycat {
-  constructor({ sky, trail, sing, light, onChange }) {
-    Object.assign(this, { sky, trail, sound: sing, light, onChange, state: 'ready', manual: false });
+  constructor({ sky, trail, sing, light, onChange, listening }) {
+    Object.assign(this, { sky, trail, listening, sound: sing, light, onChange, state: 'ready', manual: false });
   }
 
   // `show`: the keys lit as they're sung: 'all', the 'new' one, or 'none'.
@@ -147,7 +148,7 @@ export class Copycat {
       const now = notes[this.at - 1];
       if (this.lit && this.time >= now.at + now.for * 0.7) this.unlight();
       const last = notes[this.count - 1];
-      if (this.at === this.count && this.time >= last.at + Math.min(0.55, last.for)) this.turn();
+      if (this.at === this.count && this.time >= last.at + (this.listening?.() ? last.for + 0.15 : Math.min(0.55, last.for))) this.turn();   // (listened for: not their own note, still sounding)
     } else if (this.state === 'right' && this.time >= PRAISE) {
       if (this.count === notes.length) { this.end(); return; }
       this.count++;
@@ -173,6 +174,9 @@ export class Copycat {
     if (this.lit) this.light(this.lit, false);
     this.lit = null;
   }
+
+  // The note it waits for.
+  get due() { return this.state === 'turn' ? this.tune.notes[this.at] : null; }
 
   // A key struck: the next note?  (While they sing, it only sounds.)
   strike(midi) {

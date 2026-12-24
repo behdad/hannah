@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-24 09:43Z">
+  <meta name="hannah-built" content="2026-12-24 09:46Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=788e90d52e">
+  <link rel="stylesheet" href="css/app.css?v=1c8ac5def9">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -230,6 +230,7 @@
         <!-- (Its two suns, and its ocean.) -->
         <div class="solaris"><b class="blue"></b><b class="red"></b><i></i><i></i><i></i></div>
         <div id="sky" class="sky"></div>
+        <button type="button" class="ear small" hidden title="Listen: play it on your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg><i class="listen-level"><b></b></i></button>
         <div id="space-card" class="space-card">
           <div class="say"><h3></h3><p></p></div>
           <div>
@@ -240,7 +241,7 @@
               </div>
               <div id="space-range" class="space-range" title="Drag it, or its ends, to choose the notes"></div>
             </div>
-            <button type="button" id="space-play">Play</button>
+            <div class="cc-buttons"><button type="button" id="space-ear" class="ear" title="Listen: play it on your own piano, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>My piano</button><button type="button" id="space-play">Play</button></div>
           </div>
         </div>
       </div>
@@ -265,9 +266,10 @@
         <div class="night"></div>
         <div class="cc-town"><b></b><svg viewBox="-2400 0 6000 300"><g id="cc-houses"><path fill="#262b59" d="M-20 300V203L22 175L64 203V300ZM64 300V167L104 141L144 167V300ZM144 300V205L185 178L227 205V300ZM231 300V210L267 186L303 210V300ZM303 300V223L361 185L419 223V300ZM423 300V189L479 152L536 189V300ZM536 300V186L594 148L652 186V300ZM652 300V226L696 197L740 226V300ZM740 300V224H862V300ZM866 300V195H968V300ZM968 300V185H1098V300ZM1102 300V186H1207V300ZM1207 300V186H1281V300Z"/><path fill="#f2c97a" d="M-10 269h8v11h-8zM30 217h8v11h-8zM74 259h8v11h-8zM74 285h8v11h-8zM94 181h8v11h-8zM94 233h8v11h-8zM94 285h8v11h-8zM114 259h8v11h-8zM154 245h8v11h-8zM154 271h8v11h-8zM174 245h8v11h-8zM194 219h8v11h-8zM194 271h8v11h-8zM241 250h8v11h-8zM313 289h8v11h-8zM353 289h8v11h-8zM433 203h8v11h-8zM453 229h8v11h-8zM453 255h8v11h-8zM473 203h8v11h-8zM473 229h8v11h-8zM473 281h8v11h-8zM493 255h8v11h-8zM546 278h8v11h-8zM566 226h8v11h-8zM566 252h8v11h-8zM586 200h8v11h-8zM606 252h8v11h-8zM626 252h8v11h-8zM626 278h8v11h-8zM702 266h8v11h-8zM722 266h8v11h-8zM750 264h8v11h-8zM770 238h8v11h-8zM790 238h8v11h-8zM810 238h8v11h-8zM830 264h8v11h-8zM876 235h8v11h-8zM896 209h8v11h-8zM896 235h8v11h-8zM916 235h8v11h-8zM936 235h8v11h-8zM978 225h8v11h-8zM1018 199h8v11h-8zM1018 225h8v11h-8zM1018 251h8v11h-8zM1038 199h8v11h-8zM1038 251h8v11h-8zM1038 277h8v11h-8zM1058 225h8v11h-8zM1112 200h8v11h-8zM1132 226h8v11h-8zM1132 252h8v11h-8zM1152 200h8v11h-8zM1152 278h8v11h-8zM1172 252h8v11h-8zM1192 278h8v11h-8zM1237 278h8v11h-8zM1257 200h8v11h-8z"/></g><use href="#cc-houses" x="-2400" /><use href="#cc-houses" x="-1200" /><use href="#cc-houses" x="1200" /><use href="#cc-houses" x="2400" /></svg><i></i></div>
         <div id="copy-sky" class="sky"></div>
+        <button type="button" class="ear small" hidden title="Listen: play it on your own piano, or sing it, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg><i class="listen-level"><b></b></i></button>
         <div id="copy-card" class="space-card">
           <div class="say"><h3></h3><div class="cc-tell"></div></div>
-          <div class="cc-buttons"><a id="copy-song" hidden>Play the song</a><button type="button" id="copy-retry" hidden>Try again</button><button type="button" id="copy-play">Play</button></div>
+          <div class="cc-buttons"><a id="copy-song" hidden>Play the song</a><button type="button" id="copy-retry" hidden>Try again</button><button type="button" id="copy-ear" class="ear" title="Listen: play it on your own piano, or sing it, heard by the microphone (only here: nothing kept or sent)"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>My piano</button><button type="button" id="copy-play">Play</button></div>
         </div>
       </div>
       <div class="keys-wrap"><div id="copy-keyboard" class="keyboard"></div></div>
@@ -432,12 +434,12 @@
       "./js/cats.js": "./js/cats.js?v=0731f274c6",
       "./js/celebrate.js": "./js/celebrate.js?v=17d993af1c",
       "./js/chords.js": "./js/chords.js?v=0ad482f749",
-      "./js/copycat.js": "./js/copycat.js?v=7e594bd1be",
+      "./js/copycat.js": "./js/copycat.js?v=204f040311",
       "./js/falling.js": "./js/falling.js?v=702f646287",
       "./js/feasts.js": "./js/feasts.js?v=122423141f",
       "./js/hands.js": "./js/hands.js?v=789c4f46da",
       "./js/keyboard.js": "./js/keyboard.js?v=d91be6cbea",
-      "./js/listen.js": "./js/listen.js?v=8e6f9f68d2",
+      "./js/listen.js": "./js/listen.js?v=34999969db",
       "./js/midi.js": "./js/midi.js?v=35a137802c",
       "./js/music.js": "./js/music.js?v=a9f625d0e7",
       "./js/player.js": "./js/player.js?v=262e867612",
@@ -445,7 +447,7 @@
       "./js/sheet.js": "./js/sheet.js?v=0210ab1623",
       "./js/songs.js": "./js/songs.js?v=15cb7c34c4",
       "./js/sound.js": "./js/sound.js?v=3ecc98f4e7",
-      "./js/space.js": "./js/space.js?v=5da837c98c",
+      "./js/space.js": "./js/space.js?v=0ac34e78e9",
       "./js/toss.js": "./js/toss.js?v=e4a5cdd671"
     }
   }
@@ -453,12 +455,12 @@
   <link rel="modulepreload" href="js/cats.js?v=0731f274c6">
   <link rel="modulepreload" href="js/celebrate.js?v=17d993af1c">
   <link rel="modulepreload" href="js/chords.js?v=0ad482f749">
-  <link rel="modulepreload" href="js/copycat.js?v=7e594bd1be">
+  <link rel="modulepreload" href="js/copycat.js?v=204f040311">
   <link rel="modulepreload" href="js/falling.js?v=702f646287">
   <link rel="modulepreload" href="js/feasts.js?v=122423141f">
   <link rel="modulepreload" href="js/hands.js?v=789c4f46da">
   <link rel="modulepreload" href="js/keyboard.js?v=d91be6cbea">
-  <link rel="modulepreload" href="js/listen.js?v=8e6f9f68d2">
+  <link rel="modulepreload" href="js/listen.js?v=34999969db">
   <link rel="modulepreload" href="js/midi.js?v=35a137802c">
   <link rel="modulepreload" href="js/music.js?v=a9f625d0e7">
   <link rel="modulepreload" href="js/player.js?v=262e867612">
@@ -466,9 +468,9 @@
   <link rel="modulepreload" href="js/sheet.js?v=0210ab1623">
   <link rel="modulepreload" href="js/songs.js?v=15cb7c34c4">
   <link rel="modulepreload" href="js/sound.js?v=3ecc98f4e7">
-  <link rel="modulepreload" href="js/space.js?v=5da837c98c">
+  <link rel="modulepreload" href="js/space.js?v=0ac34e78e9">
   <link rel="modulepreload" href="js/toss.js?v=e4a5cdd671">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=02a3576fdc"></script>
+  <script type="module" src="js/app.js?v=e046af71a9"></script>
 </body>
 </html>

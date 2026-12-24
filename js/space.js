@@ -294,6 +294,9 @@ export class SpaceCats {
     });
   }
 
+  // The note it waits for.
+  get due() { return this.state === 'falling' && !this.paused ? this.cat.note : null; }
+
   // A key struck: its cat's?  Only the first key for each cat says she
   // knows it (a hand slid along all of them finds any).
   strike(midi) {
