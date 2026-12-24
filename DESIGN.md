@@ -527,7 +527,8 @@ Copycat which note, heard; this is when.
   minute, a quarter's (80 to start with) or, in 6/8, a dotted quarter's (48),
   each kept.
 - The beat clicks, softly (it's not played on a real piano, to be heard over), from the start of a round to its end, whatever is
-  missed: going on is part of it. A rhythm has six seconds to be read in, the
+  missed: going on is part of it. Every eighth clicks, fainter between the
+  beats, 1 & 2 & 3 & 4 &: a beat is easier to keep with less silence in it. A rhythm has six seconds to be read in, the
   last bar counted, 1 2 3 4.
 - The pots come in time, so they can be jumped by eye, without reading.
   So each choice is played first with them in sight, and the count written under
@@ -536,8 +537,8 @@ Copycat which note, heard; this is when.
   along the notes, for the same reason: a note is coloured once it's jumped,
   and a rest once it's kept.
 - What to walk is chosen on the card, each on its own: the time (4/4, 3/4,
-  or 6/8, as many Iranian songs are, counted to six, every eighth clicked,
-  the first and the fourth stronger); the notes, each choice adding to the
+  or 6/8, as many Iranian songs are, counted to six, the first and the
+  fourth stronger); the notes, each choice adding to the
   one before (quarters and halves, eighths, dotted ones; in 6/8, which has
   no beat of a quarter, eighths and dotted ones, then quarters); and rests
   (their sign, as the notes are) and fog (an eye, crossed out when the

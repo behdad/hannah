@@ -1899,6 +1899,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     $('#walk-play').click(); r.plays = $('#walk-card').hidden && w.on;
     begin(); w.strike(); r.free = w.faults.extra === 0;   // (while it's read: only a hop)
     r.counted = until(() => $('.cw-count').textContent === '1') && until(() => $('.cw-count').textContent === '4') && until(() => w.state === 'walk') && $('.cw-count').textContent === '';
+    // (Every eighth clicks: a bar's first, the beats, and faint between.)
+    r.eighths = [[0, '20101010'], [1, '201010'], [2, '200100']].every(([time, bar]) => {
+      const was = w.click, all = []; w.click = (at, how) => { all.push([at, how]); return () => {}; };
+      w.start({ time, notes: 0, rests: false }, false); w.manual = true; to(0.5 + w.bar * 2); w.click = was;
+      return all.slice(0, bar.length * 2).map(c => c[1]).join('') === bar + bar && all.every((c, i) => Math.abs(c[0] - 0.5 - i * w.meter.quarter / 2) < 1e-6);
+    });
     begin(); jumps();
     r.right = w.done.length === 1 && w.done[0].first && document.querySelectorAll('.cw-paper .on').length === 8 && $('.cw-paper [data-r]').getAttribute('class') === 'on' && !$('.cw-pots .tipped');
     until(() => w.i === 1); jumps(i => i ? 0 : 0.2); r.oneLate = w.done[1].first && w.late === 1;
@@ -1993,7 +1999,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     for (let i = 0; i < 9; i++) { await wait(800); const ctx = audioContext(), late = Math.min(0.35, ctx.outputLatency || ctx.baseLatency || 0); seen.push(ctx.currentTime - late - (w.time + w.from)); }
     AudioContext.prototype.createBufferSource = make; w.click = was;
     const gaps = set.slice(1).map((s, i) => s[1] - set[i][1]);
-    const gap = Math.max(...gaps.map(g => Math.abs(g - w.bar / w.meter.clicks)));
+    const gap = Math.max(...gaps.map(g => Math.abs(g - w.meter.quarter / 2)));
     location.hash = '#/'; await wait(200);
     return { clicks: set.length, gap, off: Math.max(...seen.map(Math.abs)), seen };`);
   real.clicks >= 9 && real.gap < 0.012 && real.off < 0.05 ? ok(`Catwalk for real: ${real.clicks} clicks, even to ${(real.gap * 1000).toFixed(1)} ms, and what's seen with them`) : fail('Catwalk for real: ' + JSON.stringify(real));

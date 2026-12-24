@@ -13,12 +13,13 @@ import { catSvg, catFor } from './cats.js';
 
 export const BEAT = 60 / 80;
 // Lengths are in quarter notes: a bar's, and a beat's as it's felt (group).
-// How many clicks in a bar, as it's counted, and which are strong: 6/8 is
-// counted in eighths, felt in two, a dotted quarter each.  And how fast, in
+// How far a bar's counted: 6/8 in eighths, though felt in two, a dotted
+// quarter each.  (Every eighth clicks in all of them, faintly between the
+// beats: 1 & 2 & 3 &.)  And how fast, in
 // beats a minute: to start with, and at the least and the most.
-const FOUR = { time: [4, 4], bar: 4, clicks: 4, strong: 1, group: 1, tempo: 80, slowest: 48, fastest: 132 };
-const THREE = { ...FOUR, time: [3, 4], bar: 3, clicks: 3 };
-const SIX = { time: [6, 8], bar: 3, clicks: 6, strong: 3, group: 1.5, tempo: 48, slowest: 32, fastest: 80 };
+const FOUR = { time: [4, 4], bar: 4, counts: 4, group: 1, tempo: 80, slowest: 48, fastest: 132 };
+const THREE = { ...FOUR, time: [3, 4], bar: 3, counts: 3 };
+const SIX = { time: [6, 8], bar: 3, counts: 6, group: 1.5, tempo: 48, slowest: 32, fastest: 80 };
 const WALKS = 5;               // in a round: each of the cats' turn
 const GOOD = 0.13;             // seconds off, and still on the beat
 const NEAR = 0.3;              // and still that note's jump, early or late (less between quick ones)
@@ -140,7 +141,7 @@ export function drawRhythm(rhythm, { bare = false, counts = false, meter = FOUR 
         + (joins(items[i + 1]) ? `<path class="beam" d="M${right - STEM / 2} 6h${WIDE.e + STEM}v5h-${WIDE.e + STEM}z"/>` : short(it) && !joins(items[i - 1]) ? text('\uE240', right - STEM / 2, 6) : '') + '</g>';
     }
     if (counts) {
-      const c = it.at % meter.bar / (meter.bar / meter.clicks);
+      const c = it.at % meter.bar / (meter.bar / meter.counts);
       out += `<text class="count" x="${x + 6}" y="${LINE + 33}">${c % 1 ? '&amp;' : c + 1}</text>`;
     }
     x += WIDE[kind];
@@ -285,7 +286,7 @@ export class Catwalk {
     // The beat, set a little ahead.
     while (this.beatAt(this.beat) < this.time + AHEAD) {
       const at = this.beatAt(this.beat);
-      if (at > this.time - 0.05) this.stops.push(this.click(at, this.beat % this.meter.clicks === 0 ? 2 : this.beat % this.meter.strong === 0 ? 1 : 0));
+      if (at > this.time - 0.05) this.stops.push(this.click(at, this.beat % (2 * this.meter.bar) === 0 ? 2 : this.beat % (2 * this.meter.group) === 0 ? 1 : 0));
       this.beat++;
     }
     if (this.stops.length > 60) this.stops.splice(0, 30);
@@ -302,7 +303,7 @@ export class Catwalk {
     while (this.on && this.time >= this.end + (this.state === 'walk' ? Math.max(0, this.lag) : 0)) this.next();
     if (this.on) this.draw();
   }
-  beatAt(i) { return 0.5 + i * this.bar / this.meter.clicks; }
+  beatAt(i) { return 0.5 + i * this.meter.quarter / 2; }   // (every eighth)
 
   // The notes gone by with no jump.
   passed(all = false) {
@@ -447,7 +448,7 @@ export class Catwalk {
     this.up = up ? Math.max(1 - (1 - k) ** 2, rising ? this.dips * (1 - 2 * k) : 0) : Math.abs(beat) * 0.05;
     this.catEl.style.setProperty('--up', this.up.toFixed(3));
     this.catEl.style.setProperty('--tilt', `${(up ? (rising ? -14 : 14) * (1 - k) : 3 * beat).toFixed(1)}deg`);
-    const { clicks } = this.meter, left = Math.ceil((this.end - time) / (this.bar / clicks) - 1e-6), count = this.state === 'read' && left <= clicks && time >= this.at ? String(clicks + 1 - left) : '';
+    const { counts } = this.meter, left = Math.ceil((this.end - time) / (this.bar / counts) - 1e-6), count = this.state === 'read' && left <= counts && time >= this.at ? String(counts + 1 - left) : '';
     if (this.countEl.textContent !== count) this.countEl.textContent = count;
   }
 }
