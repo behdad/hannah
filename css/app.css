@@ -873,6 +873,13 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .flair, .flair .new { animation: none; } .flair i { display: none; } }
 @media (prefers-reduced-motion: reduce) { .countdown.tick { animation: none; } }
 
+/* A note of hers, struck: its finger's flowers, up from its key. */
+.petals { position: absolute; bottom: 0; z-index: 3; pointer-events: none; }
+.petals i { position: absolute; left: -9px; bottom: 0; width: 18px; height: 18px; opacity: 0; animation: petal-up .6s ease-out both; }
+@keyframes petal-up { 0% { opacity: 0; } 15%, 55% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), calc(-1 * var(--h))) rotate(var(--r)); } }
+.petals svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .petals { display: none; } }
+
 /* The keys. */
 .keys-wrap {
   position: relative;

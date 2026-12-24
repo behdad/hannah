@@ -86,3 +86,22 @@ export function roundDone(host, rounds, ms) {
   }
   if (n === 5) petals(el, 12);
 }
+
+// The smallest: a note of hers struck as the song waits for it: a few of
+// its finger's flowers up from its key (`x`, across `host`), low and gone
+// in half a second, to its two sides (the next note's over it).
+export function petalsUp(host, x, finger) {
+  // (Very fast, or many at once: not more and more of them.)
+  if (!flowerSvg(finger) || host.querySelectorAll('.petals').length >= 8) return;
+  const el = document.createElement('div');
+  el.className = 'petals';
+  el.style.left = `${x}px`;
+  for (let i = 0; i < 4; i++) {
+    const f = document.createElement('i');
+    f.innerHTML = `<svg viewBox="-13 -13 26 26">${flowerSvg(finger)}</svg>`;
+    f.style.cssText = `--dx:${[-46, -26, 26, 46][i] + rand(-5, 5)}px;--h:${rand(30, 40) + (i % 3 ? 20 : 0)}px;--r:${rand(-120, 120)}deg`;
+    el.append(f);
+  }
+  host.append(el);
+  setTimeout(() => el.remove(), 650);
+}

@@ -411,6 +411,11 @@ hear what each finger holds down.
   through!" (the songs played through are kept on the device for just
   that). Nothing is scored or counted. With reduced motion, just the
   cheer.
+- **A note of hers, struck** as the song waits for it (Wait for me, tapped,
+  on a MIDI keyboard or heard): four of its finger's flowers, small, up from
+  its key to its two sides, low and gone in half a second. Only
+  hers: it says she did it. (The falling notes themselves just sink into
+  their keys: flying off, they'd cross those she's to read next.)
 - **A round of a loop**: a cat for each so far in a row of five, over the
   view while the next round is counted in, so never over the music as it
   plays (while she plays, the cats on the keys are enough); all five

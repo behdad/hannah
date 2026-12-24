@@ -1390,6 +1390,25 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // Petals: a note of hers struck as the song waits, its finger's flowers
+  // up from its key, then gone; not for a wrong key, nor with the cats off.
+  const petals = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms)), r = {}, n = () => document.querySelectorAll('.petals i').length;
+    for (const cats of ['on', 'off']) {
+      location.hash = '#/play/fur-elise?wait=on&plays=none&view=falling&cats=' + cats; await wait(700);
+      const p = window.__hannah.player; p.seek(0); await p.play(); await wait(150);
+      const hers = [...p.pending()][0], key = m => document.querySelector('#keyboard [data-midi="' + m + '"]');
+      const tap = async m => { for (const type of ['pointerdown', 'pointerup']) key(m).dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, isPrimary: true })); };
+      tap(hers - 12); const wrong = n(); tap(hers); r[cats] = wrong + ' ' + n();
+      if (cats === 'on') { const k = key(hers).getBoundingClientRect(), at = document.querySelector('.petals').getBoundingClientRect(); r.over = Math.abs(at.left - k.left - k.width / 2) < 2; await wait(800); r.gone = !n(); }
+      p.pause(); location.hash = '#/'; await wait(300);
+    }
+    return r;`);
+  petals.on === '0 4' && petals.off === '0 0' && petals.over && petals.gone ? ok('petals up from a key of hers, struck as the song waits; not for a wrong one, nor with the cats off') : fail('petals: ' + JSON.stringify(petals));
+  checkErrors('petals');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // A MIDI keyboard (a pretend one, as Linux names them): connected in
   // Settings, its keys play the song and the piano; its buttons' port and
   // Linux's own are left alone.

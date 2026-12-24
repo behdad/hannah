@@ -14,7 +14,7 @@ import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg } from './cats.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
-import { celebrate, roundDone } from './celebrate.js';
+import { celebrate, roundDone, petalsUp } from './celebrate.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
@@ -624,6 +624,20 @@ function syncAwait() {
   for (const k of Object.values(keyboard.keys)) k.classList.toggle('await', !!need?.has(+k.dataset.midi));
 }
 
+// She struck a key: true if the song was waiting for it, and then, with the
+// cats on, a few of its finger's flowers fly up from it.
+function strikeHers(midi, any) {
+  const note = player.gates[player.gate]?.notes.find(n => n.midi === midi);
+  if (!player.strike(midi, any)) return false;
+  syncAwait();
+  const key = keyboard.keys[midi], host = $('#play .stage');
+  if (settings.cats && note && key && !away) {
+    const k = key.getBoundingClientRect();
+    petalsUp(host, k.left + k.width / 2 - host.getBoundingClientRect().left, note.finger);
+  }
+  return true;
+}
+
 // Tapping a key plays it (whatever the mode), and its cat jumps; it
 // sounds until let go.  Several at once, as on a piano.
 const held = new Map();   // midi → stop
@@ -636,7 +650,7 @@ function press(midi, velocity) {   // (how hard: a MIDI keyboard's; else as the 
   // is already on it); a wrong one, while it waits, flashes, and the song
   // waits on.
   if (settings.wait && player.playing) {
-    if (player.strike(midi)) { syncAwait(); return; }
+    if (strikeHers(midi)) return;
     if (player.pending()) {
       const k = keyboard.keys[midi];
       k?.classList.remove('wrong'); void k?.offsetWidth; k?.classList.add('wrong');
@@ -1512,7 +1526,7 @@ async function hear() {
     listener.also = new Set(notes.filter(n => !asked.includes(n)).map(n => n.midi));
     return new Set(asked.map(n => n.midi));
   };
-  listener.onHear = midi => { if (player.strike(midi, true)) syncAwait(); };
+  listener.onHear = midi => { strikeHers(midi, true); };
   // (A voice gone on ahead: the song follows it, to the note it's at.)
   listener.ahead = () => {
     const notes = player.ahead(2), right = notes.filter(n => n.hand === 'right');
