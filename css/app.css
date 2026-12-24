@@ -209,6 +209,10 @@ h1 .mirror-keys { touch-action: manipulation; }
 }
 .style.chosen select { background: var(--cat, var(--accent)); border-color: var(--cat, var(--accent)); color: #fff; }
 .style.chosen svg { stroke: #fff; }
+/* All songs: every kind's colour, in a dot, as in the open list. */
+.style { --all-kinds: conic-gradient(#1f8a80 0 14%, #c99412 0 28%, #3f8a4a 0 43%, #3a6fb5 0 57%, #c0392b 0 71%, #7a52b0 0 86%, #c96a20 0); }
+.style:not(.chosen) select { padding-left: 38px; }
+.style:not(.chosen)::before { content: ''; position: absolute; left: 17px; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--all-kinds); pointer-events: none; }
 /* (Only the menu itself: its open list stays plain, not all red.) */
 .style option { background: var(--surface); color: var(--ink); }
 /* The open list, in the theme where the browser lets it be styled (Chrome's
@@ -245,7 +249,7 @@ h1 .mirror-keys { touch-action: manipulation; }
     box-shadow: inset 0 0 0 1.5px var(--cat, var(--muted));
     flex: none;
   }
-  .style option.cat-all::before { background: conic-gradient(#1f8a80 0 14%, #c99412 0 28%, #3f8a4a 0 43%, #3a6fb5 0 57%, #c0392b 0 71%, #7a52b0 0 86%, #c96a20 0); box-shadow: none; }
+  .style option.cat-all::before { background: var(--all-kinds); box-shadow: none; }
 }
 .style svg {
   position: absolute;
@@ -278,6 +282,10 @@ html.dark .piano-link .b { fill: #2a2326; }
    round them in place of a shadow.) */
 .practice.card { padding: 0 22px 22px; --tile: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
 .practice .song, .practice .feast { background: var(--tile); border-width: 1px 1px 1px 5px; border-style: solid; border-top-color: var(--accent-border); border-right-color: var(--accent-border); border-bottom-color: var(--accent-border); box-shadow: none; }
+/* A song's kind is its card's colour, pale all over (a strong edge looked
+   like a level: green, amber, red). */
+.practice .song.card { border: 1px solid color-mix(in srgb, var(--cat, var(--accent)) 28%, var(--cat-bg, var(--tile))); }
+.practice .song[class*=cat-] { --tile: var(--cat-bg); }
 .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 80px; margin: 0 -22px -6px; padding: 14px 22px 4px; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
 .find { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .search {

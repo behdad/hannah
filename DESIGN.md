@@ -16,7 +16,7 @@ for the mouse.
   home on every other page); then the app's two halves, a card
   each, alike: *Piano*, with keys along it (see Just a piano), and
   *Practice a song*, with the menu and the search, and all the songs on it
-  under them, their cards faintly tinted on its white (on a phone, edge
+  under them on its white (on a phone, edge
   to edge); their
   names in the logo's letters and red, over the rows' headings. One page, not a choice to make first: the songs,
   what most visits are for, are there without a tap.
@@ -48,9 +48,11 @@ for the mouse.
   song has it; Iranian is any style, as an Iranian birthday song is a
   holiday one too. Each kind has its colour: Iranian turquoise (as
   Persian tiles), children's amber, folk green, classical blue, holidays
-  red, rags and blues purple, Romani orange. It's on a card's left edge
-  (an Iranian song's turquoise, whatever its style), as a dot beside
-  each choice in the menu, and on the menu once chosen. And a search
+  red, rags and blues purple, Romani orange. It's a card's
+  background, pale (an Iranian song's turquoise, whatever its style; a
+  strong strip on the edge looked like a level: green, amber, red), a dot
+  beside each choice in the menu (all of them in one for All songs), and
+  the menu's own once chosen. And a search
   (any word of the title, the Persian title, the meaning or the
   composer, ignoring case, accents and punctuation; "/" goes to it). No newest-first
   order: songs come seldom.
