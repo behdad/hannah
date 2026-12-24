@@ -563,6 +563,24 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/'; await wait(300);
     return lit && kept && home && lit2 && piano2;`);
   titleKey ? ok("the title's keys only play, each with its mirror's, the search kept, and its name brings every song back; the piano card's play and open the piano") : fail("the title's keys didn't light up with their mirrors, or did more than play, or the name didn't bring every song back, or the card's didn't open the piano");
+  // The card's keys grow into the piano's, and back: they start in its place, and all's put away after.
+  const grew = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const go = h => new Promise(r => { addEventListener('hashchange', r, { once: true }); location.hash = h; });
+    const keys = document.querySelector('#piano .piano-keys');
+    const left = el => el.getBoundingClientRect().left;
+    location.hash = '#/'; await wait(600);
+    const small = left(document.querySelector('.piano-link svg'));
+    await go('#/piano');
+    const start = Math.abs(left(keys) - small) < 40 && document.querySelector('#home').classList.contains('leaving');
+    await wait(700);
+    const full = left(keys) === 0 && !document.querySelector('.leaving');
+    await go('#/');
+    const back = document.querySelector('#piano').classList.contains('leaving');
+    await go('#/piano'); await go('#/'); await wait(700);   // (and there and back at once)
+    return { start, full, back, done: !document.querySelector('.leaving') && document.querySelector('#piano').hidden && !document.querySelector('#home').hidden };`);
+  Object.values(grew).every(Boolean) ? ok("the card's keys grow into the piano's, and back") : fail("the card's keys growing went wrong: " + JSON.stringify(grew));
+
   // Slid along, the card's keys play and the piano stays shut: with a finger, and a mouse.
   const ends = await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));
     window.__lit = new Set();

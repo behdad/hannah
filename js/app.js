@@ -336,7 +336,7 @@ playable($('.mirror-keys'));
 playable($('.piano-link'), (key, e) => {
   if (!key) return;   // (its words: the link itself)
   e.preventDefault();
-  setTimeout(() => { location.hash = '#/piano'; }, 300);
+  setTimeout(() => { location.hash = '#/piano'; }, 120);
 });
 
 $('#search').addEventListener('input', renderSongs);
@@ -1801,7 +1801,48 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => { layoutPlayer(); layoutPiano(); }, 120);
 });
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => {
+  const from = document.querySelector('.screen:not([hidden])')?.id;
+  growing?.();
+  route();
+  growPiano(from);
+});
+
+// The front page's piano card and the piano: the one's keys grow into the
+// other's, and back.  The big keys start as the card's same ones, in their
+// place and size (it draws more of them, smaller), as the page left fades
+// away over the one come to; they can be played all the while.
+let growing = null;   // (ends one under way)
+function growPiano(from) {
+  const to = document.querySelector('.screen:not([hidden])')?.id;
+  if (![from, to].includes('home') || ![from, to].includes('piano') || from === to) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const left = $('#' + from), wrap = $('#piano .piano-keys'), svg = $('.piano-link svg');
+  left.classList.add('leaving');
+  const end = () => { left.classList.remove('leaving'); for (const a of anims) a.cancel(); growing = null; };
+  const anims = [];
+  const box = el => el.getBoundingClientRect();
+  const card = box(svg), w = box(wrap);
+  const big = wrap.querySelector(`[data-midi="${pianoLow}"]`);
+  let small = svg.querySelector(`[data-midi="${pianoLow}"]`);
+  if (!small || box(small).right > card.right) small = svg.querySelector('[data-midi="48"]');
+  // (The card scrolled away: nothing to grow from, or go back to.)
+  if (!big || card.bottom < 0 || card.top > innerHeight) return end();
+  const b = box(big), s = box(small), x = s.width / b.width, y = s.height / b.height;
+  const tiny = { transform: `translate(${s.left - w.left - (b.left - w.left) * x}px, ${s.top - w.top - (b.top - w.top) * y}px) scale(${x}, ${y})` };
+  const full = { transform: 'none' };
+  const time = { duration: 420, easing: 'cubic-bezier(.3, 0, .15, 1)', fill: 'both' };
+  if (to === 'piano') {
+    anims.push(wrap.animate([tiny, full], time));
+    anims.push(left.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out', fill: 'both' }));
+  } else {
+    anims.push(wrap.animate([full, tiny], time));
+    anims.push(wrap.animate({ opacity: [1, 1, 0] }, { ...time, easing: 'linear' }));
+    for (const el of left.children) if (el !== wrap) anims.push(el.animate({ opacity: [1, 0] }, { duration: 200, fill: 'both' }));
+  }
+  growing = end;
+  anims[0].finished.then(() => { if (growing === end) end(); }, () => {});
+}
 
 syncButtons();
 syncView();

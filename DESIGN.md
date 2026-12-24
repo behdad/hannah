@@ -273,7 +273,9 @@ song back.
 The Piano card on the front page, or a key on it (played, then opened),
 opens a piano with no song (`#/piano`; a finger slid along its keys
 plays them, just for fun, a trail of them fading behind it, and opens
-nothing),
+nothing; opened, the card's keys grow into the piano's, and shrink back
+on the way home, so it's seen to be the same piano: not if the card's
+scrolled away, nor with reduced motion),
 for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px; two on a phone held sideways too, narrower, the keys most of the
