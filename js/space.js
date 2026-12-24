@@ -221,7 +221,7 @@ export class SpaceCats {
   next() {
     this.sky.querySelector('.its-name')?.remove();
     if (this.done.length >= ROUND) { this.end(); return; }
-    const note = this.last = this.pick(), finger = 1 + this.done.length % 5;
+    const note = this.last = this.pick(), n = this.done.length, finger = n < 5 ? n + 1 : ROUND - n;   // (1 to 5, and back: a palindrome, as Hannah is)
     const el = document.createElement('div');
     el.className = 'faller';
     el.innerHTML = `<div class="chute">${noteSvg(note)}</div>`

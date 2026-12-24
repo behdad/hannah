@@ -414,7 +414,8 @@ note and finding its key fast, where the falling notes show her which.
   finger slid along the keys plays only its first: else a slide would
   find any.
 - A round is ten cats, under two minutes, a flower in the bar for each
-  found, two rows of the five. Nobody
+  found, two rows of the five, the second the other way round: a
+  palindrome, as Hannah is. Nobody
   loses: at the end, how many flowered, the notes found at once, and Play
   again.
 - The space bar starts a round, pauses it, and goes on (Enter too, but

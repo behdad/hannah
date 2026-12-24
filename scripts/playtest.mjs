@@ -1697,7 +1697,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     drag(7, 9); r.end = ids() === 'E5 F5 G5'; drag(9, 14); r.least = ids() === 'F5 G5'; drag(10, 9);
     location.hash = '#/'; await wait(200); location.hash = '#/space'; await wait(200); r.kept = ids() === 'E5 F5 G5';
     s.weights.clear(); tap('#space-play'); s.manual = true; const came = new Set(); while (s.state !== 'over') { if (s.state === 'falling') { came.add(s.cat.note.id); press(s.cat.note.midi); } s.step(0.05); }
-    r.perfect = s.result.perfect && document.querySelector('#space-card h3').textContent === 'Perfect round!' && document.querySelectorAll('.space-row i:not(.faint) svg').length === 10 && document.querySelectorAll('.space-party span').length === 7;
+    r.perfect = s.result.perfect && s.done.map(d => d.finger).join('') === '1234554321' && document.querySelector('#space-card h3').textContent === 'Perfect round!' && document.querySelectorAll('.space-row i:not(.faint) svg').length === 10 && document.querySelectorAll('.space-party span').length === 7;
     r.onlyHigh = [...came].sort().join() === 'E5,F5,G5' && ids() === 'D5 E5 F5 G5' && s.weight(s.notes[11]) < 1;
     // The left hand's, on the bass staff; known, two more; both hands'.
     tap('[data-space-hand=right]'); r.left = ids() === 'F3 G3 A3 B3 C4' && all(); tap('#space-play'); s.manual = true;
