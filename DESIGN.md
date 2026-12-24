@@ -12,7 +12,8 @@ for the mouse.
 ## Screens
 
 - **The front page** (`#/`): the name, what it is in a line, Settings,
-  dark mode and the cats in the corner; then the app's two halves, a card
+  dark mode and the cats in the top right corner (the left is the way
+  home on every other page); then the app's two halves, a card
   each, alike: *Piano*, with keys along it (see Just a piano), and
   *Practice a song*, with the menu and the search, and all the songs on it
   under them, on pink, to say they're its (on a phone, edge to edge); their

@@ -308,10 +308,11 @@ html.dark .piano-link .b { fill: #2a2326; }
 #song-sub .fa { font-family: 'Vazirmatn', var(--sans); }
 #song-sub a.composer { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 #song-sub a.composer:hover { color: var(--accent-link); }
-/* Beside the title, on its left (the install button on its right). */
-.home-head .corner { position: absolute; top: 16px; left: 0; display: flex; gap: 8px; }
+/* Beside the title, on its right, Settings in the corner (the install
+   button, there till it's installed, on its left). */
+.home-head .corner { position: absolute; top: 16px; right: 0; display: flex; gap: 8px; }
 .icon.on { background: var(--accent); color: var(--on-accent); }
-.home-head .install { position: absolute; top: 0; right: 0; color: var(--ink); }
+.home-head .install { position: absolute; top: 18px; left: 0; color: var(--ink); }
 .hint {
   max-width: 1100px;
   margin: 8px auto 0;
@@ -1158,9 +1159,9 @@ a.icon { color: inherit; }
   .search { flex: 1; min-width: 0; }
   .search input { width: 100%; min-width: 0; }
   /* (No room for three beside the title: the cats on its other side.) */
-  .home-head .corner { right: 0; pointer-events: none; }
+  .home-head .corner { left: 0; pointer-events: none; }
   .corner .icon { pointer-events: auto; }
-  .corner #cats { margin-left: auto; }
+  .corner #cats { margin-right: auto; }
   .title h2 { font-size: 17px; }
   #piano-sub { display: none; }
 }
