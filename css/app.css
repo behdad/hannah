@@ -995,7 +995,9 @@ html.dark #octave-map .w.in { fill: #5a3036; }
 .take:not(.has) .take-play, .take:not(.has) .take-del, .take:not(.has) .take-book, .take:not(.has) .take-share { display: none; }
 .take[data-state=recording] .take-play, .take[data-state=recording] .take-del, .take[data-state=recording] .take-book, .take[data-state=recording] .take-share,
 .take[data-state=playing] .take-del { visibility: hidden; }
-.take[data-state=empty] .take-what { font-weight: 400; color: var(--muted); }
+/* (Nothing recorded yet: what it's for, on one line; where that's too long, its first half.) */
+.take[data-state=empty] .take-info { flex-flow: row wrap; column-gap: 4px; height: 1.25em; overflow: hidden; font-size: 15px; }
+.take[data-state=empty] .take-what, .take[data-state=empty] .take-more { font: 400 15px/1.25 var(--sans); color: var(--muted); }
 .take[data-state=recording] .take-what::before {
   content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
   background: var(--accent); margin-right: 7px; vertical-align: 1px; animation: rec 1s ease-in-out infinite;
@@ -1220,7 +1222,7 @@ a.icon { color: inherit; }
 #piano .bar { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
 @media (max-width: 1000px) { #piano .title { display: none; } }   /* (the recorder needs its room) */
 /* (A phone held upright: the recorder under the bar.) */
-@media (max-width: 700px) {
+@media (max-width: 700px) and (min-height: 501px) {
   #piano .bar { grid-template-columns: 1fr auto; }
   .take { position: absolute; top: calc(100% + 14px); left: 12px; right: 12px; margin: 0 auto; max-width: calc(100% - 24px); gap: 6px; box-shadow: var(--shadow); }
   .take .take-rec { padding: 9px 12px 9px 8px; }
@@ -1258,10 +1260,24 @@ a.icon { color: inherit; }
   .key.black { height: 55%; }   /* (more of the white keys to tap, on a small screen) */
 }
 @media (max-height: 500px) and (min-width: 761px) { .transport { width: clamp(150px, 22vw, 300px); } }
-/* Just a piano, on a phone held sideways: the keys most of it, the note
-   played named under the recorder, smaller. */
+/* Just a piano, on a phone held sideways: the keys all of it but the bar
+   and room for the names' two rows. */
 @media (max-height: 500px) {
-  .piano-keys { height: 50vh; }
+  .piano-stage { flex: 0 0 84px; }
+  .piano-keys { flex: 1; height: auto; min-height: 0; }
+}
+/* (A small one: the recorder closer together, the octaves' map smaller.) */
+@media (max-height: 500px) and (max-width: 760px) {
+  .take { gap: 6px; }
+  .take .take-rec { padding: 9px 12px 9px 8px; }
+  .take .take-book { padding: 8px 10px; }
+  .take .take-share, .take .take-del { padding: 6px; }
+  #octave-map { width: 140px; }
+}
+@media (max-height: 500px) and (max-width: 600px) {
+  #piano .bar { gap: 6px; }
+  .take .take-share { display: none; }   /* (held upright, it's there) */
+  #octave-map { width: 110px; }
 }
 
 /* The two hands, side by side as they sit at the piano (the left hand
