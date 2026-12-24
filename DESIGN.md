@@ -476,6 +476,10 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   fewer misses, and down after many; where she is, and what she heard
   last, are kept on the device. Nothing to choose: the song decides the
   notes.
+- The moon in Copycat, and the two suns in Space Cats, can be pulled about
+  and thrown, as the cards' cats are, behind the houses and the ocean too
+  (they can set). They make no sound: Copycat is for the ear. A tap on
+  one is the sky's (in Copycat, the tune again).
 - **Listen, in both games** (a microphone, *My piano* on their cards, and
   small in the top right corner in a round; off until she turns it on, and kept, for
   both): her own piano for the keys, by the same listening as in the songs

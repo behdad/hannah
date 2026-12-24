@@ -1190,6 +1190,9 @@ document.addEventListener('keydown', e => {
 }, true);
 // (In her turn, a tap on the sky or the cats: sung again.)
 $('#copy-sky').addEventListener('click', () => copy.again());
+// (The moon, and Space Cats' suns, to pull about: silent, the one a game for the ear.)
+tossable($('#space .stage'), document.querySelectorAll('.solaris b'), { floats: true, under: $('#sky') });
+tossable($('#copy .stage'), [$('.cc-town b')], { floats: true, under: $('#copy-sky') });
 // (To the song it named: the card kept, to come back to.)
 function leaveCopy(kept) {
   deaf();

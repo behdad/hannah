@@ -1692,6 +1692,46 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
+  // Copycat's moon: pulled about in her turn, the tune not sung again for it; a tap on it, it is.
+  await b.js(`location.hash = '#/copy'; await new Promise(r => setTimeout(r, 400)); const { copy: c, copyPlay, tunes } = window.__hannah;
+    copyPlay(tunes()[0]); c.manual = true; for (let i = 0; i < 300 && c.state !== 'turn'; i++) c.step(0.05);`);
+  const moon = () => b.js(`const r = document.querySelector('.cc-town b').getBoundingClientRect(), s = document.querySelector('#copy .stage').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, in: r.left >= s.left && r.right <= s.right && r.top >= s.top && r.bottom <= s.bottom, state: window.__hannah.copy.state };`);
+  const mouse = (type, x, y) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  const m0 = await moon();
+  await mouse('mousePressed', m0.x, m0.y);
+  for (let i = 1; i <= 10; i++) { await mouse('mouseMoved', m0.x - i * 20, m0.y + i * 8); await sleep(12); }
+  const m1 = await moon();
+  await sleep(120);
+  await mouse('mouseReleased', m0.x - 200, m0.y + 80);
+  await sleep(200);
+  const m2 = await moon();
+  await mouse('mousePressed', m2.x, m2.y);
+  await mouse('mouseReleased', m2.x, m2.y);
+  const m3 = await moon();
+  await b.js(`location.hash = '#/'; await new Promise(r => setTimeout(r, 300));`);
+  Math.abs(m1.x - m0.x + 200) < 3 && Math.abs(m1.y - m0.y - 80) < 3 && m2.in && Math.abs(m2.x - m1.x) < 12 && m2.state === 'turn' && m3.state === 'sing'
+    ? ok("Copycat's moon is pulled about, and stays; a tap on it is the sky's") : fail('the moon: ' + JSON.stringify([m0, m1, m2, m3]));
+  // And Space Cats' suns, each by itself.
+  await b.js(`location.hash = '#/space'; await new Promise(r => setTimeout(r, 400)); document.querySelector('#space-play').click(); window.__hannah.space.manual = true;`);
+  const suns = () => b.js(`return [...document.querySelectorAll('.solaris b')].map(s => { const r = s.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });`);
+  const pulled = [];
+  for (const i of [0, 1]) {
+    const s0 = await suns(), [x, y] = s0[i], way = i ? -1 : 1;
+    await mouse('mousePressed', x, y);
+    for (let k = 1; k <= 8; k++) { await mouse('mouseMoved', x + way * k * 12, y); await sleep(12); }
+    await sleep(120);
+    await mouse('mouseReleased', x + way * 96, y);
+    await sleep(100);
+    const s1 = await suns();
+    pulled.push(Math.abs(s1[i][0] - x - way * 96) < 6 && Math.abs(s1[1 - i][0] - s0[1 - i][0]) < 1);
+  }
+  const going = await b.js(`const on = window.__hannah.space.state === 'falling'; location.hash = '#/'; await new Promise(r => setTimeout(r, 300)); return on;`);
+  pulled.every(Boolean) && going ? ok("Space Cats' two suns are pulled about, each by itself, the round going on") : fail('the suns: ' + JSON.stringify([pulled, going]));
+  checkErrors('the moon and suns');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
   // Copycat, on a clock of its own: a tune sung, played back, a note more
   // each time, to its name; misses, the wrong octave, and leaving midway.
   const r = await b.js(`

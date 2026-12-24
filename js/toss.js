@@ -5,6 +5,9 @@
 //
 // A tap is still the card's, a link to its game: only a drag is caught.
 // sound(cat, how hard, 0 to 1): picked up, and at each bump.
+//
+// And the games' moon and suns, which lie behind all the rest: `under`, the
+// sky over them, is what's touched, where one is.
 
 const SLIP = 6;          // px moved: a drag, not a tap
 const FALL = 1900;       // px/s²
@@ -12,11 +15,18 @@ const FASTEST = 1500;    // px/s
 
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
-export function tossable(card, cats, { floats = false, sound }) {
+export function tossable(card, cats, { floats = false, under = null, sound = () => {} }) {
   let dragged = false;   // (this press: then it's no click)
   card.addEventListener('pointerdown', () => { dragged = false; }, true);
-  card.addEventListener('click', e => { if (dragged) e.preventDefault(); });
+  card.addEventListener('click', e => { if (dragged) { e.preventDefault(); if (under) e.stopPropagation(); } }, !!under);
   card.addEventListener('dragstart', e => e.preventDefault());
+
+  // (The one touched, through the sky: the front one, the last.)
+  const touched = e => !e.target.closest('button') && [...cats].findLast(cat => {
+    const r = cat.getBoundingClientRect();
+    return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < r.width / 2 + 8;
+  });
+  under?.addEventListener('pointermove', e => { under.style.cursor = !touched(e) ? '' : e.buttons ? 'grabbing' : 'grab'; });
 
   for (const cat of cats) {
     let x = 0, y = 0, vx = 0, vy = 0, hold = null, raf = 0, was = 0;
@@ -30,6 +40,7 @@ export function tossable(card, cats, { floats = false, sound }) {
     const bump = v => { if (Math.abs(v) > 90) sound(cat, clamp(0.15, Math.abs(v) / 900, 1)); };
 
     const step = now => {
+      if (!card.clientWidth) { raf = 0; return; }   // (its page left)
       const dt = Math.min(0.033, (now - was) / 1000), r = room();
       was = now;
       if (!floats) vy += FALL * dt;
@@ -47,9 +58,9 @@ export function tossable(card, cats, { floats = false, sound }) {
     };
     const go = () => { was = performance.now(); raf = requestAnimationFrame(step); };
 
-    cat.classList.add('toss');
-    cat.addEventListener('pointerdown', e => {
-      if (hold || e.button !== 0) return;
+    if (!under) cat.classList.add('toss');
+    (under || cat).addEventListener('pointerdown', e => {
+      if (hold || e.button !== 0 || (under && touched(e) !== cat)) return;
       cancelAnimationFrame(raf);
       hold = { id: e.pointerId, x: e.clientX, y: e.clientY, fromX: x, fromY: y, t: e.timeStamp, lastX: e.clientX, lastY: e.clientY, moved: false };
       vx = vy = 0;
