@@ -526,7 +526,7 @@ Copycat which note, heard; this is when.
 - The tempo is on the card, before a round and when it's paused: beats a
   minute, a quarter's (80 to start with) or, in 6/8, a dotted quarter's (48),
   each kept.
-- The beat clicks from the start of a round to its end, whatever is
+- The beat clicks, softly (it's not played on a real piano, to be heard over), from the start of a round to its end, whatever is
   missed: going on is part of it. A rhythm has six seconds to be read in, the
   last bar counted, 1 2 3 4.
 - The pots come in time, so they can be jumped by eye, without reading.
@@ -551,7 +551,9 @@ Copycat which note, heard; this is when.
   looking; a quarter of a
   rhythm's jumps may be that, and it's still right. A note not jumped knocks its pot over;
   a tap in a rest, or a second in a half, is said to be one. How long a
-  key is held doesn't count.
+  key is held doesn't count, but it's seen: the cat stays up,
+  gliding, till the key's let go, or the note's over (so it's down for what's
+  next): a long note is a long jump, as its sound has mostly died by then.
 - A rhythm not right: the cat shows how it goes, sounded, and she has it
   once more; then on, right or not. A flower in the bar for each, in full
   for the first try, faint for the second. The five cats take a rhythm each.

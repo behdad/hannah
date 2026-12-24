@@ -1958,6 +1958,19 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     enter(); r.enter = w.paused; enter(); r.enterOn = !w.paused && w.on; w.manual = true;
     const press = m => { $('#walk-keyboard [data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 })); };
     const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
+    // Held, by any of the three: it stays up till let go, or till the note's over.
+    { window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }));   // (the garden's, above)
+      const up = () => +$('.cw-cat').style.getPropertyValue('--up'), key = $('#walk-keyboard [data-midi="64"]'), H = 'h h | q q h';
+      const ways = { space: [() => space('keydown'), () => space('keyup')], garden: [() => garden(200), () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }))],
+        key: [() => key.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })), () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 }))] };
+      for (const [way, [down, off]] of Object.entries(ways)) {
+        w.lag = 0; w.start({ time: 0, notes: 0, rests: false }, false, [H, H, H, H, H]); w.manual = true;
+        const [a, b2, c] = w.notes; to(a.t); down(); to(a.t + 0.9); const glides = w.held && up() === 1; off(); to(a.t + 1.2); const falls = !w.held && up() < 0.06;
+        to(b2.t); down(); to(b2.t + 1.1); const most = up() === 1; to(c.t); const lands = w.held && up() < 0.06; off();
+        to(c.t); down(); off(); to(c.t + 0.51); r['held ' + way] = glides && falls && most && lands && up() < 0.06;
+      }
+      space('keydown'); window.dispatchEvent(new Event('blur')); r.heldAway = !w.held && w.paused;
+      begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); }
     to(w.notes[0].t); space('keydown'); space('keyup'); to(w.notes[1].t); press(62);
     to(w.notes[2].t); press(64);
     r.early = (to(w.notes[3].t - 0.2), w.strike(), $('.cw-say + .nearly').textContent === 'Early!');

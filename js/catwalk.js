@@ -166,7 +166,7 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 // lag: how late her taps come, kept (keepLag); onChange: any change of state.
 export class Catwalk {
   constructor({ sky, now, click, sound, onChange, lag = 0, keepLag = () => {} }) {
-    Object.assign(this, { sky, clock: now, click, sound, onChange, lag: clamp(LAG[0], +lag || 0, LAG[1]), keepLag, state: 'ready', paused: false, manual: false, total: WALKS, done: [] });
+    Object.assign(this, { sky, clock: now, click, sound, onChange, lag: clamp(LAG[0], +lag || 0, LAG[1]), keepLag, state: 'ready', held: false, paused: false, manual: false, total: WALKS, done: [] });
   }
   get on() { return this.state !== 'ready' && this.state !== 'over'; }
 
@@ -197,6 +197,8 @@ export class Catwalk {
     this.beat = 0;                // the next to click
     this.stops = [];
     this.jumped = this.struckAt = -9;
+    this.air = this.hop = this.most = 0.5;
+    this.up = this.dips = 0;
     this.read(0.5);
     let ready = false;
     const id = this.run = {};
@@ -388,8 +390,10 @@ export class Catwalk {
 
   jump(at, note) {
     this.jumped = at;
-    // (Down again by what's next, a note or a rest.)
-    this.air = note ? Math.min(0.5, note.beats * this.meter.quarter * 0.92) : 0.5;
+    this.dips = this.up;
+    // (Down again by what's next, a note or a rest, however long it's held.)
+    this.most = note ? note.beats * this.meter.quarter * 0.92 : 0.5;
+    this.air = this.hop = Math.min(0.5, this.most);
   }
   mark(n, how) { this.paperEl.querySelector(`[data-n="${this.notes.indexOf(n)}"]`)?.setAttribute('class', how); }
   markRest(i, how) { this.paperEl.querySelector(`[data-r="${i}"]`)?.setAttribute('class', how); }
@@ -427,15 +431,22 @@ export class Catwalk {
       // (Run into: nothing jumped it, by the time it's there.)
       if (n.hit === null && time - Math.max(0, this.lag) > n.t + 0.2) this.tip(n);
     });
-    const u = (time - this.jumped) / this.air, up = u >= 0 && u < 1;
-    const run = Math.abs(Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2)));   // (little hops, two a beat)
     this.rests.forEach((it, i) => {
       const x = cat + (this.walkFrom + it.at * this.meter.quarter + Math.min(0.2, it.beats * this.meter.quarter / 2) - time) * speed, el = this.flyersEl.children[i], seen = x > -160 && x < width + 160;
       el.style.display = seen ? '' : 'none';
       if (seen) el.style.transform = `translateX(${x.toFixed(1)}px)`;
     });
-    this.catEl.style.setProperty('--up', (up ? 4 * u * (1 - u) : run * 0.05).toFixed(3));
-    this.catEl.style.setProperty('--tilt', `${(up ? 14 * (2 * u - 1) : 3 * Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2))).toFixed(1)}deg`);
+    // Up in half a hop, and down in the other; between, it glides, for as
+    // long as the key's held (or, shown, as the note lasts): so a long note
+    // is a long jump, its sound mostly gone by then.
+    const holds = this.state === 'show' ? this.notes.some(n => time >= n.t && time < n.t + n.beats * this.meter.quarter * 0.9) : this.held;
+    const age = time - this.jumped, half = this.hop / 2;
+    if (holds && age >= half && age < this.air) this.air = Math.min(this.most, Math.max(this.air, age + half));
+    const up = age >= 0 && age < this.air, rising = age < half, k = clamp(0, Math.min(age, this.air - age) / half, 1), beat = Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2));
+    // (Jumping again before it's down, it only dips.  Run: little hops, two a beat.)
+    this.up = up ? Math.max(1 - (1 - k) ** 2, rising ? this.dips * (1 - 2 * k) : 0) : Math.abs(beat) * 0.05;
+    this.catEl.style.setProperty('--up', this.up.toFixed(3));
+    this.catEl.style.setProperty('--tilt', `${(up ? (rising ? -14 : 14) * (1 - k) : 3 * beat).toFixed(1)}deg`);
     const { clicks } = this.meter, left = Math.ceil((this.end - time) / (this.bar / clicks) - 1e-6), count = this.state === 'read' && left <= clicks && time >= this.at ? String(clicks + 1 - left) : '';
     if (this.countEl.textContent !== count) this.countEl.textContent = count;
   }

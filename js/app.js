@@ -1269,7 +1269,7 @@ const walkClock = () => {
 const walkWhen = at => { const ctx = audioContext(); return ctx ? walk.manual || walkSilent ? ctx.currentTime + at - walk.time : walk.from + at + (walkDelay || 0) : 0; };
 const walk = new Catwalk({
   sky: $('#walk-sky'), now: walkClock, onChange: syncWalk,
-  click: (at, strong) => playClick(walkWhen(at), strong === 2, !strong),
+  click: (at, strong) => playClick(walkWhen(at), strong === 2, true, strong ? 1 : 0.5),   // (soft: no real piano to be heard over)
   sound: (at, seconds) => playNote(67, walkWhen(at), seconds, 0.85),
   lag: store.get('walkLag', 0), keepLag: lag => store.set('walkLag', +lag.toFixed(3)),
 });
@@ -1285,9 +1285,11 @@ walkKb.onPress = (midi, velocity) => {
   walk.strike();   // (first: it's timed)
   unlock();
   walkHeld.set(midi, playNote(midi, 0, 4, velocity));
+  walk.held = true;
 };
-walkKb.onRelease = midi => { walkHeld.get(midi)?.(); walkHeld.delete(midi); };
-const walkTap = () => { walk.strike(); unlock(); playNote(67, 0, 0.35, 0.7); };
+walkKb.onRelease = midi => { walkHeld.get(midi)?.(); walkHeld.delete(midi); walk.held = walkHeld.size > 0; };
+// (The garden, by a finger, or the space bar: held as a key is.)
+const walkTap = by => { walk.strike(); unlock(); walkHeld.get(by)?.(); walkHeld.set(by, playNote(67, 0, 4, 0.7)); walk.held = true; };
 function layoutWalk() {
   if ($('#walk').hidden) return;
   walkKb.build($('#walk-keyboard').clientWidth >= 700 ? [55, 84] : [60, 79], { exact: true });
@@ -1405,10 +1407,11 @@ document.addEventListener('keydown', e => {
 // (A tap anywhere on the garden: a jump, as it's pressed; paused, goes on.)
 $('#walk-sky').addEventListener('pointerdown', e => {
   if (!walk.on || e.button === 1) return;
-  if (walk.paused) walkPlay(); else walkTap();
+  if (walk.paused) walkPlay(); else walkTap(`finger ${e.pointerId}`);
 });
+for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => { if (walkHeld.has(`finger ${e.pointerId}`)) walkKb.onRelease(`finger ${e.pointerId}`); });
 // (Away: paused, and on from the start of that rhythm, counted in.)
-window.addEventListener('blur', () => walk.pause());
+window.addEventListener('blur', () => { walk.pause(); for (const by of [...walkHeld.keys()]) if (typeof by === 'string') walkKb.onRelease(by); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) walk.pause(); });
 let walkTune = [];
 const hushTune = () => { for (const stop of walkTune) stop(); walkTune = []; };
@@ -1986,7 +1989,7 @@ for (const type of ['keydown', 'keyup']) {
     if (!$('#walk').hidden) {
       e.preventDefault();
       e.stopPropagation();
-      if (type === 'keydown' && !e.repeat) { if (walkOn()) walkTap(); else walkPlay(); }
+      if (type === 'keyup') walkKb.onRelease('space'); else if (!e.repeat) { if (walkOn()) walkTap('space'); else walkPlay(); }
       return;
     }
     // (Away from the song, with it playing on: space still plays and
