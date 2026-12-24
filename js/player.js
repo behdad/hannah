@@ -5,7 +5,7 @@
 
 import { unlock, audioContext, playNote, playClick } from './sound.js';
 
-const LEAD_IN = 3; // beats before the first note, counted down 3 2 1 (app.js)
+const LEAD_IN = 3; // clicks before the first note, counted down 3 2 1 (app.js)
 const STALL = 0.6;  // s with neither frames nor the timer: the song waits instead of jumping ahead
 const PUMP = 0.1e3; // ms between the timer's turns (for a hidden page)
 const AHEAD = 0.3;  // s of sound scheduled ahead: more than the timer's turn
@@ -67,10 +67,10 @@ export class Player {
     return i < 0 ? this.song.notes.length : i;
   }
   // The beats counted in still to come (0: none): the song's own lead-in,
-  // or the loop's.
+  // or the loop's.  Each just on its click.
   countIn() {
     if (!this.playing) return 0;
-    if (!this.loop) return Math.max(0, Math.ceil(-this.beat - 1e-9));
+    if (!this.loop) return this.beat >= 0 ? 0 : 1 + this.clicks.filter(c => c.t < -1e-9 && c.t > this.beat + 1e-9).length;
     return Math.max(0, Math.ceil((this.loop.from - this.beat) / pulseOf(this.song) - 1e-9));
   }
   // Where the song is to be shown: counting a loop in, just before its start.
@@ -162,7 +162,7 @@ export class Player {
   now() { return this.useAudio ? steady(audioContext(), this.frame) : performance.now() / 1000; }
   // An audio-clock time for a beat, whichever clock the beat runs on.
   audioTimeOf(beat) { return this.useAudio ? this.timeOf(beat) : audioContext().currentTime + this.timeOf(beat) - this.now(); }
-  leadIn() { return -LEAD_IN; }
+  leadIn() { return this.song ? leadOf(this.song) : -LEAD_IN; }
 
   reset() {
     this.allOff();
@@ -406,6 +406,16 @@ function steady(ctx, frame) {
 // The beat as it's felt, in quarter notes.
 const pulseOf = ({ time: [n, d] }) => d === 8 && n % 3 === 0 ? 1.5 : d === 2 ? 2 : 4 / d;
 
+// Where the count-in starts, in beats: LEAD_IN clicks before the first
+// note, on the first of them.  (With a pickup, the last may be less than a
+// whole beat before it: the first bar's beat is where the clicks go to.)
+function leadOf(song) {
+  const [n, d] = song.time, pulse = pulseOf(song), first = song.bars[0]?.len;
+  let t = first < n * 4 / d - 1e-9 ? first : 0;
+  while (t > -1e-9) t -= pulse;
+  return t - (LEAD_IN - 1) * pulse;
+}
+
 // The practice beat's clicks, in beats (quarter notes): on each beat of
 // each bar, the first louder; the beat as it's felt, a dotted quarter in
 // 6/8, 12/8 and 3/8, a half in 2/2.  A short first bar (a pickup) clicks
@@ -416,7 +426,7 @@ export function beatsOf(song) {
   // Before the first whole bar (the count-in, and a pickup), back from it.
   const pickup = song.bars[0]?.len < full - 1e-9, from = pickup ? song.bars[0].len : 0;
   const clicks = [];
-  for (let t = from - pulse; t >= -LEAD_IN - 1e-9; t -= pulse) clicks.unshift({ t, accent: false });
+  for (let t = from - pulse; t >= leadOf(song) - 1e-9; t -= pulse) clicks.unshift({ t, accent: false });
   song.bars.forEach((bar, i) => {
     if (i === 0 && pickup) return;
     for (let k = 0; k * pulse < bar.len - 1e-9; k++) clicks.push({ t: bar.start + k * pulse, accent: k === 0 });

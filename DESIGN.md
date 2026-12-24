@@ -125,8 +125,8 @@ for the mouse.
   song's own, which is in red; tapping a number chooses it, tapping the
   middle one goes back to the song's own, and the tempo is in red while
   it isn't. It carries over to the next song as a share of its own tempo; three beats of lead-in
-  before the first note (the song slider's very start), counted down on
-  screen in time, 3 2 1, so she knows when to start and how fast. The
+  before the first note (the song slider's very start), beats as they're
+  felt (The beat, below), counted down on screen, 3 2 1, each just on its click, so she knows when to start and how fast. The
   screen is kept awake while a song plays, and it plays on when the app
   goes to the background.
 - **The beat** (a metronome, in the tempo's pill; on until she turns it off,
