@@ -297,7 +297,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const after = document.querySelectorAll('.hand .digit.on').length - new Set([...p.on].map(n => n.hand + n.finger)).size;
     // (Each in its corner, the middle left to the notes.)
     const l = document.querySelector('#hand-left').getBoundingClientRect(), r = document.querySelector('#hand-right').getBoundingClientRect();
-    const shown = l.width > 0 && l.left < 20 && r.right > innerWidth - 20;
+    const shown = l.width > 0 && l.left < 20 && r.right > innerWidth - 20 && getComputedStyle(document.querySelector('.overhead')).maxWidth === '1160px';
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=off'; await new Promise(r => setTimeout(r, 300));
     const hidden = getComputedStyle(document.querySelector('#hands')).display === 'none';
     location.hash = '#/play/fur-elise?view=falling&sound=off&cats=off&fingers=on'; await new Promise(r => setTimeout(r, 300));

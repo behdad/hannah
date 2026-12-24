@@ -715,6 +715,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   top: 10px;
   left: 12px;
   right: 12px;
+  /* (On a wide screen no farther apart than on a tablet: both seen at a glance.) */
+  max-width: 1160px;
+  margin: 0 auto;
   display: grid;
   gap: 8px;
   pointer-events: none;
