@@ -776,11 +776,13 @@ on coming back. If neither runs for a while (a frozen page, or a silent
 song in a hidden one, whose timers the browser slows), the song carries
 on from where it was rather than jumping ahead, and a note already late
 is never sounded (else they'd all sound at once). Audio starts
-from a tap (iPad Safari requires it). On Android it's asked for at 48
-kHz, as its hardware mostly is: left to choose, Chrome there can make it
-44.1 kHz and convert, and an old tablet then reported far more delay to
-its speaker, a tap heard a fifth of a second late. iPads and computers
-choose their own rate: asking for another would be converted there.
+from a tap (iPad Safari requires it). Its latency hint is
+*interactive*, the smallest buffer the browser deems safe. On an old
+Android tablet that's 86 ms of buffer and 168 ms to the speaker (by the
+browser's own figures), so a tapped note is heard a sixth of a second
+late; a hint of 0, the smallest buffer of all (3 ms, 112 ms to the
+speaker), broke the sound up there. The sample rate is the browser's
+choice: that tablet's was 48 kHz already, and 44.1 was no faster.
 
 ## Sheet music
 
