@@ -1267,17 +1267,17 @@ const walkKb = new Keyboard($('#walk-keyboard'), { slides: false });
 const walkHeld = new Map();
 let walkDelay = null, walkFrom = 0, walkSilent = false;
 const speakerDelay = ctx => Math.min(0.35, ctx.outputLatency || ctx.baseLatency || 0);
-const walkClock = () => {
+const walkClock = frame => {
   const ctx = audioContext();
   // (No sound to be had, after a moment: without it.)
   if (!walkSilent && walkDelay === null && ctx?.state !== 'running') {
     if (performance.now() - walkFrom < 1500) return null;
     walkSilent = true;
   }
-  if (walkSilent) return performance.now() / 1000;
+  if (walkSilent) return (frame ?? performance.now()) / 1000;
   // (Told only once it sounds; then followed slowly, not to be seen.)
   walkDelay = walkDelay === null ? speakerDelay(ctx) : walkDelay + (speakerDelay(ctx) - walkDelay) * 0.01;
-  return steady(ctx) - walkDelay;
+  return steady(ctx, frame) - walkDelay;
 };
 const walkWhen = at => { const ctx = audioContext(); return ctx ? walk.manual || walkSilent ? ctx.currentTime + at - walk.time : walk.from + at + (walkDelay || 0) : 0; };
 const walk = new Catwalk({

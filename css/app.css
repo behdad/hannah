@@ -1099,12 +1099,15 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cw-pots svg, .cw-cat > svg { display: block; width: 100%; overflow: visible; }
 .cw-pots .tipped svg { transform: translateY(12%) rotate(78deg); transform-origin: 60% 85%; transition: transform .22s ease-in; }
 .cw-flyers span { position: absolute; left: 0; bottom: calc(var(--size) * 1.2); width: calc(var(--size) * 1.25); margin-left: calc(var(--size) * -.62); will-change: transform; }
-.cw-flyers svg { display: block; width: 100%; overflow: visible; animation: cw-glide .8s ease-in-out infinite alternate; }
-.cw-flyers .small svg { width: 74%; margin: 0 auto; }
-.cw-flyers .wing { transform-box: fill-box; transform-origin: 40% 100%; animation: cw-flap .3s ease-in-out infinite alternate; }
+.cw-flyers .fly { display: block; position: relative; width: 100%; aspect-ratio: 110 / 70; animation: cw-glide .8s ease-in-out infinite alternate; }
+.cw-flyers .small .fly { width: 74%; margin: 0 auto; }
+.cw-flyers svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* (Each wing flaps from its root, two fifths along its foot: there, in its drawing's box.) */
+.cw-flyers .wing { transform-origin: 53.1% 58.6%; animation: cw-flap .3s ease-in-out infinite alternate; }
+.cw-flyers .wing.far { transform-origin: 60.4% 54.3%; }
 @keyframes cw-glide { from { transform: translateY(-4%); } to { transform: translateY(6%); } }
 @keyframes cw-flap { from { transform: none; } to { transform: scaleY(-.3); } }
-.cw-flyers .bumped svg { animation: cw-bumped .9s ease-in both; }
+.cw-flyers .bumped .fly { animation: cw-bumped .9s ease-in both; }
 @keyframes cw-bumped { 30% { transform: translateY(-30%) rotate(-28deg); } to { transform: translate(-30%, -210%) rotate(24deg); } }
 /* (Moved by catwalk.js's draw(), a transform on each, on layers of their own: so
    a frame only moves the cat as drawn, where a CSS variable had it styled

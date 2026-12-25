@@ -160,11 +160,19 @@ export const beatIcon = meter => icon(meter === SIX ? 'd' : 'q');
 
 const POT = '<svg viewBox="0 0 40 46"><path d="M20 20Q11 17 9 8Q18 9 20 20Q22 6 31 5Q31 15 20 20" fill="#256a33" stroke="#e2f3bf" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 24H33L29.5 45H10.5Z" fill="#c96f45"/><rect x="4.5" y="18.5" width="31" height="8" rx="2" fill="#dd8558"/></svg>';
 // What flies over on a rest, as high as a jump: a pterodactyl, its beak first.
-const FLYER = '<svg viewBox="0 0 110 70"><g fill="#8a74c9" stroke="#4d3b8c" stroke-width="2" stroke-linejoin="round"><path class="wing far" d="M52 36Q62 12 88 4Q82 16 84 24Q74 24 70 38Z" fill="#6f5bb0"/><path d="M34 36Q52 28 74 36L98 42L76 45Q54 52 36 44Z"/><path d="M40 35Q34 24 24 25L2 35L25 37Q30 44 40 44Z"/><path d="M27 25Q38 14 52 15Q44 21 38 30Z" fill="#e58a5a"/><path class="wing" d="M46 40Q50 12 76 0Q72 14 77 22Q68 24 68 41Z" fill="#a08be0"/></g><circle cx="26" cy="30" r="2.6" fill="#fff"/><circle cx="25.5" cy="30" r="1.4" fill="#2b2b2b"/></svg>';
+// Each wing a drawing of its own, over and under the body's, so that it
+// flaps as a whole (a transform the graphics chip does): flapping inside
+// one drawing had the page painted again every frame.
+const INKED = 'stroke="#4d3b8c" stroke-width="2" stroke-linejoin="round"';
+const FLYER = '<i class="fly">'
+  + `<svg class="wing far" viewBox="0 0 110 70"><path d="M52 36Q62 12 88 4Q82 16 84 24Q74 24 70 38Z" fill="#6f5bb0" ${INKED}/></svg>`
+  + `<svg viewBox="0 0 110 70"><g fill="#8a74c9" ${INKED}><path d="M34 36Q52 28 74 36L98 42L76 45Q54 52 36 44Z"/><path d="M40 35Q34 24 24 25L2 35L25 37Q30 44 40 44Z"/><path d="M27 25Q38 14 52 15Q44 21 38 30Z" fill="#e58a5a"/></g><circle cx="26" cy="30" r="2.6" fill="#fff"/><circle cx="25.5" cy="30" r="1.4" fill="#2b2b2b"/></svg>`
+  + `<svg class="wing" viewBox="0 0 110 70"><path d="M46 40Q50 12 76 0Q72 14 77 22Q68 24 68 41Z" fill="#a08be0" ${INKED}/></svg>`
+  + '</i>';
 const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
-// `sky`: what it's drawn in; now(): the clock; click(at, how strong: 2 a bar's
+// `sky`: what it's drawn in; now(frame): the clock (at a frame's start, its time); click(at, how strong: 2 a bar's
 // first, 1 a beat, 0 between), sound(at,
 // seconds): set a click, a note, for that time, and give what stops it;
 // lag: how late her taps come, kept (keepLag); earLag: the same of her own
@@ -208,12 +216,14 @@ export class Catwalk {
     this.read(0.5);
     let ready = false;
     const id = this.run = {};
-    const frame = () => {
+    const frame = at => {
       if (this.run !== id) return;
       requestAnimationFrame(frame);
       if (this.manual) return;
-      // (The clock's own start: once it runs.)
-      const now = this.clock();
+      // (The clock's own start: once it runs.  As at the frame's start, not
+      // whenever this runs in it, which on a slow tablet varies: things
+      // would move by uneven steps.)
+      const now = this.clock(at);
       if (now === null) return;
       if (!ready) { ready = true; this.from = now; }
       this.time = Math.max(this.time, now - this.from);

@@ -577,8 +577,10 @@ Copycat which note, heard; this is when.
 - The cat moves by a transform of its own (up, and its lean), on a layer
   of its own: a frame only moves it as it's drawn. Moved by a CSS
   variable it was styled and drawn again every frame, which on a slow
-  tablet crowded out the sound and made the jumps jerk.
-- It runs on the audio's clock, less the speaker's delay as the browser
+  tablet crowded out the sound and made the jumps jerk. So with the
+  pterodactyl: each wing is a drawing of its own, flapped whole; flapping
+  inside one drawing had the page painted again every frame.
+- It runs on the audio's clock (read as at each frame's start, not whenever its code runs in the frame, which on a slow tablet varies and moved things by uneven steps), less the speaker's delay as the browser
   tells it, so what's seen goes with what's heard. What's left of a delay
   (a tablet's screen, a Bluetooth speaker the browser says nothing of) shows
   as taps all late by the same: their median, up to 0.25 s, is allowed for
