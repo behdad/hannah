@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-25 01:51Z">
+  <meta name="hannah-built" content="2026-12-25 17:55Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=f0f47359c7">
+  <link rel="stylesheet" href="css/app.css?v=7f15a7ad30">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -133,6 +133,12 @@
       <a href="#/walk" class="walk-link card" title="A game: read the beat, land on your feet">
         <span class="words"><b>Catwalk</b><small>Read the beat, <i>land on your feet</i></small></span>
         <span class="walk-cat"></span>
+      </a>
+      <!-- And a puzzle, a tune a day (burglar.js). -->
+      <a href="#/burglar" class="burglar-link card" title="A puzzle: crack the safe, find the tune">
+        <span class="cb-night"></span>
+        <span class="words"><b>Cat Burglar</b><small>Crack the safe, <i>find the tune</i></small></span>
+        <span class="cb-mini"><i class="cb-today">Today’s tune</i><span class="burglar-cat"></span></span>
       </a>
       </div>
       <!-- And the songs, to practice: the menu and search, and under them all the songs. -->
@@ -319,6 +325,32 @@
       <div class="keys-wrap"><div id="walk-keyboard" class="keyboard"></div></div>
     </section>
 
+    <!-- Cat Burglar (burglar.js): a room at night, a safe with a tune locked in it, her tries on a notepad, the keys, and before and after a tune a card. -->
+    <section id="burglar" class="screen" hidden>
+      <header class="bar">
+        <div class="bar-start">
+          <a href="#/" class="home-link" title="Songs">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+            <span class="logo"><b>Hannah</b><svg viewBox="0 0 70 15"><use href="#logo-keys" /></svg></span>
+          </a>
+          <div class="title"><h2>Cat Burglar</h2><span class="page-sub">Crack the safe, find the tune</span></div>
+        </div>
+        <span></span>
+        <span></span>
+      </header>
+      <div class="stage">
+        <div id="burglar-scene" class="cb-scene"></div>
+        <div id="burglar-card" class="space-card">
+          <div class="say"><h3></h3><div class="cc-tell"></div></div>
+          <div>
+            <div id="burglar-keys" class="hands-choice keys-choice" hidden><button type="button" data-burglar-keys="whites" title="White keys only">White</button><button type="button" data-burglar-keys="blacks" title="Black keys too: sharps and flats">Black <span>♯♭</span></button></div>
+            <div class="cc-buttons"><a id="burglar-song" hidden>Play the song</a><button type="button" id="burglar-play">Play</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="keys-wrap"><div id="burglar-keyboard" class="keyboard"></div></div>
+    </section>
+
     <section id="settings" class="screen" hidden>
       <header class="settings-head">
         <button type="button" id="settings-back" class="home-link" title="Songs">
@@ -475,6 +507,7 @@
   <script type="importmap">
   {
     "imports": {
+      "./js/burglar.js": "./js/burglar.js?v=2ae5257609",
       "./js/cats.js": "./js/cats.js?v=0731f274c6",
       "./js/catwalk.js": "./js/catwalk.js?v=0dd3230821",
       "./js/celebrate.js": "./js/celebrate.js?v=17d993af1c",
@@ -497,6 +530,7 @@
     }
   }
   </script>
+  <link rel="modulepreload" href="js/burglar.js?v=2ae5257609">
   <link rel="modulepreload" href="js/cats.js?v=0731f274c6">
   <link rel="modulepreload" href="js/catwalk.js?v=0dd3230821">
   <link rel="modulepreload" href="js/celebrate.js?v=17d993af1c">
@@ -517,6 +551,6 @@
   <link rel="modulepreload" href="js/space.js?v=c8a922b3b8">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=df09d13d3d"></script>
+  <script type="module" src="js/app.js?v=b1cc9c4217"></script>
 </body>
 </html>

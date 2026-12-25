@@ -18,8 +18,8 @@ for the mouse.
   dark mode and the cats in the top right corner (the left is the way
   home on every other page); then the app's parts, a card
   each: *Piano*, with keys along it (see Just a piano), across the page;
-  under it, side by side (on a phone held upright, the third under the two), the three games, *Space Cats*, a piece of its
-  night sky, *Copycat*, a piece of its roof, and *Catwalk*, a piece of its garden wall, each
+  under it, side by side (two by two with less room than a tablet's, held sideways), the four games, *Space Cats*, a piece of its
+  night sky, *Copycat*, a piece of its roof, *Catwalk*, a piece of its garden wall, and *Cat Burglar*, a piece of its city at night (with *Today’s tune* on it till that's found), each
   with what to do in a line, and its cats to play with (toss.js): dragged
   about the card and thrown, the one in space drifts on off the edges, the
   ones on the roof fall back and bounce, with a note at each bump; a tap
@@ -608,6 +608,63 @@ Copycat which note, heard; this is when.
   (its sound falling fast). The clicks are then the full ones, to be heard over
   the piano.
 
+## Cat Burglar
+
+A puzzle (`#/burglar`, burglar.js), a tune a day, as a word game is a
+word a day: the other games are practice, this is fun on a day without
+it. The cats, in masks and red capes, have locked a tune in a safe: the
+first five notes of one of the app's songs (its right hand's highest,
+the rhythm aside). Real tunes, not random notes: as notes turn up, she
+may know the song, and that's half the fun.
+
+- **A try** is five notes played on the keys (or a MIDI keyboard). Each
+  turns a dial on the safe, its note's name in its window, and goes on
+  the notepad, on a treble staff (she reads notes). A note can be taken
+  back (Undo, or Backspace) till the fifth; with the fifth the try is
+  played back in the tune's own rhythm, the dials turning one by one to
+  say: green, right; an arrow, the right note is higher, or lower;
+  blue, with its arrow, it's the right note in another octave. Arrows,
+  not a word game's colours (in the tune elsewhere, or not at all): which
+  way is a musical question, and one a ten-year-old can work out.
+- **Six tries.** The first note is given: its dial open from the start,
+  its key lit ("Start on the lit key") when it's to be played.
+  After three tries she may hear the tune, once. Nobody loses: after the
+  sixth, the safe opens anyway and the tune plays. Opened, the door
+  swings away on the tune inside, five gold notes on a staff, as the
+  song writes them (their lengths too, which the tries leave out), what she
+  was after (each glows as it sounds: heard and seen at once, found or
+  not), the cats dance on the safe, the tune plays, and the card
+  says which song it was, with a way to it (as Copycat's and Catwalk's).
+- **The keys** are twelve white ones, C4 to G5, or F4 to C6 for a higher
+  tune, the same all through it: few enough for six tries with the
+  arrows, and all on the treble staff, with a ledger line or two. Keys no
+  try leaves possible for any note not yet found are dimmed (in a tune
+  on the white keys, the black ones from the start).
+- **The keys help, note by note,** with all the tries have said: as a
+  note's turn comes, its key is lit if it's been found (she needn't
+  remember it; her thinking goes on the rest); else, of the keys tried
+  for it, the highest that was too low and the lowest that was too high
+  show their arrows, → and ←, so the right one lies between them. Left
+  and right on the keys, as higher and lower are on a piano; up and down
+  on the notepad's staff and the dials. Not a word game's
+  keyboard of colours: a key has no place in the tune, so a key marked
+  found wouldn't say for which note.
+- **The day's tune** is the same for everyone: of the tunes on the white
+  keys, in an order shuffled once, by the date, so none comes again till
+  all have. Her tries at it are kept as she goes (left midway, the card
+  says how many, and *Go on*); found, the front page's card says so till
+  the next day, and the card offers another, on the white keys or the
+  black ones too, as she chooses, none of the last twenty again. Another
+  left midway is put away.
+- Not by the microphone: what it listens for is whether the note it
+  expects has sounded (Listen), and a try can be any note.
+- **The room:** a window on a city at night, a searchlight sweeping its
+  sky (the beam turned whole, by the graphics chip), the safe on the floor
+  in a lamp's light, the notepad beside it, as big as the room allows
+  (in one column, two or three, whichever makes the tries biggest, and
+  not so big it hides the window). The masks and capes are over the cats'
+  placeholder look, as Space Cats' helmets are.
+
 ## Settings
 
 `#/settings`, from the gear beside the title (the sun or moon next to it
@@ -998,7 +1055,7 @@ The address always says what's on screen, so it can be copied and sent
   on another tablet. And `loop=5-8` while measures are looped, by the
   numbers the sheet music prints (a pickup is 0): a teacher can send just
   what to practise.
-- `#/space`, `#/copy`, `#/walk`: the games.
+- `#/space`, `#/copy`, `#/walk`, `#/burglar`: the games.
 
 Opening one sets those as if chosen here (they're kept). After that the
 address follows each change, replacing itself rather than adding a step

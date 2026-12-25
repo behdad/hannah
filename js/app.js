@@ -19,6 +19,7 @@ import { tossable } from './toss.js';
 import { Copycat, openings, rangeFor, pickTune, skillAfter } from './copycat.js';
 import { Catwalk, TIMES, timeOf, icon as walkIcon, beatIcon, fromSong, after as afterWalk } from './catwalk.js';
 import { SpaceCats, NOTES as SPACE_NOTES, DOGS, dogSvg } from './space.js';
+import { Burglar, heists, daily, another, dayOf, caper, NIGHT } from './burglar.js';
 import { midiHere, midiAllowed, openMidi } from './midi.js';
 import { FEASTS, feastNow, thingSvg } from './feasts.js';
 
@@ -874,6 +875,7 @@ const HOW_TO = {
   space: ['Read the cat’s note and play it, before the cat comes down.', `Not sure? Tap the sky${SPACE_BAR} to hear the note.`],
   copy: ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!', `Forgot? Tap the sky${SPACE_BAR} to hear it again.`],
   walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar' : ', or tap the garden'}.`, 'Count along, and hold the long notes for a long jump.'],
+  burglar: ['The cats locked a tune in the safe: five notes of a song.', 'Play five notes to try the lock. The first one is given.', 'Green: right! An arrow: go higher, or lower. Blue: the right note, in another octave.', 'Six tries. After three, you can hear the tune once.'],
 };
 function howTo(id, el = $(`#${id}-card .cc-steps`)) {
   el.replaceChildren(...HOW_TO[id].map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
@@ -1488,6 +1490,144 @@ function leaveWalk(kept) {
 $('.walk-cat').innerHTML = catSvg(catFor(3));
 tossable($('.walk-link'), [$('.walk-cat')], { sound: (cat, hard) => { unlock(); playNote(64, 0, 0.5, 0.7 * hard); } });
 
+// ---- Cat Burglar ----
+// The puzzle (burglar.js): its keys, the same all through a tune; the
+// day's tune kept as she goes, to come back to (and once it's found, as
+// many others as she likes); the card before and after.
+const burglarKb = new Keyboard($('#burglar-keyboard'), { slides: false });
+const burglarHeld = new Map();
+let burglarRuled = [];
+const burglarName = (midi, pitch) => labelFor({ pitch }, NAMINGS.includes(settings.names) ? settings.names : 'letters');
+const burglar = new Burglar({
+  scene: $('#burglar-scene'), onChange: syncBurglar, name: burglarName,
+  sing: (midi, seconds) => playNote(midi, 0, seconds * 0.95, 0.85),
+  light(midi, how) {
+    const k = burglarKb.keys[midi];
+    if (!k) return;
+    if (how === 'found') {
+      burglarKb.light(midi, 'right', { name: settings.names === 'none' ? '' : burglarName(midi, burglar.spell(midi)) });
+      k.classList.add('await');
+    } else if (how) {
+      k.dataset.hint = how.up ? '→' : '←';   // (on the keys, higher's to the right)
+      k.classList.toggle('blue', how.octave);
+    } else {
+      if (k.dataset.hand) burglarKb.unlight(midi);
+      k.classList.remove('await', 'blue');
+      delete k.dataset.hint;
+    }
+  },
+  rule(midis) {
+    burglarRuled = midis;
+    for (const [m, k] of Object.entries(burglarKb.keys)) k.classList.toggle('ruled', midis.includes(+m));
+  },
+});
+const burglarOn = () => burglar.state !== 'ready' && burglar.state !== 'open';
+burglarKb.onPress = (midi, velocity) => {
+  if (burglarHeld.has(midi)) return;
+  unlock();
+  burglarHeld.set(midi, playNote(midi, 0, 4, velocity));
+  burglar.strike(midi);
+};
+burglarKb.onRelease = midi => { burglarHeld.get(midi)?.(); burglarHeld.delete(midi); };
+let burglarTunes = null;   // (all of them: made when first asked for)
+const locks = () => burglarTunes ||= heists(SONGS.map(prepare));
+// The day's: { day, rows (each try's notes), heard, done, tries, won }.
+const burglarToday = () => { const day = dayOf(), kept = store.get('burglarDay', null); return kept?.day === day ? kept : { day, rows: [], heard: false }; };
+let burglarDay = null;   // the day whose tune it is, or null: another
+function layoutBurglar() {
+  if ($('#burglar').hidden) return;
+  burglarKb.build(burglar.tune?.keys || [60, 79], { exact: true });
+  burglarKb.setLabels(labels());
+  for (const m of burglarHeld.keys()) burglarKb.keys[m]?.classList.add('pressed');
+  burglar.cue();
+  burglar.rule(burglarRuled);
+  burglar.fit();
+}
+function syncBurglar() {
+  const over = burglar.state === 'open', { result } = burglar;
+  // (The day's: kept as it goes.)
+  if (burglarDay && burglar.tune) store.set('burglarDay', { day: burglarDay, rows: burglar.rows.map(r => r.notes), heard: burglar.heard, ...(result && { done: true, tries: result.tries, won: result.won }) });
+  $('#burglar-card').hidden = burglarOn();
+  if (burglarOn()) return;
+  const today = burglarToday(), card = $('#burglar-card'), say = $('#burglar-card .cc-tell'), h3 = $('#burglar-card h3');
+  card.classList.toggle('told', over);
+  say.replaceChildren();
+  const line = (text, cls) => { const p = document.createElement('p'); if (cls) p.className = cls; p.textContent = text; say.append(p); return p; };
+  if (over) {
+    const { song, tries, won } = result;
+    h3.textContent = won ? 'You cracked it!' : 'Here’s the tune!';
+    const p = line('That was ');
+    const b = document.createElement('b');
+    b.textContent = `${song.title}${song.meaning ? '' : '.'}`;
+    p.append(b);
+    if (song.meaning) p.append(`: “${song.meaning}”.`);
+    if (song.titleFa) { const fa = document.createElement('span'); fa.className = 'fa'; fa.lang = 'fa'; fa.dir = 'rtl'; fa.textContent = song.titleFa; say.append(fa); }
+    line([won ? (tries === 1 ? 'In one try!' : `In ${tries} tries.`) : 'The cats kept it for six tries: now you know it!', burglarDay ? 'A new tune tomorrow.' : ''].filter(Boolean).join(' '));
+  } else {
+    h3.textContent = 'Cat Burglar';
+    if (today.done) line(`Today’s tune: ${today.won ? `cracked in ${today.tries === 1 ? 'one try' : `${today.tries} tries`}` : 'found'}. A new one tomorrow. Or try another:`);
+    else {
+      const steps = document.createElement('ol');
+      steps.className = 'cc-steps';
+      say.append(howTo('burglar', steps));
+      line(today.rows.length ? `Today’s tune: ${today.rows.length} ${today.rows.length === 1 ? 'try' : 'tries'} so far.` : 'Today’s tune is the same for everyone.');
+    }
+  }
+  const more = over || today.done;
+  $('#burglar-keys').hidden = !more;
+  for (const b of document.querySelectorAll('[data-burglar-keys]')) b.classList.toggle('on', (b.dataset.burglarKeys === 'blacks') === store.get('burglarBlack', false));
+  $('#burglar-song').hidden = !over;
+  if (over) $('#burglar-song').href = `#/play/${result.song.id}`;
+  $('#burglar-play').textContent = more ? 'Another tune' : today.rows.length ? 'Go on' : 'Play';
+  if (!over || result.counted) return;   // (come back to: counted already)
+  result.counted = true;
+  if (!burglarDay) store.set('burglarHeard', [result.song.id, ...store.get('burglarHeard', []).filter(id => id !== result.song.id)].slice(0, 20));
+  if (result.won && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const layer = document.createElement('div');
+    layer.className = 'celebrate';
+    burst(layer, result.tries <= 3 ? 50 : 24, { most: 52, spread: 1, things: result.tries <= 3 ? [STAR] : [] });
+    $('#burglar .stage').append(layer);
+    setTimeout(() => layer.remove(), 5000);
+  }
+}
+function burglarPlay() {
+  unlock();
+  $('#burglar .celebrate')?.remove();
+  const today = burglarToday(), all = locks(), todays = daily(all, today.day);
+  burglarDay = today.done ? null : today.day;
+  if (burglarDay) burglar.start(todays, { rows: today.rows, heard: today.heard });
+  else burglar.start(another(all, { black: store.get('burglarBlack', false), recent: store.get('burglarHeard', []), not: todays }));
+  layoutBurglar();
+  octave = Math.floor((burglar.tune.keys[0] - 60) / 12);   // (a computer's keys: from the C at or below the lowest)
+}
+$('#burglar-play').addEventListener('click', burglarPlay);
+for (const b of document.querySelectorAll('[data-burglar-keys]')) b.addEventListener('click', () => { store.set('burglarBlack', b.dataset.burglarKeys === 'blacks'); syncBurglar(); });
+$('#burglar-scene').addEventListener('click', e => {
+  if (e.target.closest('.cb-hear')) { unlock(); burglar.hear(); }
+  else if (e.target.closest('.cb-undo')) burglar.undo();
+});
+document.addEventListener('keydown', e => {
+  if ($('#burglar').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Backspace' && burglarOn()) { e.preventDefault(); burglar.undo(); }
+  else if (e.key === 'Enter' && !$('#burglar-card').hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) burglarPlay(); }
+}, true);
+// (Away, a tune not finished: the day's kept, to go on with; another, put away.)
+function leaveBurglar(kept) {
+  if (!kept || burglar.state !== 'open') { burglar.idle(); burglarRuled = []; }
+  for (const m of [...burglarHeld.keys()]) burglarKb.onRelease(m);
+  $('#burglar .celebrate')?.remove();
+}
+// (The front page's card: a piece of the safe, a cat on it, and the day's tune, till it's found.)
+$('.burglar-cat').innerHTML = caper(catFor(2));
+$('.cb-night').innerHTML = NIGHT;
+tossable($('.burglar-link'), [$('.burglar-cat')], { sound: (cat, hard) => { unlock(); playNote(67, 0, 0.5, 0.7 * hard); } });
+function syncBurglarLink() {
+  const done = burglarToday().done;
+  $('.cb-today').textContent = done ? '✓ Today’s' : 'Today’s tune';
+  $('.cb-today').classList.toggle('done', !!done);
+}
+syncBurglarLink();
+
 // The games' pause: a button in the same corner of each, in a round.
 for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id}-pause`).addEventListener('click', () => game.pause(true));
 
@@ -1498,7 +1638,7 @@ $('#walk-restart').addEventListener('click', () => { walk.stop(); syncWalk(); })
 
 // And the right button does as the left, with no menu.  (On the keys it
 // does already: keyboard.js.)
-for (const stage of document.querySelectorAll('#space .stage, #copy .stage, #walk .stage')) {
+for (const stage of document.querySelectorAll('#space .stage, #copy .stage, #walk .stage, #burglar .stage')) {
   stage.addEventListener('contextmenu', e => e.preventDefault());
   stage.addEventListener('auxclick', e => {
     if (e.button === 2) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
@@ -1834,7 +1974,7 @@ const midiFor = code => {
   return step === undefined ? null : 60 + 12 * octave + step;
 };
 // (The keyboard on screen: the song's, or the piano's.)
-const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : !$('#copy').hidden ? copyKb : !$('#walk').hidden ? walkKb : null;
+const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : !$('#copy').hidden ? copyKb : !$('#walk').hidden ? walkKb : !$('#burglar').hidden ? burglarKb : null;
 document.addEventListener('keydown', e => {
   const kb = onScreen();
   if (!kb || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -2790,7 +2930,7 @@ function leaveSong() {
   syncPlaying();
 }
 function syncNowPlaying() {
-  const on = away && !!song && $('#piano').hidden && $('#space').hidden && $('#copy').hidden && $('#walk').hidden;   // (not over keys to play: it's paused there)
+  const on = away && !!song && $('#piano').hidden && $('#space').hidden && $('#copy').hidden && $('#walk').hidden && $('#burglar').hidden;   // (not over keys to play: it's paused there)
   $('#now-playing').hidden = !on;
   document.body.classList.toggle('playing-on', on);
   if (!on) return;
@@ -2828,13 +2968,15 @@ function route() {
   if (!location.hash.startsWith('#/piano')) recorder.stop();
   if (!$('#space').hidden) leaveSpace();
   const m = /^#\/play\/([\w-]+)/.exec(location.hash);
-  if ($('#play').hidden || !m) songFrom = m && !$('#copy').hidden ? '#/copy' : m && !$('#walk').hidden ? '#/walk' : '#/';
-  $('#back').title = songFrom === '#/' ? 'Songs' : songFrom === '#/copy' ? 'Copycat' : 'Catwalk';
+  if ($('#play').hidden || !m) songFrom = m && !$('#copy').hidden ? '#/copy' : m && !$('#walk').hidden ? '#/walk' : m && !$('#burglar').hidden ? '#/burglar' : '#/';
+  $('#back').title = songFrom === '#/' ? 'Songs' : songFrom === '#/copy' ? 'Copycat' : songFrom === '#/burglar' ? 'Cat Burglar' : 'Catwalk';
   if (!$('#copy').hidden || !m && !location.hash.startsWith('#/copy')) leaveCopy(!!m);
   if (!$('#walk').hidden || !m && !location.hash.startsWith('#/walk')) leaveWalk(!!m);
+  if (!$('#burglar').hidden || !m && !location.hash.startsWith('#/burglar')) leaveBurglar(!!m);
   if (toHear && m && m[1] !== toHear) heardSong();
   if (m && songFrom === '#/copy' && $('#play').hidden && m[1] === copy.result?.song.id) hearSong(m[1]);
   if (m && songFrom === '#/walk' && $('#play').hidden && m[1] === walk.result?.song?.song.id) hearSong(m[1]);
+  if (m && songFrom === '#/burglar' && $('#play').hidden && m[1] === burglar.result?.song.id) hearSong(m[1]);
   if (m) openSong(m[1]);
   else if (location.hash.startsWith('#/piano')) {
     // (A song playing on: paused, so the piano is heard alone.)
@@ -2868,6 +3010,12 @@ function route() {
     show('walk');
     layoutWalk();
     syncWalk();
+  } else if (location.hash.startsWith('#/burglar')) {
+    if (player.playing) playPause();
+    leaveSong();
+    show('burglar');
+    layoutBurglar();
+    syncBurglar();
   } else if (location.hash.startsWith('#/settings')) {
     leaveSong();
     show('settings');
@@ -2877,6 +3025,7 @@ function route() {
     fromUrl(null);
     syncButtons();
     renderSongs();
+    syncBurglarLink();
   }
 }
 
@@ -2884,7 +3033,7 @@ let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    layoutPlayer(); layoutPiano(); layoutSpace(); layoutCopy(); layoutWalk();
+    layoutPlayer(); layoutPiano(); layoutSpace(); layoutCopy(); layoutWalk(); layoutBurglar();
     if (!$('#piano').hidden) { $('#piano-note').replaceChildren(); namePiano(); }   // (over the keys where they are now)
   }, 120);
 });
@@ -3079,7 +3228,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     } catch {}
     update();
   };
-  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !copyOn() && !walk.on && !listener?.on && !held.size && !pianoHeld.size
+  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !copyOn() && !walk.on && !burglarOn() && !listener?.on && !held.size && !pianoHeld.size
     && !document.activeElement?.closest?.('input, textarea, select')
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
   const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };
@@ -3117,4 +3266,4 @@ if (ios && !standalone() && !store.get('iosHint', false)) $('#ios-install').hidd
 $('#ios-install button').addEventListener('click', () => { store.set('iosHint', true); $('#ios-install').hidden = true; });
 
 // For the playtest (scripts/playtest.mjs).
-window.__hannah = { space, SPACE_NOTES, copy, copyPlay, walk, tunes, rangeFor, player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };
+window.__hannah = { space, SPACE_NOTES, copy, copyPlay, walk, tunes, burglar, burglarPlay, locks, rangeFor, player, keyboard, sheet, get song() { return song; }, settings, get listener() { return listener; } };

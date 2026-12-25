@@ -1838,6 +1838,86 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
+  // Cat Burglar, on a clock of its own: the day's tune, tries judged on
+  // the dials and the notepad, a note taken back, left and come back to,
+  // the tune heard once, cracked; then another, not found in six.
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    localStorage.removeItem('hannah.burglarDay'); localStorage.removeItem('hannah.burglarHeard'); localStorage.removeItem('hannah.burglarBlack');
+    location.hash = '#/'; await wait(300);
+    const box = q => document.querySelector(q).getBoundingClientRect(), $ = q => document.querySelector(q), r = {};
+    r.front = Math.abs(box('.burglar-link').top - box('.space-link').top) < 1 && box('.burglar-link').left >= box('.walk-link').right && $('.cb-today').textContent === 'Today’s tune';
+    $('.burglar-link').click(); await wait(300);
+    const { burglar: g, locks } = window.__hannah;
+    r.card = !$('#burglar').hidden && !$('#burglar-card').hidden && $('#burglar-card h3').textContent === 'Cat Burglar' && $('#burglar-play').textContent === 'Play' && $('#burglar-keys').hidden;
+    // Every lock: five notes, three of them different at least, on its keys.
+    const all = locks();
+    r.locks = all.length > 40 && all.every(t => t.notes.length === 5 && new Set(t.notes.map(n => n.midi)).size >= 3 && t.notes.every(n => n.midi >= t.keys[0] && n.midi <= t.keys[1]));
+    const press = m => { const k = $('#burglar-keyboard [data-midi="' + m + '"]'), q = k.getBoundingClientRect(), at = { bubbles: true, pointerId: 1, button: 0, clientX: q.left + 3, clientY: q.bottom - 6 }; k.dispatchEvent(new PointerEvent('pointerdown', at)); k.dispatchEvent(new PointerEvent('pointerup', at)); };
+    const until = is => { for (let i = 0; i < 400 && !is(); i++) g.step(0.05); return is(); };
+    const arrows = () => document.querySelectorAll('#burglar .cb-row.done .arrow').length;
+    $('#burglar-play').click(); g.manual = true;
+    const t = g.tune.notes.map(n => n.midi), [lo, hi] = g.tune.keys;
+    const off = (m, k) => { for (const d of [k, -k, 2 * k, -2 * k]) if (m + d >= lo && m + d <= hi && (m + d - m) % 12) return m + d; };
+    const wrong = t.map((m, i) => i ? off(m, 1 + (i % 2)) : m);
+    r.daily = g.state === 'guess' && !g.tune.black && $('#burglar-keyboard [data-midi="' + t[0] + '"]').classList.contains('await')
+      && [...document.querySelectorAll('#burglar-keyboard .key.black')].every(k => k.classList.contains('ruled')) && $('#burglar-card').hidden;
+    // A note taken back.
+    press(wrong[0]); press(wrong[1]); $('.cb-undo').click();
+    r.undo = g.now.length === 1 && !$('#burglar-keyboard .await') && document.querySelectorAll('#burglar .cb-row.now text').length === 2;   // (the clef, and one note)
+    for (const m of wrong.slice(1)) press(m);
+    r.check = g.state === 'check' && until(() => g.state === 'guess') && g.rows.length === 1 && arrows() === 4
+      && document.querySelectorAll('.cb-dial.right').length === 1 && $('.cb-dial.right .cb-win').textContent.length > 0;
+    // The help on the keys, note by note: the first given, lit; the next, the key tried for it, its arrow.
+    const key = m => $('#burglar-keyboard [data-midi="' + m + '"]'), hints = () => document.querySelectorAll('#burglar-keyboard [data-hint]').length;
+    r.cues = key(t[0]).classList.contains('await') && !hints();
+    press(t[0]);
+    r.cues &&= !$('#burglar-keyboard .await') && hints() === 1 && key(wrong[1]).dataset.hint === (t[1] > wrong[1] ? '→' : '←');
+    $('.cb-undo').click();
+    r.cues &&= key(t[0]).classList.contains('await') && !hints();
+    // Left, and come back to: the day's kept.
+    location.hash = '#/'; await wait(300); location.hash = '#/burglar'; await wait(300);
+    r.kept = g.state === 'ready' && $('#burglar-card .cc-tell').textContent.includes('1 try so far') && $('#burglar-play').textContent === 'Go on';
+    $('#burglar-play').click(); g.manual = true;
+    r.resumed = g.state === 'guess' && g.rows.length === 1 && arrows() === 4 && $('.cb-hear').hidden;
+    for (let i = 0; i < 2; i++) { for (const m of wrong) press(m); until(() => g.state === 'guess'); }
+    // After three, the tune once.
+    const sung = []; const was = g.sound; g.sound = (m, s) => { sung.push(m); return was(m, s); };
+    r.hint = !$('.cb-hear').hidden; $('.cb-hear').click();
+    r.heard = g.state === 'hear' && until(() => g.state === 'guess') && sung.join() === t.join() && $('.cb-hear').hidden && g.heard;
+    g.sound = was;
+    for (const m of t) press(m);
+    r.cracked = until(() => g.state === 'open') && g.result.won && g.result.tries === 4 && document.querySelectorAll('.cb-inside .n').length === 5 && !$('#burglar-card').hidden && $('#burglar-card h3').textContent === 'You cracked it!'
+      && $('#burglar-song').getAttribute('href') === '#/play/' + g.tune.song.id && !$('#burglar-keys').hidden && $('#burglar-play').textContent === 'Another tune';
+    const day = JSON.parse(localStorage.getItem('hannah.burglarDay'));
+    r.stored = day.done && day.won && day.tries === 4 && day.heard && day.rows.length === 4;
+    location.hash = '#/'; await wait(300);
+    r.pill = $('.cb-today').textContent === '✓ Today’s';
+    location.hash = '#/burglar'; await wait(300);
+    r.done = $('#burglar-card .cc-tell').textContent.includes('cracked in 4 tries') && $('#burglar-play').textContent === 'Another tune';
+    // Another: not the day's; white keys, then black ones too, as chosen; not found in six, still told.
+    const todays = g.tune;
+    $('#burglar-play').click(); g.manual = true;
+    r.another = g.tune !== todays && !g.tune.black && g.state === 'guess';
+    const u = g.tune.notes.map(n => n.midi), [lo2, hi2] = g.tune.keys;
+    for (let n = 0; n < 6; n++) { for (const m of u) press(m === hi2 ? m - 1 : m + 1); until(() => g.state !== 'check'); }
+    r.told = g.state === 'open' && !g.result.won && $('#burglar-card h3').textContent === 'Here’s the tune!';
+    r.recent = JSON.parse(localStorage.getItem('hannah.burglarHeard'))[0] === g.tune.song.id;
+    document.querySelector('[data-burglar-keys=blacks]').click();
+    let black = false; for (let i = 0; i < 12 && !black; i++) { g.stop(); $('#burglar-play').click(); black = g.tune.black; }
+    r.blacks = black && localStorage.getItem('hannah.burglarBlack') === 'true';
+    // Left midway: put away.
+    g.strike(g.tune.notes[0].midi);
+    location.hash = '#/'; await wait(300);
+    r.left = g.state === 'ready' && !g.tune && !$('#home').hidden;
+    localStorage.removeItem('hannah.burglarDay');
+    return r;`);
+  Object.values(r).every(v => v === true) ? ok("Cat Burglar: the day's tune, tries judged and kept, the keys' help, a note taken back, heard once, cracked, the tune in the safe; another, not found in six") : fail('Cat Burglar: ' + JSON.stringify(r));
+  checkErrors('Cat Burglar');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Esc in a game: the round paused; on again, by the button or Esc; left by the arrow.
   const r = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, h = window.__hannah, corners = [];
