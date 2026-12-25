@@ -1034,4 +1034,6 @@ is recorded, kept or sent.
   touches how songs are read, played or drawn.
 - `npm run shot -- DIR [song]`: screenshots at the same size.
 - `scripts/ship.sh "message"` runs all of that on exactly what's staged,
-  then commits, pushes and deploys.
+  then commits, pushes and deploys. To deploy is to pull `main` on the
+  web host; the command for it is `git config hannah.deploy`, local to
+  the checkout, not in the repo.
