@@ -31,6 +31,7 @@ function between(a, b) {
 }
 const FIRST = 5, ROUND = 10;   // (a round: each finger's flower twice)
 const KNOWN = 0.9;   // so much of a round found at once: another note in the next
+const PRACTISE = 0.6;   // so much of a round of practice, the notes to practise
 const SLOW = 11, FAST = 4;          // seconds to come down
 const QUICKER = 0.1, EASIER = 0.15;   // of the way from slow to fast: each cat caught, and each landed
 const CAUGHT = 1.3, LANDED = 2.6;   // seconds, till the next cat
@@ -145,8 +146,12 @@ export class SpaceCats {
     this.onChange?.();
   }
 
-  start() {
+  // these: notes to practise, the ones not found at once last round: they
+  // come more than half the time, among the rest, to be read still.
+  start({ these } = {}) {
     this.stop();
+    this.these = these?.filter(n => this.pool.includes(n));
+    if (!this.these?.length) this.these = null;
     this.pace = (this.pace || 0) * 0.4;   // 0 slow … 1 fast (another round: not from the very slowest)
     this.atOnce = 0;          // how many found at the first key struck
     this.done = [];           // the cats so far: { note, finger, caught, first (at the first key) }
@@ -214,9 +219,12 @@ export class SpaceCats {
     // (Not the same one twice running, but with so few that she'd know the next.)
     const pool = this.pool, all = pool.filter(n => n.midi !== this.last?.midi || pool.length < 4);
     const some = all.filter(n => !this.back.some(b => b.note === n)), from = some.length ? some : all;
-    // (One she knows less often.)
-    let r = this.random() * from.reduce((sum, n) => sum + this.weight(n), 0);
-    return from.find(n => (r -= this.weight(n)) < 0) || from.at(-1);
+    // (One she knows less often; one to practise, more than half the time.)
+    const sum = (ns, w = n => this.weight(n)) => ns.reduce((sum, n) => sum + w(n), 0), focus = from.filter(n => this.these?.includes(n));
+    const rest = sum(from.filter(n => !focus.includes(n))), more = focus.length && rest ? PRACTISE / (1 - PRACTISE) * rest / sum(focus) : 1;
+    const weight = n => this.weight(n) * (focus.includes(n) ? more : 1);
+    let r = this.random() * sum(from, weight);
+    return from.find(n => (r -= weight(n)) < 0) || from.at(-1);
   }
 
   next() {
@@ -414,7 +422,9 @@ export class SpaceCats {
     const { done, found } = this;
     this.stop();
     this.state = 'over';
-    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, perfect: this.atOnce === ROUND, found: [...found].sort((a, b) => a.midi - b.midi), fresh: this.atOnce >= ROUND * KNOWN ? this.grow() : [] };
+    const missed = [...new Set(done.filter(d => !d.first).map(d => d.note))].sort((a, b) => a.midi - b.midi);
+    // (A round of practice is no round of all the notes: it moves her on to none.)
+    this.result = { cats: done.length, caught: done.filter(d => d.caught).length, perfect: this.atOnce === ROUND, found: [...found].sort((a, b) => a.midi - b.midi), missed, fresh: !this.these && this.atOnce >= ROUND * KNOWN ? this.grow() : [] };
     this.onChange?.();
   }
 

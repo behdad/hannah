@@ -1282,6 +1282,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (max-width: 960px) { #space-map.many { width: 230px; } }
 @media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar, #walk .bar { grid-template-columns: auto minmax(0, 1fr); } #walk .bar > span { display: none; } .space-row { justify-self: end; padding-right: 6px; } }
 .from-song { display: block; }
+.space-card .these { display: block; }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
 @media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */

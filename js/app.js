@@ -1006,6 +1006,7 @@ function syncSpace() {
   $('#space-card .cc-steps').hidden = space.state === 'over';
   $('#space-pause').hidden = !on || space.paused;
   $('#space-restart').hidden = !space.paused;
+  $('#space-these').hidden = true;   // (at a round's end only, below)
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
   $('#space-map').classList.toggle('shown', on);
@@ -1030,6 +1031,17 @@ function syncSpace() {
     if (settings.names === 'persian') { b.lang = 'fa'; b.dir = 'rtl'; }
     say.append(b);
   }
+  // (The notes not found at once, still among those chosen, for a round of practice.)
+  const these = over ? result.missed.filter(n => space.pool.includes(n)) : [], comma = settings.names === 'persian' ? '، ' : ', ';
+  if (these.length) {
+    const to = document.createElement('span'), b = document.createElement('b');
+    to.className = 'these';
+    b.textContent = [...new Set(these.map(spaceName))].join(comma);
+    if (settings.names === 'persian') { b.lang = 'fa'; b.dir = 'rtl'; }
+    to.append('To practice: ', b);
+    say.append(to);
+  }
+  $('#space-these').hidden = !these.length;
   if (over && result.fresh.length) {
     const more = document.createElement('span');
     more.className = 'fresh';
@@ -1056,8 +1068,9 @@ function syncSpace() {
     setTimeout(() => layer.remove(), result.perfect ? 7000 : 4500);
   }
 }
-const spacePlay = () => { unlock(); if (spaceOn()) { space.pause(); return; } octave = spaceHand === 'left' ? -1 : 0; space.start(); };   // (a computer's keys: from middle C, or the C below)
-$('#space-play').addEventListener('click', spacePlay);
+const spacePlay = these => { unlock(); if (spaceOn()) { space.pause(); return; } octave = spaceHand === 'left' ? -1 : 0; space.start({ these }); };   // (a computer's keys: from middle C, or the C below)
+$('#space-play').addEventListener('click', () => spacePlay());
+$('#space-these').addEventListener('click', () => spacePlay(space.result?.missed));
 // (Enter: the card's button, while it's there; in a round, a note, midiFor.
 // Caught first, so that it isn't both.)
 document.addEventListener('keydown', e => {

@@ -2069,6 +2069,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     while (s.state !== 'over') { r.away = r.away && away(); after.push(s.cat.note); press(s.cat.note.midi); until(() => s.state !== 'caught'); }
     r.back = after.indexOf(missed) === 2; r.faster = s.pace > 0.5; r.same = s.chosen.length === 5 && !s.result.fresh.length;
     r.over = s.done.length === 10 && document.querySelectorAll('.space-row .faint svg').length === 2 && document.querySelectorAll('.space-row svg').length === 9 && /^9 of 10/.test(document.querySelector('#space-card h3').textContent) && !document.querySelector('#space-card').hidden && !document.querySelector('.faller');
+    // The notes not found at once: named, for a round of practice, where they come more than half the time, and that moves her on to none.
+    { const missed = s.result.missed, text = document.querySelector('#space-card .these')?.textContent, all = s.pool, two = new Set(s.done.slice(0, 3).map(d => d.note));   // (a wrong key first, a slide along them all, one landed)
+      r.these = missed.length === two.size && [...two].every(n => missed.includes(n)) && text === 'To practice: ' + [...new Set(missed.map(n => n.step))].join(', ') && !document.querySelector('#space-these').hidden;
+      const one = missed[0]; let got = 0; s.these = [one]; s.back = []; s.last = null; for (let i = 0; i < 2000; i++) got += s.pick() === one; s.these = null;
+      r.theseOften = got > 1000 && got < 1400;
+      document.querySelector('#space-these').click(); s.manual = true; r.theseRound = s.these?.length === two.size && s.state === 'falling' && document.querySelector('#space-card').hidden;
+      document.querySelector('#space-pause').click(); r.theseHidden = s.paused && document.querySelector("#space-these").hidden; s.pause(false);
+      while (s.state !== 'over') { if (s.state === 'falling') press(s.cat.note.midi); s.step(0.05); }
+      r.theseStay = s.result.perfect && !s.result.fresh.length && s.chosen.length === 5 && document.querySelector('#space-these').hidden && s.pool.length === all.length; }
     document.querySelector('#space-play').click(); r.again = s.done.length === 0 && document.querySelectorAll('.faller').length === 1 && !how();
     // The space bar: paused, nothing moves or is caught; then on; and it starts a round.
     const space = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), card = () => !document.querySelector('#space-card').hidden;
@@ -2143,7 +2152,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/space'; await wait(200); s.manual = false; enter(); await wait(600); r.moves = s.cat.at > 0.01;
     location.hash = '#/'; await wait(100);
     return r;`);
-  Object.values(r).every(Boolean) ? ok('Space Cats: a round of ten, the right key its flower, one landed chased off, its key lit and the note back; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));
+  Object.values(r).every(Boolean) ? ok('Space Cats: a round of ten, the right key its flower, one landed chased off, its key lit and the note back; the notes not found at once, practised; more notes and faster; put away when left') : fail('Space Cats: ' + JSON.stringify(r));
   checkErrors('Space Cats');
 });
 

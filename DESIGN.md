@@ -421,6 +421,12 @@ note and finding its key fast, where the falling notes show her which.
   full are a *Perfect round!*: gold stars among the flowers that fly, and
   the cats and the dogs all jump for joy on the keys.
 - One found at once comes less often from then on; one missed, more.
+- At a round's end the card names the notes not found at the first key,
+  landed or found after another (*To practice: F, A*), and *Practice
+  these* plays a round where they come six cats in ten, among the other
+  notes chosen, never twice running: still read, not just struck again.
+  Such a round, all at once or not, moves her on to no new note: it
+  wasn't one of all of them.
 - Each cat caught, the next comes down a little faster (11 seconds at
   first, 4 at the fastest), so a round builds; one landing slows it. A
   finger slid along the keys plays only its first: else a slide would
