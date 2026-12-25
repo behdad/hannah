@@ -169,6 +169,7 @@ const FLYER = '<i class="fly">'
   + `<svg viewBox="0 0 110 70"><g fill="#8a74c9" ${INKED}><path d="M34 36Q52 28 74 36L98 42L76 45Q54 52 36 44Z"/><path d="M40 35Q34 24 24 25L2 35L25 37Q30 44 40 44Z"/><path d="M27 25Q38 14 52 15Q44 21 38 30Z" fill="#e58a5a"/></g><circle cx="26" cy="30" r="2.6" fill="#fff"/><circle cx="25.5" cy="30" r="1.4" fill="#2b2b2b"/></svg>`
   + `<svg class="wing" viewBox="0 0 110 70"><path d="M46 40Q50 12 76 0Q72 14 77 22Q68 24 68 41Z" fill="#a08be0" ${INKED}/></svg>`
   + '</i>';
+const RISE = 0.12;   // seconds, at most, from the wall to a jump's top
 const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
@@ -457,15 +458,18 @@ export class Catwalk {
       el.style.display = seen ? '' : 'none';
       if (seen) el.style.transform = `translateX(${x.toFixed(1)}px)`;
     });
-    // Up in half a hop, and down in the other; between, it glides, for as
-    // long as the key's held (or, shown, as the note lasts): so a long note
-    // is a long jump, its sound mostly gone by then.
+    // Up fast, most of the way in the first frames (at the top in an eighth
+    // of a second, or half a hop if that's less): a slow tablet shows a
+    // frame some 70 ms after it's drawn, and an easy start looked late.
+    // Down in half a hop; between, it glides, for as long as the key's held
+    // (or, shown, as the note lasts): so a long note is a long jump, its
+    // sound mostly gone by then.
     const holds = this.state === 'show' ? this.notes.some(n => time >= n.t && time < n.t + n.beats * this.meter.quarter * 0.9) : this.held;
     const age = time - this.jumped, half = this.hop / 2;
     if (holds && age >= half && age < this.air) this.air = Math.min(this.most, Math.max(this.air, age + half));
     const up = age >= 0 && age < this.air, rising = age < half, k = clamp(0, Math.min(age, this.air - age) / half, 1), beat = Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2));
     // (Jumping again before it's down, it only dips.  Run: little hops, two a beat.)
-    this.up = up ? Math.max(1 - (1 - k) ** 2, rising ? this.dips * (1 - 2 * k) : 0) : Math.abs(beat) * 0.05;
+    this.up = up ? Math.max(rising ? 1 - (1 - Math.min(1, age / Math.min(half, RISE))) ** 3 : 1 - (1 - k) ** 2, rising ? this.dips * (1 - 2 * k) : 0) : Math.abs(beat) * 0.05;
     this.catEl.style.transform = `translateY(${(-this.up * 1.05 * this.catSize).toFixed(1)}px)`;
     const tilt = this.catEl.firstElementChild;
     if (tilt) tilt.style.transform = `rotate(${(up ? (rising ? -14 : 14) * (1 - k) : 3 * beat).toFixed(1)}deg)`;

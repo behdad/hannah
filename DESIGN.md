@@ -568,6 +568,9 @@ Copycat which note, heard; this is when.
   key is held doesn't count, but it's seen: the cat stays up,
   gliding, till the key's let go, or the note's over (so it's down for what's
   next): a long note is a long jump, as its sound has mostly died by then.
+  It's up fast, most of the way in its first frames (at the top in an
+  eighth of a second at most): a slow tablet shows a frame some 70 ms
+  after it's drawn, and the cat easing up from the wall looked late.
 - A rhythm not right: the cat shows how it goes, sounded, and she has it
   once more; then on, right or not. A flower in the bar for each, in full
   for the first try, faint for the second. The five cats take a rhythm each.
@@ -773,7 +776,11 @@ on coming back. If neither runs for a while (a frozen page, or a silent
 song in a hidden one, whose timers the browser slows), the song carries
 on from where it was rather than jumping ahead, and a note already late
 is never sounded (else they'd all sound at once). Audio starts
-from a tap (iPad Safari requires it).
+from a tap (iPad Safari requires it). On Android it's asked for at 48
+kHz, as its hardware mostly is: left to choose, Chrome there can make it
+44.1 kHz and convert, and an old tablet then reported far more delay to
+its speaker, a tap heard a fifth of a second late. iPads and computers
+choose their own rate: asking for another would be converted there.
 
 ## Sheet music
 

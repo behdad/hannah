@@ -12,7 +12,13 @@ export function unlock() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    ctx = new AC({ latencyHint: 'interactive' });
+    // (On Android, at 48 kHz, its hardware's rate, mostly: asked for
+    // nothing, Chrome there can make it 44.1 and convert, and on an old
+    // tablet that made the sound much later after a tap.  iPads and
+    // computers choose their own rate, which asking for another would
+    // convert in turn.)
+    const want = { latencyHint: 'interactive', ...(/Android/.test(navigator.userAgent) ? { sampleRate: 48000 } : {}) };
+    try { ctx = new AC(want); } catch { ctx = new AC({ latencyHint: 'interactive' }); }
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18;
     comp.ratio.value = 4;
