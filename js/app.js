@@ -597,7 +597,7 @@ $('#hands').addEventListener('pointerdown', e => {
   if (!notes.length) return;
   unlock();
   for (const n of notes) playNote(n.midi, 0, 0.8);
-  d.classList.remove('on'); void d.getBoundingClientRect(); d.classList.add('on');
+  d.classList.remove('hop'); void d.getBoundingClientRect(); d.classList.add('hop');
 });
 const showHands = () => $('.falling-view').classList.toggle('with-hands', settings.fingers);
 showHands();

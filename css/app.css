@@ -985,7 +985,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* ---- Space Cats (space.js) ---- */
-#space .stage, #copy .stage, #walk .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+/* (A container: a game's card is made compact by the room the stage has,
+   not the screen's, as the keys under it take more or less of it.) */
+#space .stage, #copy .stage, #walk .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; container: stage / size; }
 #space .bar, #walk .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
 #copy .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); }
 .sky { position: absolute; inset: 0; touch-action: manipulation; overflow: hidden; container-type: size; }
@@ -1072,16 +1074,16 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
 #copy-song, #copy-retry, .cc-buttons .restart, #walk-song { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
 #copy-card h3 span { display: inline-block; }
-@media (max-height: 500px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
+@container stage (max-height: 390px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
 @media (max-width: 599px) { .cc-buttons { gap: 10px 8px; } .cc-buttons > * { padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; } }
 .cc-steps { width: fit-content; margin: 0 auto 10px; padding: 0 0 0 1.4em; text-align: left; line-height: 1.55; }
 .space-card p:empty { display: none; }
 .space-card .say > .cc-steps { margin-bottom: 16px; font-size: 18px; }
-@media (max-height: 500px) { .space-card .say > .cc-steps { margin: 0; font-size: 15px; } }
+@container stage (max-height: 390px) { .space-card .say > .cc-steps { margin: 0; font-size: 15px; } }
 .cc-steps li::marker { color: var(--accent); font-weight: 700; }
-@media (max-height: 500px) { .cc-steps { margin-bottom: 4px; line-height: 1.4; } }
+@container stage (max-height: 390px) { .cc-steps { margin-bottom: 4px; line-height: 1.4; } }
 .cc-tell { margin: 0 0 16px; font-size: 18px; text-wrap: balance; }
-@media (max-height: 500px) { .cc-tell { margin: 0; font-size: 16px; } }
+@container stage (max-height: 390px) { .cc-tell { margin: 0; font-size: 16px; } }
 #copy-card .fa, #walk-card .fa { display: block; font: 700 22px/1.6 'Vazirmatn', var(--sans); color: var(--accent-dark); }
 @media (prefers-reduced-motion: reduce) { .cc-cats span, .cc-trail svg { animation: none !important; } .cc-cats .sings .mouth { animation: cc-mouth .5s step-end !important; } }
 /* ---- Catwalk (catwalk.js) ---- */
@@ -1164,7 +1166,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .walk-tempo .drum { --item: 15px; }
 .walk-tempo .rhythm { height: 26px; }
 @media (max-width: 599px) { .walk-how { gap: 10px 8px; } .walk-pick button { min-width: 50px; padding: 0 4px; } .walk-toggle { padding: 0 14px; } .walk-tempo button { width: 40px; } }
-@media (max-height: 500px) { .walk-how { margin-bottom: 8px; gap: 8px; } .walk-how + .cc-buttons { margin-top: 0; } .walk-pick, .walk-tempo, .walk-pick button, .walk-toggle, .walk-tempo button { height: 42px; } .walk-pick button { min-width: 48px; padding: 0 5px; } .walk-pick svg { height: 30px; } }
+@container stage (max-height: 390px) { .walk-how { margin-bottom: 8px; gap: 8px; } .walk-how + .cc-buttons { margin-top: 0; } .walk-pick, .walk-tempo, .walk-pick button, .walk-toggle, .walk-tempo button { height: 42px; } .walk-pick button { min-width: 48px; padding: 0 5px; } .walk-pick svg { height: 30px; } }
 /* Listen, in the games: on their cards, and small in the corner in a round. */
 .ear { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 20px; font: 700 18px var(--sans); background: none; color: var(--accent); cursor: pointer; }
 .ear svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1183,17 +1185,18 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (max-width: 600px) { .cc-say { top: 72px; } .cc-town b { right: 9%; top: 136px; } }
 /* The dogs below. */
 .dog { position: absolute; left: 0; bottom: 0; width: clamp(56px, 15cqh, 84px); will-change: transform; }
-.dog svg { display: block; width: 100%; overflow: visible; }
-.dog .leg, .dog .tail { transform-box: fill-box; transform-origin: 50% 0; }
-.dog .tail { transform-origin: 100% 100%; animation: wag .28s ease-in-out infinite alternate; }
-.dog.runs svg { animation: bound .17s ease-in-out infinite alternate; }
+.pup { display: block; position: relative; width: 100%; aspect-ratio: 100 / 70; }
+.pup svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* (Each piece swings about its root, where space.js says, in the dog's box.) */
+.dog .tail { animation: wag .28s ease-in-out infinite alternate; }
+.dog.runs .pup { animation: bound .17s ease-in-out infinite alternate; }
 .dog.runs .leg { animation: leg .17s ease-in-out infinite alternate; }
 .dog.runs .leg.b { animation-direction: alternate-reverse; }
 @keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
 @keyframes bound { from { transform: none; } to { transform: translateY(-7%); } }
 @keyframes leg { from { transform: rotate(-32deg); } to { transform: rotate(32deg); } }
-.dog.joy svg { animation: joy .42s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
-.dog.joy + .dog.joy svg { animation-duration: .36s; }
+.dog.joy .pup { animation: joy .42s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
+.dog.joy + .dog.joy .pup { animation-duration: .36s; }
 @keyframes joy { from { transform: none; } to { transform: translateY(-38%) rotate(-7deg); } }
 /* A shooting star: down along a circle, to one side or the other. */
 .shooting { position: absolute; transform: scaleX(var(--way)); pointer-events: none; }
@@ -1213,7 +1216,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .solaris i:nth-of-type(3) { bottom: calc(8cqh - 150px); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 150'%3E%3Cpath d='M0 18.6L12 18.0L24 17.3L36 16.4L48 15.6L60 14.9L72 14.4L84 14.1L96 13.9L108 13.7L120 13.6L132 13.4L144 13.0L156 12.5L168 11.8L180 11.1L192 10.4L204 9.8L216 9.5L228 9.5L240 10.0L252 11.0L264 12.4L276 14.0L288 15.9L300 17.8L312 19.4L324 20.7L336 21.4L348 21.5L360 20.8L372 19.5L384 17.7L396 15.4L408 13.1L420 10.8L432 8.8L444 7.3L456 6.5L468 6.4L480 6.9L492 8.1L504 9.7L516 11.6L528 13.6L540 15.4L552 17.0L564 18.1L576 18.7L588 18.9L600 18.6V150H0Z' fill='%2335234f'/%3E%3Cpath d='M0 18.6L12 18.0L24 17.3L36 16.4L48 15.6L60 14.9L72 14.4L84 14.1L96 13.9L108 13.7L120 13.6L132 13.4L144 13.0L156 12.5L168 11.8L180 11.1L192 10.4L204 9.8L216 9.5L228 9.5L240 10.0L252 11.0L264 12.4L276 14.0L288 15.9L300 17.8L312 19.4L324 20.7L336 21.4L348 21.5L360 20.8L372 19.5L384 17.7L396 15.4L408 13.1L420 10.8L432 8.8L444 7.3L456 6.5L468 6.4L480 6.9L492 8.1L504 9.7L516 11.6L528 13.6L540 15.4L552 17.0L564 18.1L576 18.7L588 18.9L600 18.6' fill='none' stroke='%236f8fc4' stroke-width='2' stroke-opacity='.7'/%3E%3Cpath d='M103 61.5L101 62.2L99 62.7L95 62.7L91 62.2L88 61.2L86 59.6L87 57.8L89 55.9L94 54.4L100 53.5L107 53.5L115 54.5L121 56.5L125 59.3L125 62.5L122 65.7L115 68.4L105 70.1L94 70.5L82 69.4L72 66.8L66 63.1L63 58.6L66 53.9L74 49.8L86 46.8L101 45.5L117 46.2L132 49.0L142 53.4L148 59.1L147 65.2L139 70.9L126 75.5L108 78.0L88 78.2L68 75.8L52 71.1L42 64.5L40 57.1L46 49.7L60 43.3L80 39.1L104 37.6M404 65.9L402 66.8L398 67.4L394 67.5L389 66.9L385 65.5L383 63.5L383 61.1L386 58.8L392 56.9L400 55.7L409 55.8L419 57.0L427 59.6L431 63.1L432 67.2L428 71.2L419 74.7L407 76.8L392 77.4L377 76.0L365 72.7L356 67.9L353 62.2L357 56.2L367 51.0L382 47.2L402 45.6L422 46.5L440 49.9L454 55.6L461 62.8L460 70.6L450 77.9L433 83.7L410 87.0L384 87.2L360 84.1L339 78.1L327 69.8L324 60.3L331 50.8L349 42.8L375 37.4L405 35.5' fill='none' stroke='%23c97f9d' stroke-width='1.8' stroke-opacity='.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); animation-duration: 26s; }
 @keyframes drift { to { transform: translateX(-600px); } }
 @media (prefers-reduced-motion: reduce) { .solaris i { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .dog *, .dog.runs svg { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dog * { animation: none !important; } }
 .sky.paused * { animation-play-state: paused !important; }
 /* The round so far, in the bar. */
 .space-row { display: grid; grid-template-columns: repeat(5, 28px); grid-auto-rows: 27px; margin: -5px 0; }   /* (two rows, a hand each, in the bar's height) */
@@ -1226,7 +1229,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-party { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; align-items: flex-end; gap: clamp(4px, 1.6vw, 26px); animation: party 7s both; }
 .space-party span { position: relative; width: clamp(34px, 7vw, 84px); animation: party-jump .42s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
 .space-party .dog-too { width: clamp(44px, 9vw, 104px); }
-.space-party .dog-too:last-child svg { transform: scaleX(-1); }
+.space-party .dog-too:last-child .pup { transform: scaleX(-1); }
 .space-party svg { display: block; width: 100%; overflow: visible; }
 @keyframes party { from { opacity: 0; transform: translateY(100%); } 7%, 92% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(100%); } }
 @keyframes party-jump { from { transform: none; } to { transform: translateY(-45%) rotate(5deg); } }
@@ -1289,7 +1292,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
 @media (max-width: 599px) { .space-card { padding: 18px 16px 20px; } .space-range.many .w span { display: none; } }
 /* (A phone held sideways: beside what it says, not under.) */
-@media (max-height: 500px) {
+@container stage (max-height: 390px) {
   .space-card { display: flex; align-items: center; gap: 20px; width: min(770px, calc(100% - 20px)); padding: 12px 18px; }
   .space-card .say { flex: 1; }
   .space-card h3 { font-size: 27px; }
@@ -1786,7 +1789,8 @@ a.icon { color: inherit; }
 .no-cats .hand .digit.on .flower { display: none; }
 .no-cats .hand .digit.on text { display: block; }
 .hand .digit .disc { fill: #fff; }
-.hand .digit.on { animation: tap .18s ease-out; }
+/* (A finger tapped, paused, hops, app.js; as it plays it only lights: hands.js.) */
+.hand .digit.on.hop { animation: tap .18s ease-out; }
 @keyframes tap { from { translate: 0 -5px; } }
 
 /* A song playing on, away from it: a bar at the bottom, its title (back

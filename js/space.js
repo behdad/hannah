@@ -68,9 +68,17 @@ export const DOGS = [
   { coat: '#efe4d6', dark: '#a98b6b', collar: '#c84e4e', marks: '<g fill="#a98b6b"><ellipse cx="29" cy="34" rx="7" ry="5"/><ellipse cx="47" cy="44" rx="5.5" ry="4"/><ellipse cx="80" cy="19" rx="6.5" ry="7"/></g>',
     ear: 'M62 17Q60 2 65-3Q73 2 75 11Z' },
 ];
-export const dogSvg = ({ coat, dark, collar, marks, ear }) => `<svg viewBox="0 0 100 70">
-  <path class="tail" d="M18 34 Q4 26 7 12" fill="none" stroke="${coat}" stroke-width="7" stroke-linecap="round"/>
-  <g stroke="${dark}" stroke-width="7" stroke-linecap="round"><path class="leg a" d="M26 46V64"/><path class="leg b" d="M35 46V64"/><path class="leg b" d="M57 46V64"/><path class="leg a" d="M66 46V64"/></g>
+// (In pieces: the tail and each leg a drawing of its own, over one box,
+// so that each swings as a whole, a transform the graphics chip does;
+// swung inside one drawing, the dogs were drawn again every frame.)
+const PIECE = (cls, at, body) => `<svg class="${cls}" viewBox="0 0 100 70" style="transform-origin:${at}">${body}</svg>`;
+export const dogSvg = ({ coat, dark, collar, marks, ear }) => `<i class="pup">
+  ${PIECE('tail', '18% 48.6%', `<path d="M18 34 Q4 26 7 12" fill="none" stroke="${coat}" stroke-width="7" stroke-linecap="round"/>`)}
+  ${PIECE('leg a', '26% 65.7%', `<path d="M26 46V64" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>`)}
+  ${PIECE('leg b', '35% 65.7%', `<path d="M35 46V64" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>`)}
+  ${PIECE('leg b', '57% 65.7%', `<path d="M57 46V64" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>`)}
+  ${PIECE('leg a', '66% 65.7%', `<path d="M66 46V64" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>`)}
+  <svg viewBox="0 0 100 70">
   <rect x="14" y="27" width="58" height="26" rx="13" fill="${coat}"/>
   <circle cx="74" cy="24" r="16" fill="${coat}"/><rect x="76" y="23" width="21" height="13" rx="6.5" fill="${coat}"/>
   ${marks}
@@ -81,7 +89,7 @@ export const dogSvg = ({ coat, dark, collar, marks, ear }) => `<svg viewBox="0 0
   <path d="M63 9Q68 1 77-1" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
   <path d="M60 37Q67 47 81 46" fill="none" stroke="${collar}" stroke-width="5" stroke-linecap="round"/>
   <path d="M71 45l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6Z" fill="#ffd45e"/>
-</svg>`;
+  </svg></i>`;
 
 // A shooting star, its tail a piece of the circle it falls along (a
 // big one, its middle 720 straight below), thinner to its end.

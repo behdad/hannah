@@ -452,6 +452,13 @@ note and finding its key fast, where the falling notes show her which.
   for each cat caught, and one now and then, behind everything. The dogs,
   in helmets too, jump for joy when a cat's caught.
 - The dogs' look is a placeholder, as the cats' coats are.
+- The dogs' tail and legs are drawings of their own, each swung whole
+  about its root: swung inside one drawing, the dogs were drawn again
+  every frame.
+- The card before a round, and paused, is made compact (its words beside
+  its choices) by the room the scene has above the keys, not by the
+  screen's: on a tablet whose browser shows its tabs and address bar,
+  the full card was taller than the scene and cut off at both ends.
 
 ## Copycat
 
@@ -631,7 +638,7 @@ flips light and dark).
   the keys, the thumbs inward, each fingertip with its number, as on
   the notes falling to it: "4" becomes a finger to move, not a number to
   count. As a note sounds, its finger lights up in its hand's colour
-  with its cat's flower (see The cats), as the cat jumps on the key. The finger that plays next is faintly tinted
+  with its cat's flower (see The cats), as the cat jumps on the key. The finger that plays next is faintly tinted It lights at once, with no hop: a finger is part of the hand's drawing, so a hop had the hand drawn again every frame, which on a slow tablet held the falling notes back (a finger tapped while paused still hops).
   before that, up to two seconds ahead, to have it ready; not in a fast
   run (under a third of a second a note), where it would only flicker,
   nor while the song waits for her, the finger it waits for being lit. A hand the song doesn't use isn't shown.

@@ -86,9 +86,12 @@ export class Hands {
     if (!n.finger) return;
     const k = n.hand + n.finger;
     this.count.set(k, (this.count.get(k) || 0) + 1);
-    const d = this.digit(n);
-    // (Struck again: a little hop, to show it.)
-    d.classList.remove('on'); void d.getBoundingClientRect(); d.classList.add('on');
+    // (Lit at once, no hop: a finger can't be moved by the graphics chip,
+    // being part of the hand's drawing, so a hop had the hand, its
+    // sticker's edge and all, drawn again every frame, a note after
+    // another, which on a slow tablet held the falling notes back.
+    // Struck again, it stays lit: its key flashes, its cat jumps again.)
+    this.digit(n).classList.add('on');
   }
 
   off(n) {
