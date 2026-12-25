@@ -1086,7 +1086,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @media (prefers-reduced-motion: reduce) { .cc-cats span, .cc-trail svg { animation: none !important; } .cc-cats .sings .mouth { animation: cc-mouth .5s step-end !important; } }
 /* ---- Catwalk (catwalk.js) ---- */
 /* The garden: a blue sky, green hills (as Windows XP's), the wall; the cat runs in its place, and the wall
-   and the pots go by. Up is by the cat's own size (--up: jumps, 1 the top). */
+   and the pots go by. Up is by the cat's own size (walk.up: jumps, 1 the top). */
 .cw-garden { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
 .cw-garden svg { position: absolute; display: block; }
 .cw-garden .clouds { left: -4%; top: 0; width: 108%; height: 75%; animation: cw-drift 60s ease-in-out infinite alternate; }
@@ -1106,8 +1106,11 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @keyframes cw-flap { from { transform: none; } to { transform: scaleY(-.3); } }
 .cw-flyers .bumped svg { animation: cw-bumped .9s ease-in both; }
 @keyframes cw-bumped { 30% { transform: translateY(-30%) rotate(-28deg); } to { transform: translate(-30%, -210%) rotate(24deg); } }
-.cw-cat { left: var(--cat); width: var(--size); margin-left: calc(var(--size) / -2); transform: translateY(calc(var(--up, 0) * var(--size) * -1.05)); }
-.cw-cat > svg { transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 90%; }
+/* (Moved by catwalk.js's draw(), a transform on each, on layers of their own: so
+   a frame only moves the cat as drawn, where a CSS variable had it styled
+   and drawn again, every frame, and that crowded out the sound on a slow tablet.) */
+.cw-cat { left: var(--cat); width: var(--size); margin-left: calc(var(--size) / -2); will-change: transform; }
+.cw-cat > svg { transform-origin: 50% 90%; will-change: transform; }
 .cw-cat.trips > svg { animation: cw-trip .5s ease-out; }
 @keyframes cw-trip { 25% { transform: translate(6%, 8%) rotate(26deg); } 60% { transform: rotate(-9deg); } }
 .cw-cat.joy > svg { animation: party-jump .28s cubic-bezier(.3, 0, .4, 1) 6 alternate; }

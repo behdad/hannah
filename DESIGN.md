@@ -568,6 +568,10 @@ Copycat which note, heard; this is when.
 - The last rhythm of a round is a song's: the first two bars of its tune, early on, with only what's
   chosen (some choices no song fits: then there's none). The card then tells which song, and plays four bars of it,
   with a way to the song, as Copycat has.
+- The cat moves by a transform of its own (up, and its lean), on a layer
+  of its own: a frame only moves it as it's drawn. Moved by a CSS
+  variable it was styled and drawn again every frame, which on a slow
+  tablet crowded out the sound and made the jumps jerk.
 - It runs on the audio's clock, less the speaker's delay as the browser
   tells it, so what's seen goes with what's heard. What's left of a delay
   (a tablet's screen, a Bluetooth speaker the browser says nothing of) shows

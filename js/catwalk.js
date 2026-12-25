@@ -240,6 +240,7 @@ export class Catwalk {
   measure() {
     this.width = this.sky.clientWidth;
     this.potWidth = clamp(24, this.width * 0.045, 50);
+    this.catSize = this.catEl.offsetWidth;   // (not in draw(): it would lay the page out every frame)
   }
 
   get bar() { return this.meter.bar * this.meter.quarter; }   // seconds
@@ -455,8 +456,9 @@ export class Catwalk {
     const up = age >= 0 && age < this.air, rising = age < half, k = clamp(0, Math.min(age, this.air - age) / half, 1), beat = Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2));
     // (Jumping again before it's down, it only dips.  Run: little hops, two a beat.)
     this.up = up ? Math.max(1 - (1 - k) ** 2, rising ? this.dips * (1 - 2 * k) : 0) : Math.abs(beat) * 0.05;
-    this.catEl.style.setProperty('--up', this.up.toFixed(3));
-    this.catEl.style.setProperty('--tilt', `${(up ? (rising ? -14 : 14) * (1 - k) : 3 * beat).toFixed(1)}deg`);
+    this.catEl.style.transform = `translateY(${(-this.up * 1.05 * this.catSize).toFixed(1)}px)`;
+    const tilt = this.catEl.firstElementChild;
+    if (tilt) tilt.style.transform = `rotate(${(up ? (rising ? -14 : 14) * (1 - k) : 3 * beat).toFixed(1)}deg)`;
     const { counts } = this.meter, left = Math.ceil((this.end - time) / (this.bar / counts) - 1e-6), count = this.state === 'read' && left <= counts && time >= this.at ? String(counts + 1 - left) : '';
     if (this.countEl.textContent !== count) this.countEl.textContent = count;
   }

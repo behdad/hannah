@@ -1986,7 +1986,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
     // Held, by any of the three: it stays up till let go, or till the note's over.
     { window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }));   // (the garden's, above)
-      const up = () => +$('.cw-cat').style.getPropertyValue('--up'), key = $('#walk-keyboard [data-midi="64"]'), H = 'h h | q q h';
+      const up = () => w.up, key = $('#walk-keyboard [data-midi="64"]'), H = 'h h | q q h';
       const ways = { space: [() => space('keydown'), () => space('keyup')], garden: [() => garden(200), () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }))],
         key: [() => key.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })), () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 }))] };
       for (const [way, [down, off]] of Object.entries(ways)) {
