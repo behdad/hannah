@@ -86,6 +86,7 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
   return () => {
     const now = ctx.currentTime;
     if (now >= end) return;
+    if (now < t0) { for (const o of oscs) o.stop(); return; }   // (not begun: else a blip, its gain not yet set)
     if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(now); else g.cancelScheduledValues(now);
     g.setTargetAtTime(0.0001, now, release / 3);
     for (const o of oscs) { try { o.stop(now + release * 3); } catch {} }
