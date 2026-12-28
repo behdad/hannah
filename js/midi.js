@@ -24,16 +24,23 @@ export const midiName = port => {
 const BUTTONS = { 93: 'stop', 94: 'play', 95: 'record' };
 
 // on(midi, velocity 0..1), off(midi), button('record', 'play' or 'stop'),
-// volume(0..1) as its slider is moved (and 1 once it's unplugged),
+// volume(0..1) as its slider is moved, turn('bend', -1..1) and
+// turn('wobble', 0..1) as its wheels are (and all as they were once it's
+// unplugged),
 // changed(names) as keyboards come and go.
-export async function openMidi({ on, off, button, volume, changed }) {
+export async function openMidi({ on, off, button, volume, turn, changed }) {
   const access = await navigator.requestMIDIAccess();
   const down = new Map(), kept = new Map();   // port → its keys held; and those let go with its pedal down
   const set = (map, id) => map.get(id) || map.set(id, new Set()).get(id);
   const pedal = new Set();
-  let slid = null;   // the port whose slider set the volume
+  let slid = null;   // the port whose slider or wheels were moved last
   const slide = (id, [status, a, b]) => {
-    if ((status & 0xf0) === 0xb0 && a === 7) { slid = id; volume(b / 127); }
+    const kind = status & 0xf0;
+    if (kind === 0xb0 && a === 7) volume(b / 127);
+    else if (kind === 0xb0 && a === 1) turn('wobble', b / 127);
+    else if (kind === 0xe0) turn('bend', ((b << 7 | a) - 8192) / 8192);   // (in the middle, 8192)
+    else return;
+    slid = id;
   };
   const lift = id => {
     pedal.delete(id);
@@ -79,7 +86,7 @@ export async function openMidi({ on, off, button, volume, changed }) {
       lift(id);
     }
     // (Its slider gone with it: else, left at nothing, the app would stay silent.)
-    if (slid !== null && access.inputs.get(slid)?.state !== 'connected') { slid = null; volume(1); }
+    if (slid !== null && access.inputs.get(slid)?.state !== 'connected') { slid = null; volume(1); turn('bend', 0); turn('wobble', 0); }
     changed([...first.keys()]);
   };
   access.onstatechange = refresh;

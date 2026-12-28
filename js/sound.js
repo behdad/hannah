@@ -42,6 +42,40 @@ export function setVolume(v) {
   speaker?.gain.setTargetAtTime(v ** 2, ctx.currentTime, 0.015);   // (not at once: it would crackle as it's slid)
 }
 
+// A MIDI keyboard's two wheels, for the notes played on it (not the app's
+// own): one bends them, up or down as far as a whole tone, the other
+// makes them wobble.  Joined to a note only once a wheel's turned: till
+// then they cost nothing.
+export const turned = { bend: 0, wobble: 0 };   // -1 to 1; 0 to 1
+const BEND = 200, WOBBLE = 50, RATE = 5.5;      // cents, cents, a second
+const ringing = new Set();                      // the notes played on it, sounding: { oscs, joined }
+let wheels, byKeyboard = false;
+export function fromKeyboard(play) {
+  byKeyboard = true;
+  try { return play(); } finally { byKeyboard = false; }
+}
+function join(note) {
+  if (!wheels) {
+    const bend = ctx.createConstantSource(), swing = ctx.createOscillator(), depth = ctx.createGain(), sum = ctx.createGain();
+    bend.offset.value = BEND * turned.bend;
+    swing.frequency.value = RATE;
+    depth.gain.value = WOBBLE * turned.wobble;
+    bend.connect(sum);
+    swing.connect(depth).connect(sum);
+    bend.start(); swing.start();
+    wheels = { bend: bend.offset, wobble: depth.gain, sum };
+  }
+  note.joined = true;
+  for (const o of note.oscs) wheels.sum.connect(o.detune);
+}
+export function turn(wheel, v) {
+  turned[wheel] = v;
+  if (!ctx) return;
+  // (Not at once: it would be heard in steps.)
+  wheels?.[wheel].setTargetAtTime((wheel === 'bend' ? BEND : WOBBLE) * v, ctx.currentTime, 0.01);
+  for (const note of ringing) if (!note.joined) join(note);
+}
+
 const HARMONICS = [1, 0.42, 0.22, 0.12, 0.06, 0.04];
 // What they are by C2, from middle C down more and more: a low string's
 // sound is mostly its overtones, and a tablet's small speaker plays little else.
@@ -132,7 +166,16 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
     const amp = deep + (i ? 0 : edge);
     if (amp > 0.01 && f * from < 14000) add(f, cents, amp, higher()[i]);
   });
-  oscs[0].onended = () => out.disconnect();
+  const note = byKeyboard && { oscs, joined: false };
+  if (note) {
+    ringing.add(note);
+    if (turned.bend || turned.wobble) join(note);
+  }
+  oscs[0].onended = () => {
+    out.disconnect();
+    ringing.delete(note);
+    if (note.joined) for (const o of oscs) wheels.sum.disconnect(o.detune);
+  };
   return () => {
     const now = ctx.currentTime;
     if (now >= end) return;

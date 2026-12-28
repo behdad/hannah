@@ -1037,7 +1037,11 @@ does it does: Wait for me goes on with it, the recorder keeps it, the
 cats jump; and it sounds as hard as it's struck (a recording doesn't keep
 how hard). The sustain pedal holds the notes. Its volume slider is the
 volume of all the app plays, from when it's moved (a keyboard doesn't
-say where it stands before that) till it's unplugged. On the piano, a key beyond
+say where it stands before that) till it's unplugged. Its wheels are for
+the notes played on it, not the app's own, as on any keyboard: one bends
+them, up to a whole tone either way, the other makes them wobble (half a
+semitone at most, 5.5 times a second); a recording doesn't keep that
+either. On the piano, a key beyond
 those on screen widens them to it: played there, they needn't be a
 finger wide here. The keys are on the keyboard's first port; its
 buttons, on another, are sent as notes (the Mackie Control way), so what

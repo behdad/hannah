@@ -1508,10 +1508,13 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     on(60); r.lit = lit(60); send(0x90, 60, 0); r.let = !lit(60);
     // (The pedal: it rings on till it's up.)
     send(0xb0, 64, 127); on(62); off(62); r.pedal = lit(62); on(62); off(62); send(0xb0, 64, 0); r.up = !lit(62);
-    // (Its volume slider; other sliders and wheels do nothing.)
+    // (Its volume slider, and its two wheels, each only its own.)
     const { volume } = await import('./js/sound.js'), loud = [volume()];
     for (const [cc, v] of [[7, 0], [1, 90], [7, 64], [7, 127], [7, 0]]) { send(0xb0, cc, v); loud.push(+volume().toFixed(1)); }
     r.volume = loud.join() === '1,0,0,0.5,1,0';
+    const { turned } = await import('./js/sound.js'), turns = [], now = () => turns.push(turned.bend.toFixed(1) + '/' + turned.wobble.toFixed(1));
+    now(); on(60); send(0xe0, 0, 0); now(); send(0xe0, 127, 127); now(); send(0xe0, 0, 64); now(); send(0xb0, 1, 127); now(); off(60); send(0xe0, 0, 96); now();
+    r.wheels = turns.join() === '0.0/0.7,-1.0/0.7,1.0/0.7,0.0/0.7,0.0/1.0,0.5/1.0';
     // (A key beyond those on screen: the keys widen to it, the held one still down.)
     // (Its cat too, the same one, on its key where it is now, its new size.)
     on(60); const cat = $('#piano-catlayer .cat:not(.leaving)'); on(36);
@@ -1547,10 +1550,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     p.pause(); $('#wait').click(); $('#sound').click();
     // (Unplugged with a key down: let go.)
     location.hash = '#/piano'; await wait(700);
-    on(60); keys.state = buttons.state = 'disconnected'; access.onstatechange(); r.gone = !lit(60); r.loudAgain = volume() === 1;
+    on(60); keys.state = buttons.state = 'disconnected'; access.onstatechange(); r.gone = !lit(60); r.loudAgain = volume() === 1 && !turned.bend && !turned.wobble;
     location.hash = '#/settings'; await wait(100); r.lost = /None found/.test(say());
     return r;`);
-  Object.values(midi).every(Boolean) ? ok('a MIDI keyboard: connected, its keys, pedal, volume slider and recording, its buttons working the recorder, the song waiting for it, unplugged') : fail('a MIDI keyboard went wrong: ' + JSON.stringify(midi));
+  Object.values(midi).every(Boolean) ? ok('a MIDI keyboard: connected, its keys, pedal, volume slider, wheels and recording, its buttons working the recorder, the song waiting for it, unplugged') : fail('a MIDI keyboard went wrong: ' + JSON.stringify(midi));
   checkErrors('a MIDI keyboard');
 });
 

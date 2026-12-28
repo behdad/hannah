@@ -8,7 +8,7 @@ import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { steady, Player } from './player.js';
-import { unlock, playNote, playClick, audioContext, setVolume } from './sound.js';
+import { unlock, playNote, playClick, audioContext, setVolume, turn, fromKeyboard } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, flowerSvg } from './cats.js';
@@ -2007,11 +2007,11 @@ const midiOn = (midi, v) => {
   if (kb) {
     if (kb === pianoKb) widenPiano(midi);
     kb.keys[midi]?.classList.add('pressed');
-    kb.onPress(midi, velocity);
+    fromKeyboard(() => kb.onPress(midi, velocity));
     fromMidi.set(midi, () => { kb.keys[midi]?.classList.remove('pressed'); kb.onRelease(midi); });
   } else {
     unlock();
-    const stop = playNote(midi, 0, 4, velocity), key = $(`.piano-link [data-midi="${midi}"]`);
+    const stop = fromKeyboard(() => playNote(midi, 0, 4, velocity)), key = $(`.piano-link [data-midi="${midi}"]`);
     key?.classList.add('on');
     if (key) hopCardCat(key);
     fromMidi.set(midi, () => { stop(); key?.classList.remove('on'); });
@@ -2043,7 +2043,7 @@ function syncMidi() {
 }
 async function connectMidi() {
   try {
-    await openMidi({ on: midiOn, off: midiOff, button: midiButton, volume: setVolume, changed: names => {
+    await openMidi({ on: midiOn, off: midiOff, button: midiButton, volume: setVolume, turn, changed: names => {
       const was = midiState;
       midiState = names;
       syncMidi();
