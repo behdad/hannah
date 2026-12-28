@@ -357,7 +357,10 @@ The songbook opens under the card, over the keys if it needs the room: a
 row for each recording (its name, how long, how many notes, when), the
 chosen one marked; a tap on a row chooses it, on its ▶ plays it too; a
 tap anywhere else closes it. Space plays the chosen one and pauses it,
-and ends a recording, whatever has the focus (not while naming one). A hundred are kept at most; if the device's
+and ends a recording, whatever has the focus (not while naming one). A
+MIDI keyboard's own buttons work it too: Record starts a recording and
+ends it, Play is as Space, and Stop ends a recording, or a playing back
+(the next starts from the start). A hundred are kept at most; if the device's
 storage is full, the oldest go to make room (and if even then it won't
 fit, the card says it wasn't kept). No metronome
 and no rounding to beats: it's her playing, heard back, not a score.
@@ -1022,8 +1025,11 @@ does it does: Wait for me goes on with it, the recorder keeps it, the
 cats jump; and it sounds as hard as it's struck (a recording doesn't keep
 how hard). The sustain pedal holds the notes. On the piano, a key beyond
 those on screen widens them to it: played there, they needn't be a
-finger wide here. Only the keyboard's first port is heard: some send
-their buttons as notes on another. Nothing's sent to it, or anywhere.
+finger wide here. The keys are on the keyboard's first port; its
+buttons, on another, are sent as notes (the Mackie Control way), so what
+comes there never sounds: Record, Play and Stop work the piano's
+recorder, and the rest, or any of them on another page, do nothing.
+Nothing's sent to it, or anywhere.
 The setting's not there where the browser has no MIDI (Safari, so any
 iPad): Listen is the way there.
 

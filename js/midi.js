@@ -9,17 +9,23 @@ export async function midiAllowed() {
   try { return midiHere() && (await navigator.permissions.query({ name: 'midi' })).state === 'granted'; } catch { return false; }
 }
 
-// Its own name, without its ports' numbers: "Keystation 61 MK3 MIDI 1" and
-// "MIDIIN2 (Keystation 61 MK3)" are both the Keystation 61 MK3.
+// Its own name, without its ports' names or numbers: "Keystation 61 MK3(USB
+// MIDI)", "Keystation 61 MK3(Transport)", "Keystation 61 MK3 MIDI 1" and
+// "MIDIIN2 (Keystation 61 MK3)" are all the Keystation 61 MK3.
 export const midiName = port => {
   let n = (port.name || 'MIDI keyboard').replace(/^MIDIIN\d+ \((.*)\)$/, '$1').replace(/\s+\d+:\d+$/, '');
   const [a, b] = n.split(':');   // ("Name:Name MIDI 1 20:0", on Linux)
   if (b) n = b.trim().startsWith(a.trim()) ? b : a;
-  return n.trim().replace(/\s+(MIDI|Port)(\s+(In|Out))?\s*-?\d*$/i, '').trim() || 'MIDI keyboard';
+  return n.trim().replace(/\s*\([^)]*\)$/, '').replace(/\s+(USB MIDI|MIDI|Port|Transport|DAW)(\s+(In|Out))?\s*-?\d*$/i, '').trim() || 'MIDI keyboard';
 };
 
-// on(midi, velocity 0..1), off(midi), changed(names) as keyboards come and go.
-export async function openMidi({ on, off, changed }) {
+// Its buttons, as they send them to music programs: as notes, on a port
+// of their own (the Mackie Control way, which most keyboards know).
+const BUTTONS = { 93: 'stop', 94: 'play', 95: 'record' };
+
+// on(midi, velocity 0..1), off(midi), button('record', 'play' or 'stop'),
+// changed(names) as keyboards come and go.
+export async function openMidi({ on, off, button, changed }) {
   const access = await navigator.requestMIDIAccess();
   const down = new Map(), kept = new Map();   // port → its keys held; and those let go with its pedal down
   const set = (map, id) => map.get(id) || map.set(id, new Set()).get(id);
@@ -42,16 +48,21 @@ export async function openMidi({ on, off, changed }) {
       if (b >= 64) pedal.add(id); else lift(id);
     }
   };
+  const pressed = ({ data: [status, a, b] }) => {
+    if ((status & 0xf0) === 0x90 && b > 0 && BUTTONS[a]) button(BUTTONS[a]);
+  };
   const refresh = () => {
-    // A keyboard's first port only: its others are for its buttons, which
-    // some send as notes.  (Linux's own "Midi Through" isn't a keyboard.)
+    // A keyboard's keys are on its first port; its others are for its
+    // buttons, never sounded.  (Linux's own "Midi Through" isn't a keyboard.)
     const first = new Map();
     for (const port of access.inputs.values()) {
       const name = midiName(port);
-      if (port.state === 'connected' && !/^midi through/i.test(name) && !first.has(name)) first.set(name, port);
+      port.onmidimessage = null;
+      if (port.state !== 'connected' || /^midi through/i.test(name)) continue;
+      if (first.has(name)) port.onmidimessage = pressed;
+      else { first.set(name, port); port.onmidimessage = message(port.id); }
     }
     const ids = new Set([...first.values()].map(p => p.id));
-    for (const port of access.inputs.values()) port.onmidimessage = ids.has(port.id) ? message(port.id) : null;
     // (Unplugged with keys held: let go.)
     for (const id of new Set([...down.keys(), ...kept.keys()])) {
       if (ids.has(id)) continue;

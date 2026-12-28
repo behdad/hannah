@@ -1916,11 +1916,12 @@ const recorder = (() => {
   $('#take-book').addEventListener('click', () => { list.hidden = !list.hidden; render(); });
   // (The songbook closes with a tap anywhere else.)
   document.addEventListener('pointerdown', e => { if (!list.hidden && !e.target.closest('#book, #take-book')) { list.hidden = true; render(); } });
-  $('#rec').addEventListener('click', () => (notes ? stopRec() : startRec()));
+  const record = () => (notes ? stopRec() : startRec());
+  $('#rec').addEventListener('click', record);
   $('#replay').addEventListener('click', () => (timers.length ? pause() : play(pausedAt ?? 0)));
   render();
   return {
-    press, release,
+    press, release, record,
     stop() { stopRec(); stopPlay(); list.hidden = true; },
     get busy() { return !!notes || timers.length > 0 || pausedAt !== null; },   // (recording, or playing one back, or paused)
     book: () => book, about, receive,
@@ -2015,10 +2016,21 @@ const midiOn = (midi, v) => {
     if (key) hopCardCat(key);
     fromMidi.set(midi, () => { stop(); key?.classList.remove('on'); });
   }
-  // (A browser's sound starts only from a tap or a click on the page.)
-  if (audioContext()?.state !== 'running') setTimeout(() => { if (audioContext()?.state !== 'running') toast('Tap the screen once, for the sound'); }, 200);
+  needsTap();
 };
 const midiOff = midi => { fromMidi.get(midi)?.(); fromMidi.delete(midi); };
+// (A browser's sound starts only from a tap or a click on the page.)
+const needsTap = () => {
+  if (audioContext()?.state !== 'running') setTimeout(() => { if (audioContext()?.state !== 'running') toast('Tap the screen once, for the sound'); }, 200);
+};
+// Its record, play and stop buttons work the piano's recorder (and do
+// nothing on any other page).
+const midiButton = which => {
+  if ($('#piano').hidden) return;
+  if (which === 'record') recorder.record();
+  else if (which === 'stop') recorder.stop();
+  else { recorder.space(); if (recorder.busy) needsTap(); }
+};
 let midiState = 'off';   // 'off', 'no' (not allowed), or on: the names of the keyboards
 function syncMidi() {
   const on = Array.isArray(midiState), some = on && midiState.length;
@@ -2031,7 +2043,7 @@ function syncMidi() {
 }
 async function connectMidi() {
   try {
-    await openMidi({ on: midiOn, off: midiOff, changed: names => {
+    await openMidi({ on: midiOn, off: midiOff, button: midiButton, changed: names => {
       const was = midiState;
       midiState = names;
       syncMidi();

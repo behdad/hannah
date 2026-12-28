@@ -1480,14 +1480,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
-  // A MIDI keyboard (a pretend one, as Linux names them): connected in
-  // Settings, its keys play the song and the piano; its buttons' port and
-  // Linux's own are left alone.
+  // A MIDI keyboard (a pretend one, its ports named as Chrome names a real
+  // one's on Linux): connected in Settings, its keys play the song and the
+  // piano; its buttons work the recorder, and never sound; Linux's own port
+  // is left alone.
   const midi = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const $ = q => document.querySelector(q), say = () => $('#midi-say').textContent;
     const port = (id, name) => ({ id, name, state: 'connected' });
-    const keys = port('k', 'Keystation 61 MK3:Keystation 61 MK3 MIDI 1 20:0'), buttons = port('b', 'Keystation 61 MK3:Keystation 61 MK3 MIDI 2 20:1'), through = port('t', 'Midi Through:Midi Through Port-0 14:0');
+    const keys = port('k', 'Keystation 61 MK3(USB MIDI)'), buttons = port('b', 'Keystation 61 MK3(Transport)'), through = port('t', 'Midi Through Port-0');
     const access = { inputs: new Map([['t', through], ['k', keys], ['b', buttons]]) };
     const r = {};
     location.hash = '#/settings'; await wait(200);
@@ -1497,7 +1498,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     navigator.requestMIDIAccess = async () => access;
     $('#midi-connect').click(); await wait(50);
     r.named = say() === 'Connected: Keystation 61 MK3. Play a key!' && $('#midi-connect').hidden;
-    r.others = !buttons.onmidimessage && !through.onmidimessage;
+    const { midiName } = await import('./js/midi.js');
+    r.names = ['Keystation 61 MK3:Keystation 61 MK3 MIDI 1 20:0', 'Keystation 61 MK3:Keystation 61 MK3(Transport) 20:1', 'Keystation 61 MK3', 'MIDIIN2 (Keystation 61 MK3)',
+      'Keystation 61 MK3 USB MIDI', 'Keystation 61 MK3 Transport'].every(name => midiName({ name }) === 'Keystation 61 MK3') && midiName({ name: 'Digital Piano' }) === 'Digital Piano';
+    r.others = !through.onmidimessage;
     const send = (...d) => keys.onmidimessage({ data: new Uint8Array(d) });
     const on = (m, v = 80) => send(0x90, m, v), off = m => send(0x80, m, 0), lit = m => !!$('#piano-keyboard [data-midi="' + m + '"]')?.classList.contains('pressed');
     location.hash = '#/piano'; await wait(700);
@@ -1513,11 +1517,25 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // (Recorded.)
     $('#rec').click(); await wait(100); on(64); await wait(60); off(64); $('#rec').click(); await wait(100);
     r.kept = JSON.parse(localStorage.getItem('hannah.book') || '[]').some(t => t.notes.length === 1 && t.notes[0].m === 64);
+    // (Its buttons, a press and its release: Record, a note, Stop, and it's kept; Play, and
+    // again to pause; Stop, back to the start; Record twice with nothing played keeps nothing.)
+    const book = () => JSON.parse(localStorage.getItem('hannah.book') || '[]'), is = () => $('#take').dataset.state;
+    const push = async n => { buttons.onmidimessage({ data: new Uint8Array([0x90, n, 127]) }); buttons.onmidimessage({ data: new Uint8Array([0x90, n, 0]) }); await wait(60); };
+    const [STOP, PLAY, REC] = [93, 94, 95], had = book().length, did = [];
+    for (const n of [STOP, PLAY, REC, 91, 60]) { await push(n); did.push(is()); if (n === PLAY || n === REC) await push(STOP); }
+    r.buttons = did.join(' ') === 'ready playing recording ready ready' && book().length === had;
+    await push(REC); on(65); await wait(400); off(65); await push(STOP);
+    r.taken = is() === 'ready' && book().length === had + 1 && book()[0].notes.length === 1 && book()[0].notes[0].m === 65;
+    await push(PLAY); const a = is(); await push(PLAY); const c = is(); await push(PLAY); const d = is(); await push(STOP);
+    r.played = [a, c, d, is()].join(' ') === 'playing paused playing ready';
+    await push(REC); await push(REC); r.empty = is() === 'ready' && book().length === had + 1;
+    r.silent = !$('#piano-keyboard .pressed');
     // (Wait for me: a wrong key and it waits on; the right one and it goes on.)
     location.hash = '#/play/hot-cross-buns'; await wait(600);
     const p = window.__hannah.player;
     if (window.__hannah.settings.plays !== 'none') $('#sound').click();
     if (!window.__hannah.settings.wait) $('#wait').click();
+    await push(REC); await push(PLAY); r.elsewhere = is() === 'ready' && !p.playing;
     p.seek(0); await p.play(); await wait(200);
     const first = [...p.pending() || []][0];
     on(first + 1); off(first + 1); r.wrong = p.pending()?.has(first);
@@ -1528,7 +1546,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     on(60); keys.state = buttons.state = 'disconnected'; access.onstatechange(); r.gone = !lit(60);
     location.hash = '#/settings'; await wait(100); r.lost = /None found/.test(say());
     return r;`);
-  Object.values(midi).every(Boolean) ? ok('a MIDI keyboard: connected, its keys, pedal and recording, the song waiting for it, unplugged') : fail('a MIDI keyboard went wrong: ' + JSON.stringify(midi));
+  Object.values(midi).every(Boolean) ? ok('a MIDI keyboard: connected, its keys, pedal and recording, its buttons working the recorder, the song waiting for it, unplugged') : fail('a MIDI keyboard went wrong: ' + JSON.stringify(midi));
   checkErrors('a MIDI keyboard');
 });
 
