@@ -7,7 +7,7 @@
 
 import { frequency } from './music.js';
 
-let ctx, master;
+let ctx, master, speaker, level = 1;
 
 // The audio has to be started by a tap (iPad Safari); call from one.
 export function unlock() {
@@ -23,13 +23,24 @@ export function unlock() {
     comp.ratio.value = 4;
     master = ctx.createGain();
     master.gain.value = 0.5;
-    master.connect(comp).connect(ctx.destination);
+    // (The volume comes last, or the compressor would make up for it.)
+    speaker = ctx.createGain();
+    speaker.gain.value = level ** 2;
+    master.connect(comp).connect(speaker).connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
 
 export const audioContext = () => ctx;
+
+// How loud all of it is, 0 to 1 (1 till it's set: a MIDI keyboard's
+// slider).  Squared, as the ear hears it: halfway sounds about half.
+export const volume = () => level;
+export function setVolume(v) {
+  level = v;
+  speaker?.gain.setTargetAtTime(v ** 2, ctx.currentTime, 0.015);   // (not at once: it would crackle as it's slid)
+}
 
 const HARMONICS = [1, 0.42, 0.22, 0.12, 0.06, 0.04];
 // What they are by C2, from middle C down more and more: a low string's

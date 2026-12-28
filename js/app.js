@@ -8,7 +8,7 @@ import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { steady, Player } from './player.js';
-import { unlock, playNote, playClick, audioContext } from './sound.js';
+import { unlock, playNote, playClick, audioContext, setVolume } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, flowerSvg } from './cats.js';
@@ -2043,7 +2043,7 @@ function syncMidi() {
 }
 async function connectMidi() {
   try {
-    await openMidi({ on: midiOn, off: midiOff, button: midiButton, changed: names => {
+    await openMidi({ on: midiOn, off: midiOff, button: midiButton, volume: setVolume, changed: names => {
       const was = midiState;
       midiState = names;
       syncMidi();

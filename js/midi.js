@@ -24,18 +24,24 @@ export const midiName = port => {
 const BUTTONS = { 93: 'stop', 94: 'play', 95: 'record' };
 
 // on(midi, velocity 0..1), off(midi), button('record', 'play' or 'stop'),
+// volume(0..1) as its slider is moved (and 1 once it's unplugged),
 // changed(names) as keyboards come and go.
-export async function openMidi({ on, off, button, changed }) {
+export async function openMidi({ on, off, button, volume, changed }) {
   const access = await navigator.requestMIDIAccess();
   const down = new Map(), kept = new Map();   // port → its keys held; and those let go with its pedal down
   const set = (map, id) => map.get(id) || map.set(id, new Set()).get(id);
   const pedal = new Set();
+  let slid = null;   // the port whose slider set the volume
+  const slide = (id, [status, a, b]) => {
+    if ((status & 0xf0) === 0xb0 && a === 7) { slid = id; volume(b / 127); }
+  };
   const lift = id => {
     pedal.delete(id);
     for (const m of [...set(kept, id)]) { set(kept, id).delete(m); off(m); }
   };
   const message = id => ({ data }) => {
     const [status, a, b] = data, kind = status & 0xf0;
+    slide(id, data);
     if (kind === 0x90 && b > 0) {
       // (Struck again, still ringing by the pedal: a new note.)
       if (set(kept, id).delete(a) || set(down, id).has(a)) off(a);
@@ -48,7 +54,9 @@ export async function openMidi({ on, off, button, changed }) {
       if (b >= 64) pedal.add(id); else lift(id);
     }
   };
-  const pressed = ({ data: [status, a, b] }) => {
+  const pressed = id => ({ data }) => {
+    const [status, a, b] = data;
+    slide(id, data);
     if ((status & 0xf0) === 0x90 && b > 0 && BUTTONS[a]) button(BUTTONS[a]);
   };
   const refresh = () => {
@@ -59,7 +67,7 @@ export async function openMidi({ on, off, button, changed }) {
       const name = midiName(port);
       port.onmidimessage = null;
       if (port.state !== 'connected' || /^midi through/i.test(name)) continue;
-      if (first.has(name)) port.onmidimessage = pressed;
+      if (first.has(name)) port.onmidimessage = pressed(port.id);
       else { first.set(name, port); port.onmidimessage = message(port.id); }
     }
     const ids = new Set([...first.values()].map(p => p.id));
@@ -70,6 +78,8 @@ export async function openMidi({ on, off, button, changed }) {
       set(down, id).clear();
       lift(id);
     }
+    // (Its slider gone with it: else, left at nothing, the app would stay silent.)
+    if (slid !== null && access.inputs.get(slid)?.state !== 'connected') { slid = null; volume(1); }
     changed([...first.keys()]);
   };
   access.onstatechange = refresh;
