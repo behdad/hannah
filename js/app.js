@@ -533,6 +533,13 @@ function catsOn(kb, layer) {
     el.style.width = `${size}px`;
     el.style.left = `${k.x + k.w / 2 - size / 2}px`;
   };
+  // Its key struck again with the cat still on it (paused, a lit note she
+  // plays herself): it jumps where it is.  (Not one only now arriving:
+  // that's its jump.)
+  const again = ({ el }) => {
+    if (!el.classList.contains('again') && el.getAnimations().some(a => a.playState === 'running')) return;
+    el.classList.remove('again'); void el.offsetWidth; el.classList.add('again');
+  };
   return {
     // The finger's cat (a key tapped by hand: the plain cat).
     on(midi, finger) {
@@ -540,7 +547,7 @@ function catsOn(kb, layer) {
       const k = kb.geometry.keys[midi];
       if (!k) return;
       let c = cats.get(midi);
-      if (c) { c.count++; c.el.classList.remove('leaving'); return; }
+      if (c) { c.count++; again(c); return; }
       const el = document.createElement('div');
       el.className = 'cat' + (k.black ? ' on-black' : '');
       place(el, k);
@@ -556,6 +563,7 @@ function catsOn(kb, layer) {
       c.el.classList.add('leaving');
       setTimeout(() => { if (c.el.classList.contains('leaving')) c.el.remove(); }, 380);
     },
+    again(midi) { if (cats.has(midi)) again(cats.get(midi)); },
     // (The keys drawn again, narrower: each cat stays on its own.)
     moved() {
       for (const [midi, c] of cats) if (kb.geometry.keys[midi]) place(c.el, kb.geometry.keys[midi]);
@@ -573,8 +581,8 @@ const clearCats = () => songCats.clear();
 
 // The two hands, their fingers lit as they play (with the fingers on).
 const hands = new Hands($('#hand-left'), $('#hand-right'));
-// Paused, a lit finger tapped on the hands plays its note(s) and hops:
-// to hear what each finger is holding down.  While the song waits for her,
+// Paused, a lit finger tapped on the hands plays its note(s) and hops,
+// its cat too: to hear what each finger is holding down.  While the song waits for her,
 // the finger it waits for strikes its key, held as long as the tap, and
 // the song goes on.
 $('#hands').addEventListener('pointerdown', e => {
@@ -597,7 +605,7 @@ $('#hands').addEventListener('pointerdown', e => {
   const notes = [...player.on].filter(n => n.hand === hand && n.finger === f);
   if (!notes.length) return;
   unlock();
-  for (const n of notes) playNote(n.midi, 0, 0.8);
+  for (const n of notes) { playNote(n.midi, 0, 0.8); songCats.again(n.midi); }
   d.classList.remove('hop'); void d.getBoundingClientRect(); d.classList.add('hop');
 });
 const showHands = () => $('.falling-view').classList.toggle('with-hands', settings.fingers);

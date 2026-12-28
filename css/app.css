@@ -1674,7 +1674,12 @@ a.icon { color: inherit; }
 }
 .cat.on-black { bottom: 52%; }
 .cat svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.cat.again { animation: cat-again .34s cubic-bezier(.3, .7, .4, 1) both; }   /* (its key struck again, the cat still on it) */
 .cat.leaving { animation: cat-off .36s ease-in both; }
+@keyframes cat-again {
+  45%  { transform: translateY(-55%) scale(.95, 1.08); }
+  75%  { transform: translateY(0) scale(1.1, .88); }
+}
 @keyframes cat-jump {
   0%   { transform: translateY(70%) scale(.6, .6); opacity: 0; }
   45%  { transform: translateY(-55%) scale(.95, 1.08); opacity: 1; }
@@ -1687,7 +1692,7 @@ a.icon { color: inherit; }
   100% { transform: translateY(60%) scale(.6); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat, .cat.leaving, .card-cat { animation-duration: .01s; }
+  .cat, .cat.again, .cat.leaving, .card-cat { animation-duration: .01s; }
 }
 
 /* The sheet music. */

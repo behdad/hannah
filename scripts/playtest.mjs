@@ -523,11 +523,19 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     p.seek(4.5); await wait(50);
     const d = document.querySelector('.hand .digit.on'), r = d.getBoundingClientRect();
     got.tappable = !!document.elementFromPoint(r.left + r.width / 2, r.top + 8)?.closest('.digit.on');
+    // The lit note's key played, or its finger tapped: the cat on it jumps, and stays.
+    await wait(400);
+    const midi = [...p.on][0].midi, cat = document.querySelector('#catlayer .cat:not(.leaving)');
+    const jumps = () => cat.getAnimations().some(a => a.animationName === 'cat-again' && a.playState === 'running');
+    const still = !jumps(), at = (el, type) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7 }));
+    const strike = async el => { at(el, 'pointerdown'); const j = jumps(); await wait(60); at(el, 'pointerup'); await wait(500); return j && !jumps(); };
+    const key = document.querySelector('#keyboard .key[data-midi="' + midi + '"]');
+    got.jumps = [still, await strike(key), await strike(key), await strike(d), cat.isConnected && document.querySelectorAll('#catlayer .cat').length === got.cats].join(' ');
     p.seek(p.leadIn()); await wait(100);
     got.start = p.on.size;
     return got;`);
-  held.on > 0 && held.fingers === held.on && held.cats === held.on && held.moved && held.tappable && held.start === 0
-    ? ok(`paused: ${held.on} notes stay lit, their fingers and cats too, a lit finger tappable; moved to while paused, the notes there`)
+  held.on > 0 && held.fingers === held.on && held.cats === held.on && held.moved && held.tappable && held.jumps === 'true true true true true' && held.start === 0
+    ? ok(`paused: ${held.on} notes stay lit, their fingers and cats too, a lit finger tappable; its key played or its finger tapped, the cat on it jumps; moved to while paused, the notes there`)
     : fail(`paused: ${JSON.stringify(held)}`);
   checkErrors('paused');
 });
