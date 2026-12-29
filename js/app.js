@@ -9,11 +9,11 @@ import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { steady, Player } from './player.js';
 import { INSTRUMENTS } from './instruments.js';
-import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, turn, fromKeyboard } from './sound.js';
+import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, turn, fromKeyboard, meowing, SHUT } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
-import { catFor, catSvg, flowerSvg } from './cats.js';
-import { pictureSvg } from './pictures.js';
+import { catFor, catSvg, flowerSvg, meow, hush } from './cats.js';
+import { pictureSvg, playPicture } from './pictures.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
@@ -568,8 +568,10 @@ function catsOn(kb, layer) {
     el.dataset.flower = catFor(finger).flower;
   };
   return {
-    // The finger's cat (none known: the next one's turn).
-    on(midi, finger) {
+    // The finger's cat (none known: the next one's turn).  With the Cats
+    // sound it's the one meowing, for `secs` (none: it's silent), after its M
+    // (a song's note has that before the beat).
+    on(midi, finger, secs, hum) {
       if (!settings.cats || !kb.geometry) return;
       const k = kb.geometry.keys[midi];
       if (!k) return;
@@ -580,6 +582,7 @@ function catsOn(kb, layer) {
         // it's its finger's cat from now on.)
         if (finger && !c.finger) { c.finger = finger; draw(c.el, finger); }
         again(c);
+        this.sing(midi, secs, hum);
         return;
       }
       const el = document.createElement('div');
@@ -588,11 +591,16 @@ function catsOn(kb, layer) {
       draw(el, finger || nextCat());
       layer.append(el);
       cats.set(midi, { el, finger, count: 1 });
+      this.sing(midi, secs, hum);
     },
+    sing(midi, secs, hum) { if (secs && meowing() && cats.has(midi)) meow(cats.get(midi).el, secs, hum); },
+    // (One's mouth shut, or every one's.)
+    hush(midi) { for (const [m, c] of cats) if (midi === undefined || m === midi) hush(c.el); },
     off(midi) {
       const c = cats.get(midi);
       if (!c || --c.count > 0) return;
       cats.delete(midi);
+      hush(c.el);
       c.el.classList.add('leaving');
       setTimeout(() => { if (c.el.classList.contains('leaving')) c.el.remove(); }, 380);
     },
@@ -608,7 +616,7 @@ function catsOn(kb, layer) {
   };
 }
 const songCats = catsOn(keyboard, $('#catlayer'));
-const catOn = (midi, finger) => songCats.on(midi, finger);
+const catOn = (midi, finger, secs, hum) => songCats.on(midi, finger, secs, hum);
 const catOff = midi => songCats.off(midi);
 const clearCats = () => songCats.clear();
 
@@ -638,7 +646,7 @@ $('#hands').addEventListener('pointerdown', e => {
   const notes = [...player.on].filter(n => n.hand === hand && n.finger === f);
   if (!notes.length) return;
   unlock();
-  for (const n of notes) { playNote(n.midi, 0, 0.8); songCats.again(n.midi); }
+  for (const n of notes) { playNote(n.midi, 0, 0.8); songCats.again(n.midi); songCats.sing(n.midi, 0.8, SHUT); }
   d.classList.remove('hop'); void d.getBoundingClientRect(); d.classList.add('hop');
 });
 const showHands = () => $('.falling-view').classList.toggle('with-hands', settings.fingers);
@@ -663,7 +671,7 @@ const player = new Player({
     if (!seeking) $('#seek').value = Math.max(0, shown);   // (the lead-in: at the very start)
   },
   onNoteOn: n => {
-    keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger); hands.on(n);
+    keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger, appPlays(n.hand) && 60 / player.bpm * n.dur); hands.on(n);
     // (The app's own notes, from the speaker: not hers.)
     if (appPlays(n.hand)) listener?.hush(n.midi, 60 / player.bpm * n.dur + 0.3);
   },
@@ -734,17 +742,18 @@ function press(midi, velocity) {   // (how hard: a MIDI keyboard's; else as the 
   // is already on it); a wrong one, while it waits, flashes, and the song
   // waits on.
   if (settings.wait && player.playing) {
-    if (strikeHers(midi)) return;
+    if (strikeHers(midi)) { songCats.sing(midi, Infinity, SHUT); return; }
     if (player.pending()) {
       const k = keyboard.keys[midi];
       k?.classList.remove('wrong'); void k?.offsetWidth; k?.classList.add('wrong');
     }
   }
-  catOn(midi);
+  catOn(midi, 0, Infinity, SHUT);
 }
 function release(midi) {
   held.get(midi)?.();
   held.delete(midi);
+  songCats.hush(midi);
   catOff(midi);
 }
 keyboard.onPress = press;
@@ -812,7 +821,7 @@ function buildPiano(range, held = false) {
 }
 // A key struck, by her or played back: its cat, its name, big.
 function pianoStruck(midi) {
-  pianoCats.on(midi);
+  pianoCats.on(midi, 0, Infinity, SHUT);
   namePiano(midi);
 }
 // The names of the keys held down together, each over its key, a black
@@ -2038,8 +2047,11 @@ window.addEventListener('blur', () => { for (const code of [...fromKey.keys()]) 
 // any other page it just sounds (so it's heard to work), the front page's
 // piano lit.  Connected in Settings, once: after that, by itself.
 const fromMidi = new Map();   // midi → how to let it go
+// (Every tab of the app hears it: only the one that's seen sounds, or a
+// forgotten one would play along, on its own sound.)
 const midiOn = (midi, v) => {
   midiOff(midi);
+  if (document.hidden) return;
   const velocity = 0.2 + 0.9 * v, kb = onScreen();
   if (kb) {
     if (kb === pianoKb) widenPiano(midi);
@@ -2063,7 +2075,7 @@ const needsTap = () => {
 // Its record, play and stop buttons work the piano's recorder (and do
 // nothing on any other page).
 const midiButton = which => {
-  if ($('#piano').hidden) return;
+  if ($('#piano').hidden || document.hidden) return;
   if (which === 'record') recorder.record();
   else if (which === 'stop') recorder.stop();
   else { recorder.space(); if (recorder.busy) needsTap(); }
@@ -2195,6 +2207,7 @@ function syncPlaying() {
   const b = $('#playpause');
   b.classList.toggle('playing', player.playing);
   b.title = player.playing ? 'Pause' : 'Play';
+  if (!player.playing) songCats.hush();
   syncNowPlaying();
   syncEar();
   wakeLock(player.playing);
@@ -2759,6 +2772,10 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
   for (const b of document.querySelectorAll('[data-chords]')) b.classList.toggle('on', b.dataset.chords === String(settings.chords));
   for (const b of document.querySelectorAll('[data-instrument]')) b.classList.toggle('on', b.dataset.instrument === settings.instrument);
+  if ($('#sound-picture').dataset.of !== settings.instrument) {
+    $('#sound-picture').dataset.of = settings.instrument;
+    $('#sound-picture').innerHTML = pictureSvg(settings.instrument);
+  }
   $('#song-sound').value = settings.instrument;
   const kind = $('#song-sound').selectedOptions[0]?.className;
   $('#song-sound').parentElement.className = !kind || kind === 'cat-all' ? 'style' : `style chosen ${kind}`;
@@ -2867,6 +2884,8 @@ function chooseSound(name, midis) {
   for (const stop of sample) stop();
   const ctx = unlock();
   sample = !ctx || player.playing ? [] : midis.map((m, i) => playNote(m, ctx.currentTime + 0.02 + i * 0.22, i < midis.length - 1 ? 0.21 : 0.9));
+  // (Its picture plays them.)
+  if (sample.length) for (const el of [$(`[data-instrument=${name}]`), $('#sound-picture')]) playPicture(el, midis.map((midi, i) => ({ midi, at: 0.02 + i * 0.22, secs: i < midis.length - 1 ? 0.21 : 0.9 })));
 }
 // (The menu: Settings' names, order and colours.)
 for (const b of document.querySelectorAll('[data-instrument]')) {

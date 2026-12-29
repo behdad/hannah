@@ -3,8 +3,8 @@
 // a song is played through.  Then the cats are to play with (catGame).
 // (All of it the cats': with them off, app.js asks for none.)
 
-import { flowerSvg, catSvg, catFor } from './cats.js';
-import { playNote, unlock } from './sound.js';
+import { flowerSvg, catSvg, catFor, meow } from './cats.js';
+import { playNote, unlock, meowing, SHUT } from './sound.js';
 
 const CHEERS = ['Bravo!', 'Wonderful!', 'Well played!', 'Beautiful!', 'Encore!', 'Hooray!'];
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -93,6 +93,7 @@ function catGame(layer, things, tune) {
   const roll = (c, delay = 0, sounds = true) => {
     const turn = Math.random() < 0.5 ? -360 : 360, up = rand(1.1, 1.5) * 100;
     if (sounds) playNote(noteOf(c), delay, 0.6, 0.6);
+    if (sounds && meowing()) meow(c, 0.6, SHUT);
     c.firstElementChild.animate([
       { transform: 'none', easing: 'ease-out' },
       { transform: 'translateY(6%) scale(1.12, .85)', offset: 0.12, easing: 'cubic-bezier(.2, .7, .4, 1)' },

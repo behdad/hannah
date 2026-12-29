@@ -129,6 +129,8 @@ function waveOf(from, to, row = 0) {
 // Which instrument plays, all over the app.
 let instrument = 'piano';
 export const setInstrument = name => { instrument = INSTRUMENTS.includes(name) ? name : 'piano'; };
+// (The cats' mouths move, then.)
+export const meowing = () => instrument === 'cats';
 
 // Whether the microphone's listening (Listen).  Then what swells again as
 // it's held is kept steady: it would be heard as a new note, an octave up or
@@ -428,7 +430,8 @@ function playRecipe(midi, when, dur, velocity) {
 // it an M, and not a V, as measured on people saying "me" and "veal": the
 // lips shut, a hum as loud as the vowel for a seventh of a second, with a
 // band about 1000 Hz (the nose's) that's gone at once as they open.
-const SAYS = { i: [330, 2700, 3500], a: [900, 1500, 2900], u: [400, 800, 2500] }, HUM = 1, NOSE = 0.75, SHUT = 0.14;
+const SAYS = { i: [330, 2700, 3500], a: [900, 1500, 2900], u: [400, 800, 2500] }, HUM = 1, NOSE = 0.75;
+export const SHUT = 0.14;
 let throat;
 function playCat(midi, when, dur, velocity) {
   const f = frequency(midi), hard = velocity / 0.8, release = 0.26, now = ctx.currentTime;

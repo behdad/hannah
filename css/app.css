@@ -749,7 +749,15 @@ button.title.open svg { rotate: 180deg; }
 .song-info .share { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; color: var(--accent-dark); font-weight: 700; }
 [data-instrument] .picture { display: block; width: 72px; height: 72px; margin: 0 auto 4px; }
 .dark .picture { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .75)); }   /* (or the black piano's legs are lost) */
+.picture { overflow: visible; }
+.picture .lit > * { opacity: 0; }
+.picture .bolt { transform-origin: 24px 28px; }
+.picture .bellows { transform-origin: 50px 82px; }
+.picture .half.left { transform-origin: 37px 82px; }
+.picture .half.right { transform-origin: 63px 82px; }
+.picture .handle { transform-origin: 90px 77px; }
 /* The sound: open, in the rows of four it has in Settings, all seen at once. */
+#sound-picture svg { display: block; width: 48px; height: 48px; }
 .song-sound { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: 15px; }
 @supports (appearance: base-select) {
   #song-sound::picker(select) { width: min(740px, 96vw); }
@@ -1692,6 +1700,8 @@ a.icon { color: inherit; }
 }
 .cat.on-black { bottom: 52%; }
 .cat svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+/* Its mouth, on the Cats sound (meow() in cats.js): it opens downwards. */
+.meow { transform: scale(.6, 0); transform-origin: 50px 55px; }
 .cat.again { animation: cat-again .34s cubic-bezier(.3, .7, .4, 1) both; }   /* (its key struck again, the cat still on it) */
 .cat.leaving { animation: cat-off .36s ease-in both; }
 @keyframes cat-again {

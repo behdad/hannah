@@ -884,6 +884,16 @@ a dark outline, as the cats are, and with only what's still seen at 36px. The
 santur, the tar and the setar are from photos of real ones, so she'd know one
 if she saw it: the santur's two rows of nine bridges, the tar's two skins and
 six pegs, the setar's small bowl and four. Cats is the thumb's cat.
+Chosen, it plays the few notes that are heard (`playPicture`): the right keys
+light, strings shake, mallets strike in turn, the accordion squeezes, the
+music box's handle turns, the stick goes round the bowl's rim. The one chosen
+is beside the menu too, as the list shuts at once. Safari's own list may show
+only the names; there it's the one picture.
+
+With the Cats sound on, the cats on the keys say it (`meow` in `js/cats.js`),
+at the sound's own times: shut for the M, "ee" wide, "ah" for as long as
+the note's held, "ow" small and round. Only a cat that's heard: not for a
+hand the app leaves to her, till she plays the key here. The party's cats too.
 
 Each is a recipe: how strong each overtone is, how it fades, what strikes
 it (a short burst of noise). The santur's, the tar's, the setar's and the bowl's
@@ -1103,7 +1113,8 @@ the browser asks; after that it connects by itself, and whenever it's
 plugged in. It's a key pressed like any other, so all that a tapped key
 does it does: Wait for me goes on with it, the recorder keeps it, the
 cats jump; and it sounds as hard as it's struck (a recording doesn't keep
-how hard). The sustain pedal holds the notes. Its volume slider is the
+how hard). The browser gives its keys to every tab: only the one that's seen
+plays them, or a forgotten one would play along, on its own sound. The sustain pedal holds the notes. Its volume slider is the
 volume of all the app plays, from when it's moved (a keyboard doesn't
 say where it stands before that) till it's unplugged. Its wheels are for
 the notes played on it, not the app's own, as on any keyboard: one bends

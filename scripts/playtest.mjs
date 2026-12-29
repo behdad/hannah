@@ -1309,6 +1309,41 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
+  // The cats' mouths, on the Cats sound: open as a song's note sounds, shut
+  // when it's paused; a key's, after its M, till it's let go; none for a hand
+  // that's silent, or on another sound.  And the pictures play what's heard.
+  {
+    const got = await b.js(`const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, p = window.__hannah.player;
+      const mouths = () => [...document.querySelectorAll('#catlayer .cat:not(.leaving)')].map(c => { const m = c.querySelector('.meow'); return m ? new DOMMatrix(getComputedStyle(m).transform).d : -1; });
+      const choose = v => $('[data-instrument=' + v + ']').click();
+      location.hash = '#/settings'; await wait(100);
+      const still = [];
+      for (const x of document.querySelectorAll('[data-instrument]')) { x.click(); if (!x.querySelector('.picture').getAnimations({ subtree: true }).length) still.push(x.dataset.instrument); }
+      r.still = still.join();
+      choose('cats'); location.hash = '#/play/silent-night?view=falling&cats=on'; await wait(500);
+      r.beside = $('#sound-picture .picture').dataset.of;
+      p.seek(0); await p.play(); while (p.beat < 0.6) await wait(20);
+      const on = mouths(); r.song = on.length > 0 && on.every(d => d > 0.4);
+      $('#playpause').click(); await wait(400); const off = mouths(); r.paused = off.length > 0 && off.every(d => d === 0);
+      const mouth = () => { const m = document.querySelector('#catlayer .cat:last-child .meow'); return m ? new DOMMatrix(getComputedStyle(m).transform).d : -1; };
+      p.seek(0); await wait(100);
+      $('#keyboard .key[data-midi="76"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 7 }));
+      await wait(50); const hum = mouth(); await wait(900); const held = mouth();
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 }));
+      await wait(300); r.key = [hum === 0, held === 1, mouth() <= 0.2 || !$('#catlayer .cat:not(.leaving)')].join();
+      $('#sound').click(); p.seek(0); await wait(400); await p.play(); while (p.beat < 0.6) await wait(20); r.silent = mouths().length > 0 && mouths().every(d => d <= 0); $('#playpause').click(); $('#sound').click();
+      choose('piano'); p.seek(0); await wait(400); await p.play(); while (p.beat < 0.6) await wait(20); r.piano = mouths().length > 0 && mouths().every(d => d <= 0); $('#playpause').click();
+      localStorage.removeItem('hannah.instrument');
+      return r;`);
+    const want = { still: '', beside: 'cats', song: true, paused: true, key: 'true,true,true', silent: true, piano: true };
+    const off = Object.keys(want).filter(k => got[k] !== want[k]);
+    off.length ? fail(`the cats' mouths: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the cats' mouths, on their sound: open with the note, shut when paused, none when silent; every instrument's picture plays");
+    checkErrors("the cats' mouths");
+  }
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
   // The sounds: each chosen in Settings is kept, plays a few notes, and
   // plays on the piano's keys, held and let go, with nothing left sounding.
   {
@@ -1592,6 +1627,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const on = (m, v = 80) => send(0x90, m, v), off = m => send(0x80, m, 0), lit = m => !!$('#piano-keyboard [data-midi="' + m + '"]')?.classList.contains('pressed');
     location.hash = '#/piano'; await wait(700);
     on(60); r.lit = lit(60); send(0x90, 60, 0); r.let = !lit(60);
+    // (Its tab hidden: nothing; what was held is let go all the same.)
+    on(60); Object.defineProperty(document, 'hidden', { get: () => true, configurable: true });
+    on(62); off(60); r.hidden = !lit(62) && !lit(60); off(62); delete document.hidden;
     // (The pedal: it rings on till it's up.)
     send(0xb0, 64, 127); on(62); off(62); r.pedal = lit(62); on(62); off(62); send(0xb0, 64, 0); r.up = !lit(62);
     // (Its volume slider, and its two wheels, each only its own.)

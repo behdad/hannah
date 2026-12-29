@@ -61,3 +61,31 @@ export function catSvg(cat) {
   ${cat.flower ? `<g transform="translate(78 20)">${FLOWERS[cat.flower]}</g>` : ''}
 </svg>`;
 }
+
+// Its mouth, as it says "meow" (the Cats sound: playCat in sound.js, whose
+// times these are): shut for `hum` seconds, the M; "ee", wide; "ah", for as
+// long as the note is held; and "ow", small and round.  `secs`: how long the
+// note is, if that's known; else it's "ah" until hush().  `el`: what the
+// cat's drawn in.
+const SHUT = 'scale(.6, 0)', EE = 'scale(1.1, .5)', AH = 'scale(1)', OW = 'scale(.5, .55)';
+const mouthOf = el => el.querySelector('.meow');
+export function meow(el, secs = Infinity, hum = 0) {
+  if (!mouthOf(el)) el.querySelector('svg').insertAdjacentHTML('beforeend', '<g class="meow"><ellipse cx="50" cy="62" rx="8" ry="7.5" fill="#7a2438" stroke="#2b2b2b" stroke-width="1.4"/><ellipse cx="50" cy="66" rx="4.6" ry="2.8" fill="#f08a9c"/></g>');
+  const m = mouthOf(el), known = secs < 12, ee = hum + Math.min(0.075, secs * 0.25), ah = ee + 0.07;
+  const at = [[0, SHUT], [hum, SHUT], [hum + 0.02, EE], [ee, EE], [ah, AH]];
+  if (known) {
+    const ow = Math.max(ah, hum + (secs < 3 ? secs * 0.5 : secs - 0.05)), end = Math.max(ow + 0.14, hum + secs);
+    at.push([ow, AH], [ow + 0.14, OW], [end, OW], [end + 0.12, SHUT]);
+  }
+  const long = at[at.length - 1][0];
+  for (const a of m.getAnimations()) a.cancel();
+  m.animate(at.map(([t, transform]) => ({ transform, offset: Math.min(1, t / long) })), { duration: long * 1000, fill: 'forwards' });
+}
+// Let go: "ow", and shut.
+export function hush(el) {
+  const m = mouthOf(el);
+  if (!m) return;
+  const from = getComputedStyle(m).transform;
+  for (const a of m.getAnimations()) a.cancel();
+  if (new DOMMatrix(from).d) m.animate([{ transform: from }, { transform: OW, offset: 0.4 }, { transform: SHUT }], { duration: 260 });
+}
