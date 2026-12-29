@@ -219,8 +219,8 @@ function playPiano(midi, when, dur, velocity) {
 // What any note does once it's going: joins the wheels, clears up after
 // itself, and can be stopped (what this returns), sooner or before it's
 // begun.  oscs: the first the last to end; others: what has no pitch.
-function finish({ out, oscs, others = [], t0, end, release, letGo }) {
-  const g = out.gain;
+function finish({ out, oscs, others = [], t0, end, release, letGo, off }) {
+  const g = out.gain, last = off?.(end);   // (what's heard as it's let go)
   const note = byKeyboard && { oscs, joined: false };
   if (note) {
     ringing.add(note);
@@ -235,10 +235,12 @@ function finish({ out, oscs, others = [], t0, end, release, letGo }) {
   return () => {
     const now = ctx.currentTime;
     if (now >= end) return;
+    try { last?.stop(); } catch {}
     if (now < t0) { for (const o of all) { try { o.stop(); } catch {} } return; }   // (not begun: else a blip, its gain not yet set)
     if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(now); else g.cancelScheduledValues(now);
     g.setTargetAtTime(0.0001, now, release / 3);
     letGo?.(now);
+    off?.(now);
     for (const o of all) { try { o.stop(now + release * 3); } catch {} }
   };
 }
@@ -252,16 +254,19 @@ const evenly = (name, midi) => {
 // The overtones too many for an oscillator each share one, a few together:
 // as strong beside the first of them as in the nearest row.
 const shared = {};
-function groupWave(name, from, to, row, db) {
+function groupWave(name, from, to, row, db, sharp) {
   return shared[`${name} ${from} ${row}`] ||= (() => {
     const re = new Float32Array(to + 1), im = new Float32Array(to + 1);
     for (let k = from; k <= to; k++) {
       const a = gain((db[k - 1] ?? NONE) - db[from - 1]);
-      re[k] = -a * Math.sin(phase(k)); im[k] = a * Math.cos(phase(k));
+      re[k] = sharp ? 0 : -a * Math.sin(phase(k)); im[k] = sharp ? a : a * Math.cos(phase(k));
     }
     return ctx.createPeriodicWave(re, im, { disableNormalization: true });
   })();
 }
+// And a wave of the overtones from one to another, all starting together.
+const wave = (name, from, to, strength) => shared[name] ||= ctx.createPeriodicWave(new Float32Array(to + 1),
+  Float32Array.from({ length: to + 1 }, (_, k) => k < from ? 0 : strength(k)), { disableNormalization: true });
 
 // What strikes or plucks it: a burst of noise.
 let hiss;
@@ -296,22 +301,24 @@ function playRecipe(midi, when, dur, velocity) {
   });
   const loud = 0.176 * hard ** r.loudness * evenly(name, midi) / Math.hypot(...strong);
   const oscs = [];
-  const add = (hz, cents, amp, k, wave) => {
+  const add = (hz, cents, amp, k, wave, fade = r.fade, begin = t0) => {
     const o = ctx.createOscillator(), v = ctx.createGain();
     if (wave) o.setPeriodicWave(wave);
+    if (r.uneven) amp *= gain(r.uneven * (2 * Math.random() - 1));
     o.frequency.value = hz; o.detune.value = cents;
-    v.gain.setValueAtTime(amp, t0);
-    if (r.fade(1, k, midi)) for (const t of [0.04, 0.12, 0.35, 1, 2.5, 6, 12]) {
-      v.gain.exponentialRampToValueAtTime(amp * gain(-Math.min(80, r.fade(t, k, midi))), t0 + t);
+    if (r.glide) { o.detune.setValueAtTime(cents + r.glide.cents, begin); o.detune.linearRampToValueAtTime(cents, begin + r.glide.for); }
+    v.gain.setValueAtTime(amp, begin);
+    if (fade(1, k, midi)) for (const t of r.times || [0.04, 0.12, 0.35, 1, 2.5, 6, 12]) {
+      v.gain.exponentialRampToValueAtTime(amp * gain(-Math.min(80, fade(t, k, midi))), begin + t);
       if (t > dur + r.release * 3) break;
     }
     o.connect(v).connect(out);
-    o.start(t0);
+    o.start(begin);
     // (Once it's too faint to hear it stops: a dozen for each note, all
     // running to the end, are a lot for an old tablet.  The first stays:
     // the note's over when it is.)
     let gone = 0.1;
-    while (oscs.length && gone < dur && r.fade(gone, k, midi) - 20 * Math.log10(amp / loud) < 58) gone += 0.1;
+    while (oscs.length && gone < dur && fade(gone, k, midi) - 20 * Math.log10(amp / loud) < 58) gone += 0.1;
     o.stop(oscs.length && gone < dur ? t0 + gone : end + r.release * 3);
     oscs.push(o);
   };
@@ -325,7 +332,7 @@ function playRecipe(midi, when, dur, velocity) {
   const n = r.rows.findIndex(([m]) => m >= midi), near = n < 0 ? r.rows.length - 1 : n && midi - r.rows[n - 1][0] < r.rows[n][0] - midi ? n - 1 : n;
   for (const [from, to] of r.groups) {
     const amp = loud * strong[from - 1] * brighter(from);
-    if (amp && f * from < 13000) add(f, 0, amp, (from + to) / 2, groupWave(name, from, to, near, r.rows[near][1]));
+    if (amp && f * from < 13000) add(f, 0, amp, (from + to) / 2, groupWave(name, from, to, near, r.rows[near][1], r.sharp));
   }
   if (r.ting && f * r.ting.ratio < 9000) {
     const o = ctx.createOscillator(), v = ctx.createGain();
@@ -334,8 +341,22 @@ function playRecipe(midi, when, dur, velocity) {
     v.gain.setTargetAtTime(0, t0, 8.7 / r.ting.fade);
     o.connect(v).connect(out); o.start(t0); o.stop(end + r.release * 3); oscs.push(o);
   }
-  const others = r.knock ? [knock(out, r.knock, loud * hard, t0)] : [];
-  return finish({ out, oscs, others, t0, end, release: r.release });
+  const most = loud * Math.max(...strong);
+  if (r.top) for (let from = count + 1, to; f * from < 12500; from = to + 1) {
+    to = Math.max(from + 1, Math.floor(from * 1.4));
+    // (A little uneven, as where a string's plucked makes them; and
+    // softer the more of them there are.)
+    const hz = f * (from + to) / 2, db = r.top.db - r.top.slope * Math.log2(hz / 4000) + 10 * Math.log10(f / 262);
+    add(f, 0, most * gain(db) * brighter(8), from, wave(`top ${from}`, from, to, k => 0.45 + 0.8 * Math.abs(Math.sin(Math.PI * k * 0.137))), t => r.top.fade(t, hz / 1000));
+  }
+  if (r.beside) add(f / 2, 1.5, loud * gain(r.beside.db), 1, wave('beside', 3, 9, k => k % 2 ? 1.3 - 0.1 * k : 0), t => r.beside.fade * t);
+  if (r.octave) for (const [from, to, k] of [[1, 3, 2], [4, 12, 9]]) {
+    if (f * 2 * from < 12000) add(f * 2, 1.2, most * gain(r.octave.db), k, wave(`octave ${from}`, from, to, k => gain(-3.2 * (k - 1) ** 0.7)), r.fade, t0 + r.octave.after);
+  }
+  // (A plucked one's scratch comes whole: not through the note's own start,
+  // which would hush the first of it.)
+  const others = [r.knock || []].flat().map(n => knock(r.sharp ? master : out, n, loud * hard, t0));
+  return finish({ out, oscs, others, t0, end, release: r.release, off: r.off && (t => knock(master, r.off, loud, t)) });
 }
 
 // A cat: a buzz through a mouth.  "Mee-ah" as it's struck, "ah" as long as

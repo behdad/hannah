@@ -9,11 +9,20 @@
 //   fade     how far down overtone k of a note is after t seconds, dB
 //   attack   seconds to full; release: to die away, let go
 //   touch    how much brighter a harder strike is; loudness: how much louder
-//   knock    what strikes it: a short burst of noise
+//   times    where the fading's worked out, seconds (straight between them)
+//   sharp    plucked: its overtones start together, and it bites
+//   uneven   how much louder or softer each overtone is, by chance, dB: no two plucks alike
+//   top      the overtones above the rows', on up to 12 kHz: how strong (at 4 kHz, and
+//            how much less an octave up), and how each fades, by how high it is
+//   glide    sharp by so many cents when plucked, and for how long
+//   beside   the strings beside it, ringing with it, between its overtones
+//   octave   a second set of strings an octave up, plucked so long after
+//   knock    what strikes it: a short burst of noise, or a few
+//   off      and what's heard as it's let go
 //   ting     a high partial of its own, gone at once
 //   holds    sounds as long as it's held
 
-export const INSTRUMENTS = ['piano', 'electric', 'organ', 'box', 'santur', 'tar', 'cats'];
+export const INSTRUMENTS = ['piano', 'electric', 'organ', 'harpsichord', 'box', 'santur', 'tar', 'setar', 'cats'];
 
 const drop = (db, tau, t) => db * (1 - Math.exp(-t / tau));
 
@@ -45,6 +54,24 @@ export const RECIPES = {
     fade: () => 0, holds: true,
     attack: 0.014, release: 0.1, touch: 0, loudness: 0.15,
     knock: { hz: 1500, q: 0.9, db: -26, for: 0.03 },
+  },
+  // Quills: bright to the top, for as long as it sounds, and as loud
+  // however it's struck.  Two sets of strings, the second an octave up,
+  // plucked just after; and a small click as the quills fall back.
+  harpsichord: {
+    rows: [
+      [48, [-2, 0, -6, -4, -9, -8, -10, -18, -13, -10, -12, -12, -16, -15, -18]],
+      [60, [0, -1, -7, -11, -10, -6, -15, -15, -15, -17, -18, -14, -19, -20, -18]],
+      [72, [0, -9, -13, -12, -13, -15, -19, -24, -17, -21, -28, -26, -28, -30, -32]],
+      [84, [0, -9, -10, -9, -13, -18, -22, -26, -30, -34, -40, -44, -50, -56, -60]],
+    ],
+    alone: 3, pairs: 2, apart: 1.4, groups: [[4, 5], [6, 7], [8, 10], [11, 15]],
+    top: { db: -20, slope: 4, fade: (t, khz) => (12 + 3.2 * khz) * t },
+    fade: (t, k, m) => (9 + 1.3 * k) * 2 ** ((m - 60) / 26) * t,
+    attack: 0.002, release: 0.09, touch: 0, loudness: 0.15, sharp: true, uneven: 0.6,
+    beside: { db: -31, fade: 14 }, octave: { db: -5, after: 0.007 },
+    knock: [{ hz: 6500, q: 0.35, db: 0, for: 0.02 }, { hz: 1100, q: 0.9, db: -6, for: 0.018 }],
+    off: { hz: 1700, q: 0.7, db: -21, for: 0.014 },
   },
   // A comb's tines: the note, one two octaves up, and a high tick.  (Low
   // notes have some of the 2nd and 3rd as well: on a tablet's small
@@ -93,11 +120,35 @@ export const RECIPES = {
     attack: 0.002, release: 0.14, touch: 0.8, loudness: 1,
     knock: { hz: 620, q: 1.1, db: -9, for: 0.03 },
   },
+  // Four thin metal strings on a small light box, plucked with a
+  // fingernail: measured on one, note by note.  What makes it a setar: the
+  // metal, overtones up to 12 kHz for the first third of a second; the
+  // nail's scratch; a pluck a little sharp at first; and the strings beside
+  // it, ringing with it.
+  setar: {
+    rows: [
+      [50, [-3, -1, -7, -3, -8, -9, -1, -3, -8, -12, -11, -6, -11, -12, -14]],
+      [61, [-3, -2, -9, -4, -8, -8, -1, -4, -9, -11, -10, -6, -11, -13, -15]],
+      [69, [0, -11, -11, -9, -14, -12, -7, -15, -15, -18, -22, -23, -24, -27, -29]],
+      [76, [0, -5, -5, -12, -11, -17, -16, -22, -27, -27, -30, -36, -40, -44, -48]],
+      [90, [0, -8, -14, -20, -30, -40, -50, -60, -60, -60, -60, -60, -60, -60, -60]],
+    ],
+    alone: 4, pairs: 2, apart: 1.6, groups: [[5, 6], [7, 8], [9, 11], [12, 15]],
+    top: { db: -20, slope: 5, fade: (t, khz) => (24 + 5 * khz) * t * (1 + t) },
+    // (Its overtones hold for a moment, and then fall.)
+    fade: (t, k, m) => { const hold = k < 3 ? 0.03 : 0.16; return (9 + 4 * k) * 2 ** ((m - 60) / 20) * (t < hold ? 0.25 * t : t - 0.75 * hold); },
+    times: [0.03, 0.1, 0.2, 0.35, 0.6, 1, 2.5, 6, 12],
+    attack: 0.002, release: 0.16, touch: 0.8, loudness: 1, sharp: true, uneven: 1.3,
+    glide: { cents: 12, for: 0.15 }, beside: { db: -33, fade: 9 },
+    knock: [{ hz: 5200, q: 0.35, db: -2, for: 0.03 }, { hz: 420, q: 0.8, db: -17, for: 0.014 }],
+  },
 };
 
 // What makes each as loud as the piano, in dB, every third note from A1:
 // measured, note by note (as the ear weighs it), then over whole songs.
 export const LEVELS = {
+  harpsichord: [-8.4, -7.4, -8.5, -9, -9.3, -9, -8.9, -7.4, -9, -6.5, -7.1, -7.7, -6.7, -4.6, -3.9, -3.8, -3.5, -2.9, -2.2, -1.9, -1.4, -1.7],
+  setar: [-8.3, -8.1, -9.3, -9.8, -10.4, -8.8, -9.7, -8.6, -7.6, -7.1, -6.3, -4.7, -3.6, -2.3, -2.3, -1.9, -1, -0.5, -0.4, 0.6, 0.8, 1.1],
   electric: [-2.2, -2.3, -4.2, -5.5, -6.2, -6.6, -6.7, -6.5, -6, -5.5, -5.6, -5.1, -4.4, -3.5, -3.4, -3.3, -3.1, -2.8, -2.5, -2.3, -2.4, -2.7],
   organ: [-2.8, -2.8, -4.4, -5.7, -6.6, -7.4, -7.5, -7.2, -7.1, -6.9, -7.4, -7, -6, -4.9, -4.5, -4.2, -3.8, -3.5, -3.3, -3.7, -4.7, -5.4],
   box: [0.8, 0.7, -1.1, -2.5, -3.4, -4.1, -4.4, -4.3, -4.3, -4.4, -5.2, -5.3, -4.9, -4.2, -4.2, -4.1, -4.1, -3.9, -3.8, -3.6, -3.3, -3.1],

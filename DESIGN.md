@@ -867,12 +867,15 @@ speaker), broke the sound up there. The sample rate is the browser's
 choice: that tablet's was 48 kHz already, and 44.1 was no faster.
 
 Other instruments (`js/instruments.js`): an electric piano, an organ, a
-music box, a santur, a tar, and cats. Each is a recipe: how strong each
+harpsichord, a music box, a santur, a tar, a setar, and cats. Each is a recipe: how strong each
 overtone is, how it fades, what strikes it (a short burst of noise). The
-santur's and the tar's are measured on recordings of real ones, the electric
-piano's and the music box's on sampled ones, all only measured, none used;
+santur's, the tar's and the setar's are measured on recordings of real ones,
+the electric piano's, the harpsichord's and the music box's on sampled ones, all only measured, none used;
 the organ's and the cats' are made up. Behdad chose them by ear, among
-others. Each is as loud as the piano, note by note, and over whole songs
+others. What a plucked one needs, or it's a dull harp: overtones up to 12
+kHz (a setar's gone in a third of a second, a harpsichord's going on), all
+starting together, and the nail's or the quill's scratch at its full
+strength from the first instant. Each is as loud as the piano, note by note, and over whole songs
 within 1 dB (integrated loudness: by their peaks, the tar came out 3 dB too
 soft), and is about as much work for the device as the piano, or less: an
 overtone too faint to hear stops. The struck and plucked ones start as
