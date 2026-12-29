@@ -1290,19 +1290,23 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       const state = () => [menu.value, $('[data-instrument].on').dataset.instrument, JSON.parse(localStorage.getItem('hannah.instrument'))].join();
       const pick = v => { menu.value = v; menu.dispatchEvent(new Event('change')); };
       location.hash = '#/play/hot-cross-buns?view=falling'; await wait(500);
-      r.pictures = [...document.querySelectorAll('[data-instrument], #song-sound option')].filter(x => x.querySelector('svg.picture')).length;
+      r.pictures = [...document.querySelectorAll('[data-instrument], .sounds option')].filter(x => x.querySelector('svg.picture')).length;
       r.all = [...menu.options].map(o => o.value).join() === [...document.querySelectorAll('[data-instrument]')].map(x => x.dataset.instrument).join() && menu.options.length;
       sound.unlock(); const piano = note();
       $('#song-about').click(); clear(); pick('organ'); r.sampled = !!made.createOscillator; r.organ = state(); r.open = !$('#song-info').hidden;
       const organ = note(); r.heard = organ !== piano;
       await p.play(); await wait(200); pick('tar'); const tar = note(); r.playing = [p.playing, tar !== organ && tar !== piano].join(); p.pause();
       location.hash = '#/'; await wait(150); location.hash = '#/play/silent-night'; await wait(400); r.next = [state(), note() === tar].join();
+      location.hash = '#/piano'; await wait(300); const title = $('#piano-sound');
+      r.title = [title.selectedOptions[0].text, $('.piano-sound .picture') && $('.piano-sound .sound-picture').dataset.of].join();
+      title.value = 'santur'; title.dispatchEvent(new Event('change')); const santur = note();
+      r.piano = [state(), $('.piano-sound .sound-picture').dataset.of, santur !== tar && santur !== piano, title.getBoundingClientRect().width > 100].join();
       $('[data-instrument=piano]').click(); r.settings = [state(), note() === piano].join();
       localStorage.removeItem('hannah.instrument');
       return r;`);
-    const want = { pictures: 32, all: 16, sampled: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', settings: 'piano,piano,piano,true' };
+    const want = { pictures: 48, all: 16, sampled: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', title: 'Tar,tar', piano: 'santur,santur,santur,santur,true,true', settings: 'piano,piano,piano,true' };
     const off = Object.keys(want).filter(k => got[k] !== want[k]);
-    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, heard at once, kept, and the same choice as in Settings");
+    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, heard at once, kept, and the same choice as in Settings, and as the piano's title");
     checkErrors("the sound, under a song's title");
   }
 });
@@ -1321,7 +1325,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       for (const x of document.querySelectorAll('[data-instrument]')) { x.click(); if (!x.querySelector('.picture').getAnimations({ subtree: true }).length) still.push(x.dataset.instrument); }
       r.still = still.join();
       choose('cats'); location.hash = '#/play/silent-night?view=falling&cats=on'; await wait(500);
-      r.beside = $('#sound-picture .picture').dataset.of;
+      r.beside = $('.song-sound .sound-picture').dataset.of;
       p.seek(0); await p.play(); while (p.beat < 0.6) await wait(20);
       const on = mouths(); r.song = on.length > 0 && on.every(d => d > 0.4);
       $('#playpause').click(); await wait(400); const off = mouths(); r.paused = off.length > 0 && off.every(d => d === 0);

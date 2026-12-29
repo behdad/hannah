@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-29 19:14Z">
+  <meta name="hannah-built" content="2026-12-29 19:18Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=7e342aa6ee">
+  <link rel="stylesheet" href="css/app.css?v=70b53f2c36">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -180,10 +180,10 @@
             <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
             <span class="logo"><b>Hannah</b><svg viewBox="0 0 70 15"><use href="#logo-keys" /></svg></span>
           </a>
-          <div class="title">
-            <h2>Piano</h2>
-            <span id="piano-sub" class="page-sub">Play anything</span>
-          </div>
+          <!-- The title: which instrument it is, and the menu of them (app.js). -->
+          <label class="title piano-sound" title="Choose an instrument">
+            <span class="sound-picture"></span><select id="piano-sound" class="sounds"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          </label>
         </div>
         <!-- The recorder: what she plays, kept and played back (app.js);
              it says whether there's a recording, and what it's doing. -->
@@ -460,8 +460,8 @@
               <p id="info-level"></p>
               <!-- The sound: the same ones as in Settings, and the same choice (app.js). -->
               <div class="song-sound">Sound
-                <label class="style"><select id="song-sound"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label>
-                <span id="sound-picture"></span>
+                <label class="style"><select id="song-sound" class="sounds"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label>
+                <span class="sound-picture"></span>
               </div>
               <button type="button" id="share" class="toggle share"><svg viewBox="0 0 24 24"><path d="M12 3.5v11" /><path d="M8 7.5l4-4 4 4" /><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2" /></svg> Share this song</button>
             </div>
@@ -586,6 +586,6 @@
   <link rel="modulepreload" href="js/space.js?v=c8a922b3b8">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=cca90d3233"></script>
+  <script type="module" src="js/app.js?v=0d8649df26"></script>
 </body>
 </html>

@@ -875,7 +875,9 @@ on a tablet (more should come by fours). They're in groups there: the
 Western ones plain, the Iranian ones in their songs' turquoise, the toys in
 the children's songs' blue; the one that's on is red, as every switch.
 Under a song's title there's a menu of them too, in the same rows and
-colours. It's the same choice as in Settings, kept till another's made, as
+colours; and the piano's title is one, with the instrument's picture and
+name (its picture alone where the recorder needs the room). It's the same
+choice as in Settings, kept till another's made, as
 the other switches on that bar are: one sound for the whole app, and none
 suggested for a song.
 
