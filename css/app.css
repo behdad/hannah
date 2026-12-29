@@ -91,7 +91,10 @@ html.dark .cat-holiday { --cat: #e07aa8; --cat-ink: #f3aecb; --cat-bg: #451f32; 
 html.dark .cat-rag { --cat: #ab7bdb; --cat-ink: #cfabf0; --cat-bg: #37224c; }
 html.dark .cat-romani { --cat: #d98a4a; --cat-ink: #f0b07a; --cat-bg: #43290f; }
 
-* { box-sizing: border-box; }
+/* (No zooming by quick taps, which playing is full of.  On everything, not
+   the page alone: in Safari what scrolls doesn't take it from the page.
+   Where only pan-y will do, see app.js's touchend.) */
+* { box-sizing: border-box; touch-action: manipulation; }
 [hidden] { display: none !important; }
 :focus-visible { outline: none; }   /* (no focus rings: nothing is stepped through, see app.js's Tab) */
 input { accent-color: var(--accent); }
@@ -109,7 +112,7 @@ body {
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
-button { font: inherit; color: inherit; touch-action: manipulation; }
+button { font: inherit; color: inherit; }
 /* (Not 100dvh: installed on Android, loaded again, Chrome counts in it an
    address bar that isn't there, till the screen's touched, and the keys
    ran off the bottom.) */
@@ -281,7 +284,7 @@ h1 .mirror-keys { touch-action: pan-y; }
 .pair-up .piano-link { grid-column: 1 / -1; }
 .piano-link .words b, .space-link .words b, .copy-link .words b, .walk-link .words b, .burglar-link .words b, .games h2, .practice h2 { display: block; margin: 0 0 3px; font: 400 28px/1.15 var(--title); letter-spacing: .5px; color: var(--accent); }   /* (the logo's letters: over the rows' headings) */
 .piano-link .words, .practice .words { color: var(--muted); font-size: 16px; }
-.piano-link { display: flex; align-items: center; gap: 28px; height: 78px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.piano-link { display: flex; align-items: center; gap: 28px; height: 78px; padding: 0 0 0 22px; overflow: hidden; text-decoration: none; cursor: pointer; }
 .piano-link .words { flex: none; }
 .piano-link svg { touch-action: pan-y; flex: 1; min-width: 0; height: 100%; display: block; }
 .piano-link .gaps { fill: var(--accent-border); }   /* (between the keys' round corners, at the card's edge) */
@@ -306,7 +309,7 @@ html.dark .piano-link .b { fill: #2a2326; }
     radial-gradient(circle, #ffe9b8 0 1.6px, transparent 2.4px) 30px 44px / 263px 227px,
     linear-gradient(#251b3d, #4a2a56 60%, #7d3f5f);
 }
-.space-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.space-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; }
 .space-link .words { position: relative; z-index: 1; margin-bottom: 12px; }   /* (level with Copycat's) */
 .space-link .words b { color: #fff; margin: 0; }
 .space-cat { position: absolute; right: 26px; top: 12px; width: 48px; animation: float 5s ease-in-out infinite alternate; }
@@ -315,7 +318,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 .pair-up .words small { display: block; margin-top: 3px; font: 400 16px/1.25 var(--sans); color: rgba(255, 255, 255, .85); }
 .pair-up .words small i { font-style: normal; white-space: nowrap; }
 /* Copycat: a piece of its roof, two of the cats on it. */
-.copy-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.copy-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; }
 .copy-link.card, #copy .stage { background: linear-gradient(#141b3f, #2f3a78 60%, #6a5a96); }
 .copy-link .words { position: relative; z-index: 1; margin-bottom: 12px; }   /* (clear of the tiles) */
 .copy-link .words b { color: #fff; margin: 0; }
@@ -327,7 +330,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 .copy-cats span:last-child { animation: float 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: reduce) { .copy-cats span { animation: none !important; } }
 /* Catwalk: a piece of its garden wall. */
-.walk-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.walk-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; }
 .walk-link.card { background: radial-gradient(130% 90% at 88% 118%, #8cc542 0, #5da32f 68%, transparent 69%), radial-gradient(90% 60% at 10% 122%, #5b9a33 99%, transparent), linear-gradient(#2560bf, #6ea4e6 75%); }
 #walk .stage { background: linear-gradient(#2560bf, #5f98e2 38%, #c4dcf6 72%); }
 .walk-link .words { position: relative; z-index: 1; margin-bottom: 12px; }
@@ -341,7 +344,7 @@ html.dark .piano-link .b { fill: #2a2326; }
 .walk-cat svg { display: block; width: 100%; overflow: visible; }
 /* Cat Burglar: a piece of its room at night, the safe and a cat by it,
    and the day's tune, till it's found. */
-.burglar-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.burglar-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; }
 .burglar-link.card, .cb-window { background: linear-gradient(#0a0a16, #1b1530 55%, #4d1522); }
 #burglar .stage { background: repeating-linear-gradient(90deg, #1b171f 0 18px, #211b26 18px 36px); }
 .burglar-link .words { position: relative; z-index: 1; margin-bottom: 12px; }
@@ -800,7 +803,6 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
   -webkit-mask-image: linear-gradient(rgb(0 0 0 / 30%), #000 38%, #000 62%, rgb(0 0 0 / 30%));
   mask-image: linear-gradient(rgb(0 0 0 / 30%), #000 38%, #000 62%, rgb(0 0 0 / 30%));
   font-variant-numeric: tabular-nums;
-  touch-action: pan-y;
 }
 .drum::-webkit-scrollbar { display: none; }
 .drum span {
@@ -1039,7 +1041,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space .stage, #copy .stage, #walk .stage, #burglar .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; container: stage / size; }
 #space .bar, #walk .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
 #copy .bar, #burglar .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); }
-.sky { position: absolute; inset: 0; touch-action: manipulation; overflow: hidden; container-type: size; }
+.sky { position: absolute; inset: 0; overflow: hidden; container-type: size; }
 /* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
 .faller { position: absolute; left: 0; top: 0; width: 13em; font-size: clamp(8.2px, min(3cqh, 3.4cqw), 17px); will-change: transform; transform-origin: 50% 0; }
 .chute { width: 13em; height: 10em; border-radius: 4.5em 4.5em 1em 1em; background: #fffdfb; box-shadow: 0 .3em 1em rgba(0, 0, 0, .35); }
@@ -1224,7 +1226,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* ---- Cat Burglar (burglar.js) ---- */
 /* A room at night: the safe on the left, on the floor, lit by a lamp;
    her tries on a notepad beside it. */
-.cb-scene { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(14px, 4cqw, 60px); padding: 3cqh 3cqw 0; box-sizing: border-box; touch-action: manipulation; }
+.cb-scene { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(14px, 4cqw, 60px); padding: 3cqh 3cqw 0; box-sizing: border-box; }
 .cb-scene::after { height: 9cqh; z-index: 0; }
 /* A window on the wall, the city outside it (its panes' bars over it). */
 .cb-window { position: absolute; left: 50%; top: 5cqh; width: min(86cqw, 160cqh); height: 56cqh; transform: translateX(-50%); overflow: hidden; border: 9px solid #2c2329; border-radius: 4px; box-sizing: border-box; box-shadow: inset 0 0 30px rgba(0, 0, 0, .6), 0 4px 14px rgba(0, 0, 0, .5); }
@@ -1422,7 +1424,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-range .win::before { left: -8px; }
 .space-range .win::after { right: -8px; }
 .space-range.many .w { font-size: 12px; }
-#space-map { justify-self: end; width: 168px; height: 36px; margin: 0; pointer-events: none; cursor: pointer; touch-action: manipulation; opacity: 0; transition: opacity .3s; }
+#space-map { justify-self: end; width: 168px; height: 36px; margin: 0; pointer-events: none; cursor: pointer; opacity: 0; transition: opacity .3s; }
 #space-map.many { width: 276px; }
 #space-map.shown { opacity: 1; pointer-events: auto; }
 .space-card.mid .hands-choice:not(.keys-choice) { display: none; }

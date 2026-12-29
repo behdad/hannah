@@ -12,6 +12,15 @@ hidden text for screen readers, and nothing to Tab to: Tab does nothing
 and there are no focus rings (a field being typed in still shows it). An icon button has a `title`, a hint
 for the mouse.
 
+Quick taps, which playing is full of, don't zoom the page: Safari on an
+iPad would (a teacher's did). `touch-action: manipulation` is on every
+element, as Safari takes it afresh in whatever scrolls; and as Safari
+zooms all the same where it's `pan-y` (the sheet music, the title's keys)
+and may where a tap clicks nothing (the piano's keys), a tap within 0.4 s
+of another has its `touchend` prevented, unless it's a click to come (a
+button). Two fingers still zoom, or a page zoomed by them couldn't be put
+back.
+
 ## Screens
 
 - **The front page** (`#/`): the name, what it is in a line, Settings,

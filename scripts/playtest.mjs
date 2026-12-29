@@ -2270,6 +2270,57 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   checkErrors('Space Cats');
 });
 
+// Quick taps don't zoom the page, as Safari would.  (Its rule, as in its
+// source: only none and manipulation keep a double tap from zooming, pan-y
+// doesn't; what scrolls starts afresh, not from what's round it; and taps
+// that click nothing have another way to it, that only a touchend's
+// preventDefault stops.  Not tried in Safari itself: this is Chrome.)
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  const zooms = await b.js(`
+    const CLICKED = 'a, button, input, select, textarea, label, .sky, .cb-scene, .drum, .rec-row, .thing', wait = ms => new Promise(r => setTimeout(r, ms)), bad = new Set();
+    const used = e => {
+      let u = 'auto';
+      for (; e; e = e.parentElement) {
+        const c = getComputedStyle(e), t = c.touchAction;
+        if (t === 'none') return 'none';
+        if (u === 'auto' || (u === 'manipulation' && t !== 'auto')) u = t;
+        if (/auto|scroll/.test(c.overflowX + c.overflowY)) break;
+      }
+      return u;
+    };
+    const fine = e => /^(none|manipulation)$/.test(used(e));
+    for (const page of ['#/', '#/settings', '#/piano', '#/space', '#/copy', '#/walk', '#/burglar', '#/play/ode-to-joy?view=falling', '#/play/ode-to-joy?view=sheet']) {
+      location.hash = page; await wait(700);
+      for (let x = 10; x < innerWidth; x += 30) for (let y = 10; y < innerHeight; y += 20) {
+        const e = document.elementFromPoint(x, y), click = e?.closest(CLICKED);
+        if (e && !fine(e) && click && !fine(click)) bad.add(page + ' ' + (click.id || click.className || click.tagName));
+      }
+    }
+    return [...bad];`);
+  const r = { nowhere: zooms.length ? zooms : true };
+  const taps = async (sel, n) => {
+    const [x, y] = await b.js(`const q = document.querySelector('${sel}').getBoundingClientRect(); window.stopped = []; window.stopping ??= addEventListener('touchend', e => stopped.push(e.defaultPrevented)) ?? 1; return [q.left + q.width / 2, q.top + q.height * 0.8];`);
+    for (let i = 0; i < n; i++) {
+      await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await sleep(20);
+      await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(60);
+    }
+    const stopped = await b.js(`return stopped.join();`);
+    await sleep(500);
+    return stopped;
+  };
+  await b.js(`location.hash = '#/play/ode-to-joy?view=falling'; await new Promise(r => setTimeout(r, 700)); return 1;`);
+  // A key tapped three times sounds three times, kept from the zoom; a
+  // button is clicked three times.
+  await b.js(`window.struck = 0; const k = document.querySelector('#keyboard .key.white'); new MutationObserver(l => { for (const m of l) if (!/pressed/.test(m.oldValue) && k.classList.contains('pressed')) struck++; }).observe(k, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }); return 1;`);
+  r.key = await taps('#keyboard .key.white', 3) === 'false,true,true' && await b.js(`return struck === 3;`);
+  await b.js(`window.clicks = 0; document.querySelector('#beat').addEventListener('click', () => clicks++); return 1;`);
+  r.button = await taps('#beat', 3) === 'false,false,false' && await b.js(`return clicks === 3;`);
+  Object.values(r).every(v => v === true) ? ok('quick taps: nowhere do they zoom, by Safari’s rule; a key sounds each time, a button’s clicked each time') : fail('quick taps: ' + JSON.stringify(r));
+  checkErrors('quick taps');
+});
+
 const WORKERS = Math.max(1, +(process.env.WORKERS || 8));
 const lines = PARTS.map(() => []);
 const timer = setTimeout(() => { console.log('  ✗ timed out'); process.exit(1); }, 300000);

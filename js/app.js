@@ -348,6 +348,18 @@ $('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.targ
 // Tab goes nowhere: a visual app, played by touch (and the piano's
 // keys), with nothing to step through.
 document.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); }, true);
+// Nor do quick taps zoom the page, as they do in Safari (an iPad's):
+// app.css says so, but Safari zooms still where touch-action is pan-y (the
+// sheet music, the title's keys), and has another way to it, for taps that
+// click nothing (the piano's keys), that doesn't ask.  So a tap right
+// after another is kept from it, but where it's a click to come.
+const CLICKED = 'a, button, input, select, textarea, label, .sky, .cb-scene, .drum, .rec-row, .thing';
+let tapEnded = -Infinity;
+document.addEventListener('touchend', e => {
+  const quick = e.timeStamp - tapEnded < 400;
+  tapEnded = e.timeStamp;
+  if (quick && e.cancelable && !e.target.closest?.(CLICKED)) e.preventDefault();
+}, { passive: false });
 
 // "/" on the song list: to the search.  (Not on a song or the piano:
 // there it's beside the keys that play.)
