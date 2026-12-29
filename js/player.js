@@ -407,27 +407,37 @@ export function steady(ctx, frame) {
 // quarter (3/8 has three beats, each an eighth).
 const pulseOf = ({ time: [n, d] }) => d === 8 && n % 3 === 0 && n > 3 ? 1.5 : d === 2 ? 2 : 4 / d;
 
+// What the count-in counts (a song's, not a loop's: that's a measure, in
+// its beats), in quarter notes: the beat, or its parts if
+// it's longer than a second (at the song's own tempo): a slow 6/8 is counted
+// in eighths, or 3 2 1 would take over three seconds.
+function countOf(song) {
+  const pulse = pulseOf(song);
+  return pulse * 60 / song.tempo <= 1 ? pulse : pulse === 1.5 ? 0.5 : pulse / 2;
+}
+
 // Where the count-in starts, in beats: LEAD_IN clicks before the first
 // note, on the first of them.  (With a pickup, the last may be less than a
 // whole beat before it: the first bar's beat is where the clicks go to.)
 function leadOf(song) {
-  const [n, d] = song.time, pulse = pulseOf(song), first = song.bars[0]?.len;
+  const [n, d] = song.time, count = countOf(song), first = song.bars[0]?.len;
   let t = first < n * 4 / d - 1e-9 ? first : 0;
-  while (t > -1e-9) t -= pulse;
-  return t - (LEAD_IN - 1) * pulse;
+  while (t > -1e-9) t -= count;
+  return t - (LEAD_IN - 1) * count;
 }
 
 // The practice beat's clicks, in beats (quarter notes): on each beat of
 // each bar, the first louder; the beat as it's felt, a dotted quarter in
 // 6/8 and 12/8, a half in 2/2.  A short first bar (a pickup) clicks
-// as the end of a bar.  The count-in (LEAD_IN) clicks too.
+// as the end of a bar.  The count-in (LEAD_IN) clicks too, on each count.
 export function beatsOf(song) {
   const [n, d] = song.time, full = n * 4 / d;
   const pulse = pulseOf(song);
-  // Before the first whole bar (the count-in, and a pickup), back from it.
+  // Before the first whole bar: a pickup, back from it, and the count-in.
   const pickup = song.bars[0]?.len < full - 1e-9, from = pickup ? song.bars[0].len : 0;
   const clicks = [];
-  for (let t = from - pulse; t >= leadOf(song) - 1e-9; t -= pulse) clicks.unshift({ t, accent: false });
+  for (let t = from - pulse; t > -1e-9; t -= pulse) clicks.unshift({ t, accent: false });
+  for (let i = LEAD_IN - 1; i >= 0; i--) clicks.unshift({ t: leadOf(song) + i * countOf(song), accent: false });
   song.bars.forEach((bar, i) => {
     if (i === 0 && pickup) return;
     for (let k = 0; k * pulse < bar.len - 1e-9; k++) clicks.push({ t: bar.start + k * pulse, accent: k === 0 });
