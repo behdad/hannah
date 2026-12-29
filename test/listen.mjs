@@ -5,10 +5,8 @@
 // scale at speed, repeats, a chord, out of tune, quiet, in a noisy
 // room), and not a semitone neighbour, an octave above or below, a note
 // still ringing, a click, or silence.  And made-up voices (exact
-// harmonics, a soft start, vibrato and a little wobble, held): sung or
-// hummed, in any octave, once each time (again after a break); in her
-// own key, a semitone off isn't the next note and the right step is; a
-// note left out, the song goes on to where she is.
+// harmonics, a soft start, vibrato and a little wobble, held), sung or
+// hummed in another octave or on another note: not heard.
 
 import { Listener } from '../js/listen.js';
 
@@ -43,17 +41,15 @@ function note(buf, m, t0, { amp = 0.3, cents = 0, dur = 2, swell = 0, stretch = 
 }
 // A voice: exact harmonics (a vowel's, or a hum's: mostly the first),
 // a soft start, vibrato and a wobble in pitch, held, a soft end.
-// (dips: [t, d] where it all but stops, as a consonant does.)
-function voice(buf, m, t0, { amp = 0.2, dur = 0.8, cents = 0, hum = false, vibrato = 25, slide = 0, dips = [] } = {}) {
+function voice(buf, m, t0, { amp = 0.2, dur = 0.8, cents = 0, hum = false, vibrato = 25 } = {}) {
   const s0 = Math.floor(t0 * SR), len = Math.floor(dur * SR), ph = [];
   let wob = 0;
   for (let i = 0, phase = 0; i < len && s0 + i < buf.length; i++) {
     const t = i / SR;
     if (i % 480 === 0) wob = 0.8 * wob + 4 * (Math.random() * 2 - 1);
-    const c = cents + wob + vibrato * Math.sin(2 * Math.PI * 5.5 * t) * Math.min(1, t / 0.3) - slide * 100 * Math.max(0, 1 - t / 0.08);
+    const c = cents + wob + vibrato * Math.sin(2 * Math.PI * 5.5 * t) * Math.min(1, t / 0.3);
     phase += 2 * Math.PI * freq(m) * 2 ** (c / 1200) / SR;
-    let env = Math.min(1, t / 0.05) * Math.min(1, (dur - t) / 0.05);
-    for (const [dt, dd] of dips) if (t >= dt && t < dt + dd) env *= 0.08;
+    const env = Math.min(1, t / 0.05) * Math.min(1, (dur - t) / 0.05);
     let v = 0;
     for (let k = 1; k <= (hum ? 3 : 10); k++) {
       ph[k] ??= Math.random() * 6.28;
@@ -116,26 +112,18 @@ T('out of tune -30c', () => mk(2, b => note(b, 64, 0.5, { cents: -30 })), [64], 
 T('next note while last rings (D4 after C4)', () => mk(3, b => { note(b, 60, 0.3); note(b, 62, 1.0); }), [62], h => h.length === 1 && h[0][1] > 0.9);
 T('ringing C4, D4 struck: C4 not heard again', () => mk(3, b => { note(b, 60, 0.3); note(b, 62, 1.0); }), [60], h => h.length === 1 && h[0][1] < 0.6);
 T('quiet note (amp .05)', () => mk(2, b => note(b, 64, 0.5, { amp: 0.05 })), [64], h => h.length === 1);
-for (const m of [31, 32, 33]) T(`lowest, right note ${m}`, () => mk(2, b => note(b, m, 0.5, { stretch: 0.0002 })), [m], h => h.length >= 1);
+for (const m of [31, 32, 33, 35, 36, 37]) T(`lowest, right note ${m}`, () => mk(2, b => note(b, m, 0.5, { stretch: 0.0002 })), [m], h => h.length >= 1);
 T('lowest, semitone off (Ab1 for A1)', () => mk(2, b => note(b, 32, 0.5, { stretch: 0.0002 })), [33], h => h.length === 0);
 T('low semitone (Bb2 for A2)', () => mk(2, b => note(b, 46, 0.5)), [45], h => h.length === 0);
 T('low semitone (B2 for C3)', () => mk(2, b => note(b, 47, 0.5)), [48], h => h.length === 0);
 T('low octave below (A1 for A2)', () => mk(2, b => note(b, 33, 0.5)), [45], h => h.length === 0);
 T('noisy room (noise .02)', () => { const b = mk(2, b => note(b, 64, 0.5, { amp: 0.1 })); for (let i = 0; i < b.length; i++) b[i] += 0.02 * (Math.random() * 2 - 1); return b; }, [64], h => h.length === 1);
 T('wrong note in a noisy room', () => { const b = mk(2, b => note(b, 65, 0.5, { amp: 0.1 })); for (let i = 0; i < b.length; i++) b[i] += 0.02 * (Math.random() * 2 - 1); return b; }, [64], h => h.length === 0);
-T('sung (E4)', () => mk(2, b => voice(b, 64, 0.4)), [64], h => h.length === 1);
-T('sung an octave below (E3 for E4)', () => mk(2, b => voice(b, 52, 0.4)), [64], h => h.length === 1 && h[0][0] === 64);
-T('sung two octaves below (C3 for C5)', () => mk(2, b => voice(b, 48, 0.4)), [72], h => h.length === 1 && h[0][0] === 72);
-T('sung an octave above (C5 for C4)', () => mk(2, b => voice(b, 72, 0.4)), [60], h => h.length === 1 && h[0][0] === 60);
-T('hummed (G3 for G4)', () => mk(2, b => voice(b, 55, 0.4, { hum: true })), [67], h => h.length === 1);
-T('sung, no vibrato', () => mk(2, b => voice(b, 52, 0.4, { vibrato: 0 })), [64], h => h.length === 1);
-T('sung 40 cents flat', () => mk(2, b => voice(b, 64, 0.4, { cents: -40 })), [64], h => h.length === 1);
-T('sung, sliding up into it', () => mk(2, b => voice(b, 64, 0.4, { slide: 2 })), [64], h => h.length === 1);
-T('sung, held long: once', () => mk(3, b => voice(b, 64, 0.4, { dur: 2.2 })), [64], h => h.length === 1);
-T('sung, quiet (amp .03)', () => mk(2, b => voice(b, 52, 0.4, { amp: 0.03 })), [64], h => h.length === 1);
-T('sung first, in her own key (F4 for E4)', () => mk(2, b => voice(b, 65, 0.4)), [64], h => h.length === 1);
-T('sung "do, do, do": three', () => mk(3, b => voice(b, 60, 0.4, { dur: 1.6, dips: [[0.5, 0.06], [1.0, 0.06]] })), [60], h => h.length === 3);
-T('sung in a noisy room', () => { const b = mk(2, b => voice(b, 52, 0.4, { amp: 0.08 })); for (let i = 0; i < b.length; i++) b[i] += 0.02 * (Math.random() * 2 - 1); return b; }, [64], h => h.length === 1);
+// (Someone singing isn't a piano: not on another note, nor in another
+// octave.)
+for (const [name, m, e, how] of [['an octave below (E3 for E4)', 52, 64], ['two octaves below (C3 for C5)', 48, 72], ['an octave above (C5 for C4)', 72, 60],
+  ['another note (F4 for E4)', 65, 64], ['held long (G4 for E4)', 67, 64, { dur: 1.8 }], ['no vibrato (E3 for E4)', 52, 64, { vibrato: 0 }], ['hummed (G3 for G4)', 55, 67, { hum: true }]])
+  T(`sung, ${name}`, () => mk(2.5, b => voice(b, m, 0.4, how)), [e], h => h.length === 0);
 let bad = 0;
 // A scale at speed, each next note expected once the last is heard.
 {
@@ -151,68 +139,6 @@ let bad = 0;
   if (!ok) bad++;
   console.log((ok ? '✓' : '✗') + ` scale at speed (0.28 s a note, repeats): ${got.length}/${seq.length} ` + got.join(' '));
 }
-// Sung, a tune with repeats (Twinkle, a man's voice an octave below,
-// each note its own: 0.35 s), each next note expected once the last is
-// heard.
-{
-  const seq = [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60];
-  const beats = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2], at = beats.map((_, i) => 0.4 + 0.35 * beats.slice(0, i).reduce((a, b) => a + b, 0));
-  const b = mk(7, b => seq.forEach((m, i) => voice(b, m - 12, at[i], { dur: 0.35 * beats[i] - 0.03 })));
-  let t = 0, i = 0; const got = [];
-  const L = makeListener(() => t, b);
-  L.expect = new Set([seq[0]]);
-  L.onHear = m => { got.push(m + '@' + t.toFixed(2)); i++; L.expect = new Set(i < seq.length ? [seq[i]] : []); };
-  for (t = 0.2; t < 7; t += HOP / SR) L.frame();
-  const ok = got.length === seq.length;
-  if (!ok) bad++;
-  console.log((ok ? '✓' : '✗') + ` sung tune with repeats (0.35 s a note): ${got.length}/${seq.length} ` + got.join(' '));
-}
-// Sung, one note in tune and then the next: a semitone off isn't it
-// (in tune, or in her own key), the right step is.
-for (const [name, first, next, want] of [['the next a semitone off (F4 for E4, after C4)', 60, 65, 1], ['the next a semitone off (Eb3 for E4, after C3)', 48, 51, 1],
-  ['in her own key, the next a semitone off (Gb for F, after D)', 62, 66, 1], ['in her own key (D for C), the right step (F# for E)', 62, 66, 2]]) {
-  const exp = name.includes('right step') ? [60, 64] : name.includes('own key') ? [60, 65] : [60, 64];
-  const b = mk(3, b => { voice(b, first, 0.4, { dur: 0.7 }); voice(b, next, 1.4, { dur: 0.8 }); });
-  let t = 0, i = 0; const got = [];
-  const L = makeListener(() => t, b);
-  L.expect = new Set([exp[0]]);
-  L.onHear = m => { got.push(m); i++; L.expect = new Set(i < exp.length ? [exp[i]] : []); };
-  for (t = 0.2; t < 3; t += HOP / SR) L.frame();
-  const ok = got.length === want;
-  if (!ok) bad++;
-  console.log((ok ? '✓' : '✗') + ` sung: ${name}: ${got.join(' ')}`);
-}
-// Sung, a note left out (D, of C D E F G): the song goes on to where
-// she is (a leap), not stuck waiting for it.
-{
-  const seq = [60, 62, 64, 65, 67], sung = [60, 64, 65, 67];
-  const b = mk(4, b => sung.forEach((m, i) => voice(b, m, 0.4 + i * 0.5, { dur: 0.45 })));
-  let t = 0, i = 0; const got = [];
-  const L = makeListener(() => t, b);
-  const set = () => { L.expect = new Set(i < seq.length ? [seq[i]] : []); };
-  set();
-  L.ahead = () => seq.slice(i + 1, i + 3);
-  L.onHear = m => { got.push(m); i++; set(); };
-  L.onLeap = m => { const j = seq.indexOf(m, i + 1); if (j < 0 || j > i + 2) return false; got.push('→' + m); i = j + 1; set(); return true; };
-  for (t = 0.2; t < 4; t += HOP / SR) L.frame();
-  const ok = i === seq.length && got.join() === '60,→64,65,67';
-  if (!ok) bad++;
-  console.log((ok ? '✓' : '✗') + ` sung, a note left out: on to where she is: ${got.join(' ')}`);
-}
-// Sung, do re mi: a scale (an octave below), legato, each next note
-// expected once the last is heard.
-{
-  const seq = [60, 62, 64, 65, 67, 65, 64, 62, 60];
-  const b = mk(5, b => seq.forEach((m, i) => voice(b, m - 12, 0.4 + i * 0.4, { dur: 0.42 })));
-  let t = 0, i = 0; const got = [];
-  const L = makeListener(() => t, b);
-  L.expect = new Set([seq[0]]);
-  L.onHear = m => { got.push(m + '@' + t.toFixed(2)); i++; L.expect = new Set(i < seq.length ? [seq[i]] : []); };
-  for (t = 0.2; t < 5; t += HOP / SR) L.frame();
-  const ok = got.length === seq.length;
-  if (!ok) bad++;
-  console.log((ok ? '✓' : '✗') + ` sung scale, do re mi (0.4 s a note): ${got.length}/${seq.length} ` + got.join(' '));
-}
 // For rhythm: struck, any note, a little off the beat, over the app's own
 // clicks (louder than the piano): each heard once, when it was struck (the
 // microphone's own delay apart), no click taken for one; and let go.
@@ -225,7 +151,6 @@ for (const [name, same, loud] of [['many keys', false, 1], ['one key', true, 1],
   });
   let t = 0; const got = [], off = [];
   const L = makeListener(() => t, b);
-  L.pianoOnly = true;
   L.onStrike = (m, ago) => got.push(t - ago);
   L.onLetGo = () => off.push(t);
   for (t = 0.2; t < 11; t += HOP / SR) L.frame();

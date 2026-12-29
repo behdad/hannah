@@ -205,7 +205,7 @@ back.
   pitch, judged in a long window (170 ms) on what's new since the
   strike, confirms it. The pitch: its partials summed, stretched as a
   piano's strings are; not a semitone neighbour (for a low note, by the
-  partials far enough apart to tell; under C2, its seventh to fourteenth), not an octave above or below, not
+  partials far enough apart to tell; up to C2, its seventh to fourteenth), not an octave above or below, not
   a lower note's overtone (one that has its own fundamental: a chord's
   notes don't count as one lower note's), not the fifth above a note
   (which has that one's third partial for its second), not noise. Both
@@ -218,42 +218,19 @@ back.
   struck again; struck again, it is, even while it rings. The app's own
   notes (the hand it plays, a key tapped here) don't count as hers, and
   the beat is a click of noise, no pitch, so it can't be taken for one.
-  Or her voice: sung, hummed, or sung to do re mi (the syllables aren't
-  understood, only the pitch: words would need speech recognition, which
-  in a browser is sent away). A voice that hasn't learned to sing in
-  tune doesn't sing in the song's key, and drifts as it goes (a recording
-  of Twinkle from Commons, by someone who says they're no singer: it
-  starts a step above the song, and is a semitone lower by its second
-  line). So a voice is judged by its steps, in its own key: its first
-  note (any) sets her key; each next note is the one the song waits for
-  if it's that far from it, within 0.6 of a semitone, in any octave; the
-  key follows her as she drifts. A first note out of the song's key has
-  to be held 0.3 s and not be dying away (a piano's isn't taken for
-  it); the same note sung twice, both times not the one it waits for, is
-  her key now (a first note judged wrong); a while (6 s) without
-  singing, she starts again. Sung ahead, one of the next two notes it
-  waits for, the song goes on from there (the notes she went past let
-  go): she isn't stuck at a note she missed. Its pitch: YIN, on the
-  short window made coarser (75 to 1100 Hz); held 0.18 s, judged on all
-  of it but its first tenth of a second (where a voice slides into the
-  note) and its vibrato's swings. The same note again needs a break
-  first (a breath, or a consonant's dip, "do, do"); once judged, gliding
-  into another (legato) is another, once it's stayed there a moment (not
-  a vibrato's swing). A piano's note isn't taken for a voice's: one
-  steadier than a voice can hold (its pitch, past the first moment,
-  within 0.036 of a semitone: recorded pianos are under that, recorded
-  singers over it) and loud from the start or dying away is held to its
-  own pitch and octave (not her key), and the piano's test seeing it
-  struck makes it the piano's (a string's sound swells and beats, so
-  dying away alone doesn't tell); still ringing, it isn't judged again; a
-  note that follows another without a break counts only if about as
-  loud as of late (two piano notes dying away can seem to move between
-  them). While a voice holds a note, the piano's test takes no other (a
-  vibrato can look like a neighbour's strike). What it hears while she
-  sings is shown in her key, in the octave of the song's note (a man's
-  voice is an octave or two below). Tried on two recordings from Commons
-  as well as made-up voices: the scale of a trained baritone (its vibrato
-  half a semitone either way) and that Twinkle.
+  A strike it misses is heard another way: the pitch of the sound (YIN, on
+  the short window made coarser, 75 to 1100 Hz), one note at a time, held
+  0.18 s and judged again as it goes on, for 1.5 s. It has to be a
+  string's: steadier than a voice can hold (within 0.036 of a semitone:
+  recorded pianos are under that, recorded singers over it), loud from the
+  start or dying away, just struck, in its own octave; a note that follows
+  another without a break counts only if about as loud as of late (two
+  piano notes dying away can seem to move between them).
+  Singing isn't listened for. To let someone who can't sing in tune sing
+  along, a voice's first note would have to pass whatever it is, in any
+  octave, and in a lesson people talk: 15 s of a made-up voice talking
+  took Twinkle 14 notes on, and takes it 2 on without (the worst of six,
+  5 in 30 s).
   While the microphone is open a bar under its button shows how loud it
   hears, and each note it hears (hers or not) rings its key for a
   moment: if it hears nothing, or the wrong note, she can see that,
@@ -533,9 +510,7 @@ Iranian ones too, which are learned this way, by ear, from a teacher.
   (see Listen). A game knows the note it waits for: heard, it's a key
   struck. Another note heard counts as a wrong key only if the right one
   isn't heard within 0.3 s, and never the app's own notes or an overtone
-  of the note just played. Copycat takes her voice too, in her own key; a
-  voice's wrong notes only ring the key. Space Cats doesn't: a voice's
-  first note may be any, so humming would pass for reading. While the
+  of the note just played. While the
   cats sing it waits for nothing, and their last note rings out before her
   turn. Open in a round only: closed on the cards, paused, the page
   hidden or left. While it's open the corner's microphone is red and

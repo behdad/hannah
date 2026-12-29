@@ -2416,7 +2416,6 @@ async function hear() {
   const ctx = audioContext();
   if (!ctx || !navigator.mediaDevices?.getUserMedia) { listenOff(); toast("This browser can't listen"); return; }
   listener ??= new Listener(ctx);
-  listener.pianoOnly = false;
   listener.want = () => {
     const notes = player.upcoming();
     const right = notes.filter(n => n.hand === 'right'), asked = right.length ? right : notes;
@@ -2424,12 +2423,6 @@ async function hear() {
     return new Set(asked.map(n => n.midi));
   };
   listener.onHear = midi => { strikeHers(midi, true); };
-  // (A voice gone on ahead: the song follows it, to the note it's at.)
-  listener.ahead = () => {
-    const notes = player.ahead(2), right = notes.filter(n => n.hand === 'right');
-    return (right.length ? right : notes).map(n => n.midi);
-  };
-  listener.onLeap = midi => { const ok = player.leap(midi, 2); if (ok) syncAwait(); return ok; };
   listener.onSound = midi => {
     const k = keyboard.keys[midi];
     k?.classList.remove('heard'); void k?.offsetWidth; k?.classList.add('heard');
@@ -2481,8 +2474,8 @@ $('#listen').addEventListener('click', () => {
 // already, it needs no tap.)
 document.addEventListener('visibilitychange', () => { if (document.hidden) deaf(); else if (player.playing) hear(); else syncGameEar(); });
 
-// In the games too: her own piano for their keys (and in Copycat, her
-// voice).  Open in a round only, not on the cards, nor paused.  The note a
+// In the games too: her own piano for their keys.  Open in a round only,
+// not on the cards, nor paused.  The note a
 // game waits for, heard, is a key struck; another, only if that one isn't
 // heard in the moment after: a stray sound isn't a mistake.
 let gameEar = store.get('gameListen', false), earOpening = false, wrongNote = 0;
@@ -2501,10 +2494,7 @@ async function hearGame() {
   const L = listener;
   let right = null;   // the last heard right: { midi, t }
   const ofIt = (m, n) => [0, 12, 19, 24].includes(Math.abs(m - n));   // (the note, or its overtone's)
-  L.pianoOnly = gameNow() !== copy;
-  L.key = null;
   L.also = new Set();
-  L.ahead = L.onLeap = null;
   L.want = () => { const n = gameNow()?.due; return new Set(n ? [n.midi] : []); };
   const ring = midi => {
     const el = onScreen()?.keys[midi];
@@ -2532,7 +2522,6 @@ async function hearGame() {
     if (right && now - right.t < 0.5 && ofIt(midi, right.midi)) return;
     if ([...L.quiet].some(([m, t]) => now < t && ofIt(midi, m))) return;   // (the app's own)
     ring(midi);
-    if (now - (L.singer ?? -Infinity) < 1) return;   // (a voice, feeling for the note: shown, not a miss)
     clearTimeout(wrongNote);
     wrongNote = setTimeout(() => { if (gameNow() === game && game.due === due) game.strike(midi); }, 300);
   };
