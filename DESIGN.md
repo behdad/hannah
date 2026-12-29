@@ -938,11 +938,14 @@ humming as loud as the vowel (longer than people's: Behdad's choice), with
 the nose's band about 1000 Hz, which is gone at once as they open: so
 people's recorded "me" and "veal" differ. Then "ee", "ah" as long as it's
 held, and "ow". In a song the M comes just before the beat, and the "eow" on
-it; a key tapped hums at once.
+it; a key tapped hums at once. The note's own tone, its first overtone, is
+only in the M, which is nearly all that: with the mouth open it sounded like
+another instrument playing along, and the tune is as clear without it.
 
 While Listen's on, what swells again as it's held is kept steady
 (`setOverheard`): the accordion's two reeds are nearer in tune, and the
-electric guitar doesn't howl. The microphone took each swell for a new note,
+electric guitar doesn't howl. (And a meow keeps its note's own tone: without
+it, half of them were heard an octave up.) The microphone took each swell for a new note,
 an octave or more up: with the app playing the left hand, a song would have
 gone on by itself.
 

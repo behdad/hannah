@@ -432,7 +432,10 @@ function playRecipe(midi, when, dur, velocity) {
 // band about 1000 Hz (the nose's) that's gone at once as they open.
 const SAYS = { i: [330, 2700, 3500], a: [900, 1500, 2900], u: [400, 800, 2500] }, HUM = 1, NOSE = 0.75;
 export const SHUT = 0.14;
-let throat;
+// (How much louder the voice is without the note's own tone, in dB, to be as
+// loud as with it: every half octave from A1.)
+const ALONE = [2, 2, 2.1, 2.3, 2.8, 3.6, 4.6, 6.4, 9, 9.4, 10.7];
+let throat, hum;
 function playCat(midi, when, dur, velocity) {
   const f = frequency(midi), hard = velocity / 0.8, release = 0.26, now = ctx.currentTime;
   const shut = Math.max(0.055, Math.min(SHUT, dur * 0.3));
@@ -442,6 +445,8 @@ function playCat(midi, when, dur, velocity) {
   throat ||= (() => {
     const im = new Float32Array(41), re = new Float32Array(41);
     for (let k = 1; k <= 40; k++) { im[k] = Math.cos(phase(k)) / k ** 0.75; re[k] = -Math.sin(phase(k)) / k ** 0.75; }
+    hum = ctx.createPeriodicWave(re.slice(0, 2), im.slice(0, 2), { disableNormalization: true });
+    re[1] = im[1] = 0;
     return ctx.createPeriodicWave(re, im, { disableNormalization: true });
   })();
   const loud = 0.12 * hard * evenly('cats', midi), size = 2 ** ((midi - 64) / 48);   // (a higher voice, a smaller cat)
@@ -453,14 +458,23 @@ function playCat(midi, when, dur, velocity) {
   g.setTargetAtTime(0.0001, end, release / 3);
   out.connect(master);
   const o = ctx.createOscillator(), v = ctx.createGain();
-  o.setPeriodicWave(throat); o.frequency.value = f; v.gain.value = loud;
+  o.setPeriodicWave(throat); o.frequency.value = f;
   o.connect(v);
+  // The note's own tone: only in the M, which is nearly all that.  With the
+  // mouth open it was heard as another instrument playing along, so there
+  // the voice is without it.  (But not while Listen's on: without it, a
+  // note's taken for the one an octave up.)
+  const h = ctx.createOscillator(), own = ctx.createGain(), keep = overheard();
+  const x = Math.max(0, Math.min(ALONE.length - 1, (midi - 33) / 6)), i = Math.floor(x), alone = keep ? 0 : mix(ALONE[i], ALONE[i + 1] ?? ALONE[i], x - i);
+  h.setPeriodicWave(hum); h.frequency.value = f; h.connect(own).connect(v);
+  own.gain.setValueAtTime(1, open); own.gain.linearRampToValueAtTime(keep ? 1 : 0, open + 0.03);
+  v.gain.setValueAtTime(loud, t0); v.gain.setValueAtTime(loud, open); v.gain.linearRampToValueAtTime(loud * gain(alone), open + 0.03);
   const part = (type, q) => { const b = ctx.createBiquadFilter(), a = ctx.createGain(); b.type = type; b.Q.value = q; v.connect(b).connect(a).connect(out); return [b.frequency, a.gain]; };
   // The nose: shut in an instant.
   const [N, n] = part('bandpass', 3);
   N.value = Math.max(1000 * size, f * 1.9);
   n.setValueAtTime(NOSE, t0); n.setValueAtTime(NOSE, open); n.linearRampToValueAtTime(0, open + 0.012);
-  // The throat (which lets the note itself through, whatever's said), and the mouth.
+  // The throat, and the mouth.
   const uAt = dur < 3 ? Math.max(open + 0.13, open + (end - open) * 0.5) : end - 0.05;
   const mouths = [0, 1, 2].map(i => {
     const [F, a] = i ? part('bandpass', [0, 7, 8][i]) : part('lowpass', 5);
@@ -479,9 +493,10 @@ function playCat(midi, when, dur, velocity) {
   const sway = ctx.createOscillator(), depth = ctx.createGain();
   sway.frequency.value = 5.2;
   depth.gain.setValueAtTime(0, t0); depth.gain.setTargetAtTime(14, open + 0.35, 0.25);
-  sway.connect(depth).connect(o.detune);
+  sway.connect(depth); depth.connect(o.detune); depth.connect(h.detune);
   for (const x of [o, sway]) { x.start(t0); x.stop(end + release * 3); }
-  return finish({ out, oscs: [o], others: [sway], t0, end, release, letGo: at => {
+  h.start(t0); h.stop(keep ? end + release * 3 : open + 0.04);
+  return finish({ out, oscs: [o, h], others: [sway], t0, end, release, letGo: at => {
     for (const { F, to } of mouths) { if (F.cancelAndHoldAtTime) F.cancelAndHoldAtTime(at); else F.cancelScheduledValues(at); F.setTargetAtTime(to, at, 0.04); }
   } });
 }
