@@ -619,6 +619,10 @@ html.dark .piano-link .b { fill: #2a2326; }
 .choices b.ic svg { width: 28px; height: 28px; display: block; margin: 1px 0; }
 .choices b.fa { font-family: 'Vazirmatn', var(--sans); direction: rtl; }
 .choices span { font-size: 14px; color: var(--muted); }
+/* The sounds: the Iranian ones in their songs' turquoise, the toys in the
+   children's songs' blue.  (The one that's on is red, as every switch.) */
+.choices button[class*=cat-]:not(.on) { background: var(--cat-bg); border-color: color-mix(in srgb, var(--cat) 28%, var(--cat-bg)); }
+.choices button[class*=cat-]:not(.on) b { color: var(--cat-ink); }
 .choices button.on { background: var(--accent); border-color: var(--accent); }
 .choices button.on b, .choices button.on span { color: var(--on-accent); }
 .setting .note { margin: 12px 0 0; font-size: 14px; color: var(--muted); }

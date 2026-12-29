@@ -130,6 +130,12 @@ function waveOf(from, to, row = 0) {
 let instrument = 'piano';
 export const setInstrument = name => { instrument = INSTRUMENTS.includes(name) ? name : 'piano'; };
 
+// Whether the microphone's listening (Listen).  Then what swells again as
+// it's held is kept steady: it would be heard as a new note, an octave up or
+// more (the accordion was, three times in every note held).
+let overheard = () => false;
+export const setOverheard = is => { overheard = is; };
+
 // One note: from `when` (audio clock, seconds) for `dur` seconds.
 // Returns a function that stops it early.
 export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
@@ -290,19 +296,52 @@ function knock(out, { hz, q, db, for: long }, amp, t0) {
   return src;
 }
 
+// A guitar's amplifier, turned up far too high: whatever goes in comes out
+// nearly as loud, its tops cut off, which is the growl.  Each note has its
+// own, or a chord would be mud; what they share is the speaker, which
+// hardly sounds above 5 kHz (without it, it's a wasp), and, wilder, a second
+// amplifier, where they do growl at each other.
+const HOT = 0.25, amps = {};
+const bent = (much, lean) => Float32Array.from({ length: 16385 }, (_, i) => Math.tanh((i / 8192 - 1) * much + lean) - Math.tanh(lean));
+function speakerOf(name, { grit }) {
+  return amps[name] ||= (() => {
+    const low = ctx.createBiquadFilter(), bark = ctx.createBiquadFilter(), a = ctx.createBiquadFilter(), b = ctx.createBiquadFilter();
+    low.type = 'highpass'; low.frequency.value = 85;
+    bark.type = 'peaking'; bark.frequency.value = 2300; bark.Q.value = 0.9; bark.gain.value = 6;
+    a.type = b.type = 'lowpass'; a.frequency.value = 4600; b.frequency.value = 5400; a.Q.value = 1; b.Q.value = 0;
+    let first = low;
+    if (grit) {
+      first = ctx.createWaveShaper();
+      first.curve = bent(grit, 0.1).map(x => x / grit); first.oversample = '2x';
+      first.connect(low);
+    }
+    low.connect(bark).connect(a).connect(b).connect(master);
+    return first;
+  })();
+}
+
 function playRecipe(midi, when, dur, velocity) {
   const name = instrument, r = RECIPES[name], t0 = Math.max(when, ctx.currentTime), end = t0 + dur, f = frequency(midi), hard = velocity / 0.8;
   const out = ctx.createGain(), g = out.gain;
+  // (Through an amplifier, how loud it is is set after it: before it, that's how much it growls.)
+  const steady = overheard(), apart = steady ? Math.min(r.apart, 3.2) : r.apart;
+  const amp = r.amp, even = 0.176 * hard ** r.loudness * evenly(name, midi), into = amp ? ctx.createGain() : out;
   g.setValueAtTime(0.0001, t0);
-  g.exponentialRampToValueAtTime(1, t0 + r.attack);
+  g.exponentialRampToValueAtTime(amp ? even : 1, t0 + r.attack);
   g.setTargetAtTime(0.0001, end, r.release / 3);
-  out.connect(master);
+  out.connect(amp ? speakerOf(name, amp) : master);
+  if (amp) {
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = shared[`${name} curve`] ||= bent(gain(amp.drive) / HOT, amp.lean); shaper.oversample = '2x';
+    into.gain.value = HOT * hard ** 0.6 * 2 ** (-Math.max(0, midi - 52) / 18);
+    into.connect(shaper).connect(out);
+  }
 
   const count = r.rows[0][1].length, strong = Array.from({ length: count }, (_, i) => {
     const db = at(r.rows, midi, i);
     return db > -38 ? gain(db) : 0;
   });
-  const loud = 0.176 * hard ** r.loudness * evenly(name, midi) / Math.hypot(...strong);
+  const loud = (amp ? 1 : even) / Math.hypot(...strong);
   const oscs = [];
   const add = (hz, cents, amp, k, wave, fade = r.fade, begin = t0) => {
     const o = ctx.createOscillator(), v = ctx.createGain();
@@ -315,7 +354,7 @@ function playRecipe(midi, when, dur, velocity) {
       v.gain.exponentialRampToValueAtTime(amp * gain(-Math.min(80, fade(t, k, midi))), begin + t);
       if (t > dur + r.release * 3) break;
     }
-    o.connect(v).connect(out);
+    o.connect(v).connect(into);
     o.start(begin);
     // (Once it's too faint to hear it stops: a dozen for each note, all
     // running to the end, are a lot for an old tablet.  The first stays:
@@ -323,7 +362,7 @@ function playRecipe(midi, when, dur, velocity) {
     // (Let go, all of it fades besides: a bowl's for seconds.)
     const last = dur + tail(r.release);
     let gone = 0.1;
-    while (oscs.length && gone < last && fade(gone, k, midi) + 26 * Math.max(0, gone - dur) / r.release - 20 * Math.log10(amp / loud) < 58) gone += 0.1;
+    while (oscs.length && gone < last && fade(gone, k, midi) + 26 * Math.max(0, gone - dur) / r.release - 20 * Math.log10(amp / loud) < (r.amp ? 58 + r.amp.drive : 58)) gone += 0.1;
     o.stop(t0 + (oscs.length ? Math.min(gone, last) : last));
     oscs.push(o);
   };
@@ -333,13 +372,16 @@ function playRecipe(midi, when, dur, velocity) {
     if (!amp || hz > 13000) continue;
     const beats = r.beats?.[k - 1];
     if (beats) { add(hz - beats / 2, 0, amp * 0.65, k); add(hz + beats / 2, 0, amp * 0.35, k); }
-    else if (k <= r.pairs) { add(hz, -r.apart / 2, amp * 0.6, k); add(hz, r.apart / 2, amp * 0.4, k); }
+    else if (k <= r.pairs) { add(hz, -apart / 2, amp * 0.6, k); add(hz, apart / 2, amp * 0.4, k); }
     else add(hz, 0, amp, k);
   }
   const n = r.rows.findIndex(([m]) => m >= midi), near = n < 0 ? r.rows.length - 1 : n && midi - r.rows[n - 1][0] < r.rows[n][0] - midi ? n - 1 : n;
   for (const [from, to] of r.groups) {
     const amp = loud * strong[from - 1] * brighter(from);
-    if (amp && f * from < 13000) add(f, 0, amp, (from + to) / 2, groupWave(name, from, to, near, r.rows[near][1], r.sharp));
+    if (!amp || f * from > 13000) continue;
+    const w = groupWave(name, from, to, near, r.rows[near][1], r.sharp), k = (from + to) / 2;
+    if (to <= r.pairs) { add(f, -apart / 2, amp * 0.6, k, w); add(f, apart / 2, amp * 0.4, k, w); }
+    else add(f, 0, amp, k, w);
   }
   if (r.ting && f * r.ting.ratio < 9000) {
     const o = ctx.createOscillator(), v = ctx.createGain();
@@ -362,7 +404,23 @@ function playRecipe(midi, when, dur, velocity) {
   }
   // (A plucked one's scratch comes whole: not through the note's own start,
   // which would hush the first of it.)
-  const others = [r.knock || []].flat().map(n => knock(r.sharp ? master : out, n, loud * hard, t0));
+  const others = [r.knock || []].flat().map(n => knock(amp ? into : r.sharp ? master : out, n, loud * hard, t0));
+  if (amp?.below) add(f / 2, 0, most * gain(amp.below), 1, wave('below', 1, 4, k => 1 / k));   // (an octave down, with it)
+  if (r.sway) {
+    const o = ctx.createOscillator(), depth = ctx.createGain();
+    o.frequency.value = 5.6;
+    depth.gain.setValueAtTime(0, t0); depth.gain.setTargetAtTime(r.sway, t0 + 0.3, 0.2);
+    o.connect(depth); o.start(t0); o.stop(end + tail(r.release)); others.push(o);
+    for (const x of oscs) depth.connect(x.detune);
+  }
+  // Held, the speaker sets the string ringing again: an octave or two up,
+  // it swells till it howls.
+  if (amp?.howl && dur > 1 && !steady) {
+    const o = ctx.createOscillator(), v = ctx.createGain();
+    o.frequency.value = f * 2 ** Math.max(1, Math.round(Math.log2(1100 / f)));
+    v.gain.setValueAtTime(0.0005, t0 + 0.7); v.gain.exponentialRampToValueAtTime(gain(amp.howl), t0 + 2.6);
+    o.connect(v).connect(into); o.start(t0 + 0.7); o.stop(end + tail(r.release)); oscs.push(o);
+  }
   return finish({ out, oscs, others, t0, end, release: r.release, off: r.off && (t => knock(master, r.off, loud, t)) });
 }
 

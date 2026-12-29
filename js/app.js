@@ -9,7 +9,7 @@ import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { steady, Player } from './player.js';
 import { INSTRUMENTS } from './instruments.js';
-import { unlock, playNote, holdNote, setInstrument, playClick, audioContext, setVolume, turn, fromKeyboard } from './sound.js';
+import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, turn, fromKeyboard } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, flowerSvg } from './cats.js';
@@ -62,6 +62,7 @@ const settings = {
 };
 const PLAYS = ['both', 'left', 'right', 'none'];
 let listener = null;   // the microphone's, once asked for (Listen, below)
+setOverheard(() => !!listener?.on);
 if (!INSTRUMENTS.includes(settings.instrument)) settings.instrument = 'piano';
 setInstrument(settings.instrument);
 if (!PLAYS.includes(settings.plays)) settings.plays = 'both';

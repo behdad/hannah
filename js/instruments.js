@@ -14,16 +14,21 @@
 //   uneven   how much louder or softer each overtone is, by chance, dB: no two plucks alike
 //   top      the overtones above the rows', on up to 12 kHz: how strong (at 4 kHz, and
 //            how much less an octave up), and how each fades, by how high it is
-//   glide    sharp by so many cents when plucked, and for how long
+//   glide    sharp (or flat) by so many cents when plucked, and for how long
 //   beside   the strings beside it, ringing with it, between its overtones
 //   octave   a second set of strings an octave up, plucked so long after
 //   beats    of the first few, those that are two, so many beats a second apart
+//   amp      through an amplifier: how hard it's driven, dB, and how lopsidedly; grit: and
+//            a second one, all its notes together; howl: how loud the feedback, held; below:
+//            an octave down with it, dB
+//   sway     its vibrato, cents
 //   knock    what strikes it: a short burst of noise, or a few
 //   off      and what's heard as it's let go
 //   ting     a high partial of its own, gone at once
 //   holds    sounds as long as it's held; rings: or for so many seconds, not 4
 
-export const INSTRUMENTS = ['piano', 'electric', 'organ', 'harpsichord', 'guitar', 'santur', 'tar', 'setar', 'box', 'marimba', 'bowl', 'cats'];
+export const INSTRUMENTS = ['piano', 'electric', 'organ', 'harpsichord', 'guitar', 'steel', 'distorted', 'harp',
+  'accordion', 'santur', 'tar', 'setar', 'box', 'marimba', 'bowl', 'cats'];
 
 const drop = (db, tau, t) => db * (1 - Math.exp(-t / tau));
 
@@ -202,11 +207,78 @@ export const RECIPES = {
     attack: 0.004, release: 1.6, touch: 1, loudness: 1, rings: 12,
     knock: { hz: 800, q: 0.7, db: -27, for: 0.012 },
   },
+  // Steel strings, with a pick: brighter, and they ring longer.
+  steel: {
+    rows: [
+      [40, [-6, 0, -9, -11, -20, -14, -20, -26, -26, -29, -22, -21, -26, -32, -34]],
+      [48, [-4, 0, -9, -12, -20, -14, -20, -26, -26, -29, -22, -21, -26, -32, -34]],
+      [57, [0, -4, -12, -14, -18, -21, -20, -22, -29, -22, -27, -33, -26, -31, -34]],
+      [64, [0, -1, -5, -12, -19, -18, -22, -19, -16, -15, -22, -22, -17, -19, -20]],
+      [70, [0, -6, -16, -19, -21, -18, -21, -20, -21, -22, -19, -25, -24, -26, -25]],
+      [84, [0, 0, -23, -11, -8, -17, -20, -22, -16, -17, -22, -30, -40, -60, -60]],
+    ],
+    alone: 5, pairs: 1, apart: 0.8, groups: [[6, 7], [8, 10], [11, 15]],
+    top: { db: -24, slope: 5, fade: (t, khz) => (22 + 8 * khz) * t },
+    fade: (t, k, m) => (9 + 2.3 * (k - 1)) * 2 ** ((m - 60) / 24) * t,
+    attack: 0.002, release: 0.2, touch: 0.9, loudness: 1, sharp: true, uneven: 1,
+    knock: [{ hz: 4200, q: 0.4, db: -11, for: 0.012 }, { hz: 115, q: 1.6, db: 4, for: 0.04 }, { hz: 230, q: 2, db: -3, for: 0.03 }],
+  },
+  // Strings with nothing to damp them: each rings on under the next.
+  harp: {
+    rows: [
+      [40, [-7, 0, -9, -9, -20, -30, -32, -31, -30, -33, -30, -32, -40, -44, -50]],
+      [48, [-6, 0, -10, -10, -21, -31, -33, -32, -30, -34, -30, -32, -42, -44, -50]],
+      [57, [0, -8, -12, -23, -34, -31, -37, -31, -40, -46, -39, -49, -60, -60, -60]],
+      [62, [0, -18, -22, -31, -25, -31, -44, -38, -44, -49, -50, -53, -60, -60, -60]],
+      [71, [0, -25, -20, -36, -29, -34, -39, -38, -46, -42, -50, -50, -60, -60, -60]],
+      [84, [0, -19, -7, -20, -25, -22, -38, -45, -50, -60, -60, -60, -60, -60, -60]],
+    ],
+    alone: 5, pairs: 1, apart: 1, groups: [[6, 7], [8, 10], [11, 15]],
+    top: { db: -37, slope: 9, fade: (t, khz) => (60 + 12 * khz) * t },
+    fade: (t, k, m) => (13 + 4.5 * (k - 1)) * 2 ** ((m - 60) / 34) * t,
+    attack: 0.002, release: 1, touch: 0.8, loudness: 1, sharp: true, uneven: 0.6,
+    knock: [{ hz: 3200, q: 0.4, db: -24, for: 0.01 }, { hz: 700, q: 0.8, db: -20, for: 0.014 }],
+  },
+  // Two reeds to a note, not quite in tune with each other: that's the
+  // tremble in it.  It sounds as long as the key's held.
+  accordion: {
+    rows: [
+      [40, [-3, -6, -1, 0, -2, -8, -6, -8, -8, -21, -20, -25, -23, -23, -18]],
+      [48, [-3, -6, 0, -1, -2, -9, -6, -8, -8, -22, -21, -26, -24, -24, -18]],
+      [57, [-1, -3, 0, -6, -1, -8, -5, -12, -8, -24, -24, -30, -30, -28, -26]],
+      [62, [0, -11, -2, -10, -6, -13, -11, -18, -18, -30, -26, -31, -26, -27, -30]],
+      [71, [0, -10, -1, -14, -16, -23, -25, -27, -22, -31, -26, -32, -27, -28, -32]],
+      [84, [0, -20, -9, -20, -24, -28, -26, -34, -33, -40, -40, -50, -60, -60, -60]],
+    ],
+    alone: 3, pairs: 15, apart: 11, groups: [[4, 6], [7, 10], [11, 15]],
+    fade: () => 0, holds: true,
+    attack: 0.016, release: 0.1, touch: 0.5, loudness: 0.7,
+  },
+  // A solid guitar through an amplifier turned up far too high (sound.js):
+  // what goes in is a plain bright string, and the growl is the amplifier's.
+  distorted: {
+    rows: [
+      [40, [-6, -1, 0, -3, -6, -11, -10, -12, -14, -16, -18, -22, -24, -24, -26]],
+      [52, [-3, 0, -2, -4, -10, -14, -14, -14, -16, -18, -20, -24, -26, -28, -30]],
+      [64, [0, -1, -4, -10, -14, -18, -20, -20, -22, -26, -30, -36, -40, -44, -50]],
+      [76, [0, -4, -10, -18, -24, -30, -36, -42, -50, -60, -60, -60, -60, -60, -60]],
+      [90, [0, -12, -24, -36, -50, -60, -60, -60, -60, -60, -60, -60, -60, -60, -60]],
+    ],
+    alone: 4, pairs: 0, apart: 0, groups: [[5, 7], [8, 10], [11, 15]],
+    fade: (t, k, m) => (5 + 1.6 * (k - 1)) * 2 ** ((m - 60) / 30) * t,
+    amp: { drive: 36, lean: 0.3, grit: 5, howl: -4 }, sway: 26, glide: { cents: -80, for: 0.05 }, rings: 12,
+    attack: 0.002, release: 0.16, touch: 0.6, loudness: 0.4,
+    knock: { hz: 2200, q: 0.6, db: -12, for: 0.012 },
+  },
 };
 
 // What makes each as loud as the piano, in dB, every third note from A1:
 // measured, note by note (as the ear weighs it), then over whole songs.
 export const LEVELS = {
+  steel: [-5, -3.6, -4.6, -5.8, -6.1, -5.9, -5.6, -5.2, -4.2, -4.8, -5.9, -5.5, -4.5, -3.4, -2.9, -3.3, -3.2, -2.9, -2.3, -2.7, -2.3, -2],
+  harp: [-1.3, -1.1, -2.9, -4.6, -5, -6, -5.4, -4.2, -3.3, -2.7, -3.5, -3.9, -3.4, -3.5, -3.4, -3.8, -3.7, -3.8, -3.3, -3.5, -3.5, -3.3],
+  accordion: [-4.2, -3.9, -5.4, -6.7, -7.7, -7.9, -7.3, -7.9, -6.5, -5.4, -5.4, -4.9, -4.2, -3.1, -2.4, -2, -2.4, -2.2, -2.7, -2.7, -3.3, -3.5],
+  distorted: [-16, -15.2, -16.4, -17.3, -17.7, -17.9, -17.7, -16.7, -14.7, -13.9, -14.4, -12.8, -11.2, -10.2, -10.3, -10.8, -11, -11.3, -11.9, -13, -14.6, -16.2],
   guitar: [-1.9, -1.1, -2.7, -3.4, -3.7, -4.5, -3.6, -3.6, -2.8, -3, -4.5, -4.1, -4.3, -3.5, -2.6, -2.3, -1.9, -2.7, -1.9, -2.7, -2.6, -2.4],
   marimba: [0.3, 0.3, -1, -1.7, -1.7, -1.6, -1.4, -0.7, -0.5, 0.3, -0.4, -0.5, -0.1, 0.6, 0.6, 0.6, 0.7, 0.7, 0.7, 0.8, 0.8, 0.9],
   bowl: [2.7, 2.1, -0.4, -2, -2.9, -3.6, -4, -4.2, -4.4, -4.7, -5.9, -6.3, -6.2, -5.8, -6, -6.3, -6.6, -6.9, -7.1, -7.4, -7.7, -7.9],
