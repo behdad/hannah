@@ -879,10 +879,12 @@ them by ear, among others. What a plucked one needs, or it's a dull harp:
 overtones up to 12 kHz (a setar's gone in a third of a second, a
 harpsichord's going on, a nylon guitar's soft and gone at once), all
 starting together, and the nail's or the quill's scratch at its full
-strength from the first instant. Each is as loud as the piano, note by note,
-and over whole songs within 1 dB (integrated loudness: by their peaks, the
-tar came out 3 dB too soft), and in a busy song takes the device from half
-the piano's work (the marimba) to not quite twice it (the setar, the
+strength from the first instant. (Not the tar: Behdad chose it warm and
+round, the skin more than the pick, and the santur as if its hammers were
+felt, though real ones are brighter.) Each is as loud as the piano, note by
+note, and over whole songs within 1 dB (integrated loudness: by their peaks,
+the tar came out 3 dB too soft), and in a busy song takes the device from
+half the piano's work (the marimba) to not quite twice it (the setar, the
 harpsichord): an overtone too faint to hear stops. The struck and plucked
 ones start as quickly as the piano; the organ reaches half its loudness some
 8 ms later. An organ's note, and a cat's, last as long as the key is held
