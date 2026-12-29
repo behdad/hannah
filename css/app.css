@@ -747,12 +747,16 @@ button.title.open svg { rotate: 180deg; }
 .song-info h2 { margin: 0 0 4px; font: 700 21px/1.2 var(--heading); color: var(--accent-dark); }
 .song-info p { margin: 8px 0 14px; color: var(--muted); font-size: 15px; }
 .song-info .share { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; color: var(--accent-dark); font-weight: 700; }
+[data-instrument] .picture { display: block; width: 72px; height: 72px; margin: 0 auto 4px; }
+.dark .picture { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .75)); }   /* (or the black piano's legs are lost) */
 /* The sound: open, in the rows of four it has in Settings, all seen at once. */
 .song-sound { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: 15px; }
 @supports (appearance: base-select) {
-  #song-sound::picker(select) { width: min(620px, 96vw); }
+  #song-sound::picker(select) { width: min(740px, 96vw); }
   #song-sound:open::picker(select) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  #song-sound option { margin: 0; }
+  #song-sound option { margin: 0; padding: 5px 10px; display: flex; align-items: center; gap: 9px; min-height: 44px; }
+  #song-sound .picture { position: static; width: 36px; height: 36px; flex: none; }
+  @media (max-width: 700px) { #song-sound:open::picker(select) { grid-template-columns: repeat(2, 1fr); } }   /* (a phone upright) */
 }
 /* A word that comes and goes (Link copied), over the keys. */
 .toast {

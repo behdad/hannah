@@ -13,6 +13,7 @@ import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, aud
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, flowerSvg } from './cats.js';
+import { pictureSvg } from './pictures.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
 import { celebrate, roundDone, petalsUp, burst } from './celebrate.js';
@@ -2872,6 +2873,8 @@ for (const b of document.querySelectorAll('[data-instrument]')) {
   b.addEventListener('click', () => chooseSound(b.dataset.instrument, [60, 64, 67, 72]));
   const o = new Option(b.querySelector('.name').textContent, b.dataset.instrument);
   o.className = b.className.match(/cat-\w+/)?.[0] || 'cat-all';
+  o.insertAdjacentHTML('afterbegin', pictureSvg(b.dataset.instrument));
+  b.insertAdjacentHTML('afterbegin', pictureSvg(b.dataset.instrument));
   $('#song-sound').append(o);
 }
 $('#song-sound').addEventListener('change', e => {

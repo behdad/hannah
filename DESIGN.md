@@ -660,7 +660,8 @@ may know the song, and that's half the fun.
 ## Settings
 
 `#/settings`, from the gear beside the title (the sun or moon next to it
-flips light and dark).
+flips light and dark). First what's shown (fingers and names, words,
+chords), then what's heard and played on (the sound, a MIDI keyboard).
 
 - *By the notes*, on the keys, the falling notes and the sheet music,
   two choices made apart, so both can show: the fingers (1–5, 1 the
@@ -877,6 +878,12 @@ Under a song's title there's a menu of them too, in the same rows and
 colours. It's the same choice as in Settings, kept till another's made, as
 the other switches on that bar are: one sound for the whole app, and none
 suggested for a song.
+
+Each has a picture, in both places (`js/pictures.js`): drawn here, flat, with
+a dark outline, as the cats are, and with only what's still seen at 36px. The
+santur, the tar and the setar are from photos of real ones, so she'd know one
+if she saw it: the santur's two rows of nine bridges, the tar's two skins and
+six pegs, the setar's small bowl and four. Cats is the thumb's cat.
 
 Each is a recipe: how strong each overtone is, how it fades, what strikes
 it (a short burst of noise). The santur's, the tar's, the setar's and the bowl's

@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-29 18:59Z">
+  <meta name="hannah-built" content="2026-12-29 19:07Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=2cd23729cf">
+  <link rel="stylesheet" href="css/app.css?v=c8d393ce48">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -391,6 +391,21 @@
         </div>
       </div>
       <div class="card setting">
+        <h3>Song words</h3>
+        <div class="choices two">
+          <button type="button" data-lyrics="true"><b class="words">Twin-kle</b><span>Under the notes</span></button>
+          <button type="button" data-lyrics="false"><b class="music">♩ ♪ ♩</b><span>No words</span></button>
+        </div>
+      </div>
+      <div class="card setting">
+        <h3>Chords</h3>
+        <div class="choices two">
+          <button type="button" data-chords="true"><b>C Am G</b><span>Their names, as they change</span></button>
+          <button type="button" data-chords="false"><b class="music">♩ ♪ ♩</b><span>No chords</span></button>
+        </div>
+        <p class="note">Worked out from the notes both hands play; where they don't make a clear chord, none is named.</p>
+      </div>
+      <div class="card setting">
         <h3>Sound: what the keys and the songs sound like</h3>
         <div class="choices">
           <button type="button" data-instrument="piano"><b class="name">Piano</b><span>Soft hammers on strings</span></button>
@@ -410,21 +425,6 @@
           <button type="button" class="cat-children" data-instrument="bowl"><b class="name">Singing bowl</b><span>It rings on and on</span></button>
           <button type="button" class="cat-children" data-instrument="cats"><b class="name">Cats</b><span>Meow!</span></button>
         </div>
-      </div>
-      <div class="card setting">
-        <h3>Song words</h3>
-        <div class="choices two">
-          <button type="button" data-lyrics="true"><b class="words">Twin-kle</b><span>Under the notes</span></button>
-          <button type="button" data-lyrics="false"><b class="music">♩ ♪ ♩</b><span>No words</span></button>
-        </div>
-      </div>
-      <div class="card setting">
-        <h3>Chords</h3>
-        <div class="choices two">
-          <button type="button" data-chords="true"><b>C Am G</b><span>Their names, as they change</span></button>
-          <button type="button" data-chords="false"><b class="music">♩ ♪ ♩</b><span>No chords</span></button>
-        </div>
-        <p class="note">Worked out from the notes both hands play; where they don't make a clear chord, none is named.</p>
       </div>
       <div class="card setting" id="midi" hidden>
         <h3>A MIDI keyboard</h3>
@@ -551,6 +551,7 @@
       "./js/listen.js": "./js/listen.js?v=c1aa707edb",
       "./js/midi.js": "./js/midi.js?v=3ab7d6cff3",
       "./js/music.js": "./js/music.js?v=a9f625d0e7",
+      "./js/pictures.js": "./js/pictures.js?v=68b381af02",
       "./js/player.js": "./js/player.js?v=f32009df13",
       "./js/recording.js": "./js/recording.js?v=a1afc5713b",
       "./js/sheet.js": "./js/sheet.js?v=0210ab1623",
@@ -575,6 +576,7 @@
   <link rel="modulepreload" href="js/listen.js?v=c1aa707edb">
   <link rel="modulepreload" href="js/midi.js?v=3ab7d6cff3">
   <link rel="modulepreload" href="js/music.js?v=a9f625d0e7">
+  <link rel="modulepreload" href="js/pictures.js?v=68b381af02">
   <link rel="modulepreload" href="js/player.js?v=f32009df13">
   <link rel="modulepreload" href="js/recording.js?v=a1afc5713b">
   <link rel="modulepreload" href="js/sheet.js?v=0210ab1623">
@@ -583,6 +585,6 @@
   <link rel="modulepreload" href="js/space.js?v=c8a922b3b8">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=81d6e2e698"></script>
+  <script type="module" src="js/app.js?v=bcabc66eb2"></script>
 </body>
 </html>
