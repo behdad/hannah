@@ -747,6 +747,13 @@ button.title.open svg { rotate: 180deg; }
 .song-info h2 { margin: 0 0 4px; font: 700 21px/1.2 var(--heading); color: var(--accent-dark); }
 .song-info p { margin: 8px 0 14px; color: var(--muted); font-size: 15px; }
 .song-info .share { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; color: var(--accent-dark); font-weight: 700; }
+/* The sound: open, in the rows of four it has in Settings, all seen at once. */
+.song-sound { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: 15px; }
+@supports (appearance: base-select) {
+  #song-sound::picker(select) { width: min(620px, 96vw); }
+  #song-sound:open::picker(select) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  #song-sound option { margin: 0; }
+}
 /* A word that comes and goes (Link copied), over the keys. */
 .toast {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);

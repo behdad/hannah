@@ -2758,6 +2758,9 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
   for (const b of document.querySelectorAll('[data-chords]')) b.classList.toggle('on', b.dataset.chords === String(settings.chords));
   for (const b of document.querySelectorAll('[data-instrument]')) b.classList.toggle('on', b.dataset.instrument === settings.instrument);
+  $('#song-sound').value = settings.instrument;
+  const kind = $('#song-sound').selectedOptions[0]?.className;
+  $('#song-sound').parentElement.className = !kind || kind === 'cat-all' ? 'style' : `style chosen ${kind}`;
   // Not every song: the menu says so, in the kind's tint.
   $('.style').classList.toggle('chosen', settings.style !== 'all');
   $('.style').className = $('.style').className.replace(/\s*cat-\S+/g, '') + ` cat-${settings.style}`;
@@ -2853,18 +2856,28 @@ for (const b of document.querySelectorAll('[data-chords]')) {
 }
 // The sound: a few notes of it, as it's chosen (unless a song is playing
 // on meanwhile: that turns into it).
+// Chosen in Settings, or in the menu under a song's title: the same choice.
 let sample = [];
-for (const b of document.querySelectorAll('[data-instrument]')) {
-  b.addEventListener('click', () => {
-    settings.instrument = b.dataset.instrument;
-    store.set('instrument', settings.instrument);
-    setInstrument(settings.instrument);
-    syncButtons();
-    for (const stop of sample) stop();
-    const ctx = unlock();
-    sample = !ctx || player.playing ? [] : [60, 64, 67, 72].map((m, i) => playNote(m, ctx.currentTime + 0.02 + i * 0.22, i < 3 ? 0.21 : 0.9));
-  });
+function chooseSound(name, midis) {
+  settings.instrument = name;
+  store.set('instrument', settings.instrument);
+  setInstrument(settings.instrument);
+  syncButtons();
+  for (const stop of sample) stop();
+  const ctx = unlock();
+  sample = !ctx || player.playing ? [] : midis.map((m, i) => playNote(m, ctx.currentTime + 0.02 + i * 0.22, i < midis.length - 1 ? 0.21 : 0.9));
 }
+// (The menu: Settings' names, order and colours.)
+for (const b of document.querySelectorAll('[data-instrument]')) {
+  b.addEventListener('click', () => chooseSound(b.dataset.instrument, [60, 64, 67, 72]));
+  const o = new Option(b.querySelector('.name').textContent, b.dataset.instrument);
+  o.className = b.className.match(/cat-\w+/)?.[0] || 'cat-all';
+  $('#song-sound').append(o);
+}
+$('#song-sound').addEventListener('change', e => {
+  e.target.blur();   // (so the space bar plays the song, not opens the menu)
+  chooseSound(e.target.value, tuneOf(song).slice(0, 5).map(n => n.midi));   // (the song's first notes)
+});
 for (const b of document.querySelectorAll('[data-lyrics]')) {
   b.addEventListener('click', () => {
     settings.lyrics = b.dataset.lyrics === 'true';

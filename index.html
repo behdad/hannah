@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-29 17:39Z">
+  <meta name="hannah-built" content="2026-12-29 18:59Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=cf37d68fd8">
+  <link rel="stylesheet" href="css/app.css?v=2cd23729cf">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -458,6 +458,10 @@
               <h2 id="info-title"></h2>
               <div id="song-sub"></div>
               <p id="info-level"></p>
+              <!-- The sound: the same ones as in Settings, and the same choice (app.js). -->
+              <div class="song-sound">Sound
+                <label class="style"><select id="song-sound"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label>
+              </div>
               <button type="button" id="share" class="toggle share"><svg viewBox="0 0 24 24"><path d="M12 3.5v11" /><path d="M8 7.5l4-4 4 4" /><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2" /></svg> Share this song</button>
             </div>
           </div>
@@ -579,6 +583,6 @@
   <link rel="modulepreload" href="js/space.js?v=c8a922b3b8">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=c85be934c9"></script>
+  <script type="module" src="js/app.js?v=81d6e2e698"></script>
 </body>
 </html>

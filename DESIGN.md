@@ -872,9 +872,14 @@ accordion, a santur, a tar, a setar, a music box, a marimba, a singing bowl,
 and cats: with the piano sixteen, so Settings shows four full rows of four
 on a tablet (more should come by fours). They're in groups there: the
 Western ones plain, the Iranian ones in their songs' turquoise, the toys in
-the children's songs' blue; the one that's on is red, as every switch. Each
-is a recipe: how strong each overtone is, how it fades, what strikes it (a
-short burst of noise). The santur's, the tar's, the setar's and the bowl's
+the children's songs' blue; the one that's on is red, as every switch.
+Under a song's title there's a menu of them too, in the same rows and
+colours. It's the same choice as in Settings, kept till another's made, as
+the other switches on that bar are: one sound for the whole app, and none
+suggested for a song.
+
+Each is a recipe: how strong each overtone is, how it fades, what strikes
+it (a short burst of noise). The santur's, the tar's, the setar's and the bowl's
 are measured on recordings of real ones, the electric piano's, the
 harpsichord's, the classical and acoustic guitars', the harp's, the
 accordion's, the marimba's and the music box's on sampled ones, all only

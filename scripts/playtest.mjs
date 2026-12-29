@@ -1278,6 +1278,36 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
+  // The sound, chosen under a song's title: the same choice as in Settings,
+  // heard at once, in the song playing too, and kept for the next song.
+  // (What sounds is told by what a note's made of, not by what the menu says.)
+  {
+    const got = await b.js(`const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, p = window.__hannah.player, menu = $('#song-sound');
+      const made = {}, C = BaseAudioContext.prototype;
+      for (const k of ['createOscillator', 'createBufferSource', 'createBiquadFilter', 'createGain']) { const was = C[k]; C[k] = function (...a) { made[k] = (made[k] || 0) + 1; return was.apply(this, a); }; }
+      const sound = await import(performance.getEntriesByType('resource').map(e => e.name).find(u => /js\\/sound\\.js/.test(u)));
+      const clear = () => { for (const k in made) delete made[k]; }, note = () => { clear(); sound.playNote(60, 0, 0.1)?.(); return JSON.stringify(made); };
+      const state = () => [menu.value, $('[data-instrument].on').dataset.instrument, JSON.parse(localStorage.getItem('hannah.instrument'))].join();
+      const pick = v => { menu.value = v; menu.dispatchEvent(new Event('change')); };
+      location.hash = '#/play/hot-cross-buns?view=falling'; await wait(500);
+      r.all = [...menu.options].map(o => o.value).join() === [...document.querySelectorAll('[data-instrument]')].map(x => x.dataset.instrument).join() && menu.options.length;
+      sound.unlock(); const piano = note();
+      $('#song-about').click(); clear(); pick('organ'); r.sampled = !!made.createOscillator; r.organ = state(); r.open = !$('#song-info').hidden;
+      const organ = note(); r.heard = organ !== piano;
+      await p.play(); await wait(200); pick('tar'); const tar = note(); r.playing = [p.playing, tar !== organ && tar !== piano].join(); p.pause();
+      location.hash = '#/'; await wait(150); location.hash = '#/play/silent-night'; await wait(400); r.next = [state(), note() === tar].join();
+      $('[data-instrument=piano]').click(); r.settings = [state(), note() === piano].join();
+      localStorage.removeItem('hannah.instrument');
+      return r;`);
+    const want = { all: 16, sampled: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', settings: 'piano,piano,piano,true' };
+    const off = Object.keys(want).filter(k => got[k] !== want[k]);
+    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, heard at once, kept, and the same choice as in Settings");
+    checkErrors("the sound, under a song's title");
+  }
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
   // The sounds: each chosen in Settings is kept, plays a few notes, and
   // plays on the piano's keys, held and let go, with nothing left sounding.
   {
