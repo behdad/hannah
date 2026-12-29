@@ -3,7 +3,7 @@
 // of real instruments, or written by ear.)
 //
 //   rows     how strong each overtone is, dB, at a few notes; between them, something between
-//   ratio    the overtones' places, if not 1, 2, 3… (a music box's)
+//   ratio    the overtones' places, if not 1, 2, 3… (a bar's, a bowl's)
 //   alone    the first so many have an oscillator each; the rest share, in `groups`
 //   pairs    of those, how many are two strings a little out of tune, `apart` cents
 //   fade     how far down overtone k of a note is after t seconds, dB
@@ -17,12 +17,13 @@
 //   glide    sharp by so many cents when plucked, and for how long
 //   beside   the strings beside it, ringing with it, between its overtones
 //   octave   a second set of strings an octave up, plucked so long after
+//   beats    of the first few, those that are two, so many beats a second apart
 //   knock    what strikes it: a short burst of noise, or a few
 //   off      and what's heard as it's let go
 //   ting     a high partial of its own, gone at once
-//   holds    sounds as long as it's held
+//   holds    sounds as long as it's held; rings: or for so many seconds, not 4
 
-export const INSTRUMENTS = ['piano', 'electric', 'organ', 'harpsichord', 'box', 'santur', 'tar', 'setar', 'cats'];
+export const INSTRUMENTS = ['piano', 'electric', 'organ', 'harpsichord', 'guitar', 'santur', 'tar', 'setar', 'box', 'marimba', 'bowl', 'cats'];
 
 const drop = (db, tau, t) => db * (1 - Math.exp(-t / tau));
 
@@ -142,11 +143,68 @@ export const RECIPES = {
     glide: { cents: 12, for: 0.15 }, beside: { db: -33, fade: 9 },
     knock: [{ hz: 5200, q: 0.35, db: -2, for: 0.03 }, { hz: 420, q: 0.8, db: -17, for: 0.014 }],
   },
+  // Nylon strings on a box of thin wood, plucked with a fingertip: round,
+  // and the high overtones are gone at once.  The thump under it is the box.
+  guitar: {
+    rows: [
+      [40, [-6, 0, -8, -16, -20, -22, -21, -23, -26, -27, -29, -31, -32, -36, -36]],
+      [48, [-4, 0, -9, -17, -21, -23, -21, -23, -26, -27, -28, -31, -32, -36, -36]],
+      [57, [0, -9, -11, -17, -19, -24, -27, -24, -26, -24, -26, -31, -36, -36, -38]],
+      [64, [0, -3, -10, -13, -19, -21, -19, -24, -23, -24, -29, -31, -33, -32, -35]],
+      [72, [0, -5, -17, -25, -23, -23, -25, -28, -31, -32, -34, -33, -39, -42, -42]],
+      [84, [0, -5, -24, -17, -21, -26, -31, -30, -35, -40, -44, -50, -60, -60, -60]],
+    ],
+    alone: 5, pairs: 0, apart: 0, groups: [[6, 7], [8, 10], [11, 15]],
+    top: { db: -31, slope: 9, fade: (t, khz) => (50 + 16 * khz) * t },
+    fade: (t, k, m) => (14 + 3.4 * (k - 1)) * 2 ** ((m - 60) / 28) * t,
+    attack: 0.002, release: 0.22, touch: 0.9, loudness: 1, sharp: true, uneven: 1,
+    knock: [{ hz: 1900, q: 0.5, db: -19, for: 0.012 }, { hz: 115, q: 1.6, db: 6, for: 0.04 }, { hz: 230, q: 2, db: 0, for: 0.03 }],
+  },
+  // Wooden bars, struck with a soft mallet, over tubes: the note, one two
+  // octaves up, and the knock of the wood.
+  marimba: {
+    ratio: [1, 3, 4, 9.8],
+    rows: [
+      [40, [-1, -18, -2, -9]],
+      [48, [0, -21, -4, -10]],
+      [57, [0, -25, -5, -13]],
+      [62, [0, -32, -11, -22]],
+      [71, [0, -42, -17, -34]],
+      [84, [0, -60, -32, -60]],
+    ],
+    alone: 4, pairs: 0, apart: 0, groups: [],
+    fade: (t, k, m) => [34, 50, 95, 190][k - 1] * 2 ** ((m - 60) / 24) * t,
+    times: [0.03, 0.1, 0.3, 0.8, 2, 6, 12],
+    attack: 0.002, release: 0.35, touch: 1, loudness: 1,
+    knock: { hz: 750, q: 0.8, db: -15, for: 0.012 },
+  },
+  // A bowl of bronze, struck with a felt mallet.  Its overtones aren't a
+  // string's (the next is an octave and a fourth and a bit above it, and
+  // no note of the song), so the bowl's own has to lead them, down where a
+  // tablet hardly sounds it too: there the octave helps.  Each is two, a
+  // beat or a few a second apart: that's the slow swell.
+  bowl: {
+    ratio: [1, 2, 2.71, 5.1, 7.9, 11.1],
+    rows: [
+      [40, [0, -3, -20, -29, -36, -44]],
+      [55, [0, -10, -16, -24, -30, -38]],
+      [67, [0, -22, -14, -22, -30, -40]],
+      [84, [0, -60, -17, -30, -42, -60]],
+    ],
+    beats: [0.9, 0, 2.3, 3.6],
+    alone: 6, pairs: 0, apart: 0, groups: [],
+    fade: (t, k, m) => [4, 9, 6.5, 11, 20, 30][k - 1] * 2 ** ((m - 60) / 34) * t,
+    attack: 0.004, release: 1.6, touch: 1, loudness: 1, rings: 12,
+    knock: { hz: 800, q: 0.7, db: -27, for: 0.012 },
+  },
 };
 
 // What makes each as loud as the piano, in dB, every third note from A1:
 // measured, note by note (as the ear weighs it), then over whole songs.
 export const LEVELS = {
+  guitar: [-1.9, -1.1, -2.7, -3.4, -3.7, -4.5, -3.6, -3.6, -2.8, -3, -4.5, -4.1, -4.3, -3.5, -2.6, -2.3, -1.9, -2.7, -1.9, -2.7, -2.6, -2.4],
+  marimba: [0.3, 0.3, -1, -1.7, -1.7, -1.6, -1.4, -0.7, -0.5, 0.3, -0.4, -0.5, -0.1, 0.6, 0.6, 0.6, 0.7, 0.7, 0.7, 0.8, 0.8, 0.9],
+  bowl: [2.7, 2.1, -0.4, -2, -2.9, -3.6, -4, -4.2, -4.4, -4.7, -5.9, -6.3, -6.2, -5.8, -6, -6.3, -6.6, -6.9, -7.1, -7.4, -7.7, -7.9],
   harpsichord: [-8.4, -7.4, -8.5, -9, -9.3, -9, -8.9, -7.4, -9, -6.5, -7.1, -7.7, -6.7, -4.6, -3.9, -3.8, -3.5, -2.9, -2.2, -1.9, -1.4, -1.7],
   setar: [-8.3, -8.1, -9.3, -9.8, -10.4, -8.8, -9.7, -8.6, -7.6, -7.1, -6.3, -4.7, -3.6, -2.3, -2.3, -1.9, -1, -0.5, -0.4, 0.6, 0.8, 1.1],
   electric: [-2.2, -2.3, -4.2, -5.5, -6.2, -6.6, -6.7, -6.5, -6, -5.5, -5.6, -5.1, -4.4, -3.5, -3.4, -3.3, -3.1, -2.8, -2.5, -2.3, -2.4, -2.7],

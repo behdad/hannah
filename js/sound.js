@@ -139,7 +139,7 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
 
 // A key held down: till it's let go (what this returns), or it has died
 // away; an organ's pipe, or a cat, goes on, though not for ever.
-export const holdNote = (midi, velocity) => playNote(midi, 0, instrument === 'cats' || RECIPES[instrument]?.holds ? 12 : 4, velocity);
+export const holdNote = (midi, velocity) => playNote(midi, 0, instrument === 'cats' || RECIPES[instrument]?.holds ? 12 : RECIPES[instrument]?.rings || 4, velocity);
 
 function playPiano(midi, when, dur, velocity) {
   const t0 = Math.max(when, ctx.currentTime), end = t0 + dur;
@@ -216,6 +216,9 @@ function playPiano(midi, when, dur, velocity) {
   return finish({ out, oscs, t0, end, release });
 }
 
+// How long after it's let go a note's over: 60 dB down, or more.
+const tail = release => Math.min(release * 3, 3.6);
+
 // What any note does once it's going: joins the wheels, clears up after
 // itself, and can be stopped (what this returns), sooner or before it's
 // begun.  oscs: the first the last to end; others: what has no pitch.
@@ -241,7 +244,7 @@ function finish({ out, oscs, others = [], t0, end, release, letGo, off }) {
     g.setTargetAtTime(0.0001, now, release / 3);
     letGo?.(now);
     off?.(now);
-    for (const o of all) { try { o.stop(now + release * 3); } catch {} }
+    for (const o of all) { try { o.stop(now + tail(release)); } catch {} }
   };
 }
 
@@ -317,16 +320,20 @@ function playRecipe(midi, when, dur, velocity) {
     // (Once it's too faint to hear it stops: a dozen for each note, all
     // running to the end, are a lot for an old tablet.  The first stays:
     // the note's over when it is.)
+    // (Let go, all of it fades besides: a bowl's for seconds.)
+    const last = dur + tail(r.release);
     let gone = 0.1;
-    while (oscs.length && gone < dur && fade(gone, k, midi) - 20 * Math.log10(amp / loud) < 58) gone += 0.1;
-    o.stop(oscs.length && gone < dur ? t0 + gone : end + r.release * 3);
+    while (oscs.length && gone < last && fade(gone, k, midi) + 26 * Math.max(0, gone - dur) / r.release - 20 * Math.log10(amp / loud) < 58) gone += 0.1;
+    o.stop(t0 + (oscs.length ? Math.min(gone, last) : last));
     oscs.push(o);
   };
   const brighter = k => hard ** (r.touch * Math.min(1.5, (k - 1) / 3));
   for (let k = 1; k <= Math.min(r.alone, count); k++) {
     const hz = f * (r.ratio?.[k - 1] ?? k), amp = loud * strong[k - 1] * brighter(k);
     if (!amp || hz > 13000) continue;
-    if (k <= r.pairs) { add(hz, -r.apart / 2, amp * 0.6, k); add(hz, r.apart / 2, amp * 0.4, k); }
+    const beats = r.beats?.[k - 1];
+    if (beats) { add(hz - beats / 2, 0, amp * 0.65, k); add(hz + beats / 2, 0, amp * 0.35, k); }
+    else if (k <= r.pairs) { add(hz, -r.apart / 2, amp * 0.6, k); add(hz, r.apart / 2, amp * 0.4, k); }
     else add(hz, 0, amp, k);
   }
   const n = r.rows.findIndex(([m]) => m >= midi), near = n < 0 ? r.rows.length - 1 : n && midi - r.rows[n - 1][0] < r.rows[n][0] - midi ? n - 1 : n;

@@ -1300,7 +1300,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
         playNote(60, audioContext().currentTime + 1, 1)();   // (stopped before it's begun)
         r[n] = made.length - at;
       }
-      buttons[0].click(); await wait(2600);
+      // (A bowl rings on for some four seconds.)
+      buttons[0].click(); for (let i = 0; i < 60 && made.some(o => !o.over); i++) await wait(100);
       r.left = made.filter(o => !o.over).length;
       C.createOscillator = was; localStorage.removeItem('hannah.instrument');
       return r;`);

@@ -867,30 +867,38 @@ speaker), broke the sound up there. The sample rate is the browser's
 choice: that tablet's was 48 kHz already, and 44.1 was no faster.
 
 Other instruments (`js/instruments.js`): an electric piano, an organ, a
-harpsichord, a music box, a santur, a tar, a setar, and cats. Each is a
-recipe: how strong each overtone is, how it fades, what strikes it (a short
-burst of noise). The santur's, the tar's and the setar's are measured on
-recordings of real ones, the electric piano's, the harpsichord's and the
-music box's on sampled ones, all only measured, none used; the organ's and
-the cats' are made up. Behdad chose them by ear, among others. What a
-plucked one needs, or it's a dull harp: overtones up to 12 kHz (a setar's
-gone in a third of a second, a harpsichord's going on), all starting
-together, and the nail's or the quill's scratch at its full strength from
-the first instant. Each is as loud as the piano, note by note, and over
-whole songs within 1 dB (integrated loudness: by their peaks, the tar came
-out 3 dB too soft), and is about as much work for the device as the piano,
-or less: an overtone too faint to hear stops. The struck and plucked ones
-start as quickly as the piano; the organ reaches half its loudness some 8 ms
-later. An organ's note, and a cat's, last as long as the key is held (12
-seconds at most, in case a finger's lifting is missed); any other's, till it
-has died away.
+harpsichord, a guitar, a santur, a tar, a setar, a music box, a marimba, a
+singing bowl, and cats: with the piano twelve, so Settings shows three full
+rows of four on a tablet (more should come by fours). Each is a recipe: how
+strong each overtone is, how it fades, what strikes it (a short burst of
+noise). The santur's, the tar's, the setar's and the bowl's are measured on
+recordings of real ones, the electric piano's, the harpsichord's, the
+guitar's, the marimba's and the music box's on sampled ones, all only
+measured, none used; the organ's and the cats' are made up. Behdad chose
+them by ear, among others. What a plucked one needs, or it's a dull harp:
+overtones up to 12 kHz (a setar's gone in a third of a second, a
+harpsichord's going on, a nylon guitar's soft and gone at once), all
+starting together, and the nail's or the quill's scratch at its full
+strength from the first instant. Each is as loud as the piano, note by note,
+and over whole songs within 1 dB (integrated loudness: by their peaks, the
+tar came out 3 dB too soft), and in a busy song takes the device from half
+the piano's work (the marimba) to not quite twice it (the setar, the
+harpsichord): an overtone too faint to hear stops. The struck and plucked
+ones start as quickly as the piano; the organ reaches half its loudness some
+8 ms later. An organ's note, and a cat's, last as long as the key is held
+(12 seconds at most, in case a finger's lifting is missed); any other's,
+till it has died away. A guitar has a thump under the pluck, its box. A
+bowl's overtones aren't a string's, and the next above its own note is no
+note of the tune, so its own leads by more than a real one's does; it rings
+on for a second or two when it's let go, each note under the next.
 
 A cat says "meow": a buzz through a nose and a mouth. What makes it an M,
 and not a V ("viaw"), is that the lips are shut for a seventh of a second,
-humming as loud as the vowel (longer than people's: Behdad's choice), with the nose's band about 1000 Hz,
-which is gone at once as they open: so people's recorded "me" and "veal"
-differ. Then "ee", "ah" as long as it's held, and "ow". In a song the M
-comes just before the beat, and the "eow" on it; a key tapped hums at once.
+humming as loud as the vowel (longer than people's: Behdad's choice), with
+the nose's band about 1000 Hz, which is gone at once as they open: so
+people's recorded "me" and "veal" differ. Then "ee", "ah" as long as it's
+held, and "ow". In a song the M comes just before the beat, and the "eow" on
+it; a key tapped hums at once.
 
 ## Sheet music
 
