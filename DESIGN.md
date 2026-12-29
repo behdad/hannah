@@ -886,8 +886,8 @@ seconds at most, in case a finger's lifting is missed); any other's, till it
 has died away.
 
 A cat says "meow": a buzz through a nose and a mouth. What makes it an M,
-and not a V ("viaw"), is that the lips are shut for a tenth of a second,
-humming nearly as loud as the vowel, with the nose's band about 1000 Hz,
+and not a V ("viaw"), is that the lips are shut for a seventh of a second,
+humming as loud as the vowel (longer than people's: Behdad's choice), with the nose's band about 1000 Hz,
 which is gone at once as they open: so people's recorded "me" and "veal"
 differ. Then "ee", "ah" as long as it's held, and "ow". In a song the M
 comes just before the beat, and the "eow" on it; a key tapped hums at once.
