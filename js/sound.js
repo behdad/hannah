@@ -359,57 +359,62 @@ function playRecipe(midi, when, dur, velocity) {
   return finish({ out, oscs, others, t0, end, release: r.release, off: r.off && (t => knock(master, r.off, loud, t)) });
 }
 
-// A cat: a buzz through a mouth.  "Mee-ah" as it's struck, "ah" as long as
-// it's held, and "ow" as it's let go.  On the note at once, or it would be
-// heard as another.
-const MOUTH = { m: [300, 1100, 2700], i: [480, 2500, 3500], a: [950, 1750, 3100], u: [430, 950, 2700] };
-let buzz;
+// A cat: "meow", by a throat's buzz through a nose and a mouth.  What makes
+// it an M, and not a V, as measured on people saying "me" and "veal": the
+// lips shut, a hum nearly as loud as the vowel for a tenth of a second,
+// with a band about 1000 Hz (the nose's) that's gone at once as they open.
+const SAYS = { i: [330, 2700, 3500], a: [900, 1500, 2900], u: [430, 850, 2600] }, HUM = 0.8, NOSE = 0.5, SHUT = 0.1;
+let throat;
 function playCat(midi, when, dur, velocity) {
-  const t0 = Math.max(when, ctx.currentTime), end = t0 + dur, f = frequency(midi), hard = velocity / 0.8, release = 0.2;
-  if (!buzz) {
-    const re = new Float32Array(33), im = new Float32Array(33);
-    for (let k = 1; k <= 32; k++) { im[k] = Math.cos(phase(k)) / k ** 0.9; re[k] = -Math.sin(phase(k)) / k ** 0.9; }
-    buzz = ctx.createPeriodicWave(re, im, { disableNormalization: true });
-  }
-  const loud = 0.1 * hard * evenly('cats', midi);
+  const f = frequency(midi), hard = velocity / 0.8, release = 0.26, now = ctx.currentTime;
+  const shut = Math.max(0.055, Math.min(SHUT, dur * 0.3));
+  // (A song's note is known ahead: its M comes just before the beat, and
+  // the "eow" on it, as when it's sung.  A key's can't.)
+  const t0 = Math.max(when - shut * 0.8, now), open = t0 + shut, end = Math.max(when, now) + dur;
+  throat ||= (() => {
+    const im = new Float32Array(41), re = new Float32Array(41);
+    for (let k = 1; k <= 40; k++) { im[k] = Math.cos(phase(k)) / k ** 0.75; re[k] = -Math.sin(phase(k)) / k ** 0.75; }
+    return ctx.createPeriodicWave(re, im, { disableNormalization: true });
+  })();
+  const loud = 0.12 * hard * evenly('cats', midi), size = 2 ** ((midi - 64) / 48);   // (a higher voice, a smaller cat)
   const out = ctx.createGain(), g = out.gain;
   g.setValueAtTime(0.0001, t0);
-  g.exponentialRampToValueAtTime(0.7, t0 + 0.012);
-  g.linearRampToValueAtTime(1, t0 + 0.09);
-  g.setTargetAtTime(0.62, t0 + 0.2, 0.25);
+  g.exponentialRampToValueAtTime(1, t0 + 0.012);
+  g.setValueAtTime(1, open + 0.12);
+  g.setTargetAtTime(0.65, open + 0.12, 0.25);
   g.setTargetAtTime(0.0001, end, release / 3);
   out.connect(master);
-  // (A higher voice, a smaller cat, a smaller mouth.)
-  const size = 2 ** ((midi - 64) / 40);
   const o = ctx.createOscillator(), v = ctx.createGain();
-  o.setPeriodicWave(buzz); o.frequency.value = f; v.gain.value = loud;
-  o.detune.setValueAtTime(-60, t0); o.detune.linearRampToValueAtTime(0, t0 + 0.035);
+  o.setPeriodicWave(throat); o.frequency.value = f; v.gain.value = loud;
   o.connect(v);
-  // The note itself, whatever the mouth does with it.
-  const body = ctx.createOscillator(), b = ctx.createGain();
-  body.frequency.value = f; b.gain.value = loud * 0.55;
-  body.connect(b).connect(out);
+  const part = (type, q) => { const b = ctx.createBiquadFilter(), a = ctx.createGain(); b.type = type; b.Q.value = q; v.connect(b).connect(a).connect(out); return [b.frequency, a.gain]; };
+  // The nose: shut in an instant.
+  const [N, n] = part('bandpass', 3);
+  N.value = Math.max(1000 * size, f * 1.9);
+  n.setValueAtTime(NOSE, t0); n.setValueAtTime(NOSE, open); n.linearRampToValueAtTime(0, open + 0.012);
+  // The throat (which lets the note itself through, whatever's said), and the mouth.
+  const uAt = dur < 3 ? Math.max(open + 0.13, open + (end - open) * 0.5) : end - 0.05;
   const mouths = [0, 1, 2].map(i => {
-    const bp = ctx.createBiquadFilter(), a = ctx.createGain(), F = bp.frequency;
-    bp.type = 'bandpass'; bp.Q.value = [4, 7, 8][i];
-    a.gain.value = [1.5, 1.3, 0.5][i];
-    const hz = s => Math.min(9000, Math.max(MOUTH[s][i] * size, i ? 0 : f * 0.95));
-    F.setValueAtTime(hz('m'), t0);
-    F.exponentialRampToValueAtTime(hz('i'), t0 + 0.055);
-    F.setTargetAtTime(hz('a'), t0 + 0.09, 0.05);
-    if (end - 0.1 > t0 + 0.4) F.setValueAtTime(hz('a'), t0 + 0.4);   // (there: no more to work out, sample by sample)
-    F.setTargetAtTime(hz('u'), Math.max(t0 + 0.12, end - 0.1), 0.06);
-    v.connect(bp).connect(a).connect(out);
+    const [F, a] = i ? part('bandpass', [0, 7, 8][i]) : part('lowpass', 5);
+    const hz = s => Math.min(10000, Math.max(SAYS[s][i] * size, i ? 0 : f * 1.05)), wide = [1, 1.9, 1.2][i];
+    a.setValueAtTime(i ? 0.006 : HUM, t0); a.setValueAtTime(i ? 0.006 : HUM, open); a.linearRampToValueAtTime(wide, open + 0.012);
+    F.setValueAtTime(i ? hz('i') : Math.max(260 * size, f * 1.05), t0);
+    if (!i) { F.setValueAtTime(Math.max(260 * size, f * 1.05), open); F.linearRampToValueAtTime(hz('i'), open + 0.02); }
+    // "ee" for a moment, "ah" as long as it's held, then "ow".
+    const eh = Math.min(0.075, (end - open) * 0.25), ah = open + eh + 0.07;
+    F.setValueAtTime(hz('i'), open + Math.max(0.021, eh));
+    F.exponentialRampToValueAtTime(hz('a'), ah);
+    F.setValueAtTime(hz('a'), Math.max(ah, uAt));
+    F.exponentialRampToValueAtTime(hz('u'), Math.max(ah, uAt) + 0.14);
     return { F, to: hz('u') };
   });
-  // (Held, it wavers.)
   const sway = ctx.createOscillator(), depth = ctx.createGain();
   sway.frequency.value = 5.2;
-  depth.gain.setValueAtTime(0, t0); depth.gain.setTargetAtTime(14, t0 + 0.35, 0.25);
-  sway.connect(depth); depth.connect(o.detune); depth.connect(body.detune);
-  for (const x of [o, body, sway]) { x.start(t0); x.stop(end + release * 3); }
-  return finish({ out, oscs: [o, body], others: [sway], t0, end, release, letGo: now => {
-    for (const { F, to } of mouths) { F.cancelScheduledValues(now); F.setTargetAtTime(to, now, 0.045); }
+  depth.gain.setValueAtTime(0, t0); depth.gain.setTargetAtTime(14, open + 0.35, 0.25);
+  sway.connect(depth).connect(o.detune);
+  for (const x of [o, sway]) { x.start(t0); x.stop(end + release * 3); }
+  return finish({ out, oscs: [o], others: [sway], t0, end, release, letGo: at => {
+    for (const { F, to } of mouths) { if (F.cancelAndHoldAtTime) F.cancelAndHoldAtTime(at); else F.cancelScheduledValues(at); F.setTargetAtTime(to, at, 0.04); }
   } });
 }
 
