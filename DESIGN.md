@@ -693,6 +693,10 @@ flips light and dark).
   nor while the song waits for her, the finger it waits for being lit. A hand the song doesn't use isn't shown.
   Not on the sheet music, which shows the fingers by the notes and
   needs its room.
+- *Sound:* what the app's own notes, the keys and the games sound like
+  (see Sound). Choosing one plays a few notes of it; a song that's
+  playing on meanwhile turns into it instead. It's the listener's own
+  choice, as light or dark is, so it isn't in a song's address.
 - *Light or dark*: light (the default), dark, or automatic (as the
   tablet is), as in Eneri. It's set before the first paint (index.html), so a dark page
   never flashes light. Dark is Eneri's: a near-black page, dark grey
@@ -861,6 +865,23 @@ browser's own figures), so a tapped note is heard a sixth of a second
 late; a hint of 0, the smallest buffer of all (3 ms, 112 ms to the
 speaker), broke the sound up there. The sample rate is the browser's
 choice: that tablet's was 48 kHz already, and 44.1 was no faster.
+
+Other instruments (`js/instruments.js`): an electric piano, an organ, a
+music box, a santur, a tar, and cats. Each is a recipe: how strong each
+overtone is, how it fades, what strikes it (a short burst of noise). The
+santur's and the tar's are measured on recordings of real ones, the electric
+piano's and the music box's on sampled ones, all only measured, none used;
+the organ's and the cats' are made up. Behdad chose them by ear, among
+others. Each is as loud as the piano, note by note, and over whole songs
+within 1 dB (integrated loudness: by their peaks, the tar came out 3 dB too
+soft), and is about as much work for the device as the piano, or less: an
+overtone too faint to hear stops. The struck and plucked ones start as
+quickly as the piano; the organ and the cats reach half their loudness some
+8 ms later. An organ's note, and a cat's, last as long as the key is held
+(12 seconds at most, in case a finger's lifting is missed); any other's,
+till it has died away. A cat's says "mee-ah", and "ow" as it's let go,
+through three filters, a mouth's shape; its pitch is right within 35 ms, or
+the note would be heard as another.
 
 ## Sheet music
 

@@ -8,7 +8,8 @@ import { Keyboard } from './keyboard.js';
 import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { steady, Player } from './player.js';
-import { unlock, playNote, playClick, audioContext, setVolume, turn, fromKeyboard } from './sound.js';
+import { INSTRUMENTS } from './instruments.js';
+import { unlock, playNote, holdNote, setInstrument, playClick, audioContext, setVolume, turn, fromKeyboard } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, flowerSvg } from './cats.js';
@@ -57,9 +58,12 @@ const settings = {
   sheetLabels: store.get('sheetLabels', true), // the same on the sheet music, or just the notes
   lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
   chords: store.get('chords', true),    // the chords' names: above the notes, and by the words
+  instrument: store.get('instrument', 'piano'),   // what everything sounds like (instruments.js)
 };
 const PLAYS = ['both', 'left', 'right', 'none'];
 let listener = null;   // the microphone's, once asked for (Listen, below)
+if (!INSTRUMENTS.includes(settings.instrument)) settings.instrument = 'piano';
+setInstrument(settings.instrument);
 if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
 // Is this hand in use (its hand lit in the bar)?  And does the app play it?
 // (Waiting, she plays it: the app's silent.)
@@ -722,7 +726,7 @@ const held = new Map();   // midi → stop
 function press(midi, velocity) {   // (how hard: a MIDI keyboard's; else as the app's own)
   if (held.has(midi)) return;
   unlock();
-  held.set(midi, playNote(midi, 0, 4, velocity));
+  held.set(midi, holdNote(midi, velocity));
   listener?.hush(midi, 2);
   // Waiting for her: the right key lets the song go on (its finger's cat
   // is already on it); a wrong one, while it waits, flashes, and the song
@@ -871,7 +875,7 @@ function pianoLift(midi) {
 pianoKb.onPress = (midi, velocity) => {
   if (pianoHeld.has(midi)) return;
   unlock();
-  pianoHeld.set(midi, playNote(midi, 0, 4, velocity));
+  pianoHeld.set(midi, holdNote(midi, velocity));
   pianoStruck(midi);
   recorder.press(midi);
 };
@@ -918,7 +922,7 @@ const spaceOn = () => space.state !== 'ready' && space.state !== 'over';
 spaceKb.onPress = (midi, velocity) => {
   if (spaceHeld.has(midi)) return;
   unlock();
-  spaceHeld.set(midi, playNote(midi, 0, 4, velocity));
+  spaceHeld.set(midi, holdNote(midi, velocity));
   listener?.hush(midi, 1);
   space.strike(midi);
 };
@@ -1176,7 +1180,7 @@ const copyOn = () => copy.state !== 'ready' && copy.state !== 'over';
 copyKb.onPress = (midi, velocity) => {
   if (copyHeld.has(midi)) return;
   unlock();
-  copyHeld.set(midi, playNote(midi, 0, 4, velocity));
+  copyHeld.set(midi, holdNote(midi, velocity));
   listener?.hush(midi, 1);
   copy.strike(midi);
 };
@@ -1332,12 +1336,12 @@ walkKb.onPress = (midi, velocity) => {
   walk.strike();   // (first: it's timed)
   unlock();
   listener?.hush(midi, 1);
-  walkHeld.set(midi, playNote(midi, 0, 4, velocity));
+  walkHeld.set(midi, holdNote(midi, velocity));
   walk.held = true;
 };
 walkKb.onRelease = midi => { walkHeld.get(midi)?.(); walkHeld.delete(midi); walk.held = walkHeld.size > 0; };
 // (The garden, by a finger, or the space bar: held as a key is.)
-const walkTap = by => { walk.strike(); unlock(); listener?.hush(67, 1); walkHeld.get(by)?.(); walkHeld.set(by, playNote(67, 0, 4, 0.7)); walk.held = true; };
+const walkTap = by => { walk.strike(); unlock(); listener?.hush(67, 1); walkHeld.get(by)?.(); walkHeld.set(by, holdNote(67, 0.7)); walk.held = true; };
 function layoutWalk() {
   if ($('#walk').hidden) return;
   walkKb.build($('#walk-keyboard').clientWidth >= 700 ? [55, 84] : [60, 79], { exact: true });
@@ -1556,7 +1560,7 @@ const burglarOn = () => burglar.state !== 'ready' && burglar.state !== 'open';
 burglarKb.onPress = (midi, velocity) => {
   if (burglarHeld.has(midi)) return;
   unlock();
-  burglarHeld.set(midi, playNote(midi, 0, 4, velocity));
+  burglarHeld.set(midi, holdNote(midi, velocity));
   burglar.strike(midi);
 };
 burglarKb.onRelease = midi => { burglarHeld.get(midi)?.(); burglarHeld.delete(midi); };
@@ -2042,7 +2046,7 @@ const midiOn = (midi, v) => {
     fromMidi.set(midi, () => { kb.keys[midi]?.classList.remove('pressed'); kb.onRelease(midi); });
   } else {
     unlock();
-    const stop = fromKeyboard(() => playNote(midi, 0, 4, velocity)), key = $(`.piano-link [data-midi="${midi}"]`);
+    const stop = fromKeyboard(() => holdNote(midi, velocity)), key = $(`.piano-link [data-midi="${midi}"]`);
     key?.classList.add('on');
     if (key) hopCardCat(key);
     fromMidi.set(midi, () => { stop(); key?.classList.remove('on'); });
@@ -2752,6 +2756,7 @@ function syncButtons() {
   for (const b of document.querySelectorAll('[data-sheet-labels]')) b.classList.toggle('on', b.dataset.sheetLabels === String(settings.sheetLabels));
   for (const b of document.querySelectorAll('[data-lyrics]')) b.classList.toggle('on', b.dataset.lyrics === String(settings.lyrics));
   for (const b of document.querySelectorAll('[data-chords]')) b.classList.toggle('on', b.dataset.chords === String(settings.chords));
+  for (const b of document.querySelectorAll('[data-instrument]')) b.classList.toggle('on', b.dataset.instrument === settings.instrument);
   // Not every song: the menu says so, in the kind's tint.
   $('.style').classList.toggle('chosen', settings.style !== 'all');
   $('.style').className = $('.style').className.replace(/\s*cat-\S+/g, '') + ` cat-${settings.style}`;
@@ -2843,6 +2848,20 @@ for (const b of document.querySelectorAll('[data-chords]')) {
     store.set('chords', settings.chords);
     applyChords();
     syncButtons();
+  });
+}
+// The sound: a few notes of it, as it's chosen (unless a song is playing
+// on meanwhile: that turns into it).
+let sample = [];
+for (const b of document.querySelectorAll('[data-instrument]')) {
+  b.addEventListener('click', () => {
+    settings.instrument = b.dataset.instrument;
+    store.set('instrument', settings.instrument);
+    setInstrument(settings.instrument);
+    syncButtons();
+    for (const stop of sample) stop();
+    const ctx = unlock();
+    sample = !ctx || player.playing ? [] : [60, 64, 67, 72].map((m, i) => playNote(m, ctx.currentTime + 0.02 + i * 0.22, i < 3 ? 0.21 : 0.9));
   });
 }
 for (const b of document.querySelectorAll('[data-lyrics]')) {

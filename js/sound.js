@@ -1,9 +1,11 @@
-// A piano-like sound, made on the device with Web Audio (no recordings to
-// download): each note's overtones as strong as a real piano string's, a
-// quick strike, and each overtone fading at its own pace, the higher the
-// sooner.  A note struck softer is duller, harder brighter.
+// The sounds, made on the device with Web Audio (no recordings to
+// download): a piano, or another instrument (instruments.js).  The piano:
+// each note's overtones as strong as a real piano string's, a quick
+// strike, and each overtone fading at its own pace, the higher the sooner.
+// A note struck softer is duller, harder brighter.
 
 import { frequency } from './music.js';
+import { INSTRUMENTS, RECIPES, LEVELS } from './instruments.js';
 
 let ctx, master, speaker, level = 1;
 
@@ -124,10 +126,22 @@ function waveOf(from, to, row = 0) {
   })();
 }
 
+// Which instrument plays, all over the app.
+let instrument = 'piano';
+export const setInstrument = name => { instrument = INSTRUMENTS.includes(name) ? name : 'piano'; };
+
 // One note: from `when` (audio clock, seconds) for `dur` seconds.
 // Returns a function that stops it early.
 export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
   if (!ctx) return () => {};
+  return (instrument === 'piano' ? playPiano : instrument === 'cats' ? playCat : playRecipe)(midi, when, dur, velocity);
+}
+
+// A key held down: till it's let go (what this returns), or it has died
+// away; an organ's pipe, or a cat, goes on, though not for ever.
+export const holdNote = (midi, velocity) => playNote(midi, 0, instrument === 'cats' || RECIPES[instrument]?.holds ? 12 : 4, velocity);
+
+function playPiano(midi, when, dur, velocity) {
   const t0 = Math.max(when, ctx.currentTime), end = t0 + dur;
   const f = frequency(midi);
   const low = clamp((60 - midi) / 24);     // 0 from middle C up, 1 from C2 down
@@ -199,11 +213,20 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
     const amp = loud * (strong[from - 1] + (i ? 0 : 0.7 * edge)) * hard ** TOUCH_HIGH, k = (from + to) / 2;
     if (amp) add(f * sharp(k), 0, amp, k, waveOf(from, to, row));
   });
+  return finish({ out, oscs, t0, end, release });
+}
+
+// What any note does once it's going: joins the wheels, clears up after
+// itself, and can be stopped (what this returns), sooner or before it's
+// begun.  oscs: the first the last to end; others: what has no pitch.
+function finish({ out, oscs, others = [], t0, end, release, letGo }) {
+  const g = out.gain;
   const note = byKeyboard && { oscs, joined: false };
   if (note) {
     ringing.add(note);
     if (turned.bend || turned.wobble) join(note);
   }
+  const all = [...oscs, ...others];
   oscs[0].onended = () => {
     out.disconnect();
     ringing.delete(note);
@@ -212,11 +235,161 @@ export function playNote(midi, when = 0, dur = 0.5, velocity = 0.8) {
   return () => {
     const now = ctx.currentTime;
     if (now >= end) return;
-    if (now < t0) { for (const o of oscs) o.stop(); return; }   // (not begun: else a blip, its gain not yet set)
+    if (now < t0) { for (const o of all) { try { o.stop(); } catch {} } return; }   // (not begun: else a blip, its gain not yet set)
     if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(now); else g.cancelScheduledValues(now);
     g.setTargetAtTime(0.0001, now, release / 3);
-    for (const o of oscs) { try { o.stop(now + release * 3); } catch {} }
+    letGo?.(now);
+    for (const o of all) { try { o.stop(now + release * 3); } catch {} }
   };
+}
+
+// What makes this note as loud as the piano's.
+const evenly = (name, midi) => {
+  const x = Math.max(0, Math.min(LEVELS[name].length - 1, (midi - 33) / 3)), i = Math.floor(x);
+  return gain(mix(LEVELS[name][i], LEVELS[name][i + 1] ?? LEVELS[name][i], x - i));
+};
+
+// The overtones too many for an oscillator each share one, a few together:
+// as strong beside the first of them as in the nearest row.
+const shared = {};
+function groupWave(name, from, to, row, db) {
+  return shared[`${name} ${from} ${row}`] ||= (() => {
+    const re = new Float32Array(to + 1), im = new Float32Array(to + 1);
+    for (let k = from; k <= to; k++) {
+      const a = gain((db[k - 1] ?? NONE) - db[from - 1]);
+      re[k] = -a * Math.sin(phase(k)); im[k] = a * Math.cos(phase(k));
+    }
+    return ctx.createPeriodicWave(re, im, { disableNormalization: true });
+  })();
+}
+
+// What strikes or plucks it: a burst of noise.
+let hiss;
+function knock(out, { hz, q, db, for: long }, amp, t0) {
+  if (!hiss) {
+    hiss = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.2), ctx.sampleRate);
+    const d = hiss.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), v = ctx.createGain();
+  src.buffer = hiss;
+  bp.type = 'bandpass'; bp.frequency.value = hz; bp.Q.value = q;
+  v.gain.setValueAtTime(amp * gain(db) * 3, t0);
+  v.gain.setTargetAtTime(0, t0 + 0.001, long / 2);
+  src.connect(bp).connect(v).connect(out);
+  src.start(t0, Math.random() * 0.08);
+  src.stop(t0 + Math.min(0.11, long * 5));
+  return src;
+}
+
+function playRecipe(midi, when, dur, velocity) {
+  const name = instrument, r = RECIPES[name], t0 = Math.max(when, ctx.currentTime), end = t0 + dur, f = frequency(midi), hard = velocity / 0.8;
+  const out = ctx.createGain(), g = out.gain;
+  g.setValueAtTime(0.0001, t0);
+  g.exponentialRampToValueAtTime(1, t0 + r.attack);
+  g.setTargetAtTime(0.0001, end, r.release / 3);
+  out.connect(master);
+
+  const count = r.rows[0][1].length, strong = Array.from({ length: count }, (_, i) => {
+    const db = at(r.rows, midi, i);
+    return db > -38 ? gain(db) : 0;
+  });
+  const loud = 0.176 * hard ** r.loudness * evenly(name, midi) / Math.hypot(...strong);
+  const oscs = [];
+  const add = (hz, cents, amp, k, wave) => {
+    const o = ctx.createOscillator(), v = ctx.createGain();
+    if (wave) o.setPeriodicWave(wave);
+    o.frequency.value = hz; o.detune.value = cents;
+    v.gain.setValueAtTime(amp, t0);
+    if (r.fade(1, k, midi)) for (const t of [0.04, 0.12, 0.35, 1, 2.5, 6, 12]) {
+      v.gain.exponentialRampToValueAtTime(amp * gain(-Math.min(80, r.fade(t, k, midi))), t0 + t);
+      if (t > dur + r.release * 3) break;
+    }
+    o.connect(v).connect(out);
+    o.start(t0);
+    // (Once it's too faint to hear it stops: a dozen for each note, all
+    // running to the end, are a lot for an old tablet.  The first stays:
+    // the note's over when it is.)
+    let gone = 0.1;
+    while (oscs.length && gone < dur && r.fade(gone, k, midi) - 20 * Math.log10(amp / loud) < 58) gone += 0.1;
+    o.stop(oscs.length && gone < dur ? t0 + gone : end + r.release * 3);
+    oscs.push(o);
+  };
+  const brighter = k => hard ** (r.touch * Math.min(1.5, (k - 1) / 3));
+  for (let k = 1; k <= Math.min(r.alone, count); k++) {
+    const hz = f * (r.ratio?.[k - 1] ?? k), amp = loud * strong[k - 1] * brighter(k);
+    if (!amp || hz > 13000) continue;
+    if (k <= r.pairs) { add(hz, -r.apart / 2, amp * 0.6, k); add(hz, r.apart / 2, amp * 0.4, k); }
+    else add(hz, 0, amp, k);
+  }
+  const n = r.rows.findIndex(([m]) => m >= midi), near = n < 0 ? r.rows.length - 1 : n && midi - r.rows[n - 1][0] < r.rows[n][0] - midi ? n - 1 : n;
+  for (const [from, to] of r.groups) {
+    const amp = loud * strong[from - 1] * brighter(from);
+    if (amp && f * from < 13000) add(f, 0, amp, (from + to) / 2, groupWave(name, from, to, near, r.rows[near][1]));
+  }
+  if (r.ting && f * r.ting.ratio < 9000) {
+    const o = ctx.createOscillator(), v = ctx.createGain();
+    o.frequency.value = f * r.ting.ratio;
+    v.gain.setValueAtTime(loud * gain(r.ting.db) * hard ** 1.5, t0);
+    v.gain.setTargetAtTime(0, t0, 8.7 / r.ting.fade);
+    o.connect(v).connect(out); o.start(t0); o.stop(end + r.release * 3); oscs.push(o);
+  }
+  const others = r.knock ? [knock(out, r.knock, loud * hard, t0)] : [];
+  return finish({ out, oscs, others, t0, end, release: r.release });
+}
+
+// A cat: a buzz through a mouth.  "Mee-ah" as it's struck, "ah" as long as
+// it's held, and "ow" as it's let go.  On the note at once, or it would be
+// heard as another.
+const MOUTH = { m: [300, 1100, 2700], i: [480, 2500, 3500], a: [950, 1750, 3100], u: [430, 950, 2700] };
+let buzz;
+function playCat(midi, when, dur, velocity) {
+  const t0 = Math.max(when, ctx.currentTime), end = t0 + dur, f = frequency(midi), hard = velocity / 0.8, release = 0.2;
+  if (!buzz) {
+    const re = new Float32Array(33), im = new Float32Array(33);
+    for (let k = 1; k <= 32; k++) { im[k] = Math.cos(phase(k)) / k ** 0.9; re[k] = -Math.sin(phase(k)) / k ** 0.9; }
+    buzz = ctx.createPeriodicWave(re, im, { disableNormalization: true });
+  }
+  const loud = 0.1 * hard * evenly('cats', midi);
+  const out = ctx.createGain(), g = out.gain;
+  g.setValueAtTime(0.0001, t0);
+  g.exponentialRampToValueAtTime(0.7, t0 + 0.012);
+  g.linearRampToValueAtTime(1, t0 + 0.09);
+  g.setTargetAtTime(0.62, t0 + 0.2, 0.25);
+  g.setTargetAtTime(0.0001, end, release / 3);
+  out.connect(master);
+  // (A higher voice, a smaller cat, a smaller mouth.)
+  const size = 2 ** ((midi - 64) / 40);
+  const o = ctx.createOscillator(), v = ctx.createGain();
+  o.setPeriodicWave(buzz); o.frequency.value = f; v.gain.value = loud;
+  o.detune.setValueAtTime(-60, t0); o.detune.linearRampToValueAtTime(0, t0 + 0.035);
+  o.connect(v);
+  // The note itself, whatever the mouth does with it.
+  const body = ctx.createOscillator(), b = ctx.createGain();
+  body.frequency.value = f; b.gain.value = loud * 0.55;
+  body.connect(b).connect(out);
+  const mouths = [0, 1, 2].map(i => {
+    const bp = ctx.createBiquadFilter(), a = ctx.createGain(), F = bp.frequency;
+    bp.type = 'bandpass'; bp.Q.value = [4, 7, 8][i];
+    a.gain.value = [1.5, 1.3, 0.5][i];
+    const hz = s => Math.min(9000, Math.max(MOUTH[s][i] * size, i ? 0 : f * 0.95));
+    F.setValueAtTime(hz('m'), t0);
+    F.exponentialRampToValueAtTime(hz('i'), t0 + 0.055);
+    F.setTargetAtTime(hz('a'), t0 + 0.09, 0.05);
+    if (end - 0.1 > t0 + 0.4) F.setValueAtTime(hz('a'), t0 + 0.4);   // (there: no more to work out, sample by sample)
+    F.setTargetAtTime(hz('u'), Math.max(t0 + 0.12, end - 0.1), 0.06);
+    v.connect(bp).connect(a).connect(out);
+    return { F, to: hz('u') };
+  });
+  // (Held, it wavers.)
+  const sway = ctx.createOscillator(), depth = ctx.createGain();
+  sway.frequency.value = 5.2;
+  depth.gain.setValueAtTime(0, t0); depth.gain.setTargetAtTime(14, t0 + 0.35, 0.25);
+  sway.connect(depth); depth.connect(o.detune); depth.connect(body.detune);
+  for (const x of [o, body, sway]) { x.start(t0); x.stop(end + release * 3); }
+  return finish({ out, oscs: [o, body], others: [sway], t0, end, release, letGo: now => {
+    for (const { F, to } of mouths) { F.cancelScheduledValues(now); F.setTargetAtTime(to, now, 0.045); }
+  } });
 }
 
 // A beat's click: a short burst of noise, filtered, like a wood block,

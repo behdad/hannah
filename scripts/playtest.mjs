@@ -1278,6 +1278,39 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
+  // The sounds: each chosen in Settings is kept, plays a few notes, and
+  // plays on the piano's keys, held and let go, with nothing left sounding.
+  {
+    const got = await b.js(`const wait = ms => new Promise(r => setTimeout(r, ms)), r = {}, { INSTRUMENTS, RECIPES, LEVELS } = await import('./js/instruments.js');
+      const made = [], C = AudioContext.prototype, was = C.createOscillator;
+      C.createOscillator = function () { const o = was.call(this); made.push(o); o.addEventListener('ended', () => { o.over = true; }); return o; };
+      location.hash = '#/settings'; await wait(200);
+      const buttons = [...document.querySelectorAll('[data-instrument]')];
+      r.all = buttons.map(x => x.dataset.instrument).sort().join() === [...INSTRUMENTS].sort().join();
+      r.known = INSTRUMENTS.every(n => n === 'piano' || (LEVELS[n]?.length === 22 && LEVELS[n].every(Number.isFinite) && (n === 'cats' || RECIPES[n])));
+      r.wrong = [];
+      for (const x of buttons) {
+        const n = x.dataset.instrument, before = made.length;
+        location.hash = '#/settings'; await wait(60); x.click();
+        const sampled = made.length - before;
+        if (!x.classList.contains('on') || document.querySelectorAll('[data-instrument].on').length !== 1 || JSON.parse(localStorage.getItem('hannah.instrument')) !== n || sampled < 4) r.wrong.push(n + ' chosen');
+        location.hash = '#/piano'; await wait(120);
+        const { holdNote, playNote, audioContext } = await import('./js/sound.js'), at = made.length;
+        for (const [m, v] of [[31, 0.2], [60, 0.8], [96, 1.1]]) { const stop = holdNote(m, v); await wait(25); stop(); }
+        playNote(60, audioContext().currentTime + 1, 1)();   // (stopped before it's begun)
+        r[n] = made.length - at;
+      }
+      buttons[0].click(); await wait(2600);
+      r.left = made.filter(o => !o.over).length;
+      C.createOscillator = was; localStorage.removeItem('hannah.instrument');
+      return r;`);
+    got.all && got.known && !got.wrong.length && !got.left ? ok('the sounds: each chosen, kept, heard, and nothing left sounding') : fail(`the sounds: ${JSON.stringify(got)}`);
+    checkErrors('the sounds');
+  }
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+
   // Settings: the fingers, and each way of naming the notes, both at once
   // on a lit key (the name above the finger) and on the sheet music.
   await b.js(`location.hash = '#/settings'; return true;`);
