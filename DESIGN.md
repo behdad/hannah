@@ -833,20 +833,27 @@ with more rhythm, accidentals or shifts, a bass-and-chord left hand
 
 ## Sound
 
-Made on the device with Web Audio (`js/sound.js`): a few harmonics, a
-quick strike and a decay faster for higher notes, through a low-pass
-filter that closes as the note fades. No recordings to download, and no
+Made on the device with Web Audio (`js/sound.js`): each note is its
+overtones, added up. No recordings to download, and no
 lag: a recorded piano's note swells for 10 to 30 ms, felt under a finger;
-these are at half their loudness 8 to 17 ms after they're due, 6 of them
-the browser's compressor. Below middle C, more and more overtones,
-up to the 40th by C2, as a piano's low strings have: with six, the left
-hand all but vanished on a tablet's small speaker. They're in three
-waves, one oscillator each, each a little sharper than the last (exactly
-in tune, they'd buzz like an organ's), and a low note's strike is quicker,
-else its first swing would be lost in it, and it would be heard a swing
-late. How hard a key is struck (a MIDI keyboard's) changes the tone, not
-only the loudness: softer is duller, harder brighter, the higher
-overtones the more, by about what was measured on a real piano. The app's
+these are at half their loudness 7 to 17 ms after they're due, 6 of them
+the browser's compressor. Up to middle C they're a piano's strings, by
+numbers measured on a real one (the Salamander Grand Piano's recordings, a
+note every minor third from C2): how strong each overtone is when struck
+(the 8th all but missing, where the hammer strikes), a little sharp, the
+higher the more, and each fading by itself, slower once the note sings.
+Those above the 6th are softer than measured, and fade sooner: Behdad's
+choice, by ear. The strongest three are pairs not quite in tune, which
+swell a little; the faintest share two oscillators, so an old tablet
+keeps up. From middle C it turns, by C5, into a plainer sound of six
+harmonics. What to keep away from: high overtones ringing as long as the
+note, in groups a little out of tune with it (up to the 40th, tried for a
+day), are heard as air over the note; only six harmonics and nothing
+above, and the left hand all but vanishes on a tablet's small speaker.
+A low note's strike is quicker, else its first swing would be lost in it,
+and it would be heard a swing late. How hard a key is struck (a MIDI
+keyboard's) changes the tone, not only the loudness: softer is duller,
+harder brighter, by about what was measured on a real piano. The app's
 own notes, and a key tapped, are all struck the same. A note
 stops a little before its full length and fades out within about a
 fifth of a second, so notes don't smear into each other (beginners
