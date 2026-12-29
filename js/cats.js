@@ -1,8 +1,8 @@
 // The cats that jump onto the keys as they sound: each finger its own cat,
 // with the flower Hannah chose for it (the same five for both hands):
 // 1 (the thumb) a sunflower, 2 a lily, 3 a rose, 4 a hyacinth, 5 a tulip.
-// A key she taps herself in a song (no finger known) gets a plain cat, no
-// flower; on the piano, with no song, the five take turns.
+// For a key she plays herself, in a song or on the piano, no finger's known:
+// the five take turns (app.js).
 //
 // The flowers are Hannah's; the cats' coats are still PLACEHOLDERS, until
 // she says how they look.  The player only asks catFor(finger).
@@ -16,9 +16,8 @@ const CATS = {
   4: { coat: '#f3f1f1', ear: '#c3bcbe', line: '#8d8488', flower: 'hyacinth' },
   5: { coat: '#9692a8', ear: '#6d6880', line: '#474358', flower: 'tulip' },
 };
-const PLAIN = { coat: '#c9a27e', ear: '#9e7a5a', line: '#7d5d42' };
 
-export const catFor = finger => CATS[finger] || PLAIN;
+export const catFor = finger => CATS[finger];
 
 // Each flower, centred on 0 0, about 24 across.
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n)).join('');

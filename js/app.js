@@ -537,6 +537,11 @@ const lyricLine = {
 };
 let song = null;
 
+// No finger to choose the cat by (the piano, or a key she plays herself in
+// a song): the five take turns, a different one at each tap.
+let lastCat = 0;
+const nextCat = () => (lastCat = 1 + (lastCat + Math.floor(Math.random() * 4)) % 5);
+
 // The cats on a keyboard's keys (the song's, or the piano's).
 function catsOn(kb, layer) {
   const cats = new Map(); // midi → its cat element, while on the key
@@ -552,21 +557,31 @@ function catsOn(kb, layer) {
     if (!el.classList.contains('again') && el.getAnimations().some(a => a.playState === 'running')) return;
     el.classList.remove('again'); void el.offsetWidth; el.classList.add('again');
   };
+  const draw = (el, finger) => {
+    el.innerHTML = catSvg(catFor(finger));
+    el.dataset.flower = catFor(finger).flower;
+  };
   return {
-    // The finger's cat (a key tapped by hand: the plain cat).
+    // The finger's cat (none known: the next one's turn).
     on(midi, finger) {
       if (!settings.cats || !kb.geometry) return;
       const k = kb.geometry.keys[midi];
       if (!k) return;
       let c = cats.get(midi);
-      if (c) { c.count++; again(c); return; }
+      if (c) {
+        c.count++;
+        // (Struck by her a little early, and now the song's note is here:
+        // it's its finger's cat from now on.)
+        if (finger && !c.finger) { c.finger = finger; draw(c.el, finger); }
+        again(c);
+        return;
+      }
       const el = document.createElement('div');
       el.className = 'cat' + (k.black ? ' on-black' : '');
       place(el, k);
-      el.innerHTML = catSvg(catFor(finger));
-      el.dataset.flower = catFor(finger).flower || '';
+      draw(el, finger || nextCat());
       layer.append(el);
-      cats.set(midi, { el, count: 1 });
+      cats.set(midi, { el, finger, count: 1 });
     },
     off(midi) {
       const c = cats.get(midi);
@@ -789,13 +804,9 @@ function buildPiano(range, held = false) {
   drawOctaveMap(...range);
   $('#piano-note').replaceChildren();   // (over keys that have moved)
 }
-// No fingers on the piano to choose its cats: the five flowered ones
-// take turns, a different one at each tap.
-let lastCat = 0;
-const nextCat = () => (lastCat = 1 + (lastCat + Math.floor(Math.random() * 4)) % 5);
 // A key struck, by her or played back: its cat, its name, big.
 function pianoStruck(midi) {
-  pianoCats.on(midi, nextCat());
+  pianoCats.on(midi);
   namePiano(midi);
 }
 // The names of the keys held down together, each over its key, a black

@@ -778,10 +778,12 @@ The flowers are Hannah's: 1 (the thumb) a sunflower, 2 a lily, 3 a rose,
 4 a hyacinth, 5 a tulip, the same five cats for both hands, each flower
 drawn as itself, behind the cat's ear. The same flowers sit above the
 fingers of the hands drawn over the falling notes, so a finger, its
-number and its cat go together. A key she taps herself has no finger:
-it gets a plain cat with no flower. In `js/cats.js`: a table by finger
-and one drawing. **The coats are placeholders** until Hannah says how
-her cats look.
+number and its cat go together. A key she plays herself has no finger
+known: the five take turns, a different one at each tap, in a song as on
+the piano. Struck a little before the song's own note, its cat turns into
+that finger's as the note comes, to match the hand. In `js/cats.js`: a
+table by finger and one drawing. **The coats are placeholders** until
+Hannah says how her cats look.
 Each cat has an outline, darker than its coat, so the white and cream
 ones show on a white key, and no coat's so dark that the face is lost.
 

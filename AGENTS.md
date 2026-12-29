@@ -20,10 +20,9 @@ What she asked for:
   *finger* has its own cat, which jumps onto the key that finger plays as
   the note sounds. Hannah chose their flowers: 1 (the thumb) a sunflower
   (aftabgardan), 2 a lily (soosan), 3 a rose (roz), 4 a hyacinth
-  (sonbol), 5 a tulip (laleh); the same five cats for both hands. A key
-  she taps herself in a song gets a plain cat with no flower; on the
-  piano, with no song, the five flowered cats take turns. The rest of how the
-  cats look is still a placeholder: don't invent it.
+  (sonbol), 5 a tulip (laleh); the same five cats for both hands. For a
+  key she plays herself, in a song or on the piano, the five take turns.
+  The rest of how the cats look is still a placeholder: don't invent it.
 - **Choose a song** from a built-in starter set: simple melodies, Western
   and Iranian, from public sources, rated by difficulty. Free to use where
   the app is hosted (North America): traditional tunes, composers long

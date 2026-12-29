@@ -443,11 +443,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // Hannah's cats: each finger's with its flower (1 sunflower … 5 tulip),
-  // a key tapped by hand the plain cat.
+  // a key tapped by hand the next one's turn; tapped just before the song's
+  // note, its finger's once the note's there.
   const catsSeen = await b.js(`
     const FLOWER = { 1: 'sunflower', 2: 'lily', 3: 'rose', 4: 'hyacinth', 5: 'tulip' };
     location.hash = '#/play/twinkle-twinkle?view=falling&sound=off&cats=on'; await new Promise(r => setTimeout(r, 500));
-    const p = window.__hannah.player;
+    const h = window.__hannah, p = h.player;
     p.seek(0); await p.play();
     let wrong = '', seen = new Set();
     for (let i = 0; i < 20; i++) {
@@ -461,13 +462,24 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     p.pause();
     p.seek(p.leadIn());   // (paused mid-song its notes stay lit, cats and all: back to the start, none)
     await new Promise(r => setTimeout(r, 500));
-    const k = document.querySelector('#keyboard .key[data-midi="64"]');
-    k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 7 }));
-    const tapped = [...document.querySelectorAll('#catlayer .cat:not(.leaving)')].map(c => c.dataset.flower);
-    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 }));
-    return { seen: [...seen], wrong, tapped };`);
-  !catsSeen.wrong && catsSeen.seen.length >= 2 && catsSeen.tapped.length === 1 && catsSeen.tapped[0] === ''
-    ? ok(`Hannah's cats: each with its finger's flower (${catsSeen.seen.join(', ')}); a tapped key's cat has none`)
+    const press = midi => document.querySelector('#keyboard .key[data-midi="' + midi + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 7 }));
+    const letGo = () => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 }));
+    const sitting = () => [...document.querySelectorAll('#catlayer .cat:not(.leaving)')];
+    const tapped = [];
+    for (let i = 0; i < 6; i++) { press(64); tapped.push(sitting().map(c => c.dataset.flower).join('+')); letGo(); }
+    // Each of a few notes struck early, by hand, then the song's own.
+    const early = [];
+    for (const n of h.song.notes.filter(n => n.hand === 'right').slice(0, 5)) {
+      press(n.midi);
+      const [cat] = sitting();
+      p.onNoteOn(n);
+      early.push(sitting().length === 1 && sitting()[0] === cat && cat.dataset.flower === FLOWER[n.finger]);
+      p.onNoteOff(n); letGo();
+    }
+    return { seen: [...seen], wrong, tapped, early, left: sitting().length };`);
+  const turns = catsSeen.tapped.every((f, i, all) => /^(sunflower|lily|rose|hyacinth|tulip)$/.test(f) && f !== all[i - 1]);
+  !catsSeen.wrong && catsSeen.seen.length >= 2 && turns && catsSeen.early.length === 5 && catsSeen.early.every(Boolean) && !catsSeen.left
+    ? ok(`Hannah's cats: each with its finger's flower (${catsSeen.seen.join(', ')}); a tapped key's take turns (${catsSeen.tapped.join(', ')}), and one tapped early turns into its finger's`)
     : fail(`cats: ${JSON.stringify(catsSeen)}`);
   checkErrors('cats');
 });
