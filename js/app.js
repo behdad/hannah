@@ -12,7 +12,7 @@ import { INSTRUMENTS } from './instruments.js';
 import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, turn, fromKeyboard, meowing, SHUT } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
-import { catFor, catSvg, flowerSvg, meow, hush } from './cats.js';
+import { catFor, catSvg, catSide, flowerSvg, meow, hush } from './cats.js';
 import { pictureSvg, playPicture } from './pictures.js';
 import { Hands } from './hands.js';
 import { chordsOf, chordName } from './chords.js';
@@ -1555,7 +1555,7 @@ function leaveWalk(kept) {
   $('#walk .celebrate')?.remove();
   wakeLock(player.playing);
 }
-$('.walk-cat').innerHTML = catSvg(catFor(3));
+$('.walk-cat').innerHTML = catSide(catFor(3), 1);
 tossable($('.walk-link'), [$('.walk-cat')], { sound: (cat, hard) => { unlock(); playNote(64, 0, 0.5, 0.7 * hard); } });
 
 // ---- Cat Burglar ----

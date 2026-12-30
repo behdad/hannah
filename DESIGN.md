@@ -586,7 +586,7 @@ Copycat which note, heard; this is when.
   with a way to the song, as Copycat has.
 - Before a round the wall's there already behind the card, and the first cat
   standing on it, beside the card (on an upright phone, just the wall).
-- The cat's seen from the side, facing the way it runs, toward the pots:
+- The cat's seen from the side (on the front page's card too), facing the way it runs, toward the pots:
   the same coats and flowers as from the front, its back arched a little. It
   walks as cats do (Muybridge's photographs of one, 1887): a paw at a time,
   the back one, then the front one of that side, then the other side's. And

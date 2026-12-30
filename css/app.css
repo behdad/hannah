@@ -339,9 +339,9 @@ html.dark .piano-link .b { fill: #2a2326; }
 .walk-link .words, .cw-say { text-shadow: 0 1px 4px rgba(15, 40, 95, .75); }
 .walk-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--bricks); }
 .walk-link, #walk { --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28'%3E%3Cpath fill='%23dcb99a' d='M0 0h48v28H0z'/%3E%3Cg fill='%23bb6a4c'%3E%3Cpath d='M1 1h46v12H1zM25 15h23v12H25zM0 15h23v12H0z'/%3E%3C/g%3E%3C/svg%3E") 0 0; }
-.walk-cat { position: absolute; right: 26px; bottom: 11px; width: 46px; animation: float 2.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.walk-cat { position: absolute; right: 26px; bottom: 10px; width: 46px; animation: stand 2.8s ease-in-out infinite alternate; transform-origin: 50% 95%; }
+@keyframes stand { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }   /* (on its four paws: less than the others) */
 @media (prefers-reduced-motion: reduce) { .walk-cat, .burglar-cat { animation: none !important; } }
-.walk-cat svg { display: block; width: 100%; overflow: visible; }
 /* Cat Burglar: a piece of its room at night, the safe and a cat by it,
    and the day's tune, till it's found. */
 .burglar-link { position: relative; display: flex; align-items: center; height: 78px; padding: 0 0 0 22px; overflow: hidden; border: 0; text-decoration: none; cursor: pointer; }
@@ -1217,13 +1217,14 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
    a frame only moves the cat as drawn, where a CSS variable had it styled
    and drawn again, every frame, and that crowded out the sound on a slow tablet.) */
 .cw-cat { left: var(--cat); width: var(--size); margin-left: calc(var(--size) / -2); will-change: transform; }
-.cw-cat .side { display: block; position: relative; width: 100%; aspect-ratio: 100 / 110; transform-origin: 50% 90%; will-change: transform; }
-.cw-cat svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+:is(.cw-cat, .walk-cat) .side { display: block; position: relative; width: 100%; aspect-ratio: 100 / 110; transform-origin: 50% 90%; }
+.cw-cat .side { will-change: transform; }
+:is(.cw-cat, .walk-cat) svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* (Before a round: beside the card, .space-card, where that would cover it.) */
 [data-state=ready] .cw-cat { left: min(var(--cat), max(var(--size) * .55, 50cqw - 280px - var(--size) * .62)); }
 @media (max-width: 700px) { [data-state=ready] .cw-cat { display: none; } }   /* (the card's as wide as the screen: only a bit of tail beside it) */
 /* (Its poses side by side, one seen: each as wide as the cat's box and 30% more on each side, and a bit taller, as cats.js draws them.) */
-.cw-cat .poses { position: absolute; left: -30%; top: 0; width: 160%; height: 109.1%; overflow: hidden; }
+:is(.cw-cat, .walk-cat) .poses { position: absolute; left: -30%; top: 0; width: 160%; height: 109.1%; overflow: hidden; }
 .cw-cat .poses svg, .cw-cat .head { will-change: transform; }
 .cw-cat.trips .side { animation: cw-trip .5s ease-out; }
 @keyframes cw-trip { 25% { transform: translate(6%, 8%) rotate(26deg); } 60% { transform: rotate(-9deg); } }

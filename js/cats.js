@@ -130,11 +130,11 @@ const SHAPES = Array.from({ length: POSES }, (_, i) => {
 });
 export const HEADS = SHAPES.map(s => s.head);   // (how far its head goes, with each pose)
 const CELL = 160;   // (a pose's, wide: 30 to spare on each side of the box)
-export function catSide(cat) {
+export function catSide(cat, poses = POSES) {   // (poses: the first so many; 1: only standing)
   const line = `stroke="${cat.line}" stroke-width="2" stroke-linejoin="round"`, ink = `stroke="${cat.line}" stroke-width="4" stroke-linejoin="round"`;
   // (The body and the near legs are outlined as one: all their lines first, then all their fills.)
   const lines = l => `<path d="${l.shape}" ${ink}/>${l.foot} ${ink}/>`, fills = l => `<path d="${l.shape}"/>${l.foot}/>`, over = l => `<path d="${l.low}" fill="none" ${ink}/>${l.foot} ${ink}/>`;
-  return `<i class="side"><i class="poses"><svg viewBox="0 0 ${CELL * POSES} 120" style="width:${POSES * 100}%">${SHAPES.map((s, i) => `<g transform="translate(${i * CELL + 30})">
+  return `<i class="side"><i class="poses"><svg viewBox="0 0 ${CELL * poses} 120" style="width:${poses * 100}%">${SHAPES.slice(0, poses).map((s, i) => `<g transform="translate(${i * CELL + 30})">
   <path d="${s.tail}" fill="none" stroke="${cat.ear}" stroke-width="7" stroke-linecap="round"/><g fill="${cat.ear}">${s.far.map(l => lines(l) + fills(l)).join('')}</g>
   <g fill="${cat.coat}"><path d="${s.body}" ${ink}/>${s.near.map(lines).join('')}<path d="${s.body}"/>${fills(s.near[0])}${over(s.near[1])}${fills(s.near[1])}</g><ellipse cx="${s.chest[0]}" cy="${s.chest[1]}" rx="4.6" ry="8.5" fill="#fff" opacity=".55"/></g>`).join('')}</svg></i>
   <svg class="head" viewBox="0 0 100 110"><g transform="translate(8.2 -.6) scale(.92)">
