@@ -330,7 +330,7 @@ export const SONGS = [
     sources: [
       { name: "Wikimedia Commons: Ach synku synku.svg (score, Petr Kadlec)", url: "https://commons.wikimedia.org/wiki/File:Ach_synku_synku.svg" },
       { name: "Wikimedia Commons: Ach-synku-synku.mid", url: "https://commons.wikimedia.org/wiki/File:Ach-synku-synku.mid" },
-      { name: "Sládek, Náš poklad: \"Ach, synku!\", A flat major, 3/4, with piano (arr. Jan Malát) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/Ach,_synku!" },
+      { name: "Sládek, Náš poklad (1951 edition): \"Ach, synku!\", A flat major, 3/4, with piano (arr. Jan Malát) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/Ach,_synku!" },
     ],
     transcription: "A Czech folk song (traditional, public domain), the son who went out to plough. From the score on Wikimedia Commons, note for note in its key (C major, 3/4), checked against the MIDI file published with it. The songbook Náš poklad has the same tune in A flat major, the same in every note. Left hand: this app's own bass notes (C, G, F). Confidence: high.",
     lyrics: "Ach syn- ku, | syn- _ ku, | do- ma- li | jsi, | ach syn- ku, | syn- _ ku, | do- ma- li jsi? | Ta- tí- ček | se _ ptá, | o- ral- li jsi, | ta- tí- ček | se _ ptá, | o- ral- li | jsi?",
@@ -510,7 +510,7 @@ export const SONGS = [
     sources: [
       { name: "Vorel, Naše písně (Brno, 1912): \"Já mám koně, vrané koně (č. 41)\", B flat major, 2/4, with violin, quarter = 108 (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/Na%C5%A1e_p%C3%ADsn%C4%9B/J%C3%A1_m%C3%A1m_kon%C4%9B,_vran%C3%A9_kon%C4%9B_(%C4%8D._41)" },
       { name: "Erben, Prostonárodní české písně a říkadla (Prague, 1864): \"Bujné koně\", C major, 2/4 (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/Proston%C3%A1rodn%C3%AD_%C4%8Desk%C3%A9_p%C3%ADsn%C4%9B_a_%C5%99%C3%ADkadla/Bujn%C3%A9_kon%C4%9B" },
-      { name: "Sládek, Náš poklad: \"Já mám koně, vrany koně\", G major, 2/4, with piano (arr. Jan Malát) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/J%C3%A1_m%C3%A1m_kon%C4%9B,_vrany_kon%C4%9B" },
+      { name: "Sládek, Náš poklad (1983 edition): \"Já mám koně, vrany koně\", G major, 2/4, with piano (arr. Jan Malát) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/J%C3%A1_m%C3%A1m_kon%C4%9B,_vrany_kon%C4%9B" },
     ],
     transcription: "A Czech children's song (traditional, public domain). Vorel's (1912) and Erben's (1864) tunes are the same, note for note, in B flat and C major, but for a grace note of Vorel's, left out here. Náš poklad has it in G with one difference, the middle's second bar (D slurred to C, then A, for the others' C and A): the two older books are followed. In G major here, down a third from Vorel's; the form is Vorel's, each part once and the first again. A little slower than his quarter = 108 (92). Left hand: this app's own bass notes (G, D, C). Fingering ours: a D-to-G hand, moved to G for the middle; back down, the fourth finger crosses over the thumb. Confidence: high.",
     lyrics: "Já mám ko- ně, | vra- né ko- ně, | to jsou ko- ně | mé: | když já jim dám | ov- sa, | o- ni ská- čou | ho- psa, | já mám ko- ně, | vra- né ko- ně, | to jsou ko- ně | mé.",
@@ -684,7 +684,7 @@ export const SONGS = [
     left: "C3:3:1 | C3:3:1 | G2:3:4 | C3:3:1 | C3:3:1 | C3:3:1 | G2:3:4 | C3:2:1 r:1 | G2:3:4 | G2:3:4 | G2:3:4 | G2:3:4 | C3:3:1 | C3:3:1 | G2:3:4 | C3:2:1 r:1",
     sources: [
       { name: "Vorel, Naše písně (Brno, 1912): \"Pásla ovečky v zeleném háječku\", C major, 3/4, with violin, quarter = 152 (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/Na%C5%A1e_p%C3%ADsn%C4%9B/P%C3%A1sla_ove%C4%8Dky_v_zelen%C3%A9m_h%C3%A1je%C4%8Dku" },
-      { name: "Sládek, Náš poklad: \"Pásla ovčičky v zeleném háječku\", F major, 3/4, with piano (arr. Jan Malát) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/P%C3%A1sla_ov%C4%8Di%C4%8Dky_v_zelen%C3%A9m_h%C3%A1je%C4%8Dku" },
+      { name: "Sládek, Náš poklad (1951 edition): \"Pásla ovčičky v zeleném háječku\", F major, 3/4, with piano (arr. Jan Malát) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/P%C3%A1sla_ov%C4%8Di%C4%8Dky_v_zelen%C3%A9m_h%C3%A1je%C4%8Dku" },
     ],
     transcription: "A Czech folk song (traditional, public domain). Vorel's (1912) and Náš poklad's agree on every note, a fourth apart, but for the stamping (bars 10 and 12): Náš poklad stays on one note there, where Vorel's goes up and down a step, as here. In Vorel's key and at his tempo; his second ending, the last half sung again another way, is left out. Left hand: this app's own bass notes (C and G). Fingering ours. Confidence: high.",
     lyrics: "Pá- sla | o- ve- čky | v‿ze- le- ném | há- je- čku, | pá- sla | o- ve- čky | v‿čer- ném le- | se; | já za ní | du- py, du- py, dup, | o- na zas | cu- py, cu- py, cu- py, | hou- fem, | o- ve- čky, | se- ber- te | se.",
@@ -1122,9 +1122,9 @@ export const SONGS = [
     right: "E4:1:2 E4:1:2 E4:1:2 | F4:1:3 E4:1:2 F4:1:3 | G4:2:1 E5:1:5 | C5:2:3 G4:1:1 | A4:1:3 G4:1:2 F4:1:1 | E4:2:2 r:1 | E4:1:2 E4:1:2 E4:1:2 | F4:1:3 E4:1:2 F4:1:3 | G4:2:1 E5:1:5 | C5:2:3 G4:1:1 | A4:1:3 G4:1:2 F4:1:1 | E4:2:2 r:1 | C5:2:5 B4:1:4 | F4:3:1 | A4:2:3 G4:1:2 | E4:3:1 | C5:2:5 B4:1:4 | F4:3:1 | A4:2:3 G4:1:2 | E4:3:1 | E4:1:2 E4:1:2 E4:1:2 | F4:1:3 E4:1:2 F4:1:3 | E4:2:1 E5:1:5 | C5:2:3 G4:1:1 | A4:1:3 G4:1:2 F4:1:1 | E4:3:2",
     left: "C3:3:1 | G2:3:4 | C3:3:1 | C3:3:1 | G2:3:4 | C3:2:1 r:1 | C3:3:1 | G2:3:4 | C3:3:1 | C3:3:1 | G2:3:4 | C3:2:1 r:1 | C3:3:1 | G2:3:4 | G2:3:4 | C3:3:1 | C3:3:1 | G2:3:4 | G2:3:4 | C3:3:1 | C3:3:1 | G2:3:4 | C3:3:1 | C3:3:1 | G2:3:4 | C3:3:1",
     sources: [
-      { name: "Sládek, Náš poklad: \"Andulko šafářova\", D major, 3/4, with piano (arr. V. J. Novotný) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/Andulko_%C5%A1af%C3%A1%C5%99ova" },
+      { name: "Sládek, Náš poklad (1951 edition): \"Andulko šafářova\", D major, 3/4, with piano (arr. V. J. Novotný) (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/Andulko_%C5%A1af%C3%A1%C5%99ova" },
     ],
-    transcription: "A Czech folk song (traditional, public domain), the voice's part from the songbook Náš poklad, note for note; its piano part, an arrangement, isn't used. Moved down a tone from D to C major. Left out: the little notes before some beats, the empty bar after each of the first two lines (the piano's), and the repeat with the second verse. Left hand: this app's own bass notes (C and G). The tempo ('Allegretto' there) and the fingering are ours. One source: confidence medium-high.",
+    transcription: "A Czech folk song (traditional, public domain), the voice's part from the songbook Náš poklad, note for note. The book's edition is of 1951, but the tune and the words are traditional, and so free to use; its piano part, an arrangement, isn't used. Moved down a tone from D to C major. Left out: the little notes before some beats, the empty bar after each of the first two lines (the piano's), and the repeat with the second verse. Left hand: this app's own bass notes (C and G). The tempo ('Allegretto' there) and the fingering are ours. One source: confidence medium-high.",
     lyrics: "An- dul- ko | ša- fá- řo- | va, hu- | si- čky | ne- máš do- | ma. | An- dul- ko | ša- fá- řo- | va, hu- | si- čky | ne- máš do- | ma. | Hu- sy | jsou | v‿ječ- me- | ně, | An- dul- | ko, | vy- žeň | je. | Vy- žeň je | z‿ječ- me- ne | ven dřív, | než bu- | de bí- lej | den.",
     lyricsSource: "Sládek, Náš poklad, which prints the syllables under these notes (https://cs.wikisource.org/wiki/N%C3%A1%C5%A1_poklad/Andulko_%C5%A1af%C3%A1%C5%99ova): 'Andulka, the steward's girl, your geese aren't at home: they're in the barley, drive them out before the day breaks.' Traditional, the first of two verses.",
   },
@@ -1545,7 +1545,7 @@ export const SONGS = [
     time: [4, 4],
     key: -1,
     pickup: 0,
-    right: "F4:1:1 A4:1:2 C5:1:4 C5:1:4 | D5:1:5 D5:0.5:5 B4:0.5:3 C5:2:4 | D5:1:5 D5:0.5:5 B4:0.5:3 C5:2:4 | Bb4:1:5 Bb4:0.5:5 G4:0.5:3 A4:1:4 A4:0.5:4 F4:0.5:2 | G4:1:3 G4:0.5:3 E4:0.5:1 F4:2:2 | A4:1:3 C5:1:5 Bb4:1:4 A4:1:3 | G4:1:4 A4:1:5 G4:1:4 C4:1:1 | A4:1:3 C5:1:5 Bb4:1:4 A4:1:3 | G4:1:4 A4:1:5 G4:1:4 C4:1:1 | F4:1:1 A4:1:2 C5:1:4 C5:1:4 | D5:1:5 D5:0.5:5 B4:0.5:3 C5:2:4 | Bb4:1:5 Bb4:0.5:5 G4:0.5:3 A4:1:4 A4:0.5:4 F4:0.5:2 | G4:1:3 G4:0.5:3 E4:0.5:1 F4:2:2",
+    right: "F4:1:1 A4:1:2 C5:1:4 C5:1:4 | D5:1:5 D5:0.5:5 B4:0.5:3 C5:2:4 | D5:1:5 D5:0.5:5 B4:0.5:3 C5:2:4 | Bb4:1:5 Bb4:0.5:5 G4:0.5:3 A4:1:4 A4:0.5:4 F4:0.5:2 | G4:1:3 G4:0.5:3 E4:0.5:1 F4:2:2 | A4:1:3 C5:1:5 Bb4:1:4 A4:1:3 | G4:1:2 A4:1:3 G4:1:2 C4:1:1 | A4:1:3 C5:1:5 Bb4:1:4 A4:1:3 | G4:1:2 A4:1:3 G4:1:2 C4:1:1 | F4:1:1 A4:1:2 C5:1:4 C5:1:4 | D5:1:5 D5:0.5:5 B4:0.5:3 C5:2:4 | Bb4:1:5 Bb4:0.5:5 G4:0.5:3 A4:1:4 A4:0.5:4 F4:0.5:2 | G4:1:3 G4:0.5:3 E4:0.5:1 F4:2:2",
     left: "F2:4:5 | G2:2:4 C3:2:1 | G2:2:4 C3:2:1 | Bb2:2:2 F2:2:5 | C3:2:1 F2:2:5 | F2:4:5 | C3:4:1 | F2:4:5 | C3:4:1 | F2:4:5 | G2:2:4 C3:2:1 | Bb2:2:2 F2:2:5 | C3:2:1 F2:2:5",
     sources: [
       { name: "Wikipedia: The Rocking Carol (four-part score, F major, 2/4, from The Oxford Book of Carols, 1928)", url: "https://en.wikipedia.org/wiki/The_Rocking_Carol" },

@@ -62,8 +62,9 @@ When it's unclear, it stays out until it's settled; write it under
   Western ones: abcnotation.com, Mutopia, IMSLP, Wikipedia's scores,
   Wikimedia Commons. Czech ones: Czech Wikisource, which has whole
   songbooks in notation, with their words (Erben's of 1864, Vorel's of
-  1912, Wünsch's of 1922, Náš poklad): the same song in two of them is
-  two sources.
+  1912, Wünsch's of 1922) and a newer one, Náš poklad (editions of 1951
+  and 1983: its tunes and words where they're traditional, not its piano
+  parts). The same song in two of them is two sources.
 
 ### What to write
 

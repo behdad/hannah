@@ -77,7 +77,8 @@ back.
   its style's colour, so that Bach is by Mozart. With a kind chosen, a card
   has its *other* colour, as the menu says the first: a place's songs their
   styles', a style's songs their places', or a faint pink for a song from
-  none of them, so it's still seen that not all songs are shown. It's each
+  none of them, so it's still seen that not all songs are shown; the line
+  round each is the chosen kind's, softened. A kind's colour is also its
   choice's in the open menu (where the browser lets it be styled), and
   the menu's own once chosen. And a search
   (any word of the title, the Persian title, the meaning or the
@@ -1137,7 +1138,8 @@ whose word goes on, "_" for a note with no new word (music.js,
 print it). They're transcribed from sources, like the notes, and
 `lyricsSource` says where the words and their fit came from. English
 songs in English (or the original, where it's in Latin letters and
-that's how children sing it); Iranian songs in Persian, as sung.
+that's how children sing it, as the Czech ones are); Iranian songs in
+Persian, as sung.
 
 - On the sheet music, under the treble staff, each syllable under its
   note (a hyphen between a word's syllables), lit with the note. The

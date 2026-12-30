@@ -421,6 +421,10 @@ html.dark .piano-link .b { fill: #2a2326; }
    like a level: green, amber, red). */
 .practice .song.card { border: 1px solid color-mix(in srgb, var(--cat, var(--accent)) 28%, var(--cat-bg, var(--tile))); }
 .practice .song[class*=cat-] { --tile: var(--cat-bg); }
+/* (With a kind chosen, the line's that kind's colour, softened: at full
+   strength, or thicker, it was all lines.) */
+.picked { --pick: var(--cat); }
+.practice .picked .song.card { border: 1.5px solid color-mix(in srgb, var(--pick) 60%, var(--cat-bg)); }
 .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; min-height: 80px; margin: 0 -22px -6px; padding: 14px 22px 4px; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
 .find { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .search {

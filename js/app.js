@@ -287,6 +287,8 @@ function renderSongs() {
   for (const r of document.querySelectorAll('#home .row')) at[r.dataset.row] = r.scrollLeft;
   box.textContent = '';
   recent.textContent = '';
+  // (The kind chosen is the line round each card: its colour's the other.)
+  box.className = recent.className = settings.style === 'all' ? 'songs' : `songs picked cat-${settings.style}`;
   const q = $('#search').value;
   const list = SONGS.filter(s => inStyle(s, settings.style) && matches(s, q));
   const played = new Set(store.get('finished', []));
