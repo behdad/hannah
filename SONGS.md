@@ -60,7 +60,10 @@ When it's unclear, it stays out until it's settled; write it under
 - Iranian songs are usually on Notkade (free sheets) and Notdoni
   (previews), with Persian Wikipedia for who wrote it, and when.
   Western ones: abcnotation.com, Mutopia, IMSLP, Wikipedia's scores,
-  Wikimedia Commons.
+  Wikimedia Commons. Czech ones: Czech Wikisource, which has whole
+  songbooks in notation, with their words (Erben's of 1864, Vorel's of
+  1912, Wünsch's of 1922, Náš poklad): the same song in two of them is
+  two sources.
 
 ### What to write
 
@@ -197,7 +200,8 @@ notes (`parseLyrics` in `js/music.js`):
   lines; an introduction is all `_`).
 - `‿` joins two words sung on one note: `on‿the` (Camptown Races).
 - English songs in English, or in the original where it's in Latin
-  letters and that's how children sing it (Frère Jacques, La Cucaracha).
+  letters and that's how children sing it (Frère Jacques, La Cucaracha,
+  the Czech songs).
   Iranian songs in Persian, as sung, spoken forms included (`یه روز`),
   with vowel marks where they help (`عَ- رو- سَ- کِ`). Split Persian
   syllables are joined on screen by themselves.
