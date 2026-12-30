@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-30 21:12Z">
+  <meta name="hannah-built" content="2026-12-30 21:29Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=b546bdc298">
+  <link rel="stylesheet" href="css/app.css?v=2698047e7e">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -238,8 +238,12 @@
           <div class="title"><h2>Space Cats</h2><span class="page-sub">Read the note, save the cat</span></div>
         </div>
         <div id="space-row" class="space-row"></div>
-        <!-- In a round: the notes that may come (app.js). -->
-        <div id="space-map" class="space-range" title="Change the notes"></div>
+        <div class="bar-end">
+          <!-- In a round: the notes that may come (app.js). -->
+          <div id="space-map" class="space-range" title="Change the notes"></div>
+          <!-- The instrument, and the menu of them, as on the piano: in every game. -->
+          <label class="piano-sound" title="Choose an instrument"><span class="sound-picture"></span><select class="sounds"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label>
+        </div>
       </header>
       <div class="stage">
         <div class="night"></div>
@@ -277,7 +281,7 @@
         </div>
         <!-- (The tune so far: its notes, dots for those to come.) -->
         <div id="copy-trail" class="cc-trail"></div>
-        <span></span>
+        <div class="bar-end"><label class="piano-sound" title="Choose an instrument"><span class="sound-picture"></span><select class="sounds"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label></div>
       </header>
       <div class="stage">
         <div class="night"></div>
@@ -304,7 +308,7 @@
           <div class="title"><h2>Catwalk</h2><span class="page-sub">Read the beat, land on your feet</span></div>
         </div>
         <div id="walk-row" class="space-row"></div>
-        <span></span>
+        <div class="bar-end"><label class="piano-sound" title="Choose an instrument"><span class="sound-picture"></span><select class="sounds"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label></div>
       </header>
       <div class="stage">
         <div class="cw-garden">
@@ -341,7 +345,7 @@
           <div class="title"><h2>Cat Burglar</h2><span class="page-sub">Crack the safe, find the tune</span></div>
         </div>
         <span></span>
-        <span></span>
+        <div class="bar-end"><label class="piano-sound" title="Choose an instrument"><span class="sound-picture"></span><select class="sounds"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label></div>
       </header>
       <div class="stage">
         <div id="burglar-scene" class="cb-scene"></div>
@@ -586,6 +590,6 @@
   <link rel="modulepreload" href="js/space.js?v=c8a922b3b8">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=0870972a3e"></script>
+  <script type="module" src="js/app.js?v=a1fb5a0acc"></script>
 </body>
 </html>

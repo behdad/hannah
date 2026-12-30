@@ -991,7 +991,7 @@ function drawRange(el, named = true) {
 function syncChoice() {
   for (const b of document.querySelectorAll('[data-space-hand]')) b.classList.toggle('on', spaceHand === 'both' || b.dataset.spaceHand === spaceHand);
   drawRange($('#space-range'));
-  if (spaceOn()) drawRange($('#space-map'), false);
+  drawRange($('#space-map'), false);
   for (const b of document.querySelectorAll('[data-space-keys]')) b.classList.toggle('on', space[b.dataset.spaceKeys]);
 }
 // (As the hands: the only one on, tapped, is the other's turn.)
@@ -1119,10 +1119,12 @@ function syncSpace() {
 const spacePlay = these => { unlock(); if (spaceOn()) { space.pause(); return; } octave = spaceHand === 'left' ? -1 : 0; space.start({ these }); };   // (a computer's keys: from middle C, or the C below)
 $('#space-play').addEventListener('click', () => spacePlay());
 $('#space-these').addEventListener('click', () => spacePlay(space.result?.missed));
+// (A menu of instruments open, on a computer: the keys are its own.)
+const inMenu = e => CSS.supports('selector(:open)') && !!e.target.closest?.('select:open');
 // (Enter: the card's button, while it's there; in a round, a note, midiFor.
 // Caught first, so that it isn't both.)
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || $('#space').hidden || $('#space-card').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'Enter' || $('#space').hidden || $('#space-card').hidden || inMenu(e) || e.ctrlKey || e.metaKey || e.altKey) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (!e.repeat) spacePlay();
@@ -1276,7 +1278,7 @@ function copyPlay(tune) {
 $('#copy-play').addEventListener('click', () => copyPlay());
 $('#copy-retry').addEventListener('click', () => copyPlay(copy.tune));
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || $('#copy').hidden || $('#copy-card').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'Enter' || $('#copy').hidden || $('#copy-card').hidden || inMenu(e) || e.ctrlKey || e.metaKey || e.altKey) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (!e.repeat) copyPlay();
@@ -1508,7 +1510,7 @@ function walkPlay() {
 const walkPause = () => { if (walkOn()) walk.pause(); else walkPlay(); };   // (or on with it, or a round started)
 $('#walk-play').addEventListener('click', walkPlay);
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || $('#walk').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'Enter' || $('#walk').hidden || inMenu(e) || e.ctrlKey || e.metaKey || e.altKey) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (!e.repeat) walkPause();
@@ -1665,7 +1667,7 @@ $('#burglar-scene').addEventListener('click', e => {
   else if (e.target.closest('.cb-undo')) burglar.undo();
 });
 document.addEventListener('keydown', e => {
-  if ($('#burglar').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('#burglar').hidden || inMenu(e) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Backspace' && burglarOn()) { e.preventDefault(); burglar.undo(); }
   else if (e.key === 'Enter' && !$('#burglar-card').hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) burglarPlay(); }
 }, true);
@@ -2036,7 +2038,7 @@ const midiFor = code => {
 const onScreen = () => !$('#piano').hidden ? pianoKb : !$('#play').hidden ? keyboard : !$('#space').hidden ? spaceKb : !$('#copy').hidden ? copyKb : !$('#walk').hidden ? walkKb : !$('#burglar').hidden ? burglarKb : null;
 document.addEventListener('keydown', e => {
   const kb = onScreen();
-  if (!kb || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (!kb || inMenu(e) || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (e.code === 'KeyZ' || e.code === 'KeyX') { octave = Math.max(-3, Math.min(2, octave + (e.code === 'KeyX' ? 1 : -1))); return; }
   const midi = midiFor(e.code);
   if (midi === null || !kb.keys[midi]) return;
@@ -2237,7 +2239,7 @@ $('#playpause').addEventListener('click', playPause);
 // keyup, hence both).
 for (const type of ['keydown', 'keyup']) {
   document.addEventListener(type, e => {
-    if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== ' ' || inMenu(e) || e.ctrlKey || e.metaKey || e.altKey) return;
     // On the piano: the recording played, or stopped (a recording being
     // made, stopped too); not while naming one.
     if (!$('#piano').hidden) {
@@ -2887,8 +2889,8 @@ for (const b of document.querySelectorAll('[data-chords]')) {
 }
 // The sound: a few notes of it, as it's chosen (unless a song is playing
 // on meanwhile: that turns into it).
-// Chosen in Settings, in the menu under a song's title, or in the piano's
-// title, which is one: the same choice.
+// Chosen in Settings, in the menu under a song's title, in the piano's
+// title, which is one, or at the end of a game's bar: the same choice.
 let sample = [];
 function chooseSound(name, midis) {
   settings.instrument = name;
@@ -2920,6 +2922,13 @@ for (const menu of document.querySelectorAll('.sounds')) {
     chooseSound(menu.value, menu.id === 'song-sound' ? tuneOf(song).slice(0, 5).map(n => n.midi) : CHORD);   // (a song's: its first notes)
   });
 }
+// (Closed, chosen or not, a menu gets the focus back from its rows: given
+// up, so that the keys, Enter and Esc are the page's again.)
+for (const menu of document.querySelectorAll('.sounds')) {
+  menu.addEventListener('focus', e => { if (menu.contains(e.relatedTarget)) menu.blur(); });
+}
+// (In a game's round: paused while she chooses.)
+for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id} .sounds`).addEventListener('pointerdown', () => game.pause(true));
 for (const b of document.querySelectorAll('[data-lyrics]')) {
   b.addEventListener('click', () => {
     settings.lyrics = b.dataset.lyrics === 'true';

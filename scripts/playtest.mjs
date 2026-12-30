@@ -1301,12 +1301,27 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       r.title = [title.selectedOptions[0].text, $('.piano-sound .picture') && $('.piano-sound .sound-picture').dataset.of].join();
       title.value = 'santur'; title.dispatchEvent(new Event('change')); const santur = note();
       r.piano = [state(), $('.piano-sound .sound-picture').dataset.of, santur !== tar && santur !== piano, title.getBoundingClientRect().width > 100].join();
+      // (At the end of each game's bar: its picture and name, all of it on the screen; a round paused as it's opened.)
+      r.games = [];
+      for (const [id, v, play] of [['space', 'harp', '#space-play'], ['copy', 'box', '#copy-play'], ['walk', 'organ', '#walk-play'], ['burglar', 'santur', null]]) {
+        location.hash = '#/' + id; await wait(300);
+        const own = $('#' + id + ' .sounds'), was = own.value, bar = $('#' + id + ' .bar').getBoundingClientRect(), at = own.getBoundingClientRect();
+        if (at.width < 100 || at.right > bar.right || at.left < $('#' + id + ' .title').getBoundingClientRect().right) r.games.push(id + ' has no room for it');
+        if (play) {
+          $(play).click(); await wait(100); const on = $('#' + id + '-card').hidden;
+          own.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await wait(50);
+          if (!on || $('#' + id + '-card').hidden) r.games.push(id + ' not paused');
+        }
+        own.value = v; own.dispatchEvent(new Event('change'));
+        if (state() !== [v, v, v].join() || $('#' + id + ' .sound-picture').dataset.of !== v || was === v) r.games.push(id + ': ' + state());
+      }
+      r.games = r.games.join('; ');
       $('[data-instrument=piano]').click(); r.settings = [state(), note() === piano].join();
       localStorage.removeItem('hannah.instrument');
       return r;`);
-    const want = { pictures: 48, all: 16, sampled: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', title: 'Tar,tar', piano: 'santur,santur,santur,santur,true,true', settings: 'piano,piano,piano,true' };
+    const want = { pictures: 112, all: 16, sampled: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', title: 'Tar,tar', piano: 'santur,santur,santur,santur,true,true', games: '', settings: 'piano,piano,piano,true' };
     const off = Object.keys(want).filter(k => got[k] !== want[k]);
-    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, heard at once, kept, and the same choice as in Settings, and as the piano's title");
+    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, heard at once, kept, and the same choice as in Settings, as the piano's title, and in the games' bars");
     checkErrors("the sound, under a song's title");
   }
 });

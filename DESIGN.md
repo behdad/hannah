@@ -890,7 +890,11 @@ Western ones plain, the Iranian ones in their songs' turquoise, the toys in
 the children's songs' blue; the one that's on is red, as every switch.
 Under a song's title there's a menu of them too, in the same rows and
 colours; and the piano's title is one, with the instrument's picture and
-name (its picture alone where the recorder needs the room). It's the same
+name (its picture alone where the recorder needs the room). The games have
+the same at the end of their bars, a little smaller than the game's name: the
+name stays on the left, as the middle is the round's (its flowers, the tune so
+far). Opened in a round, it pauses it. In Space Cats, beside a map of many
+notes, it's the picture alone; on a phone it isn't there. It's the same
 choice as in Settings, kept till another's made, as
 the other switches on that bar are: one sound for the whole app, and none
 suggested for a song.

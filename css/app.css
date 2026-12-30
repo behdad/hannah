@@ -781,7 +781,7 @@ button.title.open svg { rotate: 180deg; }
   .sounds .picture { position: static; width: 36px; height: 36px; flex: none; }
   @media (max-width: 700px) { .sounds:open::picker(select) { grid-template-columns: repeat(2, 1fr); } }   /* (a phone upright) */
 }
-/* The piano's title: the instrument it is, and the menu of them. */
+/* The piano's title, and at the end of a game's bar: the instrument it is, and the menu of them. */
 .piano-sound { position: relative; display: flex; align-items: center; cursor: pointer; }
 .piano-sound .sound-picture { position: absolute; left: 6px; pointer-events: none; }
 .piano-sound .sound-picture svg { display: block; width: 40px; height: 40px; }
@@ -791,6 +791,8 @@ button.title.open svg { rotate: 180deg; }
 }
 .piano-sound:hover select { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .piano-sound > svg { position: absolute; right: 10px; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.bar-end .piano-sound { margin: -2px 0; }   /* (the bar no taller) */
+.bar-end .piano-sound select { font-size: 17px; }   /* (smaller than the game's name) */
 /* A word that comes and goes (Link copied), over the keys. */
 .toast {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
@@ -1088,8 +1090,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* (A container: a game's card is made compact by the room the stage has,
    not the screen's, as the keys under it take more or less of it.) */
 #space .stage, #copy .stage, #walk .stage, #burglar .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; container: stage / size; }
-#space .bar, #walk .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
-#copy .bar, #burglar .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); }
+#space .bar, #copy .bar, #walk .bar, #burglar .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+.bar-end { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
 .sky { position: absolute; inset: 0; overflow: hidden; container-type: size; }
 /* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
 .faller { position: absolute; left: 0; top: 0; width: 13em; font-size: clamp(8.2px, min(3cqh, 3.4cqw), 17px); will-change: transform; transform-origin: 50% 0; }
@@ -1170,7 +1172,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-trail svg { display: block; width: 100%; overflow: visible; fill: var(--accent); }
 .cc-trail path { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .cc-trail .on svg { animation: thing-hop .45s cubic-bezier(.3, .7, .4, 1); }
-@media (max-width: 700px) { .cc-trail { gap: 1px; justify-content: flex-end; padding-right: 8px; } .cc-trail i { width: clamp(12px, 4.6vw, 22px); } .cc-trail i.dot::before { width: 5px; height: 5px; } #copy .bar > span { display: none; } }
+@media (max-width: 700px) { .cc-trail { gap: 1px; justify-content: flex-end; padding-right: 8px; } .cc-trail i { width: clamp(12px, 4.6vw, 22px); } .cc-trail i.dot::before { width: 5px; height: 5px; } }
 .cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
 #copy-song, #copy-retry, .cc-buttons .restart, #walk-song { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
 #copy-card h3 span { display: inline-block; }
@@ -1480,14 +1482,14 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .space-range .win::before { left: -8px; }
 .space-range .win::after { right: -8px; }
 .space-range.many .w { font-size: 12px; }
-#space-map { justify-self: end; width: 168px; height: 36px; margin: 0; pointer-events: none; cursor: pointer; opacity: 0; transition: opacity .3s; }
+#space-map { flex: none; width: 168px; height: 36px; margin: 0; pointer-events: none; cursor: pointer; opacity: 0; transition: opacity .3s; }
 #space-map.many { width: 276px; }
 #space-map.shown { opacity: 1; pointer-events: auto; }
 .space-card.mid .hands-choice:not(.keys-choice) { display: none; }
 #space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
 #space-map .win::before, #space-map .win::after { display: none; }
 @media (max-width: 960px) { #space-map.many { width: 230px; } }
-@media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar, #walk .bar, #burglar .bar { grid-template-columns: auto minmax(0, 1fr); } #walk .bar > span { display: none; } .space-row { justify-self: end; padding-right: 6px; } }
+@media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar, #walk .bar, #burglar .bar { grid-template-columns: auto minmax(0, 1fr); } .bar-end { display: none; } .space-row { justify-self: end; padding-right: 6px; } }
 .from-song { display: block; }
 .space-card .these { display: block; }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
@@ -1895,6 +1897,10 @@ a.icon { color: inherit; }
    and where the keys are. */
 #piano .bar { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
 @media (max-width: 1000px) { .piano-sound select { width: 72px; padding: 0; color: transparent; } .piano-sound > svg { right: 6px; } }   /* (only its picture: the recorder needs the room) */
+/* (And in Space Cats beside a map of many notes.) */
+@media (max-width: 1300px) { #space-map.many + .piano-sound select { width: 72px; padding: 0; color: transparent; } #space-map.many + .piano-sound > svg { right: 6px; } }
+/* (Not in the games on a phone: there it's chosen in Settings, or on the piano.) */
+@media (max-width: 760px), (max-height: 500px) { .bar-end .piano-sound { display: none; } }
 /* (A phone held upright: the recorder under the bar.) */
 @media (max-width: 700px) and (min-height: 501px) {
   #piano .bar { grid-template-columns: 1fr auto; }
