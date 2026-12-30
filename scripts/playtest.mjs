@@ -1743,6 +1743,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.gone = list() === 'Automatic*,Speakers' && sink === '' && /^Headphones: not plugged in/.test(say()) && kept('speakers').id === 'b';
     plugged = all; await change(); r.back = sink === 'b' && list() === 'Automatic,Speakers,Headphones*' && !say();
     document.querySelector('#speaker-list button').click(); await wait(50); r.automatic = sink === '' && kept('speakers') === null;
+    // (Listening: softer while the microphone's open, and back.)
+    const quiet = ctx.createMediaStreamDestination().stream, turns = [];
+    md.getUserMedia = async () => quiet;
+    AudioParam.prototype.setTargetAtTime = function (v, ...a) { turns.push(+v.toFixed(5)); return was.call(this, v, ...a); };
+    location.hash = '#/play/ode-to-joy'; await wait(300);
+    if (!$('#listen').classList.contains('hearing')) $('#listen').click();
+    await wait(300); r.softer = $('#listen').classList.contains('hearing') && turns.at(-1) === 0.04375;
+    location.hash = '#/settings'; await wait(300); r.again = turns.at(-1) === 0.125;
+    AudioParam.prototype.setTargetAtTime = was;
     return r;`);
   Object.values(r).every(Boolean) ? ok('the volume; the speakers: named, chosen, unplugged and back') : fail('the volume or the speakers went wrong: ' + JSON.stringify(r));
   checkErrors('the volume and the speakers');

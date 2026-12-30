@@ -9,7 +9,7 @@ import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { steady, Player } from './player.js';
 import { INSTRUMENTS } from './instruments.js';
-import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, setLoudness, setSpeakers, canChooseSpeakers, turn, fromKeyboard, meowing, SHUT } from './sound.js';
+import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, setLoudness, louder, setSpeakers, canChooseSpeakers, turn, fromKeyboard, meowing, SHUT } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, catSide, flowerSvg, meow, hush } from './cats.js';
@@ -2536,7 +2536,7 @@ async function hear() {
   unlock();
   const ctx = audioContext();
   if (!ctx || !navigator.mediaDevices?.getUserMedia) { listenOff(); toast("This browser can't listen"); return; }
-  listener ??= new Listener(ctx);
+  listener ??= Object.assign(new Listener(ctx), { onTurn: louder });
   listener.want = () => {
     const notes = player.upcoming();
     const right = notes.filter(n => n.hand === 'right'), asked = right.length ? right : notes;
@@ -2611,7 +2611,7 @@ async function hearGame() {
   if (listener?.on || earOpening) return;
   const ctx = audioContext();
   if (!ctx || !navigator.mediaDevices?.getUserMedia) { cantHear(); return; }
-  listener ??= new Listener(ctx);
+  listener ??= Object.assign(new Listener(ctx), { onTurn: louder });
   const L = listener;
   let right = null;   // the last heard right: { midi, t }
   const ofIt = (m, n) => [0, 12, 19, 24].includes(Math.abs(m - n));   // (the note, or its overtone's)

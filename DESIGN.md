@@ -930,6 +930,12 @@ big chord struck hard, is bent smoothly instead of cut: a curve, which
 adds no lag, as a second compressor would. At the default that's under
 0.3% of the busiest pieces.
 
+While the microphone's open (Listen), all of it is 9 dB softer: it hears
+the app too. In a trial with made-up piano notes over the app's own left
+hand, where the two were as loud at the microphone with the app soft, 9 dB
+more lost 2 to 4 strikes in 20 with the piano's sound, and up to 17 with the
+accordion's; with the app soft, none.
+
 Other instruments (`js/instruments.js`): an electric piano, an organ, a
 harpsichord, three guitars (classical, acoustic, electric), a harp, an
 accordion, a santur, a tar, a setar, a music box, a marimba, a singing bowl,

@@ -212,11 +212,13 @@ export class Listener {
     this.armed = new Map();  // midi → till when a strike of it waits for its pitch
     this.showArmed = new Map();
     this.timer = setInterval(() => this.frame(), 15);
+    this.onTurn?.();   // (on, or off: the app's own sound is softer meanwhile)
   }
   detach() {
     clearInterval(this.timer);
     try { this.node?.disconnect(); } catch {}
     this.node = this.an = this.short = this.long = null;
+    this.onTurn?.();
   }
   stop() {
     this.detach();

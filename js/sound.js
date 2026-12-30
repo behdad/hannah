@@ -47,10 +47,12 @@ export const audioContext = () => ctx;
 // slider (1 till it's moved), each 0 to 1.  Squared, as the ear hears it:
 // halfway sounds about half.  Notes are made quiet, with room for many at
 // once: LOUDEST is what brings a song up to about as loud as other music.
-const LOUDEST = 4, ROOM = 8, KNEE = 0.7;
+// Softer (HEARD, 9 dB) while the microphone's open: it hears this too, and
+// a player's own notes were lost under it.
+const LOUDEST = 4, ROOM = 8, KNEE = 0.7, HEARD = 0.35;
 let level = 1, chosen = 0.85;
-const loudness = () => LOUDEST / ROOM * (chosen * level) ** 2;
-const louder = () => speaker?.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.015);   // (not at once: it would crackle as it's slid)
+const loudness = () => LOUDEST / ROOM * (chosen * level) ** 2 * (overheard() ? HEARD : 1);
+export const louder = () => speaker?.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.015);   // (not at once: it would crackle as it's slid)
 export const volume = () => level;
 export function setVolume(v) { level = v; louder(); }
 export function setLoudness(v) { chosen = v; louder(); }
