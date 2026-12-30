@@ -107,10 +107,12 @@ const STYLES = {   // (places, then styles, in the order of their colours: app.c
   classical: 'Classical', rag: 'Rags and blues', holiday: 'Holidays', folk: 'Folk and popular',
 };
 const inStyle = (s, style) => style === 'all' || (PLACES.includes(style) ? s.origin : s.style) === style;
-// A song's colour: an Iranian one's always turquoise; a Czech or German
-// one's its style's (Bach is classical, among all songs), and its place's
-// once that's what's chosen.
-const kindOf = s => s.origin === 'iranian' || s.origin === settings.style ? s.origin : s.style;
+// A song's colour: among all songs an Iranian one's turquoise, any other
+// its style's.  With a kind chosen, the other thing it is, as the kind
+// itself is known: a place's songs by their styles, a style's by their
+// places, or a faint pink for one from nowhere listed.
+const kindOf = s => settings.style === 'all' ? (s.origin === 'iranian' ? s.origin : s.style)
+  : PLACES.includes(settings.style) ? s.style : PLACES.includes(s.origin) ? s.origin : 'plain';
 for (const [value, name] of Object.entries(STYLES)) {
   if (!SONGS.some(s => inStyle(s, value))) continue;
   const o = new Option(name, value);
