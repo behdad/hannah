@@ -1059,7 +1059,8 @@ function syncSpace() {
   $('#space-card').hidden = on && !space.paused;
   $('#space-card .cc-steps').hidden = space.state === 'over';
   $('#space-pause').hidden = !on || space.paused;
-  $('#space-restart').hidden = $('#space-exit').hidden = !space.paused;
+  $('#space-restart').hidden = !space.paused;
+  $('#space-ear').hidden = space.state === 'over';
   $('#space-these').hidden = true;   // (at a round's end only, below)
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
@@ -1220,7 +1221,7 @@ function syncCopy() {
   $('#copy-ear').hidden = over;
   $('#copy-card').hidden = on;
   $('#copy-pause').hidden = !on;
-  $('#copy-restart').hidden = $('#copy-exit').hidden = !copy.paused;
+  $('#copy-restart').hidden = !copy.paused;
   $('#copy-card').classList.toggle('told', over);
   wakeLock(on || player.playing);
   if (on) return;
@@ -1450,7 +1451,7 @@ function syncWalk() {
     `<i class="${done[i] ? done[i].right && !done[i].first ? 'done faint' : 'done' : ''}${walk.state === 'cheer' && i === done.length - 1 ? ' new' : ''}">${done[i]?.right ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].cat)}</svg>` : ''}</i>`).join('');
   $('#walk-card').hidden = walkOn();
   $('#walk-pause').hidden = !walkOn();
-  $('#walk-restart').hidden = $('#walk-exit').hidden = !walk.paused;
+  $('#walk-restart').hidden = !walk.paused;
   $('#walk-what').hidden = $('#walk-rests').hidden = $('#walk-fog').hidden = walk.paused;   // (the tempo can be changed: it's counted in again)
   $('#walk-card .cc-steps').hidden = over;
   $('#walk-song').hidden = !(over && result.song);
@@ -1655,7 +1656,6 @@ function syncBurglar() {
   $('#burglar-ear').hidden = over;
   // (With tries made: paused, or left and come back to.)
   $('#burglar-restart').hidden = !paused && (more || !today.rows.length);
-  $('#burglar-exit').hidden = !paused;
   $('#burglar-keys').hidden = !more;
   for (const b of document.querySelectorAll('[data-burglar-keys]')) b.classList.toggle('on', (b.dataset.burglarKeys === 'blacks') === store.get('burglarBlack', false));
   $('#burglar-song').hidden = !over;

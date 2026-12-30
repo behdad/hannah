@@ -250,12 +250,13 @@ back.
 - **The right mouse button** does as the left in the games, on the scene,
   the cards and the keys, with no menu: a quick hand presses either.
 - **Esc** in a game's round pauses it, and again goes on with it. Left, by
-  the arrow, the logo or the Paused card's *Exit*, a round waits, paused, to
+  the arrow, the logo or the card's *Exit*, a round waits, paused, to
   go on with when she's back (while the app's open: a half-round of days ago
   is no use; Cat Burglar's day is kept longer). Only *Start over* ends it (to the
   game's first card, to choose again), so a slip doesn't lose it. The card's
   buttons go from leaving to playing: *Exit*, *Start over*, *Use my piano*,
-  *Go on*. Else it goes back to the songs, from a song, the piano or Settings; with
+  *Go on*; *Exit* is there always, before a round and after it too, so there's
+  nothing to learn about the arrow by the logo. Else it goes back to the songs, from a song, the piano or Settings; with
   About this song or the songbook open, it closes that first.
 - **A computer's keyboard** plays the piano, laid out as one: the middle
   row (A S D F G H J K L ; ') is the white keys from middle C, the row

@@ -1170,12 +1170,13 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-trail path { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .cc-trail .on svg { animation: thing-hop .45s cubic-bezier(.3, .7, .4, 1); }
 @media (max-width: 700px) { .cc-trail { gap: 1px; justify-content: flex-end; padding-right: 8px; } .cc-trail i { width: clamp(12px, 4.6vw, 22px); } .cc-trail i.dot::before { width: 5px; height: 5px; } }
-.cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+.cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; }
 #copy-song, #copy-retry, .cc-buttons .restart, #walk-song { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
 #copy-card h3 span { display: inline-block; }
-.cc-buttons:has(.exit:not([hidden])) { gap: 10px 8px; } .cc-buttons:has(.exit:not([hidden])) > * { padding-left: 17px; padding-right: 17px; }   /* (paused: four, on one line) */
+.cc-buttons > * { padding-left: 17px !important; padding-right: 17px !important; white-space: nowrap; }   /* (one size on every card: four fit on a line) */
+@container stage (min-height: 391px) { .cc-buttons > [id$='-play'] { padding-left: 26px !important; padding-right: 26px !important; } }   /* (what's next, the widest) */
 @container stage (max-height: 390px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
-@container stage (max-height: 390px) { #burglar-card .cc-buttons, #copy-card .cc-buttons:has(.exit:not([hidden])) { flex-wrap: wrap; max-width: 280px; } }   /* (two by two: what it says needs the width) */
+@container stage (max-height: 390px) { #burglar-card .cc-buttons, #copy-card .cc-buttons:has(> :nth-child(4 of :not([hidden]))) { flex-wrap: wrap; max-width: 280px; } }   /* (two by two: what it says needs the width) */
 @media (max-width: 599px) { .cc-buttons { gap: 10px 8px; } .cc-buttons > * { padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; } }
 .cc-steps { width: fit-content; margin: 0 auto 10px; padding: 0 0 0 1.4em; text-align: left; line-height: 1.55; }
 .space-card p:empty { display: none; }

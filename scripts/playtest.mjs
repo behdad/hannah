@@ -2075,7 +2075,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.waits = g.paused && $('#burglar-card h3').textContent === 'Paused' && !$('#burglar-exit').hidden && g.rows.length === 1;
     // (And opened anew, on its first card.)
     g.stop(); location.hash = '#/'; await wait(300); location.hash = '#/burglar'; await wait(300);
-    r.kept = g.state === 'ready' && $('#burglar-exit').hidden && $('#burglar-card .cc-tell').textContent.includes('1 try so far') && $('#burglar-play').textContent === 'Go on' && !$('#burglar-restart').hidden && !$('#burglar-ear').hidden;
+    r.kept = g.state === 'ready' && !$('#burglar-exit').hidden && $('#burglar-card .cc-tell').textContent.includes('1 try so far') && $('#burglar-play').textContent === 'Go on' && !$('#burglar-restart').hidden && !$('#burglar-ear').hidden;
     // Start over: the tries forgotten; then as they were, to go on.
     const day1 = localStorage.getItem('hannah.burglarDay'); $('#burglar-restart').click();
     r.over = $('#burglar-play').textContent === 'Play' && $('#burglar-restart').hidden && !JSON.parse(localStorage.getItem('hannah.burglarDay')).rows.length;
@@ -2166,7 +2166,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       const come = async () => { location.hash = '#/' + id; await wait(300); };
       await come(); r[id + ' waits'] = there(); $('#' + id + '-exit').click(); await wait(300); r[id + ' exit'] = !$('#home').hidden && g.paused;
       await come(); r[id + ' waits'] &&= there(); play.click(); g.manual = true; r[id + ' goes on'] = !g.paused && card.hidden && g.state !== 'ready';
-      location.hash = '#/'; await wait(300); await come(); r[id + ' waits'] &&= there(); again.click(); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused' && $('#' + id + '-exit').hidden;
+      location.hash = '#/'; await wait(300); await come(); r[id + ' waits'] &&= there(); again.click(); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused' && !$('#' + id + '-exit').hidden;
       esc(); await wait(300); r[id + ' card'] = !$('#home').hidden;
     }
     r.corner = new Set(corners).size === 1;
