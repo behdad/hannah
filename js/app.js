@@ -1059,7 +1059,7 @@ function syncSpace() {
   $('#space-card').hidden = on && !space.paused;
   $('#space-card .cc-steps').hidden = space.state === 'over';
   $('#space-pause').hidden = !on || space.paused;
-  $('#space-restart').hidden = !space.paused;
+  $('#space-restart').hidden = $('#space-exit').hidden = !space.paused;
   $('#space-these').hidden = true;   // (at a round's end only, below)
   $('#space-choice').hidden = on && !space.paused;
   $('#space-card').classList.toggle('mid', on);   // (paused: the notes can be changed, not the hand, whose keys these are)
@@ -1152,10 +1152,10 @@ space.sound = midi => {
   spaceSaid = playNote(midi, 0, 1.2, 0.85);
 };
 
+// (A game left in a round is paused, there to go on with when she's back.)
 function leaveSpace() {
   spaceSaid?.();
-  if (spaceOn()) keepSpace();
-  space.stop();
+  if (spaceOn()) { keepSpace(); space.pause(true); } else space.stop();
   deaf();
   for (const m of [...spaceHeld.keys()]) spaceKb.onRelease(m);
   $('#space .celebrate')?.remove();
@@ -1220,7 +1220,7 @@ function syncCopy() {
   $('#copy-ear').hidden = over;
   $('#copy-card').hidden = on;
   $('#copy-pause').hidden = !on;
-  $('#copy-restart').hidden = !copy.paused;
+  $('#copy-restart').hidden = $('#copy-exit').hidden = !copy.paused;
   $('#copy-card').classList.toggle('told', over);
   wakeLock(on || player.playing);
   if (on) return;
@@ -1297,7 +1297,8 @@ tossable($('#copy .stage'), [$('.cc-town b')], { floats: true, under: $('#copy-s
 // (To the song it named: the card kept, to come back to.)
 function leaveCopy(kept) {
   deaf();
-  if (!kept || copy.state !== 'over') {
+  if (copyOn()) copy.pause(true);
+  else if (!kept || copy.state !== 'over') {
     copy.stop();
     copy.tune = null;
   }
@@ -1449,7 +1450,7 @@ function syncWalk() {
     `<i class="${done[i] ? done[i].right && !done[i].first ? 'done faint' : 'done' : ''}${walk.state === 'cheer' && i === done.length - 1 ? ' new' : ''}">${done[i]?.right ? `<svg viewBox="-13 -13 26 26">${flowerSvg(done[i].cat)}</svg>` : ''}</i>`).join('');
   $('#walk-card').hidden = walkOn();
   $('#walk-pause').hidden = !walkOn();
-  $('#walk-restart').hidden = !walk.paused;
+  $('#walk-restart').hidden = $('#walk-exit').hidden = !walk.paused;
   $('#walk-what').hidden = $('#walk-rests').hidden = $('#walk-fog').hidden = walk.paused;   // (the tempo can be changed: it's counted in again)
   $('#walk-card .cc-steps').hidden = over;
   $('#walk-song').hidden = !(over && result.song);
@@ -1548,7 +1549,7 @@ const hushTune = () => { for (const stop of walkTune) stop(); walkTune = []; };
 function leaveWalk(kept) {
   deaf();
   hushTune();
-  if (!kept || walk.state !== 'over') walk.stop();
+  if (walk.on) walk.pause(); else if (!kept || walk.state !== 'over') walk.stop();
   for (const m of [...walkHeld.keys()]) walkKb.onRelease(m);
   $('#walk .celebrate')?.remove();
   wakeLock(player.playing);
@@ -1566,7 +1567,7 @@ let burglarRuled = [];
 const burglarName = (midi, pitch) => labelFor({ pitch }, NAMINGS.includes(settings.names) ? settings.names : 'letters');
 const burglar = new Burglar({
   scene: $('#burglar-scene'), onChange: syncBurglar, name: burglarName,
-  sing: (midi, seconds) => playNote(midi, 0, seconds * 0.95, 0.85),
+  sing: (midi, seconds) => { listener?.hush(midi, seconds + 0.1); return playNote(midi, 0, seconds * 0.95, 0.85); },
   light(midi, how) {
     const k = burglarKb.keys[midi];
     if (!k) return;
@@ -1592,6 +1593,7 @@ burglarKb.onPress = (midi, velocity) => {
   if (burglarHeld.has(midi)) return;
   unlock();
   burglarHeld.set(midi, holdNote(midi, velocity));
+  listener?.hush(midi, 1);
   burglar.strike(midi);
 };
 burglarKb.onRelease = midi => { burglarHeld.get(midi)?.(); burglarHeld.delete(midi); };
@@ -1613,8 +1615,12 @@ function syncBurglar() {
   const over = burglar.state === 'open', { result } = burglar;
   // (The day's: kept as it goes.)
   if (burglarDay && burglar.tune) store.set('burglarDay', { day: burglarDay, rows: burglar.rows.map(r => r.notes), heard: burglar.heard, ...(result && { done: true, tries: result.tries, won: result.won }) });
-  $('#burglar-card').hidden = burglarOn();
-  if (burglarOn()) return;
+  const { paused } = burglar, on = burglarOn() && !paused;
+  syncGameEar();
+  wakeLock(on || player.playing);
+  $('#burglar-card').hidden = on;
+  $('#burglar-pause').hidden = !on;
+  if (on) return;
   const today = burglarToday(), card = $('#burglar-card'), say = $('#burglar-card .cc-tell'), h3 = $('#burglar-card h3');
   card.classList.toggle('told', over);
   say.replaceChildren();
@@ -1629,6 +1635,12 @@ function syncBurglar() {
     if (song.meaning) p.append(`: “${song.meaning}”.`);
     if (song.titleFa) { const fa = document.createElement('span'); fa.className = 'fa'; fa.lang = 'fa'; fa.dir = 'rtl'; fa.textContent = song.titleFa; say.append(fa); }
     line([won ? (tries === 1 ? 'In one try!' : `In ${tries} tries.`) : 'The cats kept it for six tries: now you know it!', burglarDay ? 'A new tune tomorrow.' : ''].filter(Boolean).join(' '));
+  } else if (paused) {
+    h3.textContent = 'Paused';
+    line('The safe is waiting for you.');
+    const steps = document.createElement('ol');
+    steps.className = 'cc-steps';
+    say.append(howTo('burglar', steps));
   } else {
     h3.textContent = 'Cat Burglar';
     if (today.done) line(`Today’s tune: ${today.won ? `cracked in ${today.tries === 1 ? 'one try' : `${today.tries} tries`}` : 'found'}. A new one tomorrow. Or try another:`);
@@ -1639,12 +1651,16 @@ function syncBurglar() {
       line(today.rows.length ? `Today’s tune: ${today.rows.length} ${today.rows.length === 1 ? 'try' : 'tries'} so far.` : 'Today’s tune is the same for everyone.');
     }
   }
-  const more = over || today.done;
+  const more = !paused && (over || today.done);
+  $('#burglar-ear').hidden = over;
+  // (With tries made: paused, or left and come back to.)
+  $('#burglar-restart').hidden = !paused && (more || !today.rows.length);
+  $('#burglar-exit').hidden = !paused;
   $('#burglar-keys').hidden = !more;
   for (const b of document.querySelectorAll('[data-burglar-keys]')) b.classList.toggle('on', (b.dataset.burglarKeys === 'blacks') === store.get('burglarBlack', false));
   $('#burglar-song').hidden = !over;
   if (over) $('#burglar-song').href = `#/play/${result.song.id}`;
-  $('#burglar-play').textContent = more ? 'Another tune' : today.rows.length ? 'Go on' : 'Play';
+  $('#burglar-play').textContent = more ? 'Another tune' : paused || today.rows.length ? 'Go on' : 'Play';
   if (!over || result.counted) return;   // (come back to: counted already)
   result.counted = true;
   if (!burglarDay) store.set('burglarHeard', [result.song.id, ...store.get('burglarHeard', []).filter(id => id !== result.song.id)].slice(0, 20));
@@ -1658,6 +1674,7 @@ function syncBurglar() {
 }
 function burglarPlay() {
   unlock();
+  if (burglar.paused) { burglar.pause(false); return; }
   $('#burglar .celebrate')?.remove();
   const today = burglarToday(), all = locks(), todays = daily(all, today.day);
   burglarDay = today.done ? null : today.day;
@@ -1677,9 +1694,9 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Backspace' && burglarOn()) { e.preventDefault(); burglar.undo(); }
   else if (e.key === 'Enter' && !$('#burglar-card').hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) burglarPlay(); }
 }, true);
-// (Away, a tune not finished: the day's kept, to go on with; another, put away.)
+function putAwayBurglar() { burglar.idle(); burglarRuled = []; }
 function leaveBurglar(kept) {
-  if (!kept || burglar.state !== 'open') { burglar.idle(); burglarRuled = []; }
+  if (burglarOn()) burglar.pause(true); else if (!kept || burglar.state !== 'open') putAwayBurglar();
   for (const m of [...burglarHeld.keys()]) burglarKb.onRelease(m);
   $('#burglar .celebrate')?.remove();
 }
@@ -1694,13 +1711,22 @@ function syncBurglarLink() {
 }
 syncBurglarLink();
 
-// The games' pause: a button in the same corner of each, in a round.
-for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id}-pause`).addEventListener('click', () => game.pause(true));
+// The games' pause: a button in the same corner of each, in a round; and
+// its name, in the bar.
+for (const [id, game] of Object.entries({ space, copy, walk, burglar })) for (const q of [`#${id}-pause`, `#${id} .bar .title`]) $(q).addEventListener('click', () => game.pause(true));
 
 // And paused, back to its first card, to choose again.
 $('#space-restart').addEventListener('click', () => { keepSpace(); space.stop(); syncSpace(); });
 $('#copy-restart').addEventListener('click', () => { copy.stop(); copy.tune = null; syncCopy(); });
 $('#walk-restart').addEventListener('click', () => { walk.stop(); walk.scene(); syncWalk(); });
+$('#burglar-restart').addEventListener('click', () => {
+  putAwayBurglar();
+  // (The day's: its tries forgotten.  Another: to choose again.)
+  const today = burglarToday();
+  if (!today.done) store.set('burglarDay', { day: today.day, rows: [], heard: false });
+  layoutBurglar();
+  syncBurglar();
+});
 
 // And the right button does as the left, with no menu.  (On the keys it
 // does already: keyboard.js.)
@@ -2297,6 +2323,13 @@ for (const type of ['keydown', 'keyup']) {
       if (type === 'keyup') walkKb.onRelease('space'); else if (!e.repeat) { if (walkOn()) walkTap('space'); else walkPlay(); }
       return;
     }
+    // In Cat Burglar: a tune started, or gone on with.
+    if (!$('#burglar').hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (type === 'keydown' && !e.repeat && !$('#burglar-card').hidden) burglarPlay();
+      return;
+    }
     // (Away from the song, with it playing on: space still plays and
     // pauses it, but not while typing a search.)
     if ($('#play').hidden && (!away || e.target.closest?.('input, textarea, select'))) return;
@@ -2421,8 +2454,8 @@ document.addEventListener('keydown', e => {
   if (!$('#play').hidden && !$('#song-info').hidden) closeInfo();
   else if (!$('#piano').hidden && !$('#book').hidden) $('#take-book').click();
   else {
-    const game = !$('#space').hidden ? space : !$('#copy').hidden ? copy : !$('#walk').hidden ? walk : null;
-    if (game && !['ready', 'over'].includes(game.state)) {
+    const game = !$('#space').hidden ? space : !$('#copy').hidden ? copy : !$('#walk').hidden ? walk : !$('#burglar').hidden ? burglar : null;
+    if (game && !['ready', 'over', 'open'].includes(game.state)) {
       if (!game.paused) game.pause(true); else if (game === walk) walkPlay(); else game.pause(false);
       return;
     }
@@ -2550,7 +2583,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) deaf(
 // game waits for, heard, is a key struck; another, only if that one isn't
 // heard in the moment after: a stray sound isn't a mistake.
 let gameEar = store.get('gameListen', false), earOpening = false, wrongNote = 0;
-const gameNow = () => spaceOn() && !space.paused ? space : copyOn() && !copy.paused ? copy : walkOn() ? walk : null;
+const gameNow = () => spaceOn() && !space.paused ? space : copyOn() && !copy.paused ? copy : walkOn() ? walk : burglarOn() && !burglar.paused ? burglar : null;
 const cantHear = e => {
   gameEar = false;
   store.set('gameListen', false);
@@ -2589,6 +2622,17 @@ async function hearGame() {
   };
   L.onSound = midi => {
     const game = gameNow(), due = game?.due, now = ctx.currentTime;
+    // (Cat Burglar waits for no note: any on its keys is her guess, but the
+    // app's own, or an overtone of the last.)
+    if (game === burglar) {
+      if (burglar.state !== 'guess' || !burglarKb.keys[midi]) return;
+      if (right && now - right.t < 0.5 && midi !== right.midi && ofIt(midi, right.midi)) return;
+      if ([...L.quiet].some(([m, t]) => now < t && ofIt(midi, m))) return;
+      right = { midi, t: now };
+      ring(midi);
+      burglar.strike(midi);
+      return;
+    }
     if (!due || midi === due.midi) return;
     if (right && now - right.t < 0.5 && ofIt(midi, right.midi)) return;
     if ([...L.quiet].some(([m, t]) => now < t && ofIt(midi, m))) return;   // (the app's own)
@@ -2956,7 +3000,7 @@ for (const menu of document.querySelectorAll('.sounds')) {
   menu.addEventListener('focus', e => { if (menu.contains(e.relatedTarget)) menu.blur(); });
 }
 // (In a game's round: paused while she chooses.)
-for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id} .sounds`).addEventListener('pointerdown', () => game.pause(true));
+for (const [id, game] of Object.entries({ space, copy, walk, burglar })) $(`#${id} .sounds`).addEventListener('pointerdown', () => game.pause(true));
 for (const b of document.querySelectorAll('[data-lyrics]')) {
   b.addEventListener('click', () => {
     settings.lyrics = b.dataset.lyrics === 'true';
@@ -3159,6 +3203,7 @@ function route() {
     if (player.playing) playPause();
     leaveSong();
     show('burglar');
+    if (burglar.paused && burglarDay && burglarDay !== dayOf()) putAwayBurglar();   // (a new day, a new tune)
     layoutBurglar();
     syncBurglar();
   } else if (location.hash.startsWith('#/settings')) {

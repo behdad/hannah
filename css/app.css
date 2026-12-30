@@ -1087,6 +1087,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
    not the screen's, as the keys under it take more or less of it.) */
 #space .stage, #copy .stage, #walk .stage, #burglar .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; container: stage / size; }
 #space .bar, #copy .bar, #walk .bar, #burglar .bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+.screen:has(.pause:not([hidden])) .bar .title { cursor: pointer; }   /* (a tap on a game's name pauses it) */
 .bar-end { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
 .sky { position: absolute; inset: 0; overflow: hidden; container-type: size; }
 /* A cat coming down, hung from its note; its size by the sky's (1em is a staff space). */
@@ -1172,7 +1173,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cc-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
 #copy-song, #copy-retry, .cc-buttons .restart, #walk-song { background: none; cursor: pointer; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 999px; padding: 9px 24px; font: 700 20px var(--sans); color: var(--accent); text-decoration: none; }
 #copy-card h3 span { display: inline-block; }
+.cc-buttons:has(.exit:not([hidden])) { gap: 10px 8px; } .cc-buttons:has(.exit:not([hidden])) > * { padding-left: 17px; padding-right: 17px; }   /* (paused: four, on one line) */
 @container stage (max-height: 390px) { .cc-buttons { flex-wrap: nowrap; gap: 8px; } .cc-buttons > * { padding: 9px 15px !important; font-size: 17px !important; white-space: nowrap; } #copy-card.told .fa { line-height: 1.4; } }
+@container stage (max-height: 390px) { #burglar-card .cc-buttons, #copy-card .cc-buttons:has(.exit:not([hidden])) { flex-wrap: wrap; max-width: 280px; } }   /* (two by two: what it says needs the width) */
 @media (max-width: 599px) { .cc-buttons { gap: 10px 8px; } .cc-buttons > * { padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; } }
 .cc-steps { width: fit-content; margin: 0 auto 10px; padding: 0 0 0 1.4em; text-align: left; line-height: 1.55; }
 .space-card p:empty { display: none; }

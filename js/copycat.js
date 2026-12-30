@@ -96,14 +96,7 @@ export class Copycat {
     // (A dot for each note to come: how long the tune is.)
     this.trail.innerHTML = tune.notes.map(() => '<i class="dot"></i>').join('');
     this.sing(0.7, show === 'none' ? 'By ear now: listen…' : 'Listen to the cats…');
-    let was = performance.now();
-    const frame = now => {
-      if (this.state === 'ready' || this.state === 'over') return;
-      this.raf = requestAnimationFrame(frame);
-      if (!this.manual) this.step(Math.min(0.05, (now - was) / 1000));
-      was = now;
-    };
-    this.raf = requestAnimationFrame(frame);
+    this.run();
   }
 
   // Put away: silent, nothing left moving, or on the page.
@@ -118,11 +111,26 @@ export class Copycat {
     this.paused = false;
   }
 
+  // Its clock.  (None while paused: it may be left so a while.)
+  run() {
+    let was = performance.now();
+    const frame = now => {
+      if (this.paused || this.state === 'ready' || this.state === 'over') return;
+      this.raf = requestAnimationFrame(frame);
+      // (The page hidden a while: on from where it was.)
+      if (!this.manual) this.step(Math.min(0.05, (now - was) / 1000));
+      was = now;
+    };
+    cancelAnimationFrame(this.raf);
+    this.raf = requestAnimationFrame(frame);
+  }
+
   // Paused, silent; and on: what they were singing, from its start.
   pause(on = !this.paused) {
     if (this.state === 'ready' || this.state === 'over' || on === this.paused) return;
     this.paused = on;
     if (on) { this.hush?.(); this.hush = null; } else if (this.state === 'sing') this.sing();
+    if (!on) this.run();
     this.onChange?.();
   }
 

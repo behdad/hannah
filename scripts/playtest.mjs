@@ -1309,7 +1309,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       r.piano = [state(), $('.piano-sound .sound-picture').dataset.of, santur !== tar && santur !== piano, title.getBoundingClientRect().width > 60].join();
       // (At the end of each game's bar: its picture and name, all of it on the screen; a round paused as it's opened.)
       r.games = [];
-      for (const [id, v, play] of [['space', 'harp', '#space-play'], ['copy', 'box', '#copy-play'], ['walk', 'organ', '#walk-play'], ['burglar', 'santur', null]]) {
+      for (const [id, v, play] of [['space', 'harp', '#space-play'], ['copy', 'box', '#copy-play'], ['walk', 'organ', '#walk-play'], ['burglar', 'santur', '#burglar-play']]) {
         location.hash = '#/' + id; await wait(300);
         const own = $('#' + id + ' .sounds'), was = own.value, bar = $('#' + id + ' .bar').getBoundingClientRect(), at = own.getBoundingClientRect();
         if (at.width < 60 || at.right > bar.right || at.left < $('#' + id + ' .title').getBoundingClientRect().right) r.games.push(id + ' has no room for it');
@@ -1321,7 +1321,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
         own.value = v; own.dispatchEvent(new Event('change'));
         if (state() !== [v, v, v].join() || $('#' + id + ' .sound-picture').dataset.of !== v || was === v) r.games.push(id + ': ' + state());
       }
-      r.games = r.games.join('; ');
+      r.games = r.games.join('; '); localStorage.removeItem('hannah.burglarDay');
       $('[data-instrument=piano]').click(); r.settings = [state(), note() === piano].join();
       localStorage.removeItem('hannah.instrument');
       return r;`);
@@ -1843,7 +1843,12 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     L.attach(ctx.createGain()); L.stream = mic; $('#walk-pause').click(); r.walkPaused = !L.on && !w.hears && !w.held && mic.getTracks()[0].readyState === 'ended';
     $('#walk-play').click(); w.manual = true; r.walkOn = await until(() => L.on && w.hears); const last = L.stream;
     location.hash = '#/'; await wait(300); r.walkLeft = !L.on && last.getTracks()[0].readyState === 'ended' && !w.hears;
-    localStorage.removeItem('hannah.gameListen');
+    // Cat Burglar: any note on its keys, her next; paused, closed.
+    location.hash = '#/burglar'; await wait(300);
+    const g = h.burglar; $('#burglar-play').click(); r.guessHears = await until(() => L.on) && !$('#burglar .ear.small').hidden; const ear = L.stream;
+    await wait(300); await tone(64); await tone(67); r.guess = g.now.join() === '64,67'; await tone(48); r.guess &&= g.now.length === 2;   // (that one's not on the keys)
+    L.attach(ctx.createGain()); L.stream = ear; $('#burglar-pause').click(); r.guessPaused = !L.on && ear.getTracks()[0].readyState === 'ended';
+    localStorage.removeItem('hannah.gameListen'); localStorage.removeItem('hannah.burglarDay');
     location.hash = '#/'; await wait(300);
     return r;`);
   Object.values(r).every(v => v === true) ? ok('listen in the games: heard notes are keys struck, a wrong one a miss, the cats not heard; open in a round only') : fail('listen in the games: ' + JSON.stringify(r));
@@ -2005,7 +2010,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     copyPlay(); c.manual = true; until(() => c.at === 1); r.byEar = lit() === '' && $('.cc-say b').textContent.startsWith('By ear');
     let hushed = 0; const was = c.hush; c.hush = () => { hushed++; was(); };
     location.hash = '#/'; await wait(300);
-    r.left = c.state === 'ready' && hushed === 1 && !$('#copy-sky').childElementCount && !$('#home').hidden;
+    r.left = c.paused && hushed === 1 && !$('#home').hidden;
     return r;`);
   Object.values(r).every(v => v === true) ? ok('Copycat: a tune sung, played back a note more each time, and named; misses, octaves, and left midway') : fail('Copycat: ' + JSON.stringify(r));
   checkErrors('Copycat');
@@ -2040,7 +2045,17 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // A note taken back.
     press(wrong[0]); press(wrong[1]); $('.cb-undo').click();
     r.undo = g.now.length === 1 && !$('#burglar-keyboard .await') && document.querySelectorAll('#burglar .cb-row.now text').length === 2;   // (the clef, and one note)
+    // Esc pauses it, keys only sounding, and goes on with it; the button too, and its name.
+    const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    esc(); press(wrong[1]);
+    r.paused = location.hash === '#/burglar' && !$('#burglar-card').hidden && $('#burglar-card h3').textContent === 'Paused' && $('#burglar-play').textContent === 'Go on' && $('#burglar-pause').hidden && !$('#burglar-restart').hidden && g.now.length === 1;
+    esc(); r.paused &&= $('#burglar-card').hidden && !$('#burglar-pause').hidden && g.state === 'guess' && g.now.length === 1;
+    $('#burglar .title').click(); r.paused &&= g.paused; esc();
     for (const m of wrong.slice(1)) press(m);
+    // (Judged half way, it waits, and goes on from there.)
+    for (let i = 0; i < 12; i++) g.step(0.05);
+    const at = g.at; $('#burglar-pause').click(); for (let i = 0; i < 60; i++) g.step(0.05);
+    r.paused &&= g.state === 'check' && g.at === at && at < 5; $('#burglar-play').click(); r.paused &&= !g.paused && g.state === 'check' && g.at === at;
     r.check = g.state === 'check' && until(() => g.state === 'guess') && g.rows.length === 1 && arrows() === 4
       && document.querySelectorAll('.cb-dial.right').length === 1 && $('.cb-dial.right .cb-win').textContent.length > 0;
     // The help on the keys, note by note: the first given, lit; the next, the key tried for it, its arrow.
@@ -2052,7 +2067,14 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.cues &&= key(t[0]).classList.contains('await') && !hints();
     // Left, and come back to: the day's kept.
     location.hash = '#/'; await wait(300); location.hash = '#/burglar'; await wait(300);
-    r.kept = g.state === 'ready' && $('#burglar-card .cc-tell').textContent.includes('1 try so far') && $('#burglar-play').textContent === 'Go on';
+    r.waits = g.paused && $('#burglar-card h3').textContent === 'Paused' && !$('#burglar-exit').hidden && g.rows.length === 1;
+    // (And opened anew, on its first card.)
+    g.stop(); location.hash = '#/'; await wait(300); location.hash = '#/burglar'; await wait(300);
+    r.kept = g.state === 'ready' && $('#burglar-exit').hidden && $('#burglar-card .cc-tell').textContent.includes('1 try so far') && $('#burglar-play').textContent === 'Go on' && !$('#burglar-restart').hidden && !$('#burglar-ear').hidden;
+    // Start over: the tries forgotten; then as they were, to go on.
+    const day1 = localStorage.getItem('hannah.burglarDay'); $('#burglar-restart').click();
+    r.over = $('#burglar-play').textContent === 'Play' && $('#burglar-restart').hidden && !JSON.parse(localStorage.getItem('hannah.burglarDay')).rows.length;
+    localStorage.setItem('hannah.burglarDay', day1);
     $('#burglar-play').click(); g.manual = true;
     r.resumed = g.state === 'guess' && g.rows.length === 1 && arrows() === 4 && $('.cb-hear').hidden;
     for (let i = 0; i < 2; i++) { for (const m of wrong) press(m); until(() => g.state === 'guess'); }
@@ -2081,10 +2103,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     document.querySelector('[data-burglar-keys=blacks]').click();
     let black = false; for (let i = 0; i < 12 && !black; i++) { g.stop(); $('#burglar-play').click(); black = g.tune.black; }
     r.blacks = black && localStorage.getItem('hannah.burglarBlack') === 'true';
-    // Left midway: put away.
+    // Left midway: paused.
     g.strike(g.tune.notes[0].midi);
     location.hash = '#/'; await wait(300);
-    r.left = g.state === 'ready' && !g.tune && !$('#home').hidden;
+    r.left = g.paused && !!g.tune && !$('#home').hidden;
     localStorage.removeItem('hannah.burglarDay');
     return r;`);
   Object.values(r).every(v => v === true) ? ok("Cat Burglar: the day's tune, tries judged and kept, the keys' help, a note taken back, heard once, cracked, the tune in the safe; another, not found in six") : fail('Cat Burglar: ' + JSON.stringify(r));
@@ -2112,13 +2134,18 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       const again = $('#' + id + '-restart'); r[id + ' no restart'] = again.hidden; esc(); r[id + ' restart'] = !again.hidden; again.click();
       r[id + ' over'] = g.state === 'ready' && !g.paused && !card.hidden && again.hidden && play.textContent === 'Play' && !$('#' + id).hidden && card.querySelector('h3').textContent !== 'Paused';
       play.click(); g.manual = true; g.step(0.8); r[id + ' anew'] = g.state !== 'ready' && card.hidden;
-      esc(); $('#' + id + ' .home-link').click(); await wait(300); r[id + ' left'] = !$('#home').hidden && g.state === 'ready' && !g.paused;
-      location.hash = '#/' + id; await wait(300); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused';
+      esc(); $('#' + id + ' .home-link').click(); await wait(300); r[id + ' left'] = !$('#home').hidden && g.paused;
+      // (Left, it waits: there again, paused, to go on with.  Left from the card, by Exit; and in a round.)
+      const there = () => !card.hidden && card.querySelector('h3').textContent === 'Paused' && play.textContent === 'Go on' && !again.hidden && !$('#' + id + '-exit').hidden;
+      const come = async () => { location.hash = '#/' + id; await wait(300); };
+      await come(); r[id + ' waits'] = there(); $('#' + id + '-exit').click(); await wait(300); r[id + ' exit'] = !$('#home').hidden && g.paused;
+      await come(); r[id + ' waits'] &&= there(); play.click(); g.manual = true; r[id + ' goes on'] = !g.paused && card.hidden && g.state !== 'ready';
+      location.hash = '#/'; await wait(300); await come(); r[id + ' waits'] &&= there(); again.click(); r[id + ' fresh'] = card.querySelector('h3').textContent !== 'Paused' && $('#' + id + '-exit').hidden;
       esc(); await wait(300); r[id + ' card'] = !$('#home').hidden;
     }
     r.corner = new Set(corners).size === 1;
     return r;`);
-  Object.values(r).every(v => v === true) ? ok('Esc in the games: paused, and again, on; left by the arrow') : fail('Esc in the games: ' + JSON.stringify(r));
+  Object.values(r).every(v => v === true) ? ok('Esc in the games: paused, and again, on; left by the arrow or Exit, there paused to go on with') : fail('Esc in the games: ' + JSON.stringify(r));
   // The right mouse button, as the left: Play, the scene, a key; once each, no menu.
   await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
   const right = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await b.send('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 }); await sleep(60); };
@@ -2214,7 +2241,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     $('#walk-pause').click(); await wait(100); r.pausedTempo = $('#walk-what').hidden && $('#walk-rests').hidden && D.clientHeight > 0 && tempo() === '72'; scroll(2); $('#walk-play').click(); w.manual = true; r.asFast = Math.abs(w.bar - 3 * 60 / 80) < 1e-6;
     $('#walk-pause').click(); await wait(100); scroll(-3); await wait(900); r.scrolled = tempo() === '69' && localStorage.getItem('hannah.walkTempo').includes('69');
     D.querySelector('[data-bpm="76"]').click(); await wait(600); r.tapped = tempo() === '76' && localStorage.getItem('hannah.walkTempo').includes('76');
-    location.hash = '#/'; await wait(300); location.hash = '#/walk'; await wait(400); r.keptTempo = tempo() === '76';
+    location.hash = '#/'; await wait(300); location.hash = '#/walk'; await wait(400); r.keptTempo = tempo() === '76'; $('#walk-restart').click(); await wait(100);
     $('[data-walk-time="1"]').click(); await wait(100); r.usual = tempo() === '80' && !localStorage.getItem('hannah.walkTempo').includes('76') && chosen()[0] === '1';
     pick(2, 1, false); r.sixTempo = (await wait(100), tempo() === '48'); $('#walk-play').click(); w.manual = true; w.lag = 0;
     r.six = w.song && w.rhythms[4] === w.song.rhythm && until(() => $('.cw-count').textContent === '6') && !$('.cw-paper .count')?.textContent.includes('&');
@@ -2259,7 +2286,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.early = (to(w.notes[3].t - 0.2), w.strike(), $('.cw-say + .nearly').textContent === 'Early!');
     r.ways = w.notes.slice(0, 3).every(n => Math.abs(n.hit) < 0.02) && w.faults.extra === 0;
     jumps(() => 0, [0, 1, 2, 3]); window.dispatchEvent(new Event('blur')); $('#walk-play').click(); w.manual = true; r.cheered = w.i === 2 && w.done.length === 2;
-    location.hash = '#/'; await wait(300); r.left = w.state === 'ready' && !$('#walk-sky').childElementCount;
+    location.hash = '#/'; await wait(300); r.left = w.paused && !w.run; w.stop();
     return r;`);
   Object.values(r).every(v => v === true) ? ok('Catwalk: on the beat, early, late, missed, in a rest; shown again; fog and the next stage; paused, and left') : fail('Catwalk: ' + JSON.stringify(r));
   // For real, on the audio's clock: the clicks set for just when the beat's seen.
@@ -2361,10 +2388,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; r.hidden = s.paused && card();
     space(); const back = !s.paused; dispatchEvent(new Event('blur')); r.blur = back && s.paused && card();
     space(); s.step(1); r.on = !s.paused && !card() && s.cat.at > at;
-    // Turned mid-round: on with it.  Left: all put away.
+    // Turned mid-round: on with it.  Left: paused.
     dispatchEvent(new Event('resize')); await wait(250); r.turned = s.state === 'falling' && away();
     r.levels = getComputedStyle(document.querySelector('#songs .stars')).position === 'static';
-    location.hash = '#/'; await wait(200); r.left = s.state === 'ready' && !document.querySelector('.faller, .dog');
+    location.hash = '#/'; await wait(200); r.left = s.paused; s.stop();
     // A song playing on: paused, its bar not over the keys, here or on the piano; there again on the front page.
     const bar = () => !document.querySelector('#now-playing').hidden, p = window.__hannah.player;
     location.hash = '#/play/hot-cross-buns?sound=off'; await wait(400); p.seek(0); await p.play(); location.hash = '#/'; await wait(200); r.bar = bar();
@@ -2398,7 +2425,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.accidental = acc.midi === 66 && s.state === 'caught' && sign.textContent === (acc.alter > 0 ? '\uE262' : '\uE260') && said() === (acc.alter > 0 ? 'F♯' : 'G♭'); s.random = random;
     // A Persian name with its sign: right to left, in the sky, on the key and on the sheet music.
     { const h = window.__hannah, was = h.settings.names, rtl = e => /[♭♯]/.test(e?.textContent) && getComputedStyle(e).direction === 'rtl';
-      location.hash = '#/settings'; await wait(100); tap('[data-names=persian]'); location.hash = '#/space'; await wait(200);
+      location.hash = '#/settings'; await wait(100); tap('[data-names=persian]'); location.hash = '#/space'; await wait(200); tap('#space-restart');
       s.choose(notes.right, ['F4', 'G4']); tap('#space-play'); s.manual = true;
       for (let i = 0; i < 40 && !s.cat?.note.alter; i++) { if (s.state === 'falling') press(s.cat.note.midi); s.step(0.7); if (s.state === 'over') tap('#space-play'); }
       until(() => s.state === 'landed'); r.persian = rtl(document.querySelector('.its-name')) && rtl(s.kb.keys[66].querySelector('.name'));

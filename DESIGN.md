@@ -249,8 +249,10 @@ back.
 - **Space** plays and pauses, wherever the focus is in the player.
 - **The right mouse button** does as the left in the games, on the scene,
   the cards and the keys, with no menu: a quick hand presses either.
-- **Esc** in a game's round pauses it, and again goes on with it; a round is
-  left only by the arrow or the logo, or, paused, by *Start over* (to the
+- **Esc** in a game's round pauses it, and again goes on with it. Left, by
+  the arrow, the logo or the Paused card's *Exit*, a round waits, paused, to
+  go on with when she's back (while the app's open: a half-round of days ago
+  is no use; Cat Burglar's day is kept longer). Only *Start over* ends it (to the
   game's first card, to choose again), so a slip doesn't lose it. Else it goes back to the songs, from a song, the piano or Settings; with
   About this song or the songbook open, it closes that first.
 - **A computer's keyboard** plays the piano, laid out as one: the middle
@@ -436,7 +438,7 @@ note and finding its key fast, where the falling notes show her which.
 - A tap on the sky or the cat, or the space bar, sounds the cat's note, as
   often as she likes: only heard, no key lit, to find by ear as well as by
   eye. It costs nothing.
-- A button in the corner, the same in every game, pauses a round, and Esc; a tap on the sky, the
+- A button in the corner, the same in every game, pauses a round, and Esc, and a tap on the game's name in the bar; a tap on the sky, the
   space bar or Enter goes on (and the last two start one; in a round Enter's
   a note). Going to another app or tab pauses it. On a computer's keyboard, the piano's keys,
   and Enter, next in their row, for the highest note.
@@ -634,6 +636,14 @@ may know the song, and that's half the fun.
   blue, with its arrow, it's the right note in another octave. Arrows,
   not a word game's colours (in the tune elsewhere, or not at all): which
   way is a musical question, and one a ten-year-old can work out.
+- **Paused** as the other games are, though it has no clock: by the button in
+  the corner, Esc, its name, or the menu of instruments, so a slip doesn't lose a tune.
+  A try being judged goes on from where it was, the tune being heard from its
+  start. *Start over* forgets the tries, the day's too; it's on the first
+  card as well when there are some.
+- **Her own piano** (*Use my piano*, as in the other games): it waits for no
+  note, so any it hears on the game's keys is her next, in its own octave,
+  which counts here; one misheard can be taken back, but for the fifth.
 - **Six tries.** The first note is given: its dial open from the start,
   its key lit ("Start on the lit key") when it's to be played.
   After three tries she may hear the tune, once. Nobody loses: after the

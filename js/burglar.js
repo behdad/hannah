@@ -139,7 +139,7 @@ export function could(rows, i, midi, black = true) {
 // onChange: any change of state.
 export class Burglar {
   constructor({ scene, sing, name, light, rule, onChange }) {
-    Object.assign(this, { scene, sound: sing, name, light, rule, onChange, state: 'ready', manual: false });
+    Object.assign(this, { scene, sound: sing, name, light, rule, onChange, state: 'ready', paused: false, manual: false });
     this.idle();
   }
 
@@ -174,7 +174,19 @@ export class Burglar {
     this.hush?.();
     this.hush = null;
     this.state = 'ready';
+    this.paused = false;
     this.cue();
+  }
+
+  // Paused, silent; and on: a try being judged from where it was, the tune
+  // she was hearing from its start.
+  pause(on = !this.paused) {
+    if (this.state === 'ready' || this.state === 'open' || on === this.paused) return;
+    this.paused = on;
+    if (on) { this.hush?.(); this.hush = null; }
+    else if (this.state === 'hear') { this.at = 0; this.time = -0.2; }
+    if (!on && this.state !== 'guess') this.run();
+    this.onChange?.();
   }
 
   to(state, say) {
@@ -190,7 +202,7 @@ export class Burglar {
 
   // A key struck: the next note of this try.
   strike(midi) {
-    if (this.state !== 'guess') return;
+    if (this.state !== 'guess' || this.paused) return;
     const i = this.now.length;
     this.now.push(midi);
     this.dial(i, midi);
@@ -200,7 +212,7 @@ export class Burglar {
   }
   // The last note of this try, taken back.
   undo() {
-    if (this.state !== 'guess' || !this.now.length) return;
+    if (this.state !== 'guess' || this.paused || !this.now.length) return;
     const i = this.now.length - 1;
     this.now.pop();
     this.dial(i, null);
@@ -218,7 +230,7 @@ export class Burglar {
   }
   // The tune itself, once, after three tries.
   hear() {
-    if (this.state !== 'guess' || this.heard || this.rows.length < HINT_AFTER) return;
+    if (this.state !== 'guess' || this.paused || this.heard || this.rows.length < HINT_AFTER) return;
     this.heard = true;
     this.at = 0;
     this.to('hear', 'Listen…');
@@ -229,7 +241,7 @@ export class Burglar {
   run() {
     let was = performance.now();
     const frame = now => {
-      if (this.state !== 'check' && this.state !== 'hear') { this.raf = 0; return; }
+      if (this.paused || this.state !== 'check' && this.state !== 'hear') { this.raf = 0; return; }
       this.raf = requestAnimationFrame(frame);
       if (!this.manual) this.step(Math.min(0.05, (now - was) / 1000));
       was = now;
@@ -239,7 +251,7 @@ export class Burglar {
   }
 
   step(s) {
-    if (this.state !== 'check' && this.state !== 'hear') return;
+    if (this.paused || this.state !== 'check' && this.state !== 'hear') return;
     this.time += s;
     const { notes } = this.tune;
     while (this.at < LENGTH && this.time >= notes[this.at].at) {

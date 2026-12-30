@@ -146,10 +146,25 @@ export class SpaceCats {
     return this.pool.filter(n => !was.includes(n) && (this.blacks && !this.whites || !n.alter));
   }
 
+  // Its clock.  (None while paused: it may be left so a while.)
+  run() {
+    let was = performance.now();
+    const frame = now => {
+      if (this.paused || this.state === 'ready' || this.state === 'over') return;
+      this.raf = requestAnimationFrame(frame);
+      // (The page hidden a while: on from where it was.)
+      if (!this.manual) this.step(Math.min(0.05, (now - was) / 1000));
+      was = now;
+    };
+    cancelAnimationFrame(this.raf);
+    this.raf = requestAnimationFrame(frame);
+  }
+
   // Paused, or on with it.
   pause(on = !this.paused) {
-    if (this.state === 'ready' || this.state === 'over') return;
+    if (this.state === 'ready' || this.state === 'over' || on === this.paused) return;
     this.paused = on;
+    if (!on) this.run();
     this.sky.classList.toggle('paused', on);
     this.onChange?.();
   }
@@ -176,15 +191,7 @@ export class SpaceCats {
     this.wish = 6;   // seconds till a shooting star
     this.next();
     this.tell();
-    let was = performance.now();
-    const frame = now => {
-      if (this.state === 'ready' || this.state === 'over') return;
-      this.raf = requestAnimationFrame(frame);
-      // (The page hidden a while: on from where it was.)
-      if (!this.manual) this.step(Math.min(0.05, (now - was) / 1000));
-      was = now;
-    };
-    this.raf = requestAnimationFrame(frame);
+    this.run();
     this.onChange?.();
   }
 
