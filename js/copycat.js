@@ -6,7 +6,7 @@
 //
 // It all goes by step(seconds), so a test can play it on a clock of its own.
 
-import { catSvg, catFor } from './cats.js';
+import { catSvg, catFor, MOUTH } from './cats.js';
 
 const START = 2;                       // notes, at first
 const SHORTEST = 6, LONGEST = 11, IDEAL = 8;   // an opening's notes
@@ -92,7 +92,7 @@ export class Copycat {
     this.missed = tune.notes.map(() => 0);   // at each note, since she last found it
     this.misses = 0;
     this.sky.innerHTML = '<div class="cc-say"><b></b><button type="button" class="cc-again" title="Hear it again">♪ Again</button></div><div class="cc-cats">'
-      + [1, 2, 3, 4, 5].map(k => `<span data-cat="${k}">${catSvg(catFor(k))}<svg class="mouth" viewBox="0 0 100 110"><ellipse cx="50" cy="58" rx="5" ry="6.5" fill="#7a2438"/><ellipse cx="50" cy="61.5" rx="3" ry="2.4" fill="#f08a9c"/></svg></span>`).join('') + '</div>';
+      + [1, 2, 3, 4, 5].map(k => `<span data-cat="${k}">${catSvg(catFor(k))}${MOUTH}</span>`).join('') + '</div>';
     // (A dot for each note to come: how long the tune is.)
     this.trail.innerHTML = tune.notes.map(() => '<i class="dot"></i>').join('');
     this.sing(0.7, show === 'none' ? 'By ear now: listen…' : 'Listen to the cats…');

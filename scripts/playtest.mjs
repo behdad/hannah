@@ -2047,8 +2047,17 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const wrong = t.map((m, i) => i ? off(m, 1 + (i % 2)) : m);
     r.daily = g.state === 'guess' && !g.tune.black && $('#burglar-keyboard [data-midi="' + t[0] + '"]').classList.contains('await')
       && [...document.querySelectorAll('#burglar-keyboard .key.black')].every(k => k.classList.contains('ruled')) && $('#burglar-card').hidden;
+    // The cat over a note's dial sings it; the dials are one size, whatever's in them.
+    const singing = () => [...document.querySelectorAll('.cb-cats .sings')].at(-1)?.dataset.cat, mid = e => { const q = e.getBoundingClientRect(); return q.x + q.width / 2; };
+    r.sings = !singing();
+    const naming = g.name; g.name = () => 'Sol♯';
     // A note taken back.
-    press(wrong[0]); press(wrong[1]); $('.cb-undo').click();
+    press(wrong[0]); r.sings &&= singing() === '1'; press(wrong[1]); r.sings &&= singing() === '2';
+    const dials = [...document.querySelectorAll('.cb-dial')], wins = dials.map(d => d.firstChild.offsetWidth);
+    r.dials = Math.max(...wins) - Math.min(...wins) <= 1 && dials.every((d, i) => Math.abs(mid(d) - mid($('.cb-cats [data-cat="' + (i + 1) + '"]'))) < 3)
+      && dials.slice(0, 2).every(d => { const text = document.createRange(); text.selectNodeContents(d.firstChild); return text.getBoundingClientRect().width < d.firstChild.getBoundingClientRect().width * 0.9; });
+    g.name = naming;
+    $('.cb-undo').click();
     r.undo = g.now.length === 1 && !$('#burglar-keyboard .await') && document.querySelectorAll('#burglar .cb-row.now text').length === 2;   // (the clef, and one note)
     // Esc pauses it, keys only sounding, and goes on with it; the button too, and its name.
     const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -2106,7 +2115,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.told = g.state === 'open' && !g.result.won && $('#burglar-card h3').textContent === 'Here’s the tune!';
     r.recent = JSON.parse(localStorage.getItem('hannah.burglarHeard'))[0] === g.tune.song.id;
     document.querySelector('[data-burglar-keys=blacks]').click();
-    let black = false; for (let i = 0; i < 12 && !black; i++) { g.stop(); $('#burglar-play').click(); black = g.tune.black; }
+    let black = false; for (let i = 0; i < 60 && !black; i++) { g.stop(); $('#burglar-play').click(); black = g.tune.black; }
     r.blacks = black && localStorage.getItem('hannah.burglarBlack') === 'true';
     // Left midway: paused.
     g.strike(g.tune.notes[0].midi);

@@ -149,6 +149,9 @@ export function catSide(cat, poses = POSES) {   // (poses: the first so many; 1:
   </g></svg></i>`;
 }
 
+// Its mouth open, singing, over one from the front (Copycat's, Cat Burglar's: seen for a moment, .sings).
+export const MOUTH = '<svg class="mouth" viewBox="0 0 100 110"><ellipse cx="50" cy="58" rx="5" ry="6.5" fill="#7a2438"/><ellipse cx="50" cy="61.5" rx="3" ry="2.4" fill="#f08a9c"/></svg>';
+
 // Its mouth, as it says "meow" (the Cats sound: playCat in sound.js, whose
 // times these are): shut for `hum` seconds, the M; "ee", wide; "ah", for as
 // long as the note is held; and "ow", small and round.  `secs`: how long the

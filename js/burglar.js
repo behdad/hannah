@@ -12,7 +12,7 @@
 //
 // It all goes by step(seconds), so a test can play it on a clock of its own.
 
-import { catSvg, catFor } from './cats.js';
+import { catSvg, catFor, MOUTH } from './cats.js';
 import { isBlack } from './music.js';
 
 export const LENGTH = 5, TRIES = 6, HINT_AFTER = 3;
@@ -206,6 +206,7 @@ export class Burglar {
     const i = this.now.length;
     this.now.push(midi);
     this.dial(i, midi);
+    this.perform(i);
     this.drawRow(this.rows.length, this.now);
     if (this.now.length === LENGTH) this.check();
     else this.to('guess', MORE[i]);
@@ -256,6 +257,7 @@ export class Burglar {
     const { notes } = this.tune;
     while (this.at < LENGTH && this.time >= notes[this.at].at) {
       const i = this.at++, n = notes[i];
+      this.perform(i);
       if (this.state === 'hear') { this.hush = this.sound(n.midi, n.for); continue; }
       this.hush = this.sound(this.trying.notes[i], n.for);
       this.mark(i, this.trying.marks[i]);
@@ -342,6 +344,7 @@ export class Burglar {
       tune.notes.forEach((n, i) => setTimeout(() => {
         if (this.state !== 'open' || this.tune !== tune) return;
         this.sound(n.midi, n.for);
+        this.perform(i);
         heads.forEach((h, j) => h.classList.toggle('on', j === i));
         if (i === LENGTH - 1) setTimeout(() => heads[i].classList.remove('on'), n.for * 1000 + 300);
       }, 300 + n.at * 1000));
@@ -351,7 +354,7 @@ export class Burglar {
   // ---- Drawing ----
   draw(keys) {
     this.keys = keys;
-    const cats = [1, 2, 3, 4, 5].map(k => `<span data-cat="${k}">${caper(catFor(k))}</span>`).join('');
+    const cats = [1, 2, 3, 4, 5].map(k => `<span data-cat="${k}">${caper(catFor(k))}${MOUTH}</span>`).join('');
     const dials = Array.from({ length: LENGTH }, () => '<span class="cb-dial"><b class="cb-win">?</b><i class="cb-knob"></i></span>').join('');
     this.scene.innerHTML = `<div class="cb-window">${NIGHT}</div><div class="cb-safe"><div class="cb-lamp"></div><div class="cb-cats">${cats}</div><div class="cb-box"><div class="cb-inside"></div>`
       + `<div class="cb-door"><div class="cb-dials">${dials}</div><svg class="cb-wheel" viewBox="-20 -20 40 40"><circle r="15"/><path d="M0-15V15M-13-7.5 13 7.5M-13 7.5 13-7.5"/><circle r="4"/></svg></div></div></div>`
@@ -365,6 +368,7 @@ export class Burglar {
   // The notepad's tries as big as the room lets them be: in one column,
   // two or three, whichever gives the biggest.
   fit() {
+    for (const win of this.scene.querySelectorAll('.cb-win')) this.fitName(win);
     const side = this.scene.querySelector('.cb-side'), pad = this.scene.querySelector('.cb-pad'), svg = pad?.querySelector('svg');
     if (!side || !svg || !side.clientWidth) return;
     const box = svg.viewBox.baseVal, aspect = box.width / box.height, edge = 2 * 10 + 12;   // (its padding, and the gaps)
@@ -399,6 +403,21 @@ export class Burglar {
     }
     d.classList.remove('turns'); void d.offsetWidth; d.classList.add('turns');
   }
+  // The cat over a dial leaps and sings: its note's sounded.
+  perform(i) {
+    const cat = this.scene.querySelector(`.cb-cats [data-cat="${i + 1}"]`);
+    cat.classList.remove('sings', 'got');
+    void cat.offsetWidth;   // (again, though it's just sung)
+    cat.classList.add('sings');
+  }
+  // A name too wide for its window (Sol♯), smaller: the dials are all one size.
+  fitName(win) {
+    win.style.fontSize = '';
+    const text = document.createRange();
+    text.selectNodeContents(win);
+    const wide = text.getBoundingClientRect().width / win.getBoundingClientRect().width;   // (of its window's, however that's turned)
+    if (wide > 0.84) win.style.fontSize = `${(parseFloat(getComputedStyle(win).fontSize) * 0.84 / wide).toFixed(1)}px`;
+  }
   show(d, midi, k) {
     const win = d.querySelector('.cb-win');
     d.className = 'cb-dial' + (k === 'right' ? ' right' : k === 'now' ? ' now' : k?.octave ? ' octave' : k ? ' off' : '');
@@ -409,6 +428,8 @@ export class Burglar {
       win.textContent = name;
       win.lang = /[؀-ۿ]/.test(name) ? 'fa' : '';
     } else win.textContent = k ? (k.up ? '↑' : '↓') : '?';
+    this.fitName(win);
+    if (win.lang && document.fonts.status === 'loading') document.fonts.ready.then(() => this.fitName(win));
   }
 
   // How a note is written: as in the tune, if it's one of its own; else a

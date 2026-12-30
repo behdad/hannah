@@ -27,7 +27,7 @@ back.
   dark mode and the cats in the top right corner (the left is the way
   home on every other page); then the app's parts, a card
   each: *Piano*, with keys along it (see Just a piano), across the page;
-  under it *Cat games*, a white card of their own as the songs have (so
+  under it *Cat games*, with what they're for in a line (reading notes, playing by ear, keeping the beat), a white card of their own as the songs have (so
   the page is in the three parts its line names), and on it, side by side
   (two by two with less room than a tablet's, held sideways), the four games, *Space Cats*, a piece of its
   night sky, *Copycat*, a piece of its roof, *Catwalk*, a piece of its garden wall, and *Cat Burglar*, a piece of its city at night (with *Today’s tune* on it till that's found; on a phone, just *Today*, in
@@ -632,7 +632,10 @@ may know the song, and that's half the fun.
 
 - **A try** is five notes played on the keys (or a MIDI keyboard). Each
   turns a dial on the safe, its note's name in its window, and goes on
-  the notepad, on a treble staff (she reads notes). A note can be taken
+  the notepad, on a treble staff (she reads notes). The cat over that dial
+  leaps and sings, as Copycat's do: at each note she plays, and at each of
+  the try, and of the tune, played back. The windows are one size, a long
+  name (Sol♯) smaller in its own. A note can be taken
   back (Undo, or Backspace) till the fifth; with the fifth the try is
   played back in the tune's own rhythm, the dials turning one by one to
   say: green, right; an arrow, the right note is higher, or lower;
@@ -677,8 +680,6 @@ may know the song, and that's half the fun.
   the next day, and the card offers another, on the white keys or the
   black ones too, as she chooses, none of the last twenty again. Another
   left midway is put away.
-- Not by the microphone: what it listens for is whether the note it
-  expects has sounded (Listen), and a try can be any note.
 - **The room:** a window on a city at night, a searchlight sweeping its
   sky (the beam turned whole, by the graphics chip), the safe on the floor
   in a lamp's light, the notepad beside it, as big as the room allows
