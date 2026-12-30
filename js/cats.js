@@ -98,22 +98,22 @@ function posed(pose) {
   return { bend: 0.25 + 0.12 * roll, rump: [1.6 * wave(at - 0.03), -3.4 * roll], chest: [0, -1.1 * wave(at - 0.53)], roll, back: of('back', false), front: of('front', true), tail: 0.2 - 0.26 * wave(at - 0.42) };
 }
 // A leg, from hip or shoulder to paw.
-function leg([hx, hy], [ahead, up, toes], front, near) {
+function leg([hx, hy], [ahead, up, toes], front) {
   // (Two bones, bent where they must be: the wrist forward, the heel back.)
   const dx = (front ? 63 : 25) + ahead - hx, A = 18.5, B = 17.5, d = Math.min(Math.hypot(dx, 105 - up - hy), A + B - 0.2), a = Math.atan2(105 - up - hy, dx), bend = Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d)))) * (front ? -1 : 1);
   const jx = hx + A * Math.cos(a + bend), jy = hy + A * Math.sin(a + bend), fx = hx + d * Math.cos(a), fy = hy + d * Math.sin(a);
-  // Its outline: along a curve by the joint, thinner to the ankle; the near
-  // ones' not to the top, so that they grow out of the body.
-  const cx = jx + (jx - (hx + fx) / 2) * 0.45, cy = jy + (jy - (hy + fy) / 2) * 0.45, sides = [[], []], open = [[], []];
-  for (let i = 0; i <= 12; i++) {
-    const t = i / 12, u = 1 - t, vx = u * (cx - hx) + t * (fx - cx), vy = u * (cy - hy) + t * (fy - cy), l = Math.hypot(vx, vy) || 1, r = 3.9 + (front ? 3.2 : 6) * u ** 1.6;
+  // Its outline: along a curve by the joint, thinner to the ankle; and, of
+  // the front one, its lower part's alone (low), to show it over the back one.
+  const cx = jx + (jx - (hx + fx) / 2) * 0.45, cy = jy + (jy - (hy + fy) / 2) * 0.45, sides = [[], []], low = [[], []];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20, u = 1 - t, vx = u * (cx - hx) + t * (fx - cx), vy = u * (cy - hy) + t * (fy - cy), l = Math.hypot(vx, vy) || 1, r = 3.9 + (front ? 3.2 : 6) * u ** 1.6;
     sides.forEach((side, k) => {
       const way = (k ? -1 : 1) * r / l, p = `${round(u * u * hx + 2 * u * t * cx + t * t * fx - way * vy)} ${round(u * u * hy + 2 * u * t * cy + t * t * fy + way * vx)}`;
       side.push(p);
-      if (t > 0.4 || !near) open[k].push(p);
+      if (t > 0.8) low[k].push(p);
     });
   }
-  return { shape: `M${sides[0].join('L')}L${sides[1].reverse().join('L')}Z`, line: open.map(o => `M${o.join('L')}`).join(''),
+  return { shape: `M${sides[0].join('L')}L${sides[1].reverse().join('L')}Z`, low: low.map(o => `M${o.join('L')}`).join(''),
     foot: `<ellipse cx="2" cy=".6" rx="6" ry="3.6" transform="translate(${round(fx)} ${round(fy)}) rotate(${Math.round(toes)})"` };
 }
 const BODY = 'M54 57 Q45 51.5 34 52.5 Q18 54.5 13.5 67 Q11 77 13 85 Q17 91 27 90 Q36 85.5 46 86.5 Q56 90 66 89 Q78 86 79 72 Q79 62 74 55Z';   // (its back arched a little)
@@ -122,7 +122,7 @@ const SHAPES = Array.from({ length: POSES }, (_, i) => {
   // (Each point goes with the rump or the shoulders, as near as it is to them; the middle arches.)
   const at = (x, y) => { const w = swell(Math.max(0, Math.min(1, (x - 18) / 46))); return [x + rump[0] * (1 - w) + chest[0] * w, y + rump[1] * (1 - w) + chest[1] * w - 26 * w * (1 - w) * (bend - 0.25)]; };
   const move = path => path.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => at(+x, +y).map(round).join(' ')), mix = (a, b) => round(a + (b - a) * tail);
-  const [hx, hy] = at(25, 74), shoulder = at(63, 74), legs = near => [leg([hx, near ? hy : hy + 5 * roll], back[+near], false, near), leg(shoulder, front[+near], true, near)];   // (the far hip goes the other way)
+  const [hx, hy] = at(25, 74), shoulder = at(63, 74), legs = near => [leg([hx, near ? hy : hy + 5 * roll], back[+near], false), leg(shoulder, front[+near], true)];   // (the far hip goes the other way)
   // (Its tail up as it stands, back as it jumps.)
   const [tx, ty] = at(17, 69), end = (x, y, x2, y2) => `${round(tx + mix(x, x2))} ${round(ty + mix(y, y2))}`;
   return { body: move(BODY), chest: at(72.3, 67).map(round), far: legs(false), near: legs(true), head: [round(chest[0]), round(chest[1] * (Math.abs(chest[1]) > 1.5 ? 1 : 0.5))],
@@ -132,10 +132,11 @@ export const HEADS = SHAPES.map(s => s.head);   // (how far its head goes, with 
 const CELL = 160;   // (a pose's, wide: 30 to spare on each side of the box)
 export function catSide(cat) {
   const line = `stroke="${cat.line}" stroke-width="2" stroke-linejoin="round"`, ink = `stroke="${cat.line}" stroke-width="4" stroke-linejoin="round"`;
-  const legs = (two, fill) => two.map(l => `<path d="${l.line}" fill="none" ${ink}/>${l.foot} fill="${fill}" ${ink}/><path d="${l.shape}" fill="${fill}"/>${l.foot} fill="${fill}"/>`).join('');
+  // (The body and the near legs are outlined as one: all their lines first, then all their fills.)
+  const lines = l => `<path d="${l.shape}" ${ink}/>${l.foot} ${ink}/>`, fills = l => `<path d="${l.shape}"/>${l.foot}/>`, over = l => `<path d="${l.low}" fill="none" ${ink}/>${l.foot} ${ink}/>`;
   return `<i class="side"><i class="poses"><svg viewBox="0 0 ${CELL * POSES} 120" style="width:${POSES * 100}%">${SHAPES.map((s, i) => `<g transform="translate(${i * CELL + 30})">
-  <path d="${s.tail}" fill="none" stroke="${cat.ear}" stroke-width="7" stroke-linecap="round"/>${legs(s.far, cat.ear)}
-  <path d="${s.body}" fill="${cat.coat}" ${line}/><ellipse cx="${s.chest[0]}" cy="${s.chest[1]}" rx="4.6" ry="8.5" fill="#fff" opacity=".55"/>${legs(s.near, cat.coat)}</g>`).join('')}</svg></i>
+  <path d="${s.tail}" fill="none" stroke="${cat.ear}" stroke-width="7" stroke-linecap="round"/><g fill="${cat.ear}">${s.far.map(l => lines(l) + fills(l)).join('')}</g>
+  <g fill="${cat.coat}"><path d="${s.body}" ${ink}/>${s.near.map(lines).join('')}<path d="${s.body}"/>${fills(s.near[0])}${over(s.near[1])}${fills(s.near[1])}</g><ellipse cx="${s.chest[0]}" cy="${s.chest[1]}" rx="4.6" ry="8.5" fill="#fff" opacity=".55"/></g>`).join('')}</svg></i>
   <svg class="head" viewBox="0 0 100 110"><g transform="translate(8.2 -.6) scale(.92)">
   <path d="M71 26 L82 5 L87 30 Z" fill="${cat.ear}" ${line}/>
   <path d="M40 44 Q40 20 65 20 Q86 20 89.5 39 Q92.5 41.5 92 47.5 Q91 56 84 60 Q76 66 65 66 Q40 66 40 44Z" fill="${cat.coat}" ${line}/>
