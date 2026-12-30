@@ -1220,8 +1220,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 /* (Before a round: beside the card, .space-card, where that would cover it.) */
 [data-state=ready] .cw-cat { left: min(var(--cat), max(var(--size) * .55, 50cqw - 280px - var(--size) * .62)); }
 @media (max-width: 700px) { [data-state=ready] .cw-cat { display: none; } }   /* (the card's as wide as the screen: only a bit of tail beside it) */
-/* (Each leg swings from its root, where cats.js says, in the cat's box.) */
-.cw-cat .leg { will-change: transform; }
+/* (Its poses side by side, one seen: each as wide as the cat's box and 30% more on each side, and a bit taller, as cats.js draws them.) */
+.cw-cat .poses { position: absolute; left: -30%; top: 0; width: 160%; height: 109.1%; overflow: hidden; }
+.cw-cat .poses svg, .cw-cat .head { will-change: transform; }
 .cw-cat.trips .side { animation: cw-trip .5s ease-out; }
 @keyframes cw-trip { 25% { transform: translate(6%, 8%) rotate(26deg); } 60% { transform: rotate(-9deg); } }
 .cw-cat.joy .side { animation: party-jump .28s cubic-bezier(.3, 0, .4, 1) 6 alternate; }

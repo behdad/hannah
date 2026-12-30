@@ -9,7 +9,7 @@
 // Time is in seconds, as heard: now() is the round's clock, the clicks'
 // own (app.js), or a test's, moved by step(seconds).
 
-import { catSide, catFor } from './cats.js';
+import { catSide, catFor, STEPS, PUSH, STRETCH, LAND, POSES, HEADS } from './cats.js';
 
 export const BEAT = 60 / 80;
 // Lengths are in quarter notes: a bar's, and a beat's as it's felt (group).
@@ -296,7 +296,9 @@ export class Catwalk {
     if (!again) {
       this.paperEl.innerHTML = drawRhythm(this.rhythms[this.i], { counts: !this.fog, meter: this.meter });
       this.catEl.innerHTML = catSide(catFor(this.i % 5 + 1));
-      this.legs = [...this.catEl.querySelectorAll('.leg')];
+      this.posesEl = this.catEl.querySelector('.poses svg');
+      this.headEl = this.catEl.querySelector('.head');
+      this.pose = null;
     }
     this.to('read', at, bars, again ? 'Now you!' : last ? 'This one’s from a song…' : this.fog ? 'Fog! Read the notes…' : 'Read the rhythm…');
     this.walkAt(this.end);
@@ -474,18 +476,24 @@ export class Catwalk {
     const holds = this.state === 'show' ? this.notes.some(n => time >= n.t && time < n.t + n.beats * this.meter.quarter * 0.9) : this.held;
     const age = time - this.jumped, half = this.hop / 2;
     if (holds && age >= half && age < this.air) this.air = Math.min(this.most, Math.max(this.air, age + half));
-    const up = age >= 0 && age < this.air, rising = age < half, k = clamp(0, Math.min(age, this.air - age) / half, 1), beat = Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 2));
-    // (Jumping again before it's down, it only dips.  Run: little hops, two a beat.)
-    this.up = up ? Math.max(rising ? 1 - (1 - Math.min(1, age / Math.min(half, RISE))) ** 3 : 1 - (1 - k) ** 2, rising ? this.dips * (1 - 2 * k) : 0) : Math.abs(beat) * 0.05;
+    const up = age >= 0 && age < this.air, rising = age < half, k = clamp(0, Math.min(age, this.air - age) / half, 1);
+    // (Jumping again before it's down, it only dips.  Walking, it's its hips that go up and down: cats.js.)
+    this.up = up ? Math.max(rising ? 1 - (1 - Math.min(1, age / Math.min(half, RISE))) ** 3 : 1 - (1 - k) ** 2, rising ? this.dips * (1 - 2 * k) : 0) : 0;
     this.catEl.style.transform = `translateY(${(-this.up * 1.05 * this.catSize).toFixed(1)}px)`;
     const tilt = this.catEl.firstElementChild;
-    if (tilt) tilt.style.transform = `rotate(${(up ? (rising ? -14 : 14) * (1 - k) : 3 * beat).toFixed(1)}deg)`;
-    // (Its legs: a stride to each little hop, two and two; jumping, stretched out, forward and back.)
-    const stride = 34 * Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 4)), out = up ? Math.min(1, this.up * 1.3) : 0;
-    this.legs.forEach((leg, i) => {
-      const front = i % 2, swing = (i === 0 || i === 3 ? 1 : -1) * stride;
-      leg.style.transform = `rotate(${(swing * (1 - out) + (front ? -58 : 52) * out + (i < 2 ? -9 * out : 0)).toFixed(1)}deg)`;
-    });
+    if (tilt) tilt.style.transform = `rotate(${(up ? (rising ? -14 : 14) * (1 - k) : 0).toFixed(1)}deg)`;
+    // It walks on the beat, as on a catwalk: a stride (each paw's step) in a
+    // quarter, or in a half or a fourth of one, whichever's nearest 0.4 s.
+    // (The wall goes faster than a cat walks: its strides are as long and as
+    // quick as still look like a walk.)  Jumping, it pushes off, stretches
+    // out, and reaches for the wall.
+    const { quarter } = this.meter, steps = (time - 0.5) / (quarter / (quarter > 1.13 ? 4 : quarter > 0.565 ? 2 : 1)), step = Math.floor((steps - Math.floor(steps)) * STEPS);
+    const pose = !up ? 1 + step : rising && k < 0.45 ? PUSH : rising || k > 0.6 ? STRETCH : LAND;
+    if (pose !== this.pose) {
+      this.pose = pose;
+      this.posesEl.style.transform = `translateX(${-100 * pose / POSES}%)`;
+      this.headEl.style.transform = `translate(${HEADS[pose][0]}%, ${(HEADS[pose][1] / 1.1).toFixed(2)}%)`;
+    }
     const { counts } = this.meter, left = Math.ceil((this.end - time) / (this.bar / counts) - 1e-6), count = this.state === 'read' && left <= counts && time >= this.at ? String(counts + 1 - left) : '';
     if (this.countEl.textContent !== count) this.countEl.textContent = count;
   }

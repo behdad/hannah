@@ -579,15 +579,21 @@ Copycat which note, heard; this is when.
 - Before a round the wall's there already behind the card, and the first cat
   standing on it, beside the card (on an upright phone, just the wall).
 - The cat's seen from the side, facing the way it runs, toward the pots:
-  the same coats and flowers as from the front. Its legs go a stride to each
-  little hop, on the beat, and stretch out in a jump; they're moved by the
-  round's clock, so they stop when it's paused.
+  the same coats and flowers as from the front, its back arched a little. It
+  walks as cats do (Muybridge's photographs of one, 1887): a paw at a time,
+  the back one, then the front one of that side, then the other side's. And
+  as on a catwalk: on the beat, its hips rolling, its tail swinging with
+  them, its head level. The wall goes by at some three cats' lengths a
+  second, faster than a cat walks, so its paws slide a little; a gallop, whose paws
+  stayed where they landed, was too much of a gallop.
+  In a jump it pushes off, stretches out, and reaches for the wall.
 - The cat moves by a transform of its own (up, and its lean), on a layer
   of its own: a frame only moves it as it's drawn. Moved by a CSS
   variable it was styled and drawn again every frame, which on a slow
-  tablet crowded out the sound and made the jumps jerk. So with its
-  legs, each a drawing of its own, and with the
-  pterodactyl: each wing is a drawing of its own, flapped whole; flapping
+  tablet crowded out the sound and made the jumps jerk. So
+  its poses are all drawn beforehand, side by side in a strip that slides
+  from one to the next (its head apart: it's the same in them all); and with the
+  pterodactyl, each wing is a drawing of its own, flapped whole; flapping
   inside one drawing had the page painted again every frame.
 - It runs on the audio's clock (read as at each frame's start, not whenever its code runs in the frame, which on a slow tablet varies and moved things by uneven steps), less the speaker's delay as the browser
   tells it, so what's seen goes with what's heard. What's left of a delay
