@@ -35,11 +35,13 @@ const SHAPES = {
 const FLAG = { 1: { up: ['\ue240', -0.04], down: ['\ue241', 0.132] }, 2: { up: ['\ue242', -0.088], down: ['\ue243', 0.128] }, 3: { up: ['\ue244', 0.376], down: ['\ue245', -0.448] } };
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
-// A cat dressed for a caper: a red cape behind it, a mask over its eyes
+// A cat dressed for a caper: a red cape behind it, tied at the neck in a
+// bow (that's what says the bits of red by its paws are a cape), and a mask over its eyes
 // (cats.js's cat, 100 by 110).
 const CAPE = '<svg class="cb-cape" viewBox="0 0 100 110"><path d="M32 60Q50 56 68 60L88 106Q50 112 12 106Z" fill="#b3202e"/><path d="M32 60Q50 56 68 60L72 66Q50 62 28 66Z" fill="#7c1520"/></svg>';
+const BOW = '<svg class="cb-bow" viewBox="0 0 100 110"><g fill="#c22434" stroke="#6b0f1a" stroke-width="2" stroke-linejoin="round"><path d="M30 65Q50 74 70 65L69 71Q50 80 31 71Z"/><path d="M50 74L41 69.5Q39 75 41 80ZM50 74L59 69.5Q61 75 59 80Z"/><circle cx="50" cy="74.4" r="2.4"/></g></svg>';
 const MASK = '<svg class="cb-mask" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#17121a" d="M23 41Q24 32 37 33Q45 34 50 38Q55 34 63 33Q76 32 77 41Q77 50 65 51Q56 52 50 46Q44 52 35 51Q23 50 23 41ZM33 42a6 6 0 1 0 12 0a6 6 0 1 0-12 0ZM55 42a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z"/><path d="M76 40Q85 37 90 43M76 43Q84 46 87 53" fill="none" stroke="#17121a" stroke-width="3" stroke-linecap="round"/></svg>';
-export const caper = cat => CAPE + catSvg(cat) + MASK;
+export const caper = cat => CAPE + catSvg(cat) + BOW + MASK;
 
 // A city at night, its towers black against the sky, a window lit here and
 // there; drawn once, the same every time (600 by 200).

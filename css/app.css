@@ -1297,7 +1297,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cb-cats span { position: relative; }
 .cb-cats svg, .burglar-cat svg { display: block; width: 100%; overflow: visible; }
 .cb-cats span > svg, .burglar-cat > svg { position: relative; }
-.cb-cats .cb-cape, .cb-cats .cb-mask, .burglar-cat .cb-cape, .burglar-cat .cb-mask { position: absolute; left: 0; top: 0; }
+:is(.cb-cats, .burglar-cat) :is(.cb-cape, .cb-bow, .cb-mask) { position: absolute; left: 0; top: 0; }
 .cb-cats .got { animation: party-jump .3s cubic-bezier(.3, 0, .4, 1) 2 alternate; }
 [data-state=open] .cb-cats span { animation: party-jump .3s cubic-bezier(.3, 0, .4, 1) 14 alternate; }
 [data-state=open] .cb-cats span:nth-child(even) { animation-delay: .1s; }

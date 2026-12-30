@@ -27,7 +27,7 @@ back.
   dark mode and the cats in the top right corner (the left is the way
   home on every other page); then the app's parts, a card
   each: *Piano*, with keys along it (see Just a piano), across the page;
-  under it *Cat games*, with what they're for in a line (reading notes, playing by ear, keeping the beat), a white card of their own as the songs have (so
+  under it *Cat games*, with what they're for in a line (a phrase for each game, in their order), a white card of their own as the songs have (so
   the page is in the three parts its line names), and on it, side by side
   (two by two with less room than a tablet's, held sideways), the four games, *Space Cats*, a piece of its
   night sky, *Copycat*, a piece of its roof, *Catwalk*, a piece of its garden wall, and *Cat Burglar*, a piece of its city at night (with *Today’s tune* on it till that's found; on a phone, just *Today*, in
