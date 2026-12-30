@@ -920,7 +920,7 @@ const SPACE_BAR = matchMedia('(hover: hover) and (pointer: fine)').matches ? ', 
 const HOW_TO = {
   space: ['Read the cat’s note and play it, before the cat comes down.', `Not sure? Tap the sky${SPACE_BAR} to hear the note.`],
   copy: ['The cats sing two notes: each cat has its own.', 'You play the same two.', 'They add one more, and again it’s you!', `Forgot? Tap the sky${SPACE_BAR} to hear it again.`],
-  walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar' : ', or tap the garden'}.`, 'Count along, and hold the long notes for a long jump.'],
+  walk: ['Each note is a flowerpot. Jump right on the beat!', `To jump, play any key${SPACE_BAR ? ', tap the garden, or press the space bar or ↑' : ', or tap the garden'}.`, 'Count along, and hold the long notes for a long jump.'],
   burglar: ['The cats locked a tune in the safe: five notes of a song.', 'Play five notes to try the lock. The first one is given.', 'Green: right! An arrow: go higher, or lower. Blue: the right note, in another octave.', 'Six tries. After three, you can hear the tune once.'],
 };
 function howTo(id, el = $(`#${id}-card .cc-steps`)) {
@@ -1351,7 +1351,7 @@ walkKb.onPress = (midi, velocity) => {
   walk.held = true;
 };
 walkKb.onRelease = midi => { walkHeld.get(midi)?.(); walkHeld.delete(midi); walk.held = walkHeld.size > 0; };
-// (The garden, by a finger, or the space bar: held as a key is.)
+// (The garden, by a finger, or the space bar or ↑: held as a key is.)
 const walkTap = by => { walk.strike(); unlock(); listener?.hush(67, 1); walkHeld.get(by)?.(); walkHeld.set(by, holdNote(67, 0.7)); walk.held = true; };
 function layoutWalk() {
   if ($('#walk').hidden) return;
@@ -1513,6 +1513,16 @@ document.addEventListener('keydown', e => {
   e.stopImmediatePropagation();
   if (!e.repeat) walkPause();
 }, true);
+// (↑: a jump, as in Chrome's dinosaur game; with the card up, it scrolls.)
+for (const type of ['keydown', 'keyup']) {
+  document.addEventListener(type, e => {
+    if (e.key !== 'ArrowUp' || $('#walk').hidden) return;
+    if (type === 'keyup') { walkKb.onRelease('up arrow'); return; }
+    if (!walkOn() || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (!e.repeat) walkTap('up arrow');
+  }, true);
+}
 // (A tap anywhere on the garden: a jump, as it's pressed; paused, goes on.)
 $('#walk-sky').addEventListener('pointerdown', e => {
   if (!walk.on || e.button === 1) return;

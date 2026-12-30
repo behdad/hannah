@@ -9,7 +9,7 @@
 // Time is in seconds, as heard: now() is the round's clock, the clicks'
 // own (app.js), or a test's, moved by step(seconds).
 
-import { catSvg, catFor } from './cats.js';
+import { catSide, catFor } from './cats.js';
 
 export const BEAT = 60 / 80;
 // Lengths are in quarter notes: a bar's, and a beat's as it's felt (group).
@@ -289,7 +289,8 @@ export class Catwalk {
     const again = this.again, bars = this.bars(again ? 3 : 6), last = this.song && this.i === WALKS - 1;
     if (!again) {
       this.paperEl.innerHTML = drawRhythm(this.rhythms[this.i], { counts: !this.fog, meter: this.meter });
-      this.catEl.innerHTML = catSvg(catFor(this.i % 5 + 1));
+      this.catEl.innerHTML = catSide(catFor(this.i % 5 + 1));
+      this.legs = [...this.catEl.querySelectorAll('.leg')];
     }
     this.to('read', at, bars, again ? 'Now you!' : last ? 'This one’s from a song…' : this.fog ? 'Fog! Read the notes…' : 'Read the rhythm…');
     this.walkAt(this.end);
@@ -473,6 +474,12 @@ export class Catwalk {
     this.catEl.style.transform = `translateY(${(-this.up * 1.05 * this.catSize).toFixed(1)}px)`;
     const tilt = this.catEl.firstElementChild;
     if (tilt) tilt.style.transform = `rotate(${(up ? (rising ? -14 : 14) * (1 - k) : 3 * beat).toFixed(1)}deg)`;
+    // (Its legs: a stride to each little hop, two and two; jumping, stretched out, forward and back.)
+    const stride = 34 * Math.sin(Math.PI * (time - 0.5) / (this.meter.quarter / 4)), out = up ? Math.min(1, this.up * 1.3) : 0;
+    this.legs.forEach((leg, i) => {
+      const front = i % 2, swing = (i === 0 || i === 3 ? 1 : -1) * stride;
+      leg.style.transform = `rotate(${(swing * (1 - out) + (front ? -58 : 52) * out + (i < 2 ? -9 * out : 0)).toFixed(1)}deg)`;
+    });
     const { counts } = this.meter, left = Math.ceil((this.end - time) / (this.bar / counts) - 1e-6), count = this.state === 'read' && left <= counts && time >= this.at ? String(counts + 1 - left) : '';
     if (this.countEl.textContent !== count) this.countEl.textContent = count;
   }

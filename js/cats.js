@@ -62,6 +62,30 @@ export function catSvg(cat) {
 </svg>`;
 }
 
+// The same cat from the side, running to the right (Catwalk), in the same
+// box.  In pieces: each leg a drawing of its own under the body's, so that
+// it swings as a whole about its root (catwalk.js), as Space Cats' dogs' do.
+// First the far two, darker, then the near two; of each, the back one first.
+const LEG = (cat, x, far) => `<svg class="leg" viewBox="0 0 100 110" style="transform-origin:${x}% 74.5%">`
+  + `<path d="M${x} 82V103.5H${x + 3}" fill="none" stroke="${cat.line}" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round"/>`
+  + `<path d="M${x} 82V103.5H${x + 3}" fill="none" stroke="${far ? cat.ear : cat.coat}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+export function catSide(cat) {
+  const line = `stroke="${cat.line}" stroke-width="2" stroke-linejoin="round"`;
+  return `<i class="side">${LEG(cat, 31, true)}${LEG(cat, 66, true)}${LEG(cat, 23, false)}${LEG(cat, 58, false)}<svg viewBox="0 0 100 110">
+  <path d="M18 72 C2 68 -4 52 7 40" fill="none" stroke="${cat.ear}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M14 78 Q14 62 32 62 H60 Q75 62 75 78 Q75 94 58 94 H30 Q14 94 14 78Z" fill="${cat.coat}" ${line}/>
+  <path d="M30 91.5 Q44 84 60 91.5 Q59 92.6 57 92.6 H32 Q31 92.6 30 91.5Z" fill="#fff" opacity=".55"/>
+  <path d="M71 26 L82 5 L87 30 Z" fill="${cat.ear}" ${line}/>
+  <path d="M40 44 Q40 20 65 20 Q85 20 89 39 Q94 42 93.5 49 Q92.5 57 84 60 Q76 66 65 66 Q40 66 40 44Z" fill="${cat.coat}" ${line}/>
+  <path d="M50 29 L58 3 L74 24 Q62 21 50 29Z" fill="${cat.coat}" ${line}/><path d="M56 23 L59.5 11 L67 21 Z" fill="${cat.ear}"/>
+  <ellipse cx="77" cy="40" rx="3.9" ry="5.5" fill="#2b2b2b"/><circle cx="78.4" cy="38" r="1.5" fill="#fff"/>
+  <path d="M89.2 40.6 Q95 41 94.6 45.4 Q90.6 46 89.2 40.6Z" fill="#e58a9a"/>
+  <path d="M91.5 48.5 Q88.5 54.5 82 52" fill="none" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M77 49 L61 46 M77 52.5 L62 54.5" stroke="#2b2b2b" stroke-width="1.1" opacity=".6" stroke-linecap="round"/>
+  ${cat.flower ? `<g transform="translate(48 25)">${FLOWERS[cat.flower]}</g>` : ''}
+</svg></i>`;
+}
+
 // Its mouth, as it says "meow" (the Cats sound: playCat in sound.js, whose
 // times these are): shut for `hum` seconds, the M; "ee", wide; "ah", for as
 // long as the note is held; and "ow", small and round.  `secs`: how long the

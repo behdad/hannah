@@ -525,7 +525,7 @@ Copycat which note, heard; this is when.
 
 - A cat runs along a garden wall and flowerpots come at it, one for each
   note of a rhythm written above, two bars: how long each is, on one
-  line, no pitches. A tap is a jump: any key, the space bar, or
+  line, no pitches. A tap is a jump: any key, the space bar, ↑, or
   anywhere on the garden. On a rest a pterodactyl flies over, as high
   as a jump, as in Chrome's dinosaur game: no jump, or the cat bumps into it. The keys, though any will do:
   rhythm is practised at a piano. The garden's hills and sky are after
@@ -576,10 +576,15 @@ Copycat which note, heard; this is when.
 - The last rhythm of a round is a song's: the first two bars of its tune, early on, with only what's
   chosen (some choices no song fits: then there's none). The card then tells which song, and plays four bars of it,
   with a way to the song, as Copycat has.
+- The cat's seen from the side, facing the way it runs, toward the pots:
+  the same coats and flowers as from the front. Its legs go a stride to each
+  little hop, on the beat, and stretch out in a jump; they're moved by the
+  round's clock, so they stop when it's paused.
 - The cat moves by a transform of its own (up, and its lean), on a layer
   of its own: a frame only moves it as it's drawn. Moved by a CSS
   variable it was styled and drawn again every frame, which on a slow
-  tablet crowded out the sound and made the jumps jerk. So with the
+  tablet crowded out the sound and made the jumps jerk. So with its
+  legs, each a drawing of its own, and with the
   pterodactyl: each wing is a drawing of its own, flapped whole; flapping
   inside one drawing had the page painted again every frame.
 - It runs on the audio's clock (read as at each frame's start, not whenever its code runs in the frame, which on a slow tablet varies and moved things by uneven steps), less the speaker's delay as the browser
@@ -787,7 +792,8 @@ number and its cat go together. A key she plays herself has no finger
 known: the five take turns, a different one at each tap, in a song as on
 the piano. Struck a little before the song's own note, its cat turns into
 that finger's as the note comes, to match the hand. In `js/cats.js`: a
-table by finger and one drawing. **The coats are placeholders** until
+table by finger and two drawings, one from the front and one from the
+side (Catwalk's). **The coats are placeholders** until
 Hannah says how her cats look.
 Each cat has an outline, darker than its coat, so the white and cream
 ones show on a white key, and no coat's so dark that the face is lost.

@@ -2207,7 +2207,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // As fast on a wide screen as on a tablet, a pot under the cat when it should be.
     { begin(); until(() => w.state === 'walk'); const x = (i = 0) => new DOMMatrix($('.cw-pots').children[i].style.transform).e + w.potWidth / 2, wide = w.width, go = width => { w.width = width; w.draw(); const a = x(); w.step(0.1); const b = x(); w.time -= 0.1; return (a - b) * 10; }, near = (a, b) => Math.abs(a - b) < 2.5;
       r.pace = near(go(2560), 383.5) && near(go(1180), 383.5) && near(go(800), 260); w.width = 2560; to(w.notes[2].t + 0.2); r.under = Math.abs(x(2) - 926) < 1; w.width = wide; }
-    // Away: paused; and on, from that rhythm's start.  In a round, the space bar and the garden are jumps; the button and Enter pause.
+    // Away: paused; and on, from that rhythm's start.  In a round, the space bar, the up arrow and the garden are jumps; the button and Enter pause.
     begin(); jumps(); until(() => w.i === 1 && w.state === 'walk'); window.dispatchEvent(new Event('blur'));
     r.paused = w.paused && !$('#walk-card').hidden && $('#walk-card h3').textContent === 'Paused';
     $('#walk-play').click(); w.manual = true; r.on = w.i === 1 && w.state === 'read' && $('#walk-card').hidden && w.done.length === 1;
@@ -2217,10 +2217,11 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     enter(); r.enter = w.paused; enter(); r.enterOn = !w.paused && w.on; w.manual = true;
     const press = m => { $('#walk-keyboard [data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 })); };
     const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
-    // Held, by any of the three: it stays up till let go, or till the note's over.
+    const upArrow = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: 'ArrowUp', code: 'ArrowUp', bubbles: true, cancelable: true }));
+    // Held, by any of the four: it stays up till let go, or till the note's over.
     { window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }));   // (the garden's, above)
       const up = () => w.up, key = $('#walk-keyboard [data-midi="64"]'), H = 'h h | q q h';
-      const ways = { space: [() => space('keydown'), () => space('keyup')], garden: [() => garden(200), () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }))],
+      const ways = { space: [() => space('keydown'), () => space('keyup')], arrow: [() => upArrow('keydown'), () => upArrow('keyup')], garden: [() => garden(200), () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }))],
         key: [() => key.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })), () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 }))] };
       for (const [way, [down, off]] of Object.entries(ways)) {
         w.lag = 0; w.start({ time: 0, notes: 0, rests: false }, false, [H, H, H, H, H]); w.manual = true;
