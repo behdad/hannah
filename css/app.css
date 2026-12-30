@@ -1217,6 +1217,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cw-cat { left: var(--cat); width: var(--size); margin-left: calc(var(--size) / -2); will-change: transform; }
 .cw-cat .side { display: block; position: relative; width: 100%; aspect-ratio: 100 / 110; transform-origin: 50% 90%; will-change: transform; }
 .cw-cat svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* (Before a round: beside the card, .space-card, where that would cover it.) */
+[data-state=ready] .cw-cat { left: min(var(--cat), max(var(--size) * .55, 50cqw - 280px - var(--size) * .62)); }
+@media (max-width: 700px) { [data-state=ready] .cw-cat { display: none; } }   /* (the card's as wide as the screen: only a bit of tail beside it) */
 /* (Each leg swings from its root, where cats.js says, in the cat's box.) */
 .cw-cat .leg { will-change: transform; }
 .cw-cat.trips .side { animation: cw-trip .5s ease-out; }

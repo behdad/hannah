@@ -1692,7 +1692,7 @@ for (const [id, game] of Object.entries({ space, copy, walk })) $(`#${id}-pause`
 // And paused, back to its first card, to choose again.
 $('#space-restart').addEventListener('click', () => { keepSpace(); space.stop(); syncSpace(); });
 $('#copy-restart').addEventListener('click', () => { copy.stop(); copy.tune = null; syncCopy(); });
-$('#walk-restart').addEventListener('click', () => { walk.stop(); syncWalk(); });
+$('#walk-restart').addEventListener('click', () => { walk.stop(); walk.scene(); syncWalk(); });
 
 // And the right button does as the left, with no menu.  (On the keys it
 // does already: keyboard.js.)
@@ -3115,6 +3115,7 @@ function route() {
     if (player.playing) playPause();
     leaveSong();
     show('walk');
+    if (walk.state === 'ready') walk.scene();
     layoutWalk();
     syncWalk();
   } else if (location.hash.startsWith('#/burglar')) {

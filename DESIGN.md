@@ -576,6 +576,8 @@ Copycat which note, heard; this is when.
 - The last rhythm of a round is a song's: the first two bars of its tune, early on, with only what's
   chosen (some choices no song fits: then there's none). The card then tells which song, and plays four bars of it,
   with a way to the song, as Copycat has.
+- Before a round the wall's there already behind the card, and the first cat
+  standing on it, beside the card (on an upright phone, just the wall).
 - The cat's seen from the side, facing the way it runs, toward the pots:
   the same coats and flowers as from the front. Its legs go a stride to each
   little hop, on the beat, and stretch out in a jump; they're moved by the

@@ -184,6 +184,12 @@ export class Catwalk {
   }
   get on() { return this.state !== 'ready' && this.state !== 'over'; }
 
+  // Before a round, behind its card: the wall, and the first cat on it.
+  scene() {
+    this.sky.dataset.state = 'ready';
+    this.sky.innerHTML = `<div class="cw-wall"></div><div class="cw-cat">${catSide(catFor(1))}</div>`;
+  }
+
   // `song`: the last rhythm's (fromSong), told after.
   start(choice, fog, some = null, song = null, tempo = timeOf(choice).meter.tempo) {
     this.stop();

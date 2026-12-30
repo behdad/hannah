@@ -2142,6 +2142,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const to = t => { while (w.time < t - 1e-9) w.step(Math.min(0.01, t - w.time)); };
     // One rhythm, each jump so late; those in skip not made.
     const jumps = (late = () => 0, skip = []) => { const ns = w.notes.slice(); ns.forEach((n, i) => { if (skip.includes(i)) return; to(n.t + late(i)); w.strike(); }); until(() => w.state === 'cheer'); };
+    { const cat = $('.cw-cat .side')?.getBoundingClientRect(), card = $('#walk-card').getBoundingClientRect(); r.scene = !!$('.cw-wall') && cat?.width > 40 && cat.right < card.left + 8; }
     $('#walk-play').click(); r.plays = $('#walk-card').hidden && w.on;
     begin(); w.strike(); r.free = w.faults.extra === 0;   // (while it's read: only a hop)
     r.counted = until(() => $('.cw-count').textContent === '1') && until(() => $('.cw-count').textContent === '4') && until(() => w.state === 'walk') && $('.cw-count').textContent === '';
