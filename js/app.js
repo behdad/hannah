@@ -767,8 +767,13 @@ const pianoKb = new Keyboard($('#piano-keyboard'));
 const pianoCats = catsOn(pianoKb, $('#piano-catlayer'));
 const pianoHeld = new Map();
 let pianoLow = store.get('pianoLow', 48);   // C3
-// (Two, at least, on a phone held sideways: keys a finger wide.)
-const pianoOctaves = () => { const w = $('#piano-keyboard').clientWidth; return Math.max(w >= 700 ? 2 : 1, Math.min(3, Math.round(w / 560))); };
+// How many octaves: as many as she's chosen, by the ends of the map's
+// frame, if the screen has room for them (a white key 20px at least); or as
+// many as suit it.  (Two, at least, on a phone held sideways: keys a finger wide.)
+let pianoChosen = store.get('pianoOctaves', null);
+const pianoSuits = () => { const w = $('#piano-keyboard').clientWidth; return Math.max(w >= 700 ? 2 : 1, Math.min(3, Math.round(w / 560))); };
+const pianoMost = () => Math.max(1, Math.min(7, Math.floor(($('#piano-keyboard').clientWidth / 20 - 1) / 7)));
+const pianoOctaves = () => Math.max(1, Math.min(pianoMost(), pianoChosen ?? pianoSuits()));
 // A key's name, as the notes are named (letters if none is chosen).
 const STEP = ['C', 'C', 'D', 'E', 'E', 'F', 'F', 'G', 'A', 'A', 'B', 'B'], ALTER = [0, 1, 0, -1, 0, 0, 1, 0, -1, 0, -1, 0];
 const keyName = midi => labelFor({ pitch: { step: STEP[midi % 12], alter: ALTER[midi % 12] } }, settings.names === 'none' ? 'letters' : settings.names);
@@ -788,7 +793,8 @@ function drawOctaveMap(lo, hi) {
   keys = keys.replace(/(<rect class="b"[^>]*>)/g, '') + keys.match(/<rect class="b"[^>]*>/g).join('');
   $('#octave-map').innerHTML = keys
     + `<circle class="mid" cx="${whiteIndex(60) + 0.5}" cy="5.8" r="0.34" />`
-    + `<rect class="win" x="${a}" y="-0.25" width="${b - a}" height="7.5" rx="0.7" />`;
+    + `<rect class="win" x="${a}" y="-0.25" width="${b - a}" height="7.5" rx="0.7" />`
+    + [a, b].map(x => `<rect class="end" x="${x - 0.9}" y="1.2" width="1.8" height="4.6" rx="0.9" />`).join('');
   $('#octave-map').dataset.from = lo;
 }
 function layoutPiano() {
@@ -1990,31 +1996,52 @@ const recorder = (() => {
     space() { if (notes) stopRec(); else if (timers.length) pause(); else play(pausedAt ?? 0); },
   };
 })();
-// Dragging the red frame along the map (or tapping where to go) moves
-// the keys there, an octave at a time.
+// The red frame on the map, dragged by its middle, moves the keys, an
+// octave at a time; by an end, there are more of them, or fewer, as in Space
+// Cats; a tap beside it brings it there.
 {
   const map = $('#octave-map');
-  let dragging = false;
-  const moveTo = e => {
-    const r = map.getBoundingClientRect();
-    const w = (e.clientX - r.left) / r.width * 53 - 0.5;   // (the viewBox: -0.5 to 52.5)
-    const n = pianoOctaves();
-    const low = 24 + 12 * Math.round((w - (7 * n + 1) / 2 - whiteIndex(24)) / 7);
-    const was = pianoLow;
-    pianoLow = Math.max(24, Math.min(108 - 12 * n, low));
-    if (pianoLow !== was || pianoWide) layoutPiano();
+  let drag = null;
+  // (In white keys, from the lowest A.  The viewBox: -0.5 to 52.5.)
+  const at = e => { const r = map.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 53 - 0.5; };
+  const nearestC = w => 24 + 12 * Math.round((w - whiteIndex(24)) / 7);
+  const set = (low, n) => {
+    n = Math.max(1, Math.min(pianoMost(), n));
+    low = Math.max(24, Math.min(108 - 12 * n, low));
+    if (low === pianoLow && n === pianoOctaves() && !pianoWide) return;
+    pianoLow = low;
+    pianoChosen = n === pianoSuits() ? null : n;
+    layoutPiano();
   };
+  const goTo = w => { const n = pianoOctaves(); set(nearestC(w - (7 * n + 1) / 2), n); };
   map.addEventListener('pointerdown', e => {
     e.preventDefault();
-    dragging = true;
+    const [lo, hi] = pianoRange(), a = whiteIndex(lo), b = whiteIndex(hi) + 1, w = at(e);
+    // (An end's grip: a finger's width out from it, and in, but leaving the middle most.)
+    const out = 26 / map.getBoundingClientRect().width * 53, inn = Math.min(out, (b - a) / 6);
+    const part = w >= a - out && w <= a + inn ? 'start' : w >= b - inn && w <= b + out ? 'end' : 'all';
+    drag = { id: e.pointerId, w, a, lo: 12 * Math.ceil(lo / 12), hi: 12 * Math.floor(hi / 12), part, x: e.clientX, moved: false, beside: w < a || w > b };
     try { map.setPointerCapture(e.pointerId); } catch {}   // (no such pointer: a synthetic one)
-    moveTo(e);
+    if (part === 'all' && drag.beside) { goTo(w); drag.a = whiteIndex(pianoLow); }
   });
-  map.addEventListener('pointermove', e => { if (dragging) moveTo(e); });
-  for (const type of ['pointerup', 'pointercancel']) map.addEventListener(type, () => {
-    if (!dragging) return;
-    dragging = false;
+  map.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    if (!drag.moved && Math.abs(e.clientX - drag.x) < 4) return;
+    drag.moved = true;
+    const { lo, hi, part } = drag, d = at(e) - drag.w;
+    if (part === 'all') set(nearestC(drag.a + d), pianoOctaves());
+    else if (part === 'end') set(lo, (Math.min(108, nearestC(whiteIndex(hi) + d)) - lo) / 12);
+    else {
+      const n = Math.max(1, Math.min(pianoMost(), (hi - Math.max(24, nearestC(whiteIndex(lo) + d))) / 12));
+      set(hi - 12 * n, n);   // (its other end stays)
+    }
+  });
+  for (const type of ['pointerup', 'pointercancel']) map.addEventListener(type, e => {
+    if (drag?.id !== e.pointerId) return;
+    if (type === 'pointerup' && !drag.moved && drag.beside && drag.part !== 'all') goTo(drag.w);   // (a tap, close beside it)
+    drag = null;
     store.set('pianoLow', pianoLow);
+    store.set('pianoOctaves', pianoChosen);
   });
 }
 
@@ -2887,12 +2914,13 @@ for (const b of document.querySelectorAll('[data-chords]')) {
     syncButtons();
   });
 }
-// The sound: a few notes of it, as it's chosen (unless a song is playing
-// on meanwhile: that turns into it).
+// The sound: a few notes of it as it's chosen in Settings, to compare them
+// (unless a song is playing on meanwhile: that turns into it); from a menu
+// it's silent till she plays: no sound that isn't asked for.
 // Chosen in Settings, in the menu under a song's title, or in the one at
 // the end of the piano's bar and the games': the same choice.
 let sample = [];
-function chooseSound(name, midis) {
+function chooseSound(name, midis = []) {
   settings.instrument = name;
   store.set('instrument', settings.instrument);
   setInstrument(settings.instrument);
@@ -2919,7 +2947,7 @@ for (const b of document.querySelectorAll('[data-instrument]')) {
 for (const menu of document.querySelectorAll('.sounds')) {
   menu.addEventListener('change', () => {
     menu.blur();   // (so the space bar plays, not opens the menu)
-    chooseSound(menu.value, menu.id === 'song-sound' ? tuneOf(song).slice(0, 5).map(n => n.midi) : CHORD);   // (a song's: its first notes)
+    chooseSound(menu.value);
   });
 }
 // (Closed, chosen or not, a menu gets the focus back from its rows: given

@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-30 21:36Z">
+  <meta name="hannah-built" content="2026-12-30 21:41Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=380a18147e">
+  <link rel="stylesheet" href="css/app.css?v=0c3289f173">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -180,7 +180,7 @@
             <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
             <span class="logo"><b>Hannah</b><svg viewBox="0 0 70 15"><use href="#logo-keys" /></svg></span>
           </a>
-          <div class="title"><h2>Piano</h2></div>
+          <div class="title"><h2>Piano</h2><span class="page-sub">Play your heart out</span></div>
         </div>
         <!-- The recorder: what she plays, kept and played back (app.js);
              it says whether there's a recording, and what it's doing. -->
@@ -210,7 +210,7 @@
         </div>
         <div class="bar-end">
           <!-- Where the keys on screen are, on a whole piano (app.js). -->
-          <div class="octaves"><svg id="octave-map" viewBox="-0.5 -0.5 53 8"></svg></div>
+          <div class="octaves" title="The keys on the screen: drag the frame to move them, or its ends for more or fewer"><svg id="octave-map" viewBox="-0.5 -0.5 53 8"></svg></div>
           <!-- The instrument, and the menu of them (app.js): in the games too. -->
           <label class="piano-sound" title="Choose an instrument"><span class="sound-picture"></span><select id="piano-sound" class="sounds"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></label>
         </div>
@@ -589,6 +589,6 @@
   <link rel="modulepreload" href="js/space.js?v=c8a922b3b8">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=42ff1bcd62"></script>
+  <script type="module" src="js/app.js?v=235c72b4b5"></script>
 </body>
 </html>

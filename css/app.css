@@ -785,14 +785,10 @@ button.title.open svg { rotate: 180deg; }
 .piano-sound { position: relative; display: flex; align-items: center; cursor: pointer; }
 .piano-sound .sound-picture { position: absolute; left: 6px; pointer-events: none; }
 .piano-sound .sound-picture svg { display: block; width: 40px; height: 40px; }
-.piano-sound select {
-  height: 48px; padding: 0 34px 0 54px; border: 0; border-radius: var(--radius); outline: 0;
-  background: none; color: var(--accent-dark); font: 700 20px var(--heading); cursor: pointer;
-}
+.piano-sound select { width: 72px; height: 48px; padding: 0; border: 0; border-radius: var(--radius); outline: 0; background: none; color: transparent; cursor: pointer; }   /* (its picture says which; the menu has the names) */
 .piano-sound:hover select { background: color-mix(in srgb, var(--accent) 7%, transparent); }
-.piano-sound > svg { position: absolute; right: 10px; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.piano-sound > svg { position: absolute; right: 6px; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .bar-end .piano-sound { margin: -2px 0; }   /* (the bar no taller) */
-.bar-end .piano-sound select { font-size: 17px; }   /* (smaller than the page's name) */
 /* A word that comes and goes (Link copied), over the keys. */
 .toast {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
@@ -1528,6 +1524,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #octave-map .b { fill: var(--black-key, #2b2427); }
 #octave-map .mid { fill: var(--accent); }
 #octave-map .win { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+#octave-map .end { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; cursor: ew-resize; }
 html.dark #octave-map .w.in { fill: #5a3036; }
 /* The recorder, a pill in the middle of the bar: Record
    (a red dot; Stop while recording), Play, what's kept, Delete.  Its
@@ -1896,11 +1893,7 @@ a.icon { color: inherit; }
 /* The piano's bar: home, the recorder in the middle as play is on a song's,
    and where the keys are, and the instrument. */
 #piano .bar { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
-@media (max-width: 1000px) { .piano-sound select { width: 72px; padding: 0; color: transparent; } .piano-sound > svg { right: 6px; } }   /* (only its picture: the recorder needs the room) */
-@media (max-width: 1300px) { #octave-map { width: 184px; } }
-@media (max-width: 1100px) { #piano .piano-sound select { width: 72px; padding: 0; color: transparent; } #piano .piano-sound > svg { right: 6px; } }
-/* (And in Space Cats beside a map of many notes.) */
-@media (max-width: 1300px) { #space-map.many + .piano-sound select { width: 72px; padding: 0; color: transparent; } #space-map.many + .piano-sound > svg { right: 6px; } }
+@media (max-width: 1100px) { #octave-map { width: 176px; } .take { gap: 8px; } }   /* (the recorder needs the room) */
 /* (Not in the games on a phone: there it's chosen in Settings, or on the piano.) */
 @media (max-width: 760px), (max-height: 500px) { :is(#space, #copy, #walk, #burglar) .piano-sound, #piano .title { display: none; } .bar-end { gap: 8px; } }
 /* (A tablet or a phone held upright: the recorder under the bar.) */

@@ -842,13 +842,19 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       m.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: b.y + 5, pointerId: 8 }));
       m.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x, clientY: b.y + 5, pointerId: 8 })); await wait(100); }
     r.up = document.querySelector('#octave-map').dataset.from;
-    // Dragging the map's frame to its right end moves the keys up there.
+    // Dragging the frame, by its middle, to the map's right end moves the keys up there.
     const map = document.querySelector('#octave-map'), mb = map.getBoundingClientRect();
-    map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: mb.x + mb.width / 2, clientY: mb.y + 5, pointerId: 9 }));
+    const mid = (q => q.x + q.width / 2)(map.querySelector('.win').getBoundingClientRect());
+    map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: mid, clientY: mb.y + 5, pointerId: 9 }));
     map.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: mb.right - 2, clientY: mb.y + 5, pointerId: 9 }));
     map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: mb.right - 2, clientY: mb.y + 5, pointerId: 9 }));
     r.dragged = +map.dataset.from;
     if (r.dragged !== 108 - 12 * Math.round(r.whites / 7)) r.dragged = -1;   // (to the top)
+    // Its left end dragged two octaves down: two more, the top staying; and back.
+    { const at = m => { const q = map.querySelectorAll('.end')[0].getBoundingClientRect(); return q.x + q.width / 2 + m / 53 * mb.width; }, was = [map.dataset.from, kb.querySelectorAll('.key.white').length];
+      const drag = by => { const x = at(0); for (const [type, to] of [['pointerdown', 0], ['pointermove', by], ['pointerup', by]]) map.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x + to / 53 * mb.width, clientY: mb.y + 25, pointerId: 9 })); };
+      drag(-14); const more = [was[0] - map.dataset.from, kb.querySelectorAll('.key.white').length - was[1], JSON.parse(localStorage.getItem('hannah.pianoOctaves'))];
+      drag(14); r.ends = more.join() === [24, 14, (was[1] - 1) / 7 + 2].join() && [map.dataset.from, kb.querySelectorAll('.key.white').length].join() === was.join() && JSON.parse(localStorage.getItem('hannah.pianoOctaves')) === null || more.join(); }
     // (And back, by middle C, for the computer's keys.)
     const back = mb.x + (23.5 + 0.5) / 53 * mb.width;
     map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: back, clientY: mb.y + 5, pointerId: 9 }));
@@ -860,8 +866,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     location.hash = '#/'; await wait(400);
     r.back = !document.querySelector('#home').hidden;
     return r;`);
-  piano.shown && piano.whites >= 8 && piano.width >= 60 && piano.note === 'C' && piano.cat === 1 && piano.up !== piano.from && piano.dragged > +piano.up && piano.typed === 'E' && piano.back
-    ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (from ${piano.from}); middle C says C, with its cat; a tap on the map moves it to ${piano.up}, dragging the map to ${piano.dragged}; the computer's D plays E; back to the songs`)
+  piano.shown && piano.whites >= 8 && piano.width >= 60 && piano.note === 'C' && piano.cat === 1 && piano.up !== piano.from && piano.dragged > +piano.up && piano.ends === true && piano.typed === 'E' && piano.back
+    ? ok(`just a piano: ${piano.whites} white keys ${piano.width}px wide (from ${piano.from}); middle C says C, with its cat; a tap on the map moves it to ${piano.up}, dragging the map to ${piano.dragged}, its end for two octaves more; the computer's D plays E; back to the songs`)
     : fail(`just a piano: ${JSON.stringify(piano)}`);
   checkErrors('piano');
 });
@@ -1279,7 +1285,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
   // The sound, chosen under a song's title: the same choice as in Settings,
-  // heard at once, in the song playing too, and kept for the next song.
+  // with no sound of its own; in the song playing too, and kept for the next song.
   // (What sounds is told by what a note's made of, not by what the menu says.)
   {
     const got = await b.js(`const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), r = {}, p = window.__hannah.player, menu = $('#song-sound');
@@ -1293,20 +1299,20 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       r.pictures = [...document.querySelectorAll('[data-instrument], .sounds option')].filter(x => x.querySelector('svg.picture')).length;
       r.all = [...menu.options].map(o => o.value).join() === [...document.querySelectorAll('[data-instrument]')].map(x => x.dataset.instrument).join() && menu.options.length;
       sound.unlock(); const piano = note();
-      $('#song-about').click(); clear(); pick('organ'); r.sampled = !!made.createOscillator; r.organ = state(); r.open = !$('#song-info').hidden;
+      $('#song-about').click(); clear(); pick('organ'); r.silent = !made.createOscillator && !made.createBufferSource; r.organ = state(); r.open = !$('#song-info').hidden;
       const organ = note(); r.heard = organ !== piano;
       await p.play(); await wait(200); pick('tar'); const tar = note(); r.playing = [p.playing, tar !== organ && tar !== piano].join(); p.pause();
       location.hash = '#/'; await wait(150); location.hash = '#/play/silent-night'; await wait(400); r.next = [state(), note() === tar].join();
       location.hash = '#/piano'; await wait(300); const title = $('#piano-sound');
       r.title = [title.selectedOptions[0].text, $('.piano-sound .picture') && $('.piano-sound .sound-picture').dataset.of].join();
       title.value = 'santur'; title.dispatchEvent(new Event('change')); const santur = note();
-      r.piano = [state(), $('.piano-sound .sound-picture').dataset.of, santur !== tar && santur !== piano, title.getBoundingClientRect().width > 100].join();
+      r.piano = [state(), $('.piano-sound .sound-picture').dataset.of, santur !== tar && santur !== piano, title.getBoundingClientRect().width > 60].join();
       // (At the end of each game's bar: its picture and name, all of it on the screen; a round paused as it's opened.)
       r.games = [];
       for (const [id, v, play] of [['space', 'harp', '#space-play'], ['copy', 'box', '#copy-play'], ['walk', 'organ', '#walk-play'], ['burglar', 'santur', null]]) {
         location.hash = '#/' + id; await wait(300);
         const own = $('#' + id + ' .sounds'), was = own.value, bar = $('#' + id + ' .bar').getBoundingClientRect(), at = own.getBoundingClientRect();
-        if (at.width < 100 || at.right > bar.right || at.left < $('#' + id + ' .title').getBoundingClientRect().right) r.games.push(id + ' has no room for it');
+        if (at.width < 60 || at.right > bar.right || at.left < $('#' + id + ' .title').getBoundingClientRect().right) r.games.push(id + ' has no room for it');
         if (play) {
           $(play).click(); await wait(100); const on = $('#' + id + '-card').hidden;
           own.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await wait(50);
@@ -1319,9 +1325,9 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       $('[data-instrument=piano]').click(); r.settings = [state(), note() === piano].join();
       localStorage.removeItem('hannah.instrument');
       return r;`);
-    const want = { pictures: 112, all: 16, sampled: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', title: 'Tar,tar', piano: 'santur,santur,santur,santur,true,true', games: '', settings: 'piano,piano,piano,true' };
+    const want = { pictures: 112, all: 16, silent: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', title: 'Tar,tar', piano: 'santur,santur,santur,santur,true,true', games: '', settings: 'piano,piano,piano,true' };
     const off = Object.keys(want).filter(k => got[k] !== want[k]);
-    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, heard at once, kept, and the same choice as in Settings, and in the piano's bar and the games'");
+    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, silent as it's chosen, heard at the next note, kept, and the same choice as in Settings, and in the piano's bar and the games'");
     checkErrors("the sound, under a song's title");
   }
 });

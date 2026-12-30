@@ -303,8 +303,11 @@ for playing anything on the tablet: keys as big as the screen allows,
 an octave or more as it has room for (two on a tablet, white keys about
 80px; two on a phone held sideways too, narrower, the keys most of the
 screen and the note's name smaller), and at the bar's end, small (it's touched once in a while), a little keyboard of the whole piano with the
-keys on screen framed in red: drag the frame, or tap, to move them
-there, an octave at a time (the lowest C kept); no arrows, the map is
+keys on screen framed in red: drag the frame, or tap beside it, to move them
+there, an octave at a time (the lowest C kept); drag an end of it, by its
+grip, for more octaves or fewer, the other end staying (as Space Cats' window
+of notes does; kept, till it's as many as suit the screen again), up to all
+seven if a white key's still 20px wide; no arrows, the map is
 enough and big enough to touch and a dot on middle C (the same in every naming: Do has no octave
 numbers), the note
 played named big, right over its key (as the notes are named, letters if
@@ -708,8 +711,10 @@ chords), then what's heard and played on (the sound, a MIDI keyboard).
   Not on the sheet music, which shows the fingers by the notes and
   needs its room.
 - *Sound:* what the app's own notes, the keys and the games sound like
-  (see Sound). Choosing one plays a few notes of it; a song that's
-  playing on meanwhile turns into it instead. It's the listener's own
+  (see Sound). Choosing one here plays a few notes of it, to compare them; a song that's
+  playing on meanwhile turns into it instead. Chosen from a menu, on the
+  other pages, it's silent till a note's played: nothing sounds that wasn't
+  asked for, as the cats don't meow by themselves either. It's the listener's own
   choice, as light or dark is, so it isn't in a song's address.
 - *Light or dark*: light (the default), dark, or automatic (as the
   tablet is), as in Eneri. It's set before the first paint (index.html), so a dark page
@@ -890,13 +895,13 @@ Western ones plain, the Iranian ones in their songs' turquoise, the toys in
 the children's songs' blue; the one that's on is red, as every switch.
 Under a song's title there's a menu of them too, in the same rows and
 colours; and the piano and the games have one at the end of their bars, with
-the instrument's picture and name, a little smaller than the page's name. All
+the instrument's picture; its name is in the menu (beside the picture it
+took the room of the recorder and of the map of the keys, and could be there on
+some pages and sizes only). All
 the bars are laid out alike: the page's name on the left; in the middle what's
 going on (the recorder; a round's flowers, the tune so far); on the right
 where the keys are, if it says, and the instrument. Opened in a round, the
-menu pauses it. It's the picture alone where there's no room for more: on the
-piano on a smaller tablet, for the recorder's sake, and in Space Cats beside a
-map of many notes. On a phone the piano has it, the games don't. It's the same
+menu pauses it. On a phone the piano has it, the games don't. It's the same
 choice as in Settings, kept till another's made, as
 the other switches on that bar are: one sound for the whole app, and none
 suggested for a song.
