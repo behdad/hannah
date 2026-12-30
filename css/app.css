@@ -615,6 +615,10 @@ html.dark .piano-link .b { fill: #2a2326; }
 .setting + .setting { margin-top: 18px; }
 .choices b.music { font-family: var(--music); font-weight: 400; }
 .choices b.words { font-family: var(--sans); font-weight: 400; font-style: italic; }
+.volume { display: flex; align-items: center; gap: 12px; max-width: 450px; }
+.volume input { flex: 1; min-width: 0; height: 44px; margin: 0; }
+.volume svg { flex: none; width: 26px; height: 26px; color: var(--accent); }
+#speaker-list .name { font-size: 17px; }
 .choices.two { grid-template-columns: repeat(2, minmax(150px, 220px)); }
 .choices b.name { font-size: 20px; }
 .choices b.little { font-size: 15px; line-height: 29px; }

@@ -7,7 +7,7 @@
 import { frequency } from './music.js';
 import { INSTRUMENTS, RECIPES, LEVELS } from './instruments.js';
 
-let ctx, master, speaker, level = 1;
+let ctx, master, speaker;
 
 // The audio has to be started by a tap (iPad Safari); call from one.
 export function unlock() {
@@ -17,7 +17,8 @@ export function unlock() {
     // (Interactive: the smallest buffer that the browser thinks is safe.
     // The smallest of all, a hint of 0, broke the sound up on an old
     // Android tablet: see Sound in DESIGN.md.)
-    ctx = new AC({ latencyHint: 'interactive' });
+    // (On the speakers chosen, or, if they aren't there, the computer's own.)
+    ctx = new AC({ latencyHint: 'interactive', ...(sink && { sinkId: sink }) });
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18;
     comp.ratio.value = 4;
@@ -25,8 +26,16 @@ export function unlock() {
     master.gain.value = 0.5;
     // (The volume comes last, or the compressor would make up for it.)
     speaker = ctx.createGain();
-    speaker.gain.value = level ** 2;
-    master.connect(comp).connect(speaker).connect(ctx.destination);
+    speaker.gain.value = loudness();
+    // (As it is up to 0.7 of the most a speaker takes, then bent, never
+    // cut: a big chord struck hard would crackle.  A curve, not a second
+    // compressor, which would come 6 ms late.)
+    const guard = ctx.createWaveShaper();
+    guard.curve = Float32Array.from({ length: 8193 }, (_, i) => {
+      const x = (i / 4096 - 1) * ROOM, a = Math.abs(x);
+      return a <= KNEE ? x : Math.sign(x) * (KNEE + (1 - KNEE) * Math.tanh((a - KNEE) / (1 - KNEE)));
+    });
+    master.connect(comp).connect(speaker).connect(guard).connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
@@ -34,12 +43,30 @@ export function unlock() {
 
 export const audioContext = () => ctx;
 
-// How loud all of it is, 0 to 1 (1 till it's set: a MIDI keyboard's
-// slider).  Squared, as the ear hears it: halfway sounds about half.
+// How loud all of it is: the volume in Settings, and a MIDI keyboard's
+// slider (1 till it's moved), each 0 to 1.  Squared, as the ear hears it:
+// halfway sounds about half.  Notes are made quiet, with room for many at
+// once: LOUDEST is what brings a song up to about as loud as other music.
+const LOUDEST = 4, ROOM = 8, KNEE = 0.7;
+let level = 1, chosen = 0.85;
+const loudness = () => LOUDEST / ROOM * (chosen * level) ** 2;
+const louder = () => speaker?.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.015);   // (not at once: it would crackle as it's slid)
 export const volume = () => level;
-export function setVolume(v) {
-  level = v;
-  speaker?.gain.setTargetAtTime(v ** 2, ctx.currentTime, 0.015);   // (not at once: it would crackle as it's slid)
+export function setVolume(v) { level = v; louder(); }
+export function setLoudness(v) { chosen = v; louder(); }
+
+// Which speakers it's played on: '' the computer's own choice, else one by
+// its id.  Only where the browser can send Web Audio to one (Chrome and
+// Edge, on a computer).
+let sink = '';
+export const canChooseSpeakers = !!window.AudioContext && 'setSinkId' in AudioContext.prototype
+  && !!navigator.mediaDevices?.enumerateDevices && !/Android/.test(navigator.userAgent);
+// True if they're there.  If not, the computer's own: heard somewhere.
+export async function setSpeakers(id) {
+  sink = id;
+  if (!ctx || !canChooseSpeakers || ctx.sinkId === id) return true;
+  try { await ctx.setSinkId(id); return true; }
+  catch { if (ctx.sinkId) await ctx.setSinkId('').catch(() => {}); return false; }
 }
 
 // A MIDI keyboard's two wheels, for the notes played on it (not the app's

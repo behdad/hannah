@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="Behdad Esfahbod">
   <meta name="apple-mobile-web-app-title" content="HANNAH">
-  <meta name="hannah-built" content="2026-12-30 23:35Z">
+  <meta name="hannah-built" content="2026-12-30 23:43Z">
   <meta name="description" content="Practice the piano, song by song: Persian songs and more, easy to hard, with both hands shown on the keys, the sheet music, and cats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Behdad Esfahbod">
@@ -65,7 +65,7 @@
        chosen in Settings.  (Only the Arabic-script part of the font is
        fetched, and only when Persian is shown.) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=block">
-  <link rel="stylesheet" href="css/app.css?v=57da9f46db">
+  <link rel="stylesheet" href="css/app.css?v=4e1ec0075e">
 </head>
 <body>
   <!-- The title's keys, small: in the logo that leads home from every page. -->
@@ -431,6 +431,16 @@
           <button type="button" class="cat-children" data-instrument="cats"><b class="name">Cats</b><span>Meow!</span></button>
         </div>
       </div>
+      <div class="card setting">
+        <h3>Volume</h3>
+        <label class="volume" title="Volume"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /></svg><input type="range" id="volume" min="0" max="1" step="0.05" value="0.85"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" /></svg></label>
+        <div id="speakers" hidden>
+          <h3 class="then">Speakers</h3>
+          <div class="choices" id="speaker-list"></div>
+          <button type="button" id="speakers-ask" class="toggle">Choose…</button>
+          <p class="note" id="speakers-say"></p>
+        </div>
+      </div>
       <div class="card setting" id="midi" hidden>
         <h3>A MIDI keyboard</h3>
         <button type="button" id="midi-connect" class="toggle">Connect</button>
@@ -562,7 +572,7 @@
       "./js/recording.js": "./js/recording.js?v=a1afc5713b",
       "./js/sheet.js": "./js/sheet.js?v=0210ab1623",
       "./js/songs.js": "./js/songs.js?v=8adf451f02",
-      "./js/sound.js": "./js/sound.js?v=fdf4bf3036",
+      "./js/sound.js": "./js/sound.js?v=dcfeb490f3",
       "./js/space.js": "./js/space.js?v=e531d7ce9e",
       "./js/toss.js": "./js/toss.js?v=ed8ba416f0"
     }
@@ -587,10 +597,10 @@
   <link rel="modulepreload" href="js/recording.js?v=a1afc5713b">
   <link rel="modulepreload" href="js/sheet.js?v=0210ab1623">
   <link rel="modulepreload" href="js/songs.js?v=8adf451f02">
-  <link rel="modulepreload" href="js/sound.js?v=fdf4bf3036">
+  <link rel="modulepreload" href="js/sound.js?v=dcfeb490f3">
   <link rel="modulepreload" href="js/space.js?v=e531d7ce9e">
   <link rel="modulepreload" href="js/toss.js?v=ed8ba416f0">
   <!-- /modules -->
-  <script type="module" src="js/app.js?v=30eddfeeb3"></script>
+  <script type="module" src="js/app.js?v=3da513765b"></script>
 </body>
 </html>

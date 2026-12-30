@@ -9,7 +9,7 @@ import { Falling } from './falling.js';
 import { Sheet } from './sheet.js';
 import { steady, Player } from './player.js';
 import { INSTRUMENTS } from './instruments.js';
-import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, turn, fromKeyboard, meowing, SHUT } from './sound.js';
+import { unlock, playNote, holdNote, setInstrument, setOverheard, playClick, audioContext, setVolume, setLoudness, setSpeakers, canChooseSpeakers, turn, fromKeyboard, meowing, SHUT } from './sound.js';
 import { Listener } from './listen.js';
 import { encodeTake, decodeTake } from './recording.js';
 import { catFor, catSvg, catSide, flowerSvg, meow, hush } from './cats.js';
@@ -60,12 +60,17 @@ const settings = {
   lyrics: store.get('lyrics', true),    // a song's words: under the notes, and as a line
   chords: store.get('chords', true),    // the chords' names: above the notes, and by the words
   instrument: store.get('instrument', 'piano'),   // what everything sounds like (instruments.js)
+  volume: store.get('volume', 0.85),    // how loud, 0 to 1
+  speakers: store.get('speakers', null),   // where it's played: { id, name }, or null, the computer's own choice
 };
 const PLAYS = ['both', 'left', 'right', 'none'];
 let listener = null;   // the microphone's, once asked for (Listen, below)
 setOverheard(() => !!listener?.on);
 if (!INSTRUMENTS.includes(settings.instrument)) settings.instrument = 'piano';
 setInstrument(settings.instrument);
+if (!(settings.volume >= 0 && settings.volume <= 1)) settings.volume = 0.85;
+setLoudness(settings.volume);
+setSpeakers(settings.speakers?.id ?? '');
 if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
 // Is this hand in use (its hand lit in the bar)?  And does the app play it?
 // (Waiting, she plays it: the app's silent.)
@@ -2977,6 +2982,10 @@ function chooseSound(name, midis = []) {
   store.set('instrument', settings.instrument);
   setInstrument(settings.instrument);
   syncButtons();
+  trySound(midis);
+}
+function trySound(midis) {
+  const name = settings.instrument;
   for (const stop of sample) stop();
   const ctx = unlock();
   sample = !ctx || player.playing || recorder.busy ? [] : midis.map((m, i) => playNote(m, ctx.currentTime + 0.02 + i * 0.22, i < midis.length - 1 ? 0.21 : 0.9));
@@ -3009,6 +3018,62 @@ for (const menu of document.querySelectorAll('.sounds')) {
 }
 // (In a game's round: paused while she chooses.)
 for (const [id, game] of Object.entries({ space, copy, walk, burglar })) $(`#${id} .sounds`).addEventListener('pointerdown', () => game.pause(true));
+// How loud: heard when it's let go of.
+$('#volume').value = settings.volume;
+$('#volume').addEventListener('input', e => {
+  settings.volume = +e.target.value;
+  store.set('volume', settings.volume);
+  setLoudness(settings.volume);
+});
+$('#volume').addEventListener('change', () => trySound(CHORD));
+// Which speakers (Chrome and Edge, on a computer): the browser names them,
+// and plays on the one chosen, only while the microphone's allowed.  Asked
+// for from a tap, opened and closed at once, never listened to.  Unplugged,
+// it's the computer's own choice till they're back.
+let outputs = [];   // those it names: [{ id, name }]
+async function findSpeakers(refused) {
+  if (!canChooseSpeakers) return;
+  const all = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+  outputs = all.filter(d => d.kind === 'audiooutput' && d.label && !['', 'default', 'communications'].includes(d.deviceId))
+    .map(d => ({ id: d.deviceId, name: d.label.replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') }));
+  const mine = settings.speakers, there = !!mine && outputs.some(o => o.id === mine.id);
+  await setSpeakers(there ? mine.id : '');
+  $('#speakers').hidden = false;
+  $('#speakers-ask').hidden = $('#speaker-list').hidden = false;
+  $(outputs.length ? '#speakers-ask' : '#speaker-list').hidden = true;
+  $('#speaker-list').replaceChildren(...[null, ...outputs].map(o => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<b class="name"></b><span></span>';
+    b.firstChild.textContent = o ? o.name : 'Automatic';
+    b.lastChild.textContent = o ? '' : "The computer's own choice";
+    b.classList.toggle('on', o ? there && o.id === mine.id : !there);
+    b.addEventListener('click', async () => {
+      settings.speakers = o;
+      store.set('speakers', o);
+      unlock();
+      await findSpeakers();
+      trySound(CHORD);
+    });
+    return b;
+  }));
+  const say = refused === 'NotFoundError' ? 'No microphone found: without one, the browser names no speakers.'
+    : refused ? 'The microphone is off for this page. Allow it (by the address, at the top), then try again.'
+    : outputs.length ? (mine && !there ? `${mine.name}: not plugged in now. It's used again when it is.` : '')
+    : mine ? `${mine.name}: to play there, the browser needs the microphone allowed, on every visit.`
+    : "The browser names the speakers only once the microphone is allowed, on every visit. It's opened for a moment: nothing is heard or kept.";
+  $('#speakers-say').textContent = say;
+  $('#speakers-say').hidden = !say;
+}
+$('#speakers-ask').addEventListener('click', async () => {
+  let refused;
+  try { for (const t of (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks()) t.stop(); } catch (e) { refused = e.name; }
+  findSpeakers(refused);
+});
+if (canChooseSpeakers) {
+  navigator.mediaDevices.addEventListener('devicechange', () => findSpeakers());
+  findSpeakers();
+}
 for (const b of document.querySelectorAll('[data-lyrics]')) {
   b.addEventListener('click', () => {
     settings.lyrics = b.dataset.lyrics === 'true';
@@ -3220,6 +3285,7 @@ function route() {
   } else if (location.hash.startsWith('#/settings')) {
     leaveSong();
     show('settings');
+    findSpeakers();
   } else {
     leaveSong();
     show('home');

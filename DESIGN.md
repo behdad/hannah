@@ -697,7 +697,8 @@ may know the song, and that's half the fun.
 
 `#/settings`, from the gear beside the title (the sun or moon next to it
 flips light and dark). First what's shown (fingers and names, words,
-chords), then what's heard and played on (the sound, a MIDI keyboard).
+chords), then what's heard and played on (the sound, its volume and its
+speakers, a MIDI keyboard).
 
 - *By the notes*, on the keys, the falling notes and the sheet music,
   two choices made apart, so both can show: the fingers (1–5, 1 the
@@ -736,6 +737,17 @@ chords), then what's heard and played on (the sound, a MIDI keyboard).
   other pages, it's silent till a note's played: nothing sounds that wasn't
   asked for, as the cats don't meow by themselves either. It's the listener's own
   choice, as light or dark is, so it isn't in a song's address.
+- *Volume:* of all the app plays (see Sound), heard as the slider's let
+  go. A MIDI keyboard's own slider turns it down from there.
+- *Speakers:* which ones it's played on, so that the computer's own needn't
+  be switched for it. Only in Chrome and Edge on a computer: Firefox and
+  Safari can send only an `<audio>` element's sound to a chosen one, and
+  through that the notes would lag; there the setting's not shown. The browser
+  names the speakers, and lets one be chosen, only while the page is
+  allowed the microphone: asked for from a tap, opened for a moment and
+  never listened to; allowed on every visit, the choice is kept. Unplugged,
+  the sound goes to the computer's own choice, and back when they're
+  plugged in.
 - *Light or dark*: light (the default), dark, or automatic (as the
   tablet is), as in Eneri. It's set before the first paint (index.html), so a dark page
   never flashes light. Dark is Eneri's: a near-black page, dark grey
@@ -905,6 +917,15 @@ browser's own figures), so a tapped note is heard a sixth of a second
 late; a hint of 0, the smallest buffer of all (3 ms, 112 ms to the
 speaker), broke the sound up there. The sample rate is the browser's
 choice: that tablet's was 48 kHz already, and 44.1 was no faster.
+
+How loud: notes are made quiet, with room for many at once, and what they
+add up to is raised at the end: at the volume's default (0.85) a simple tune
+comes out at about -19 LUFS and a busy piece at -13 (other music, on the
+web, is about -14); all the way up is 3 dB more. (Without it, a tune was at
+-29: too quiet on most speakers.) What would be over the most a speaker takes, a
+big chord struck hard, is bent smoothly instead of cut: a curve, which
+adds no lag, as a second compressor would. At the default that's under
+0.3% of the busiest pieces.
 
 Other instruments (`js/instruments.js`): an electric piano, an organ, a
 harpsichord, three guitars (classical, acoustic, electric), a harp, an

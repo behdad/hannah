@@ -1712,6 +1712,43 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // The volume, and the speakers: named once the microphone's allowed, one
+  // chosen, unplugged (the computer's own, then), and back.
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const $ = q => document.querySelector(q), kept = k => JSON.parse(localStorage.getItem('hannah.' + k)), r = {};
+    const { unlock } = await import('./js/sound.js');
+    location.hash = '#/settings'; await wait(200);
+    const ctx = unlock(), gains = [], was = AudioParam.prototype.setTargetAtTime;
+    r.loud = $('#volume').value === '0.85';
+    AudioParam.prototype.setTargetAtTime = function (v, ...a) { gains.push(v); return was.call(this, v, ...a); };
+    $('#volume').value = 0.5; $('#volume').dispatchEvent(new Event('input'));
+    AudioParam.prototype.setTargetAtTime = was;
+    r.volume = gains.join() === '0.125' && kept('volume') === 0.5;
+    const md = navigator.mediaDevices, out = (deviceId, label) => ({ kind: 'audiooutput', deviceId, label });
+    let allowed = false, open = 0, sink = '', plugged = [out('default', 'Default - Speakers'), out('a', 'Speakers'), out('b', 'Headphones (0d8c:0014)')];
+    Object.defineProperty(ctx, 'sinkId', { get: () => sink });
+    ctx.setSinkId = async id => { sink = id; };
+    md.enumerateDevices = async () => allowed ? plugged : [out('', '')];
+    const list = () => $('#speaker-list').hidden ? null : [...document.querySelectorAll('#speaker-list button')].map(x => x.firstChild.textContent + (x.classList.contains('on') ? '*' : '')).join();
+    const say = () => $('#speakers-say').hidden ? '' : $('#speakers-say').textContent, change = async () => { md.dispatchEvent(new Event('devicechange')); await wait(50); };
+    await change(); r.unnamed = list() === null && !$('#speakers-ask').hidden && /microphone is allowed/.test(say());
+    md.getUserMedia = async () => { throw new DOMException('', 'NotAllowedError'); };
+    $('#speakers-ask').click(); await wait(50); r.refused = list() === null && /is off for this page/.test(say());
+    md.getUserMedia = async () => { allowed = true; open++; return { getTracks: () => [{ stop: () => { open--; } }] }; };
+    $('#speakers-ask').click(); await wait(50); r.named = list() === 'Automatic*,Speakers,Headphones' && $('#speakers-ask').hidden && !say() && open === 0;
+    document.querySelectorAll('#speaker-list button')[2].click(); await wait(50);
+    r.chosen = list() === 'Automatic,Speakers,Headphones*' && sink === 'b' && kept('speakers').id === 'b';
+    const all = plugged; plugged = all.slice(0, 2); await change();
+    r.gone = list() === 'Automatic*,Speakers' && sink === '' && /^Headphones: not plugged in/.test(say()) && kept('speakers').id === 'b';
+    plugged = all; await change(); r.back = sink === 'b' && list() === 'Automatic,Speakers,Headphones*' && !say();
+    document.querySelector('#speaker-list button').click(); await wait(50); r.automatic = sink === '' && kept('speakers') === null;
+    return r;`);
+  Object.values(r).every(Boolean) ? ok('the volume; the speakers: named, chosen, unplugged and back') : fail('the volume or the speakers went wrong: ' + JSON.stringify(r));
+  checkErrors('the volume and the speakers');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   // Just the notes on the sheet music: no names or fingers by them.
   const bare = await b.js(`
     document.querySelector('[data-sheet-labels=false]').click();
