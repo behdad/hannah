@@ -1301,6 +1301,9 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cb-cats .got { animation: party-jump .3s cubic-bezier(.3, 0, .4, 1) 2 alternate; }
 [data-state=open] .cb-cats span { animation: party-jump .3s cubic-bezier(.3, 0, .4, 1) 14 alternate; }
 [data-state=open] .cb-cats span:nth-child(even) { animation-delay: .1s; }
+/* (The tune told again: no dance now, each leaping at its note.) */
+[data-state=open][data-again] .cb-cats span { animation: none; }
+@media (prefers-reduced-motion: no-preference) { [data-state=open][data-again] .cb-cats .sings { animation: cc-sing .5s cubic-bezier(.3, .7, .4, 1); } }
 .cb-box { position: relative; height: var(--h); border-radius: 7% / 6%; background: linear-gradient(150deg, #5f6d7c, #3c4653 60%, #2b333d); box-shadow: inset 0 0 0 3px #232a33, inset 0 5px 0 rgba(255, 255, 255, .1), 0 12px 26px rgba(0, 0, 0, .5); perspective: 900px; }
 .cb-box::before, .cb-box::after { content: ''; position: absolute; bottom: -5%; width: 14%; height: 6%; border-radius: 0 0 30% 30%; background: #1d232a; }
 .cb-box::before { left: 8%; }
@@ -1308,6 +1311,8 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 .cb-inside { position: absolute; inset: 7%; border-radius: 5%; display: grid; place-items: center; background: radial-gradient(circle at 50% 55%, #4a3719, #17110b 70%); box-shadow: inset 0 4px 12px rgba(0, 0, 0, .8); }
 /* In it, the tune on a staff, in gold: each note glowing as it sounds. */
 .cb-inside svg { width: 90%; overflow: visible; }
+.cb-again { position: absolute; left: 50%; bottom: 9%; translate: -50%; border: 1.5px solid rgba(232, 185, 74, .6); border-radius: 999px; background: rgba(0, 0, 0, .3); padding: .5em 1.1em; font: 700 clamp(12px, calc(var(--h) * .055), 19px)/1 var(--sans); white-space: nowrap; color: #f3cf74; cursor: pointer; }
+.cb-again::after { content: ''; position: absolute; inset: -9px; }   /* (for fingers: on a phone it's small) */
 .cb-inside text { font: 40px/1 var(--music); fill: #e8b94a; }
 .cb-inside .line { stroke: #b48a36; stroke-width: 1.4; }
 .cb-inside .stem { stroke: #e8b94a; stroke-width: 1.2; }

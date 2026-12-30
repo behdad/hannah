@@ -658,7 +658,9 @@ may know the song, and that's half the fun.
   the rods that draw them) on the tune inside, five gold notes on a staff, as the
   song writes them (their lengths too, which the tries leave out), what she
   was after (each glows as it sounds: heard and seen at once, found or
-  not), the cats dance on the safe, the tune plays, and the card
+  not), the cats dance on the safe, the tune plays (and *♪ Again*, under it in the
+  safe, plays it again, each cat leaping at its note: the first time there's much
+  else to look at; the same puzzle again would be none), and the card
   says which song it was, with a way to it (as Copycat's and Catwalk's).
 - **The keys** are twelve white ones, C4 to G5, or F4 to C6 for a higher
   tune, the same all through it: few enough for six tries with the

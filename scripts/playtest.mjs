@@ -2102,8 +2102,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       && $('#burglar-song').getAttribute('href') === '#/play/' + g.tune.song.id && !$('#burglar-keys').hidden && $('#burglar-play').textContent === 'Another tune';
     const day = JSON.parse(localStorage.getItem('hannah.burglarDay'));
     r.stored = day.done && day.won && day.tries === 4 && day.heard && day.rows.length === 4;
+    // Heard again, from its start, as often as she likes: tapped twice, not twice at once; left, silent.
+    await wait(300); sung.length = 0; g.sound = (m, s) => { sung.push(m); return was(m, s); };
+    { const q = $('.cb-again').getBoundingClientRect(); await wait(1500); r.told1 = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2) === $('.cb-again'); }
+    $('.cb-again').click(); await wait(100); sung.length = 0; $('.cb-again').click();
+    const long = g.tune.notes.at(-1).at * 1000; await wait(long + 250);
+    r.again = sung.join() === t.join() && singing() === '5' && document.querySelectorAll('.cb-inside .n.on').length === 1;
+    $('.cb-again').click(); await wait(100); g.quiet(); sung.length = 0; await wait(Math.min(long, 1200)); r.quiet = !sung.length && !$('.cb-inside .n.on'); g.sound = was;
     // (The open door's other side is what's seen, not the dials through it.)
-    await wait(1600); { const q = $('.cb-back').getBoundingClientRect(); r.solid = !!document.elementFromPoint(q.x + q.width * 0.5, q.y + q.height * 0.3)?.closest('.cb-back'); }
+     { const q = $('.cb-back').getBoundingClientRect(); r.solid = !!document.elementFromPoint(q.x + q.width * 0.5, q.y + q.height * 0.3)?.closest('.cb-back'); }
     location.hash = '#/'; await wait(300);
     r.pill = $('.cb-today').textContent === '✓ Today’s';
     location.hash = '#/burglar'; await wait(300);

@@ -162,7 +162,7 @@ export function could(rows, i, midi, black = true) {
 // onChange: any change of state.
 export class Burglar {
   constructor({ scene, sing, name, light, rule, onChange }) {
-    Object.assign(this, { scene, sound: sing, name, light, rule, onChange, state: 'ready', paused: false, manual: false });
+    Object.assign(this, { scene, sound: sing, name, light, rule, onChange, state: 'ready', paused: false, manual: false, telling: [] });
     this.idle();
   }
 
@@ -194,8 +194,7 @@ export class Burglar {
   stop() {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.hush?.();
-    this.hush = null;
+    this.quiet();
     this.state = 'ready';
     this.paused = false;
     this.cue();
@@ -356,22 +355,33 @@ export class Burglar {
     this.tune.notes.forEach((n, i) => this.mark(i, 'right', n.midi, true));
     // In the safe: the tune, on a staff.
     const inside = this.scene.querySelector('.cb-inside');
-    inside.innerHTML = this.staff(this.tune.notes.map(n => n.midi), () => 'n', null, this.tune.notes.map(n => n.beats));
+    inside.innerHTML = this.staff(this.tune.notes.map(n => n.midi), () => 'n', null, this.tune.notes.map(n => n.beats)) + '<button type="button" class="cb-again" title="Hear the tune again">♪ Again</button>';
     this.to('open', won ? 'Click! You cracked it!' : 'Here’s the tune!');
-    // (Opened: the tune, as it goes, each note glowing as it sounds.  Not
-    // when come back to.)
-    if (!shown) return;
-    const tune = this.tune, heads = inside.querySelectorAll('.n');
-    setTimeout(() => {
-      if (this.state !== 'open' || this.tune !== tune) return;
-      tune.notes.forEach((n, i) => setTimeout(() => {
-        if (this.state !== 'open' || this.tune !== tune) return;
-        this.sound(n.midi, n.for);
-        this.perform(i);
-        heads.forEach((h, j) => h.classList.toggle('on', j === i));
-        if (i === LENGTH - 1) setTimeout(() => heads[i].classList.remove('on'), n.for * 1000 + 300);
-      }, 300 + n.at * 1000));
-    }, 500);
+    if (shown) this.tell(800);   // (as the door opens; not when come back to)
+  }
+  // The safe's tune, after so long (ms): each note glowing as it sounds, its
+  // cat singing.  Again, as often as she likes, from its start (♪ Again).
+  tell(after = 0) {
+    if (this.state !== 'open') return;
+    this.quiet();
+    this.scene.toggleAttribute('data-again', !after);
+    const { notes } = this.tune, heads = this.scene.querySelectorAll('.cb-inside .n');
+    const at = (ms, what) => this.telling.push(setTimeout(what, after + ms));
+    notes.forEach((n, i) => at(n.at * 1000, () => {
+      this.hush = this.sound(n.midi, n.for);
+      this.perform(i);
+      heads.forEach((h, j) => h.classList.toggle('on', j === i));
+    }));
+    const last = notes[LENGTH - 1];
+    at((last.at + last.for) * 1000 + 300, () => heads[LENGTH - 1].classList.remove('on'));
+  }
+  // What's sounding, and still to come of the tune told: no more.
+  quiet() {
+    for (const t of this.telling) clearTimeout(t);
+    this.telling = [];
+    this.hush?.();
+    this.hush = null;
+    for (const h of this.scene.querySelectorAll('.cb-inside .n.on')) h.classList.remove('on');
   }
 
   // ---- Drawing ----

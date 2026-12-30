@@ -1688,6 +1688,7 @@ for (const b of document.querySelectorAll('[data-burglar-keys]')) b.addEventList
 $('#burglar-scene').addEventListener('click', e => {
   if (e.target.closest('.cb-hear')) { unlock(); burglar.hear(); }
   else if (e.target.closest('.cb-undo')) burglar.undo();
+  else if (e.target.closest('.cb-again')) { unlock(); burglar.tell(); }
 });
 document.addEventListener('keydown', e => {
   if ($('#burglar').hidden || inMenu(e) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1696,7 +1697,7 @@ document.addEventListener('keydown', e => {
 }, true);
 function putAwayBurglar() { burglar.idle(); burglarRuled = []; }
 function leaveBurglar(kept) {
-  if (burglarOn()) burglar.pause(true); else if (!kept || burglar.state !== 'open') putAwayBurglar();
+  if (burglarOn()) burglar.pause(true); else if (!kept || burglar.state !== 'open') putAwayBurglar(); else burglar.quiet();
   for (const m of [...burglarHeld.keys()]) burglarKb.onRelease(m);
   $('#burglar .celebrate')?.remove();
 }
