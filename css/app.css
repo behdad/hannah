@@ -781,7 +781,7 @@ button.title.open svg { rotate: 180deg; }
   .sounds .picture { position: static; width: 36px; height: 36px; flex: none; }
   @media (max-width: 700px) { .sounds:open::picker(select) { grid-template-columns: repeat(2, 1fr); } }   /* (a phone upright) */
 }
-/* The piano's title, and at the end of a game's bar: the instrument it is, and the menu of them. */
+/* At the end of the piano's bar and the games': the instrument it is, and the menu of them. */
 .piano-sound { position: relative; display: flex; align-items: center; cursor: pointer; }
 .piano-sound .sound-picture { position: absolute; left: 6px; pointer-events: none; }
 .piano-sound .sound-picture svg { display: block; width: 40px; height: 40px; }
@@ -792,7 +792,7 @@ button.title.open svg { rotate: 180deg; }
 .piano-sound:hover select { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .piano-sound > svg { position: absolute; right: 10px; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .bar-end .piano-sound { margin: -2px 0; }   /* (the bar no taller) */
-.bar-end .piano-sound select { font-size: 17px; }   /* (smaller than the game's name) */
+.bar-end .piano-sound select { font-size: 17px; }   /* (smaller than the page's name) */
 /* A word that comes and goes (Link copied), over the keys. */
 .toast {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
@@ -1489,7 +1489,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 #space-map .win { top: -3px; bottom: -3px; border-width: 2.5px; border-radius: 6px; }
 #space-map .win::before, #space-map .win::after { display: none; }
 @media (max-width: 960px) { #space-map.many { width: 230px; } }
-@media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar, #walk .bar, #burglar .bar { grid-template-columns: auto minmax(0, 1fr); } .bar-end { display: none; } .space-row { justify-self: end; padding-right: 6px; } }
+@media (max-width: 700px) { #space-map { display: none; } #space .bar, #copy .bar, #walk .bar, #burglar .bar { grid-template-columns: auto minmax(0, 1fr); } :is(#space, #copy, #walk, #burglar) .bar-end { display: none; } .space-row { justify-self: end; padding-right: 6px; } }
 .from-song { display: block; }
 .space-card .these { display: block; }
 .space-card .fresh { display: block; color: var(--accent); font-weight: 700; }
@@ -1519,7 +1519,7 @@ body.playing-on > .toast { bottom: 96px; }   /* (over the bar of a song playing 
 @keyframes struck { from { transform: scale(1.25); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { #piano-note .struck { animation: none; } }
 /* (At the bar's end: touched once in a while, but big enough to drag.) */
-.octaves { justify-self: end; display: flex; }
+.octaves { display: flex; }
 #octave-map { display: block; width: 212px; height: 32px; box-sizing: content-box; padding: 8px 0; overflow: visible; cursor: grab; touch-action: none; }
 #octave-map:active { cursor: grabbing; }
 #octave-map * { vector-effect: non-scaling-stroke; }
@@ -1894,15 +1894,17 @@ a.icon { color: inherit; }
   .transport { width: clamp(150px, 38vw, 300px); }
 }
 /* The piano's bar: home, the recorder in the middle as play is on a song's,
-   and where the keys are. */
+   and where the keys are, and the instrument. */
 #piano .bar { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
 @media (max-width: 1000px) { .piano-sound select { width: 72px; padding: 0; color: transparent; } .piano-sound > svg { right: 6px; } }   /* (only its picture: the recorder needs the room) */
+@media (max-width: 1300px) { #octave-map { width: 184px; } }
+@media (max-width: 1100px) { #piano .piano-sound select { width: 72px; padding: 0; color: transparent; } #piano .piano-sound > svg { right: 6px; } }
 /* (And in Space Cats beside a map of many notes.) */
 @media (max-width: 1300px) { #space-map.many + .piano-sound select { width: 72px; padding: 0; color: transparent; } #space-map.many + .piano-sound > svg { right: 6px; } }
 /* (Not in the games on a phone: there it's chosen in Settings, or on the piano.) */
-@media (max-width: 760px), (max-height: 500px) { .bar-end .piano-sound { display: none; } }
-/* (A phone held upright: the recorder under the bar.) */
-@media (max-width: 700px) and (min-height: 501px) {
+@media (max-width: 760px), (max-height: 500px) { :is(#space, #copy, #walk, #burglar) .piano-sound, #piano .title { display: none; } .bar-end { gap: 8px; } }
+/* (A tablet or a phone held upright: the recorder under the bar.) */
+@media (max-width: 960px) and (min-height: 501px) {
   #piano .bar { grid-template-columns: 1fr auto; }
   #piano #octave-map { width: 170px; }
   .take { position: absolute; top: calc(100% + 14px); left: 12px; right: 12px; margin: 0 auto; max-width: calc(100% - 24px); gap: 6px; box-shadow: var(--shadow); }

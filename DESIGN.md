@@ -318,7 +318,7 @@ playing on is paused, so the piano is heard alone; the computer's keys
 play it too.
 
 A recorder, in the middle of the bar, where play is on a song's (on a
-phone held upright, under it), keeps what
+tablet or a phone held upright, under it), keeps what
 she plays: each note's key, when it was struck and how long it was held,
 the clock starting at her first note. Every recording goes in her
 *songbook*, newest first, named *My song 1*, *2*, … The card always
@@ -889,12 +889,14 @@ on a tablet (more should come by fours). They're in groups there: the
 Western ones plain, the Iranian ones in their songs' turquoise, the toys in
 the children's songs' blue; the one that's on is red, as every switch.
 Under a song's title there's a menu of them too, in the same rows and
-colours; and the piano's title is one, with the instrument's picture and
-name (its picture alone where the recorder needs the room). The games have
-the same at the end of their bars, a little smaller than the game's name: the
-name stays on the left, as the middle is the round's (its flowers, the tune so
-far). Opened in a round, it pauses it. In Space Cats, beside a map of many
-notes, it's the picture alone; on a phone it isn't there. It's the same
+colours; and the piano and the games have one at the end of their bars, with
+the instrument's picture and name, a little smaller than the page's name. All
+the bars are laid out alike: the page's name on the left; in the middle what's
+going on (the recorder; a round's flowers, the tune so far); on the right
+where the keys are, if it says, and the instrument. Opened in a round, the
+menu pauses it. It's the picture alone where there's no room for more: on the
+piano on a smaller tablet, for the recorder's sake, and in Space Cats beside a
+map of many notes. On a phone the piano has it, the games don't. It's the same
 choice as in Settings, kept till another's made, as
 the other switches on that bar are: one sound for the whole app, and none
 suggested for a song.

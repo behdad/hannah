@@ -2889,8 +2889,8 @@ for (const b of document.querySelectorAll('[data-chords]')) {
 }
 // The sound: a few notes of it, as it's chosen (unless a song is playing
 // on meanwhile: that turns into it).
-// Chosen in Settings, in the menu under a song's title, in the piano's
-// title, which is one, or at the end of a game's bar: the same choice.
+// Chosen in Settings, in the menu under a song's title, or in the one at
+// the end of the piano's bar and the games': the same choice.
 let sample = [];
 function chooseSound(name, midis) {
   settings.instrument = name;

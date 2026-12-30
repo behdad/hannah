@@ -1321,7 +1321,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       return r;`);
     const want = { pictures: 112, all: 16, sampled: true, organ: 'organ,organ,organ', open: true, heard: true, playing: 'true,true', next: 'tar,tar,tar,true', title: 'Tar,tar', piano: 'santur,santur,santur,santur,true,true', games: '', settings: 'piano,piano,piano,true' };
     const off = Object.keys(want).filter(k => got[k] !== want[k]);
-    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, heard at once, kept, and the same choice as in Settings, as the piano's title, and in the games' bars");
+    off.length ? fail(`the sound, under a song's title: ${off.map(k => `${k}: ${JSON.stringify(got[k])}`).join('; ')}`) : ok("the sound, chosen under a song's title: the sixteen, each with its picture, heard at once, kept, and the same choice as in Settings, and in the piano's bar and the games'");
     checkErrors("the sound, under a song's title");
   }
 });
