@@ -43,6 +43,27 @@ const BOW = '<svg class="cb-bow" viewBox="0 0 100 110"><g fill="#c22434" stroke=
 const MASK = '<svg class="cb-mask" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#17121a" d="M23 41Q24 32 37 33Q45 34 50 38Q55 34 63 33Q76 32 77 41Q77 50 65 51Q56 52 50 46Q44 52 35 51Q23 50 23 41ZM33 42a6 6 0 1 0 12 0a6 6 0 1 0-12 0ZM55 42a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z"/><path d="M76 40Q85 37 90 43M76 43Q84 46 87 53" fill="none" stroke="#17121a" stroke-width="3" stroke-linecap="round"/></svg>';
 export const caper = cat => CAPE + catSvg(cat) + BOW + MASK;
 
+// The safe's handle, of steel.  Lit from the top left, and the light stays
+// there as it turns: only its spokes do (.cb-spokes, app.css).
+const SPOKES = 'd="M0-13V13M-11.26-6.5 11.26 6.5M-11.26 6.5 11.26-6.5"';
+const WHEEL = `<svg class="cb-wheel" viewBox="-21 -21 42 42"><defs><linearGradient id="cb-rim" gradientUnits="userSpaceOnUse" x1="-10" y1="-13" x2="10" y2="13"><stop stop-color="#f6f9fb"/><stop offset=".45" stop-color="#b3bdc7"/><stop offset="1" stop-color="#65717d"/></linearGradient>`
+  + `<radialGradient id="cb-hub" cx=".36" cy=".3" r=".75"><stop stop-color="#fbfdfe"/><stop offset=".5" stop-color="#a9b4bf"/><stop offset="1" stop-color="#55616d"/></radialGradient></defs>`
+  + `<circle cx=".6" cy="1.6" r="15" stroke="#000" stroke-opacity=".28" stroke-width="4.4"/><circle r="15" fill="#000" fill-opacity=".14"/>`
+  + `<g class="cb-spokes"><path ${SPOKES} stroke="#39424c" stroke-width="3.4"/><path ${SPOKES} stroke="#9aa5b0" stroke-width="2.4"/><path ${SPOKES} stroke="#dfe5ea" stroke-width=".8"/></g>`
+  + `<circle r="15" stroke="#39424c" stroke-width="4.2"/><circle r="15" stroke="url(#cb-rim)" stroke-width="3.2"/><path d="M-14.1-5.1A15 15 0 0 1 5.1-14.1" stroke="#fff" stroke-opacity=".75" stroke-width=".8"/>`
+  + `<circle r="4.6" fill="url(#cb-hub)" stroke="#39424c" stroke-width=".7"/><circle r="1.5" fill="#6b7782" stroke="#39424c" stroke-width=".5"/></svg>`;
+
+// The door's other side, seen as it stands open: its bolts, at the edge
+// away from the hinges, and the rods the handle draws them by.
+const RODS = [22, 50, 78], rod = y => `M4 ${y}H${y === 50 ? 40 : 47}${y === 50 ? '' : `V${y < 50 ? 41 : 59}`}`;
+const BACK = `<div class="cb-back"><svg viewBox="0 0 90 100" preserveAspectRatio="none"><defs><linearGradient id="cb-plate" x2="1"><stop stop-color="#2c343d"/><stop offset=".6" stop-color="#47525e"/><stop offset="1" stop-color="#6d6353"/></linearGradient>`
+  + `<linearGradient id="cb-bolt" x2="0" y2="1"><stop stop-color="#e3e9ee"/><stop offset=".5" stop-color="#9ba6b1"/><stop offset="1" stop-color="#57636f"/></linearGradient></defs>`
+  + RODS.map(y => `<rect x="-3.5" y="${y - 3.6}" width="14" height="7.2" rx="1.6" fill="url(#cb-bolt)" stroke="#20272e"/>`).join('')
+  + `<rect width="90" height="100" rx="4.5" fill="url(#cb-plate)"/><rect x="6" y="7" width="78" height="86" rx="3.5" fill="#000" fill-opacity=".2" stroke="#fff" stroke-opacity=".12"/>`
+  + `<g fill="none" stroke-linejoin="round"><path d="${RODS.map(rod).join('')}" stroke="#1d242b" stroke-width="5.4"/><path d="${RODS.map(rod).join('')}" stroke="#94a0ab" stroke-width="3.6"/><path d="${RODS.map(rod).join('')}" stroke="#dbe2e8" stroke-width=".9"/></g>`
+  + RODS.map(y => `<rect x="10" y="${y - 5}" width="7" height="10" rx="1.4" fill="#5c6874" stroke="#1d242b"/>`).join('')
+  + `<circle cx="47" cy="50" r="11.5" fill="#56626e" stroke="#1d242b" stroke-width="1.2"/><circle cx="47" cy="50" r="7.6" fill="url(#cb-bolt)" stroke="#1d242b"/><circle cx="47" cy="50" r="2.4" fill="#3a444e"/></svg></div>`;
+
 // A city at night, its towers black against the sky, a window lit here and
 // there; drawn once, the same every time (600 by 200).
 export const SKYLINE = (() => {
@@ -359,7 +380,7 @@ export class Burglar {
     const cats = [1, 2, 3, 4, 5].map(k => `<span data-cat="${k}">${caper(catFor(k))}${MOUTH}</span>`).join('');
     const dials = Array.from({ length: LENGTH }, () => '<span class="cb-dial"><b class="cb-win">?</b><i class="cb-knob"></i></span>').join('');
     this.scene.innerHTML = `<div class="cb-window">${NIGHT}</div><div class="cb-safe"><div class="cb-lamp"></div><div class="cb-cats">${cats}</div><div class="cb-box"><div class="cb-inside"></div>`
-      + `<div class="cb-door"><div class="cb-dials">${dials}</div><svg class="cb-wheel" viewBox="-20 -20 40 40"><circle r="15"/><path d="M0-15V15M-13-7.5 13 7.5M-13 7.5 13-7.5"/><circle r="4"/></svg></div></div></div>`
+      + `<div class="cb-door"><div class="cb-dials">${dials}</div>${WHEEL}${BACK}</div></div></div>`
       + `<div class="cb-side"><div class="cb-say"><b></b><button type="button" class="cb-hear" hidden title="Hear the tune, once">♪ Hear it</button><button type="button" class="cb-undo" hidden title="Take back the last note">⌫ Undo</button></div>`
       + `<div class="cb-pad">${Array.from({ length: TRIES }, () => '<div class="cb-row"></div>').join('')}</div></div>`;
     this.scene.dataset.state = 'ready';

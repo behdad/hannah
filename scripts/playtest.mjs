@@ -2102,6 +2102,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
       && $('#burglar-song').getAttribute('href') === '#/play/' + g.tune.song.id && !$('#burglar-keys').hidden && $('#burglar-play').textContent === 'Another tune';
     const day = JSON.parse(localStorage.getItem('hannah.burglarDay'));
     r.stored = day.done && day.won && day.tries === 4 && day.heard && day.rows.length === 4;
+    // (The open door's other side is what's seen, not the dials through it.)
+    await wait(1600); { const q = $('.cb-back').getBoundingClientRect(); r.solid = !!document.elementFromPoint(q.x + q.width * 0.5, q.y + q.height * 0.3)?.closest('.cb-back'); }
     location.hash = '#/'; await wait(300);
     r.pill = $('.cb-today').textContent === '✓ Today’s';
     location.hash = '#/burglar'; await wait(300);

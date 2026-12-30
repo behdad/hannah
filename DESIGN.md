@@ -653,8 +653,9 @@ may know the song, and that's half the fun.
 - **Six tries.** The first note is given: its dial open from the start,
   its key lit ("Start on the lit key") when it's to be played.
   After three tries she may hear the tune, once. Nobody loses: after the
-  sixth, the safe opens anyway and the tune plays. Opened, the door
-  swings away on the tune inside, five gold notes on a staff, as the
+  sixth, the safe opens anyway and the tune plays. Opened, the
+  handle turns, the door swings away (its other side solid, with its bolts and
+  the rods that draw them) on the tune inside, five gold notes on a staff, as the
   song writes them (their lengths too, which the tries leave out), what she
   was after (each glows as it sounds: heard and seen at once, found or
   not), the cats dance on the safe, the tune plays, and the card
