@@ -23,8 +23,8 @@ for (const song of SONGS) {
     if (song[k] === undefined || song[k] === '') fail(song, `no ${k}`);
   }
   if (!/^\d{4}-\d\d-\d\d$/.test(song.added || '')) fail(song, `added "${song.added}": the day it was added, as 2026-12-20`);
-  if (!['children', 'folk', 'classical', 'holiday', 'rag', 'romani'].includes(song.style)) fail(song, `style "${song.style}"`);
-  if (!['western', 'iranian'].includes(song.origin)) fail(song, `origin "${song.origin}"`);
+  if (!['children', 'folk', 'classical', 'holiday', 'rag'].includes(song.style)) fail(song, `style "${song.style}"`);
+  if (!['western', 'iranian', 'czech', 'german'].includes(song.origin)) fail(song, `origin "${song.origin}"`);
   for (const m of badFields(song)) fail(song, m);
   if (!(song.level >= 1 && song.level <= 5)) fail(song, `level ${song.level}`);
   if (!(song.tempo > 0)) fail(song, `tempo ${song.tempo}: quarter notes a minute`);

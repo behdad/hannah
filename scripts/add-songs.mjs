@@ -71,9 +71,9 @@ export function merge(songs, batches) {
   return { songs: [...byId.values()].map(inOrder).sort(order), added, changed, problems };
 }
 
-// The order of songs.js: level, origin ("iranian" before "western"), title.
+// The order of songs.js: level, Iranian before the others, title.
 export const order = (a, b) => a.level - b.level
-  || (a.origin < b.origin ? -1 : a.origin > b.origin ? 1 : 0)
+  || ((b.origin === 'iranian') - (a.origin === 'iranian'))
   || a.title.localeCompare(b.title);
 
 // songs.js's text, with its head comment kept.

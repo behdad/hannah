@@ -84,12 +84,13 @@ html.dark h1 .mirror-keys .b { fill: #2a2326; }
 html.dark h1 .mirror-keys .b.on { fill: var(--right); }
 html.dark h1 .mirror-keys .b.l.on { fill: var(--left); }
 html.dark .cat-iranian { --cat: #5cc4ba; --cat-ink: #8fdcd4; --cat-bg: #143633; }
+html.dark .cat-czech { --cat: #d98a4a; --cat-ink: #f0b07a; --cat-bg: #43290f; }
+html.dark .cat-german { --cat: #ab8d76; --cat-ink: #d8bfab; --cat-bg: #352b24; }
 html.dark .cat-children { --cat: #5bb4e0; --cat-ink: #9ad4f0; --cat-bg: #163246; }
 html.dark .cat-folk { --cat: #5fae6a; --cat-ink: #8fd19a; --cat-bg: #1c3a22; }
 html.dark .cat-classical { --cat: #8b95e6; --cat-ink: #b9c0f5; --cat-bg: #242a50; }
 html.dark .cat-holiday { --cat: #e07aa8; --cat-ink: #f3aecb; --cat-bg: #451f32; }
 html.dark .cat-rag { --cat: #ab7bdb; --cat-ink: #cfabf0; --cat-bg: #37224c; }
-html.dark .cat-romani { --cat: #d98a4a; --cat-ink: #f0b07a; --cat-bg: #43290f; }
 
 /* (No zooming by quick taps, which playing is full of.  On everything, not
    the page alone: in Safari what scrolls doesn't take it from the page.
@@ -568,12 +569,13 @@ html.dark .piano-link .b { fill: #2a2326; }
 .song .m { -webkit-line-clamp: 1; }
 /* Each kind of song its colour: on its card's edge and in the menu.  (Iranian: turquoise, as Persian tiles.) */
 .cat-iranian { --cat: #1a8a83; --cat-ink: #155f5a; --cat-bg: #d6f3ef; }
+.cat-czech { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fde6cf; }
+.cat-german { --cat: #80624c; --cat-ink: #624835; --cat-bg: #e9ded5; }
 .cat-children { --cat: #2583b5; --cat-ink: #1b638a; --cat-bg: #d8edfb; }
 .cat-folk { --cat: #3f8a4a; --cat-ink: #2f6b3a; --cat-bg: #def3da; }
 .cat-classical { --cat: #5560b8; --cat-ink: #3c458c; --cat-bg: #e1e5fc; }
 .cat-holiday { --cat: #c8437c; --cat-ink: #9c2f5e; --cat-bg: #fde0ec; }
 .cat-rag { --cat: #8449b8; --cat-ink: #5d3a8a; --cat-bg: #efe1fa; }
-.cat-romani { --cat: #c96a20; --cat-ink: #9a4a14; --cat-bg: #fde6cf; }
 .song .c { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Her own recordings: short, as the songs to keep playing. */
 .song.mine { min-height: 58px; padding: 8px 16px; justify-content: center; }

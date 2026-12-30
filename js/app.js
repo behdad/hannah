@@ -48,7 +48,7 @@ const settings = {
   // microphone (opened only from a tap: Play, or this).
   listen: store.get('listen', false),
   speed: store.get('speed', 1),
-  // (Which songs: all, Iranian, or one style. Was "origin": Iranian carries over.)
+  // (Which songs: all, one place's, or one style. Was "origin": Iranian carries over.)
   style: store.get('style', store.get('origin', 'all') === 'iranian' ? 'iranian' : 'all'),
   // By the notes, on the keys and the falling notes (and the sheet, as
   // sheetLabels says): their fingers, and their names (music.js NAMINGS, or
@@ -93,13 +93,19 @@ const fold = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const hay = new Map(SONGS.map(s => [s, ' ' + fold([s.title, s.titleFa, s.meaning, s.composer].join(' '))]));
 const matches = (s, q) => fold(q).split(' ').filter(Boolean).every(w => hay.get(s).includes(w));
 
-// Which songs: all of them, the Iranian ones (any style: they're her
-// family's), or one style.  The menu lists a style only once a song has it.
-const STYLES = {   // (in the order of their colours, round the rainbow: app.css)
-  all: 'All songs', iranian: 'Iranian', children: 'Children’s songs', classical: 'Classical',
-  rag: 'Rags and blues', holiday: 'Holidays', romani: 'Romani', folk: 'Folk and popular',
+// Which songs: all of them, the ones from one place (any style: the
+// Iranian ones are her family's), or one style.  The menu lists a kind only
+// once a song has it.
+const PLACES = ['iranian', 'czech', 'german'];
+const STYLES = {   // (places, then styles, in the order of their colours: app.css)
+  all: 'All songs', iranian: 'Iranian', czech: 'Czech', german: 'German', children: 'Children’s songs',
+  classical: 'Classical', rag: 'Rags and blues', holiday: 'Holidays', folk: 'Folk and popular',
 };
-const inStyle = (s, style) => style === 'all' || (style === 'iranian' ? s.origin === 'iranian' : s.style === style);
+const inStyle = (s, style) => style === 'all' || (PLACES.includes(style) ? s.origin : s.style) === style;
+// A song's colour: an Iranian one's always turquoise; a Czech or German
+// one's its style's (Bach is classical, among all songs), and its place's
+// once that's what's chosen.
+const kindOf = s => s.origin === 'iranian' || s.origin === settings.style ? s.origin : s.style;
 for (const [value, name] of Object.entries(STYLES)) {
   if (!SONGS.some(s => inStyle(s, value))) continue;
   const o = new Option(name, value);
@@ -175,7 +181,7 @@ function composerSearch(s) {
 }
 function songCard(s, played) {
   const a = document.createElement('a');
-  a.className = `song card cat-${s.origin === 'iranian' ? 'iranian' : s.style}`;
+  a.className = `song card cat-${kindOf(s)}`;
   a.href = `#/play/${s.id}`;
   a.dataset.origin = s.origin;
   if (played.has(s.id)) a.classList.add('played');

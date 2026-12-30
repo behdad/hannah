@@ -63,15 +63,18 @@ back.
   the song's own page), and a hand for each hand it's played with, in
   the hands' colours. A menu of which songs (tinted as
   the kind's cards when not all songs; the name HANNAH clears it and
-  the search): all, Iranian, or a style: children's, classical, rags
-  and blues, holidays, Romani, folk and popular; a style is listed once a
-  song has it; Iranian is any style, as an Iranian birthday song is a
-  holiday one too. Each kind has its colour, and the menu goes
-  round the rainbow: Iranian turquoise (as Persian tiles), children's sky
-  blue, classical indigo, rags and blues violet, holidays pink, Romani
-  orange, folk green (no yellow or red by the green: a traffic light, as
-  if for how hard a song is). It's a card's
+  the search): all, a place (Iranian, Czech, German), or a style:
+  children's, classical, rags and blues, holidays, folk and popular; a
+  kind is listed once a song has it; a place is any style, as an Iranian
+  birthday song is a holiday one too, and Bach both German and classical.
+  Each kind has its colour. The places come first: Iranian turquoise (as
+  Persian tiles), Czech orange, German brown; then the styles, round the
+  rainbow: children's sky blue, classical indigo, rags and blues violet,
+  holidays pink, folk green (no yellow or red by the green: a traffic
+  light, as if for how hard a song is). It's a card's
   background, pale (an Iranian song's turquoise, whatever its style; a
+  Czech or German one's its style's, so that among all songs Bach is by
+  Mozart, and its place's when that's the kind chosen; a
   strong strip on the edge looked like a level), each
   choice's in the open menu (where the browser lets it be styled), and
   the menu's own once chosen. And a search

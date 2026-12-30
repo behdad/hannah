@@ -112,8 +112,11 @@ Each song is an object in `SONGS`, with its fields in this order
   before 1974`, `W. C. Handy (1914)`. It's searched. Only what's
   known: no year when there's none (not "year not established"), and
   doubts about who or when go in `transcription`, not here.
-- `origin`: `iranian` or `western`. Western means not Iranian: the
-  Korean, Japanese, Czech and Russian songs are `western`.
+- `origin`: `iranian`, `czech`, `german`, or `western` for all the
+  rest: the Korean, Japanese and Russian songs are `western`. A
+  composer's songs go by where they were from (Dvořák is `czech`, Bach
+  and Schumann `german`; Mozart, an Austrian, and Handel, who became
+  English, `western`), a traditional tune by where it's from.
 - `style`: one of the styles below. An Iranian song has one too
   (Tavalodet Mobarak is `holiday`).
 - `level`: 1 to 5 (below).
@@ -237,25 +240,28 @@ name that looks wrong can mean a wrong note, or the wrong `key`
 ## Styles
 
 Now: `children` (Children's songs), `folk` (Folk and popular),
-`classical`, `holiday` (Holidays), `rag` (Rags and blues), `romani`.
-Iranian isn't a style but an origin, with its own colour and its own
-choice in the menu. A style shows in the menu once a song has it.
+`classical`, `holiday` (Holidays), `rag` (Rags and blues).
+Iranian, Czech and German aren't styles but origins, each with its own
+colour and its own choice in the menu, and a song of theirs is in its
+style's choice too. A kind shows in the menu once a song has it.
+A people isn't a kind (no "Romani"): Dark Eyes is `folk`, Liszt's
+rhapsody `classical`, and the composer line says whose a tune is.
 
 A new style is Behdad's call (ask first). It takes:
 
-- its name in `STYLES` (the menu) and `TAGS` (the card's tag) in
-  `js/app.js`;
+- its name in `STYLES` (the menu) in `js/app.js`;
 - its colour in `css/app.css`: a `.cat-<style>` rule (`--cat`,
-  `--cat-ink`, `--cat-bg`) and an `html.dark .cat-<style>` one, and a
-  slice in the "All songs" wheel (the `conic-gradient` on
-  `.style option.cat-all::before`);
+  `--cat-ink`, `--cat-bg`) and an `html.dark .cat-<style>` one;
 - its name in the list of styles in `test/songs.mjs`;
 - DESIGN.md's list of kinds and their colours.
+
+A new origin takes the same, and its name in `PLACES` in `js/app.js`;
+in `test/songs.mjs` it goes in the list of origins.
 
 ## Where songs are kept
 
 `js/songs.js`: one array, `SONGS`, after a comment. The songs are in
-order of level, then Iranian before Western, then title; their fields
+order of level, then Iranian before the others, then title; their fields
 in the order above. `npm test` checks the order, and
 `node scripts/add-songs.mjs` (with no file) puts it right.
 
