@@ -593,7 +593,7 @@ Copycat which note, heard; this is when.
   as taps all late by the same: their median, up to 0.25 s, is allowed for
   from the next rhythm on, and kept on the device.
 - Paused by the button in the corner, the same one in every game, or
-  Enter, or Esc; so does going to
+  Enter, Esc, or ↓ (which only pauses); so does going to
   another app or tab pause it. On again from the start of
   that rhythm, counted in.
 - Her own piano (Listen, as in the other games): any note is a jump. That a

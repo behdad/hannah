@@ -2217,7 +2217,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     enter(); r.enter = w.paused; enter(); r.enterOn = !w.paused && w.on; w.manual = true;
     const press = m => { $('#walk-keyboard [data-midi="' + m + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5 })); };
     const space = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
-    const upArrow = t => document.body.dispatchEvent(new KeyboardEvent(t, { key: 'ArrowUp', code: 'ArrowUp', bubbles: true, cancelable: true }));
+    const arrow = (key, t) => document.body.dispatchEvent(new KeyboardEvent(t, { key, code: key, bubbles: true, cancelable: true })), upArrow = t => arrow('ArrowUp', t);
+    arrow('ArrowDown', 'keydown'); r.down = w.paused; arrow('ArrowDown', 'keydown'); r.downStays = w.paused; enter(); r.downOn = !w.paused && w.on; w.manual = true;
     // Held, by any of the four: it stays up till let go, or till the note's over.
     { window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 0 }));   // (the garden's, above)
       const up = () => w.up, key = $('#walk-keyboard [data-midi="64"]'), H = 'h h | q q h';

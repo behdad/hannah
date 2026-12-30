@@ -1513,14 +1513,16 @@ document.addEventListener('keydown', e => {
   e.stopImmediatePropagation();
   if (!e.repeat) walkPause();
 }, true);
-// (↑: a jump, as in Chrome's dinosaur game; with the card up, it scrolls.)
+// (↑: a jump, as in Chrome's dinosaur game; ↓: pause; with the card up, they scroll.)
 for (const type of ['keydown', 'keyup']) {
   document.addEventListener(type, e => {
-    if (e.key !== 'ArrowUp' || $('#walk').hidden) return;
-    if (type === 'keyup') { walkKb.onRelease('up arrow'); return; }
+    const up = e.key === 'ArrowUp';
+    if (!up && e.key !== 'ArrowDown' || $('#walk').hidden) return;
+    if (type === 'keyup') { if (up) walkKb.onRelease('up arrow'); return; }
     if (!walkOn() || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
-    if (!e.repeat) walkTap('up arrow');
+    if (e.repeat) return;
+    if (up) walkTap('up arrow'); else walk.pause();
   }, true);
 }
 // (A tap anywhere on the garden: a jump, as it's pressed; paused, goes on.)
