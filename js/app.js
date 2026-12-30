@@ -2080,11 +2080,12 @@ const WHITE_ROW = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK
 const BLACK_ROW = { KeyW: 1, KeyE: 3, KeyT: 6, KeyY: 8, KeyU: 10, KeyO: 13, KeyP: 15 };
 const WHITE_STEPS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17];
 let octave = 0;
+const octaves = {};   // (each page's own, as it was left: a game waits with its)
 const fromKey = new Map();   // code → midi it started, so letting go stops that one
 const midiFor = code => {
   const w = WHITE_ROW.indexOf(code);
   // (Enter, next in the row, only in a round of a game: its highest note, G.)
-  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && (spaceOn() && !space.paused || copyOn()) ? 19 : BLACK_ROW[code];
+  const step = w >= 0 ? WHITE_STEPS[w] : code === 'Enter' && (gameNow() === space || gameNow() === copy) ? 19 : BLACK_ROW[code];
   return step === undefined ? null : 60 + 12 * octave + step;
 };
 // (The keyboard on screen: the song's, or the piano's.)
@@ -3150,7 +3151,10 @@ function heardSong() {
   applyWait();
   syncButtons();
 }
+const pageOn = () => [...document.querySelectorAll('.screen')].find(s => !s.hidden)?.id;
+let leftAt = 0;   // (when a game was last left)
 function route() {
+  const from = pageOn();
   routed = true;
   // (Off the piano: its recording stopped and kept, its playing back stopped.)
   if (!location.hash.startsWith('#/piano')) recorder.stop();
@@ -3217,6 +3221,9 @@ function route() {
     renderSongs();
     syncBurglarLink();
   }
+  const to = pageOn();
+  if (to !== from) { octaves[from] = octave; octave = octaves[to] ?? 0; }
+  if (to !== from && ['space', 'copy', 'walk', 'burglar'].includes(from)) leftAt = Date.now();
 }
 
 let resizeTimer;
@@ -3404,7 +3411,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 // it asks whether there's a newer build (index.html's
 // hannah-built), and, if there is, loads it at a quiet moment: nothing
 // playing or recording, no word being typed, no song part-way through
-// (the address keeps the rest: the song, its settings).
+// (the address keeps the rest: the song, its settings), no game's round
+// on, nor one left within half an hour, waiting for her (left longer, the
+// new build wins).
 {
   const BUILT = $('meta[name=hannah-built]')?.content;
   let newer = false, asked = 0;
@@ -3418,7 +3427,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     } catch {}
     update();
   };
-  const quiet = () => !player.playing && !away && !recorder.busy && !spaceOn() && !copyOn() && !walk.on && !burglarOn() && !listener?.on && !held.size && !pianoHeld.size
+  const waiting = () => Object.entries({ space: spaceOn(), copy: copyOn(), walk: walk.on, burglar: burglarOn() })
+    .some(([id, on]) => on && (!$(`#${id}`).hidden || Date.now() - leftAt < 30 * 60000));
+  const quiet = () => !player.playing && !away && !recorder.busy && !waiting() && !listener?.on && !held.size && !pianoHeld.size
     && !document.activeElement?.closest?.('input, textarea, select')
     && (!song || player.beat <= player.leadIn() + 1e-6 || player.beat >= song.length - 1e-6);
   const update = () => { if (newer && !document.hidden && quiet()) location.reload(); };

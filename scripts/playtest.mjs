@@ -1548,6 +1548,11 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   await load(`location.hash = '#/play/hot-cross-buns';`);
   await b.js(newer + `const p = window.__hannah.player; p.seek(4);`); await sleep(2600); got.midsong = await b.js('return !!window.__old;');
   await b.js(`location.hash = '#/';`); await sleep(1200); got.after = await b.js('return !window.__old;');
+  // A game's round left waiting holds it off, but not for ever.
+  await load(`location.hash = '#/space';`);
+  await b.js(`document.querySelector('#space-play').click();` + newer); await sleep(2600); got.midround = await b.js('return !!window.__old;');
+  await b.js(`location.hash = '#/';`); await sleep(1200); got.waiting = await b.js('return !!window.__old;');
+  await b.js(`const now = Date.now; Date.now = () => now() + 31 * 60000; location.hash = '#/settings';`); await sleep(1200); got.forgotten = await b.js('return !window.__old;');
   Object.values(got).every(Boolean) ? ok('it updates itself, at a quiet moment, and says so') : fail('updating itself went wrong: ' + JSON.stringify(got));
   checkErrors('updating itself');
 });
@@ -2111,6 +2116,27 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     return r;`);
   Object.values(r).every(v => v === true) ? ok("Cat Burglar: the day's tune, tries judged and kept, the keys' help, a note taken back, heard once, cracked, the tune in the safe; another, not found in six") : fail('Cat Burglar: ' + JSON.stringify(r));
   checkErrors('Cat Burglar');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // Several games waiting at once: none hears another's keys (Enter is a note in some), and
+  // a computer's keys are each page's own, as it was left.
+  const r = await b.js(`const wait = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), h = window.__hannah, r = {};
+    const go = async p => { location.hash = '#/' + p; await wait(300); };
+    const key = (code, key = '') => { const send = type => document.body.dispatchEvent(new KeyboardEvent(type, { code, key, bubbles: true, cancelable: true })); send('keydown'); const on = [...document.querySelectorAll('.screen:not([hidden]) .key.pressed')].map(k => k.dataset.midi).join(); send('keyup'); return on; };
+    await go('copy'); $('#copy-play').click(); await wait(100); await go('');
+    await go('burglar'); $('#burglar-play').click(); await wait(100); r.enter = key('Enter', 'Enter') === '' && h.burglar.now.length === 0;
+    r.burglarKeys = key('KeyA') === '60' && h.burglar.now.length === 1; await go('');
+    await go('space'); $('[data-space-hand=left]').click(); if ($('[data-space-hand=right]').classList.contains('on')) $('[data-space-hand=right]').click();
+    $('#space-play').click(); await wait(100); r.spaceKeys = key('KeyA') === '48'; await go('');
+    r.waiting = h.copy.paused && h.space.paused && h.burglar.paused;
+    await go('burglar'); r.kept = $('#burglar-card h3').textContent === 'Paused' && h.burglar.now.length === 1; $('#burglar-play').click(); await wait(100); r.burglarAgain = key('KeyA') === '60'; await go('');
+    await go('space'); $('#space-play').click(); await wait(100); r.spaceAgain = key('KeyA') === '48'; await go('piano'); r.piano = key('KeyA') === '60';
+    for (const id of ['space', 'copy', 'burglar']) h[id].stop();
+    localStorage.removeItem('hannah.burglarDay'); await go('');
+    return r;`);
+  Object.values(r).every(v => v === true) ? ok('games waiting, a few at once: none takes another\'s keys, each as it was left') : fail('games waiting: ' + JSON.stringify(r));
+  checkErrors('games waiting');
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {

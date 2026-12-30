@@ -1072,7 +1072,9 @@ afresh, so when it's opened or come back to, and on going to another
 page, it asks whether there's a newer build
 (index.html's `hannah-built`) and loads it at a quiet moment: nothing playing or
 recording, no word being typed, no song part-way through (the address
-keeps the song and its settings). The first time a newer build is seen
+keeps the song and its settings), no game's round on, or left waiting less than
+half an hour ago (longer, and the new build wins: a round forgotten would
+keep the old one for days). The first time a newer build is seen
 on a device, by itself or loaded again, it says *Updated*. Chrome on Android
 then offers to install it: the song list shows an *Install app* button
 when the browser allows it, on a touch screen only (on a computer it's
