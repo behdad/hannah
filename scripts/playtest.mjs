@@ -219,6 +219,29 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     ? ok(`words: all ${words.sheet} under their notes, the line in the play-along view lit as sung and gliding past, none when turned off`)
     : fail(`words went wrong: ${JSON.stringify(words)}`);
   checkErrors('words');
+
+  // A low note doesn't cover the marks of the word under it (Čížečku's A3
+  // hid the háček of žeč), in any song with words that goes below middle C.
+  const low = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const { SONGS } = await import('./js/songs.js');
+    const out = [];
+    for (const s of SONGS.filter(s => s.lyrics && /[A-G][#b]*3:|[A-G][#b]*3[+]/.test(s.right))) {
+      location.hash = '#/play/' + s.id + '?view=sheet&sound=off&cats=off&labels=fingers';
+      for (let i = 0; i < 40 && window.__hannah.song?.id !== s.id; i++) await wait(50);
+      await wait(250);
+      let least = 99;
+      for (const g of document.querySelectorAll('#sheet .note.right')) {
+        const w = g.querySelector('.lyric');
+        if (w) for (const h of g.querySelectorAll('.head')) least = Math.min(least, w.getAttribute('y') - h.getAttribute('y'));
+      }
+      out.push([s.id, least]);
+    }
+    return out;`);
+  const covered = low.filter(([, gap]) => gap < 20);   // half a head and a letter with its mark
+  low.length > 3 && !covered.length ? ok(`words: clear of the notes above them in the ${low.length} songs that go low`)
+    : fail(`words under a low note, covered by it: ${JSON.stringify(covered.length ? covered : low)}`);
+  checkErrors('words under low notes');
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {

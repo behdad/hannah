@@ -206,6 +206,11 @@ notes (`parseLyrics` in `js/music.js`):
   Iranian songs in Persian, as sung, spoken forms included (`یه روز`),
   with vowel marks where they help (`عَ- رو- سَ- کِ`). Split Persian
   syllables are joined on screen by themselves.
+- In today's spelling, every mark in its place. Old songbooks have
+  endings that read as mistakes now: Erben (1864) and Wünsch (1922)
+  print *svy*, *Kutny*, *my* for svý, Kutný, mý, and *koudelníků* for
+  koudelníkův. Check them against a printing of our time, and say in
+  `lyricsSource` what was changed.
 - Happy Birthday sings "Han- nah", where its sources leave a blank.
 
 `lyricsSource` says where the words came from (with a link) and where

@@ -472,7 +472,7 @@ export const SONGS = [
   },
   {
     id: "ja-jsem-z-kutny-hory",
-    title: "Já jsem z Kutny Hory",
+    title: "Já jsem z Kutný Hory",
     meaning: "I'm from Kutná Hora (an old silver-mining town)",
     composer: "Traditional (Czechia)",
     origin: "czech",
@@ -489,8 +489,8 @@ export const SONGS = [
       { name: "Wünsch, České nápěvy (Moravská Ostrava, 1922): \"Já jsem z Kutny Hory\", B flat major, 2/4 (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/%C4%8Cesk%C3%A9_n%C3%A1p%C4%9Bvy" },
     ],
     transcription: "A Czech folk song (traditional, public domain), from a book of tunes for schools (1922), note for note; its first part's repeat is written out. Moved up a tone from B flat to C major, for white keys only. Left hand: this app's own bass notes (C, G, F). The tempo and the fingering are ours: the right hand on middle C to G, a key higher for the middle part. One source: confidence medium-high.",
-    lyrics: "Já jsem | z‿Kut- ny Ho- ry, | z‿Kut- ny Ho- ry, | kou- del- ní- ků | syn; | Já jsem | z‿Kut- ny Ho- ry, | z‿Kut- ny Ho- ry, | kou- del- ní- ků | syn; | já mám v‿Pra- ze | tři do- my, | až je kou- pím | bu- dou my. | Já jsem | z‿Kut- ny Ho- ry, | z‿Kut- ny Ho- ry, | kou- del- ní- ků | syn.",
-    lyricsSource: "Wünsch, České nápěvy (1922, https://cs.wikisource.org/wiki/%C4%8Cesk%C3%A9_n%C3%A1p%C4%9Bvy), which prints them beside the tune, not under it: 15, 7, 7 and 15 syllables for as many notes, one fit. 'I'm from Kutná Hora, the tow-maker's son; I've three houses in Prague: once I buy them they'll be mine.'",
+    lyrics: "Já jsem | z‿Kut- ný Ho- ry, | z‿Kut- ný Ho- ry, | kou- del- ní- kův | syn; | Já jsem | z‿Kut- ný Ho- ry, | z‿Kut- ný Ho- ry, | kou- del- ní- kův | syn; | já mám v‿Pra- ze | tři do- my, | až je kou- pím, | bu- dou mý. | Já jsem | z‿Kut- ný Ho- ry, | z‿Kut- ný Ho- ry, | kou- del- ní- kův | syn.",
+    lyricsSource: "Wünsch, České nápěvy (1922, https://cs.wikisource.org/wiki/%C4%8Cesk%C3%A9_n%C3%A1p%C4%9Bvy), which prints them beside the tune, not under it: 15, 7, 7 and 15 syllables for as many notes, one fit. It has the endings in the old spelling (Kutny, koudelníků, my); they're here as today's songbooks print them (Kutný, koudelníkův, mý: the University of Ostrava's, https://projekty.osu.cz/aseb/doc/songbook.pdf, p. 16). 'I'm from Kutná Hora, the tow-maker's son; I've three houses in Prague: once I buy them they'll be mine.'",
   },
   {
     id: "ja-mam-kone",
@@ -1299,8 +1299,8 @@ export const SONGS = [
       { name: "Erben, Prostonárodní české písně a říkadla (Prague, 1864): \"Kolíbavky\", F major, 3/4 (Czech Wikisource)", url: "https://cs.wikisource.org/wiki/Proston%C3%A1rodn%C3%AD_%C4%8Desk%C3%A9_p%C3%ADsn%C4%9B_a_%C5%99%C3%ADkadla/Kol%C3%ADbavky" },
     ],
     transcription: "A Czech lullaby (traditional, public domain), from Karel Jaromír Erben's collection (1864), note for note in its key (F major, 3/4, 'And. idillico'); a grace note before the second C of each long line is left out. Left hand: this app's own bass notes (F, C, B flat, D). The tempo and the fingering are ours: coming down from C the third finger crosses over the thumb to F, and going up the thumb passes under to G. One source: confidence medium-high.",
-    lyrics: "Ha- jej, _ můj _ | an- _ díl- _ ku, _ | ha- jej a | spi, | ma- ti- _ čka _ | ko- _ lí- _ bá _ | dě- ťá- _ tko _ | svy; | ha- _ jej, _ | ny- _ nej, _ | da- _ dej _ | mi- _ lej! | ha- jej, _ můj _ | an- _ díl- _ ku, _ | ha- jej _ a _ | spi.",
-    lyricsSource: "Erben, Prostonárodní české písně a říkadla (1864), which prints the syllables and their slurs under these notes (https://cs.wikisource.org/wiki/Proston%C3%A1rodn%C3%AD_%C4%8Desk%C3%A9_p%C3%ADsn%C4%9B_a_%C5%99%C3%ADkadla/Kol%C3%ADbavky): 'Hush, my little angel, hush and sleep, mother is rocking her baby.'",
+    lyrics: "Ha- jej, _ můj _ | an- _ díl- _ ku, _ | ha- jej a | spi, | ma- ti- _ čka _ | ko- _ lí- _ bá _ | dě- ťá- _ tko _ | svý; | ha- _ jej, _ | ny- _ nej, _ | da- _ dej _ | mi- _ lej! | ha- jej, _ můj _ | an- _ díl- _ ku, _ | ha- jej _ a _ | spi.",
+    lyricsSource: "Erben, Prostonárodní české písně a říkadla (1864), which prints the syllables and their slurs under these notes (https://cs.wikisource.org/wiki/Proston%C3%A1rodn%C3%AD_%C4%8Desk%C3%A9_p%C3%ADsn%C4%9B_a_%C5%99%C3%ADkadla/Kol%C3%ADbavky). Its 'svy' is the old spelling of svý, as it's printed today (https://www.kindersite.org/Lullabies/LullabiesCZ.htm). 'Hush, my little angel, hush and sleep, mother is rocking her baby.'",
   },
   {
     id: "home-on-the-range",

@@ -17,7 +17,7 @@ const ABOVE = 6 * S;           // room above the treble staff
 const GAP = 8 * S;             // between the staves
 const BELOW = 6 * S;           // room below the bass staff
 const WORDS = 2.6 * S;         // more between the staves, for the words
-const LYRIC_Y = 3.5 * S;       // the words' baseline, under the treble staff
+const LYRIC_Y = 3.5 * S;       // the words' baseline, under the treble staff (lower in a song that goes low: render)
 const MARGIN = 1.5 * S;
 const LINE_GAP = 2.5 * S;      // between one line of music and the next
 
@@ -151,7 +151,12 @@ export class Sheet {
     // With words, the staves part for them, and a note is at least as wide
     // as its syllable.
     this.words = this.lyrics !== false && song.bars.some(b => b.right.some(it => it.lyric));
-    this.gap = GAP + (this.words ? WORDS : 0);
+    // They're clear of the lowest note, too: a head is half a space, and a
+    // letter with its mark (Č, ý) about a space and a half.  The same all
+    // through the song, and the staves part by as much more.
+    const lowest = Math.min(...song.bars.flatMap(b => b.right.flatMap(it => it.pitches.map(p => p.diatonic))));
+    this.lyricY = Math.max(LYRIC_Y, (TREBLE_BOTTOM - lowest) * S / 2 + 2.1 * S);
+    this.gap = GAP + (this.words ? WORDS + this.lyricY - LYRIC_Y : 0);
     this.system = ABOVE + 4 * S + this.gap + 4 * S + BELOW;
     const fa = /[\u0600-\u06FF]/;
     const wordW = it => it?.lyric && this.words ? it.lyric.text.length * (fa.test(it.lyric.text) ? 0.62 : 0.72) * S + 1.1 * S : 0;
@@ -488,7 +493,7 @@ export class Sheet {
     // A hyphen between the syllables of a word, halfway.
     this.marks.forEach((m, i) => {
       const next = this.marks[i + 1];
-      if (m.more && next) this.text(g, '-', (m.x + next.x) / 2, trebleTop + 4 * S + LYRIC_Y, 'lyric hyphen');
+      if (m.more && next) this.text(g, '-', (m.x + next.x) / 2, trebleTop + 4 * S + this.lyricY, 'lyric hyphen');
     });
     const end = sys.bars[sys.bars.length - 1].bar;
     // The chords, as they change, above everything on the line (as a lead
@@ -602,7 +607,7 @@ export class Sheet {
 
       // The word sung on it, under the treble staff (lit with the note).
       if (hand === 'right' && it.lyric && this.words) {
-        const w = this.text(ng, it.lyric.shown || it.lyric.text, x, staff.bottom + LYRIC_Y, 'lyric');
+        const w = this.text(ng, it.lyric.shown || it.lyric.text, x, staff.bottom + this.lyricY, 'lyric');
         if (/[\u0600-\u06FF]/.test(it.lyric.text)) { w.classList.add('fa'); w.setAttribute('direction', 'rtl'); }
         this.marks.push({ x, more: it.lyric.more });
       }

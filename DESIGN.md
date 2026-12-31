@@ -1164,6 +1164,8 @@ Persian, as sung.
 - On the sheet music, under the treble staff, each syllable under its
   note (a hyphen between a word's syllables), lit with the note. The
   staves part to make room, and a note is at least as wide as its word.
+  In a song that goes low (A3, G3) the words are lower, all through it:
+  the notes would cover their marks (the háček of žeč).
 - Persian words split over notes keep their letters joined across the
   split (عـ ـرو), with joiners, as Persian songbooks write them.
 - Happy Birthday sings "dear Hannah", where its sources leave a blank.
