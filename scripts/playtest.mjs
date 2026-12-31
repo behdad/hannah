@@ -907,23 +907,41 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
-  // Wait for me: turned on, the hands lit stay lit, and are hers to play;
-  // the song waits at her first note, its key beating; a wrong key
+  // Wait for me: turned on with both hands the app's, they're all hers to
+  // play; the song waits at her first note, its key beating; a wrong key
   // doesn't move it, the right one does; striking each in turn plays it
-  // to the end; off, the app plays them again.
+  // to the end; off, the app plays them again.  One hand given to the app:
+  // the song waits for the other alone.
   const wait = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const h = window.__hannah, p = h.player;
     location.hash = '#/play/hot-cross-buns?plays=both&wait=off&tempo=240'; await wait(500);
     document.querySelector('#wait').click();
     const r = { took: h.settings.plays === 'both' && h.settings.wait && /wait=on/.test(location.hash) };
-    // The hands stay as they are, and the song waits for those lit; the app's silent; off again, it plays them.
+    // Whose each hand is, as it says; the hands the song waits for / those the app sounds.
     const tap = q => document.querySelector(q).click(), now = () => [...new Set(p.gates.flatMap(g => g.notes.map(n => n.hand)))].sort().join('+') + '/' + [...new Set(p.song.notes.filter(n => p.soundFor(n)).map(n => n.hand))].sort().join('+');
-    location.hash = '#/play/minuet-in-g?plays=both&wait=on'; await wait(500);
-    const hands = [now()]; tap('#wait'); hands.push(now()); tap('[data-plays=left]'); hands.push(now()); tap('#wait'); hands.push(now());
-    tap('#sound'); hands.push(now()); tap('#sound'); hands.push(now()); r.hands = hands.join(' ');
+    const whose = () => [...document.querySelectorAll('[data-plays]')].filter(b => !b.hidden).map(b => b.querySelector('.who').textContent).join('+') + ' ' + now();
+    location.hash = '#/play/minuet-in-g?plays=both&mute=off&wait=on'; await wait(500);
+    const hands = [whose()]; for (const q of ['#wait', '[data-plays=left]', '#wait', '#sound', '#sound', '[data-plays=right]', '[data-plays=left]', '[data-plays=right]']) { tap(q); hands.push(whose()); }
+    r.hands = hands.join(', '); r.nothing = !h.settings.wait;   // (both given to the app: nothing to wait for)
+    // The left the app's, the right hers: faint, and sounding as she strikes the note it's due with.
+    tap('#wait'); tap('[data-plays=left]'); p.seek(0); await p.play();
+    for (let i = 0; i < 40 && !p.pending(); i++) await wait(50);
+    await wait(100);
+    const sounding = () => [...p.stops.keys()].map(n => n.hand).join(), key = (hand, not) => document.querySelectorAll('#keyboard .key[data-hand=' + hand + ']' + (not ? ':not(.faint)' : '.faint')).length;
+    r.faint = key('left') > 0 && !key('left', true) && !key('right') && key('right', true) > 0;
+    const before = sounding(); for (const m of [...p.pending()]) { h.keyboard.onPress(m); h.keyboard.onRelease(m); } await wait(80);
+    r.together = before === '' && /^left(,left)*$/.test(sounding()); p.pause();
+    // Another song, by its card (its link says none of this), one hand only: it's hers; and back.
+    const faintHand = () => [...document.querySelectorAll('#hands .hand.faint')].map(e => e.dataset.hand).join();
+    location.hash = '#/play/minuet-in-g?plays=right&mute=off&wait=on&view=falling&fingers=on'; await wait(500); r.cards = whose() + ' ' + faintHand();
+    location.hash = '#/play/hot-cross-buns'; await wait(500); r.cards += ', ' + whose() + ' ' + faintHand();
+    location.hash = '#/play/minuet-in-g'; await wait(500); r.cards += ', ' + whose() + ' ' + faintHand();
+    // Links from before the speaker was apart: waiting, the hand they name is hers, the other silent.
+    location.hash = '#/play/minuet-in-g?plays=right&wait=on'; await wait(500); r.old = whose();
+    location.hash = '#/play/minuet-in-g?plays=none&wait=off'; await wait(500); r.old += ', ' + whose();
     location.hash = '#/play/hot-cross-buns?plays=left&wait=on&tempo=240'; await wait(500); r.other = now();   // (a song with no left hand)
-    location.hash = '#/play/hot-cross-buns?plays=both&wait=on&tempo=240'; await wait(500); tap('[data-plays=right]'); tap('[data-plays=right]');
+    location.hash = '#/play/hot-cross-buns?plays=both&mute=off&wait=on&tempo=240'; await wait(500);
     p.setSpeed(4);   // (quick: it's the waiting that's tested)
     document.querySelector('#playpause').click();
     for (let i = 0; i < 40 && !p.pending(); i++) await wait(100);
@@ -947,10 +965,25 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     localStorage.removeItem('hannah.finished');
     location.hash = '#/'; await wait(300);
     return r;`);
-  wait.took && wait.hands === 'left+right/ /left+right /right right/ left+right/ left+right/' && wait.other === 'right/' && wait.held && wait.still && wait.wrong && wait.ended && wait.off
-    ? ok(`wait for me: it waits for the hands lit, and leaves them so; it waits at the first note, a wrong key doesn't move it; ${wait.steps} notes struck to the end; off, the app plays them again`)
+  wait.took && wait.hands === 'you+you left+right/, app+app /left+right, you+app /right, you+app left/right, you+app left/, you+app left/right, you+you left+right/, app+you right/left, app+app /left+right'
+    && wait.nothing && wait.cards === 'you+app left/right right, you right/ , you+app left/right right' && wait.faint && wait.together && wait.old === 'app+you right/, app+app /' && wait.other === 'right/' && wait.held && wait.still && wait.wrong && wait.ended && wait.off
+    ? ok(`wait for me: it waits for her hands, the app plays the other, faint, as she strikes; both the app's, it stops waiting; older links as they were; it waits at the first note, a wrong key doesn't move it; ${wait.steps} notes struck to the end; off, the app plays them again`)
     : fail(`wait for me: ${JSON.stringify(wait)}`);
   checkErrors('wait');
+});
+
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  // The hands kept from before the speaker was apart from them: waiting,
+  // they were hers, the other left out; neither, not waiting, was silence.
+  const got = [];
+  for (const [plays, wait] of [['right', true], ['both', true], ['none', false], ['left', false]]) {
+    await b.js(`localStorage.clear(); localStorage.setItem('hannah.plays', '"${plays}"'); localStorage.setItem('hannah.wait', '${wait}'); return 1;`);
+    await b.send('Page.navigate', { url: 'about:blank' });
+    await b.go('#/');
+    got.push(await b.js(`const s = window.__hannah.settings; return s.plays + (s.mute ? ' silent' : '') + (s.wait ? ' waiting' : '');`));
+  }
+  got.join() === 'left silent waiting,both waiting,both silent,left' ? ok('hands kept from before are as they were') : fail('hands kept from before: ' + got.join());
+  checkErrors('hands kept from before');
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
@@ -989,12 +1022,21 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     r.shown = !!h.keyboard.keys[first]?.classList.contains('heard');
     L.stream = stream;
     document.querySelector('#listen').click();
-    r.closed = !h.listener.on && stream.getTracks()[0].readyState === 'ended' && !document.querySelector('#listen').classList.contains('hearing') && h.settings.wait;
+    const shut = !h.listener.on; document.querySelector('#listen').click(); for (let i = 0; i < 30 && !L.on; i++) await wait(100);
+    p.pause(); const other = L.stream;
+    // (The app playing her left hand: it starts as she's heard, and isn't taken for hers.)
+    location.hash = '#/play/minuet-in-g?plays=left&mute=off&wait=on&tempo=60'; await wait(600);
+    p.seek(0); await p.play(); for (let i = 0; i < 40 && !p.pending(); i++) await wait(100);
+    const silent = !p.stops.size; await tone([...p.pending()][0]);
+    const left = [...p.on].filter(n => n.hand === 'left').map(n => n.midi);
+    r.along = silent && p.gate === 1 && left.length > 0 && left.every(m => L.quiet.get(m) > ctx.currentTime) && [...p.stops.keys()].some(n => n.hand === 'left');
+    p.pause(); L.stream = other; if (h.settings.listen) document.querySelector('#listen').click();
+    r.closed = shut && !h.listener.on && stream.getTracks()[0].readyState === 'ended' && !document.querySelector('#listen').classList.contains('hearing') && h.settings.wait;
     p.pause();
     location.hash = '#/'; await wait(300);
     return r;`);
-  listen.took && listen.open && listen.wrong && listen.heard && listen.shown && listen.closed
-    ? ok(`listen: waiting too, the microphone opens; a wrong note heard doesn't move it, the right one does, its key ringed; off, it's closed`)
+  listen.took && listen.open && listen.wrong && listen.heard && listen.shown && listen.along && listen.closed
+    ? ok(`listen: waiting too, the microphone opens; a wrong note heard doesn't move it, the right one does, its key ringed; the app's left hand starts as her note's heard; off, it's closed`)
     : fail(`listen: ${JSON.stringify(listen)}`);
   checkErrors('listen');
 });
@@ -1229,9 +1271,10 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 
-  // The hands the app plays: a mitten each.  The left alone: the app
+  // The hands: each the app's or hers.  The left alone the app's: it
   // sounds the left hand and not the right (which she plays), both still
-  // lit on the keys; in the address; tapped back, both.
+  // lit on the keys; in the address; tapped back, both.  The speaker
+  // silences them, and they're still the app's.
   const practice = await b.js(`
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const h = window.__hannah, p = h.player;
@@ -1250,15 +1293,15 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     document.querySelector('[data-plays=right]').click(); document.querySelector('[data-plays=left]').click(); await wait(100);
     r.both = hands();
     document.querySelector('#sound').click(); await wait(100);
-    r.speakerOff = hands();
+    r.speakerOff = hands(); r.still = [...document.querySelectorAll('.who')].map(w => w.textContent).join() === 'app,app' && /mute=on/.test(location.hash);
     document.querySelector('#sound').click(); await wait(100);
     r.speakerOn = hands();
     location.hash = '#/play/twinkle-twinkle'; await wait(700);
     r.oneHand = [...document.querySelectorAll('[data-plays]')].filter(b => !b.hidden).map(b => b.dataset.plays).join();
     location.hash = '#/'; await wait(300);
     return r;`);
-  practice.on === 'left' && practice.sounds === 'left' && practice.lit && /plays=left/.test(practice.hash) && practice.none === 'none' && practice.both === 'left,right' && practice.speakerOff === 'none' && practice.speakerOn === 'left,right' && practice.oneHand === 'right'
-    ? ok(`the hands the app plays: the left alone sounds the left (she plays the right), both lit on the keys; in the address; neither, then both; the speaker silences both and brings both back; a song for the right hand shows its mitten only`)
+  practice.on === 'left' && practice.sounds === 'left' && practice.lit && /plays=left/.test(practice.hash) && practice.none === 'none' && practice.both === 'left,right' && practice.speakerOff === 'none' && practice.still && practice.speakerOn === 'left,right' && practice.oneHand === 'right'
+    ? ok(`the hands the app plays: the left alone sounds the left (she plays the right), both lit on the keys; in the address; neither, then both; the speaker silences both, still the app's, and brings both back; a song for the right hand shows that hand only`)
     : fail(`the hands the app plays went wrong: ${JSON.stringify(practice)}`);
   checkErrors('one hand');
 });
@@ -1694,7 +1737,7 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     // (Wait for me: a wrong key and it waits on; the right one and it goes on.)
     location.hash = '#/play/hot-cross-buns'; await wait(600);
     const p = window.__hannah.player;
-    if (window.__hannah.settings.plays !== 'none') $('#sound').click();
+    if (!window.__hannah.settings.mute) $('#sound').click();
     if (!window.__hannah.settings.wait) $('#wait').click();
     await push(REC); await push(PLAY); r.elsewhere = is() === 'ready' && !p.playing;
     p.seek(0); await p.play(); await wait(200);
@@ -2032,14 +2075,14 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
     const skill = localStorage.getItem('hannah.copySkill');
     const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     // (Opened to be heard, whatever her settings, which are back after; one changed there is kept.)
-    const H = window.__hannah.settings, hers = { plays: 'none', wait: true, speed: 0.5, view: 'sheet' }, had = {};
+    const H = window.__hannah.settings, hers = { plays: 'left', mute: true, wait: true, speed: 0.5, view: 'sheet' }, had = {};
     for (const k in hers) { had[k] = H[k]; H[k] = hers[k]; localStorage.setItem('hannah.' + k, JSON.stringify(hers[k])); }
     $('#copy-song').click(); await wait(300); r.song = !$('#play').hidden && $('#back').title === 'Copycat';
-    r.toHear = H.plays === 'both' && !H.wait && H.speed === 1 && window.__hannah.player.speed === 1 && !$('.falling-view').hidden && $('.sheet-view').hidden && localStorage.getItem('hannah.plays') === '"none"';
+    r.toHear = H.plays === 'both' && !H.mute && !H.wait && H.speed === 1 && window.__hannah.player.speed === 1 && !$('.falling-view').hidden && $('.sheet-view').hidden && localStorage.getItem('hannah.plays') === '"left"';
     $('#back').click(); await wait(300);
     r.hers = Object.keys(hers).every(k => H[k] === hers[k]) && window.__hannah.player.speed === 0.5;
-    $('#copy-song').click(); await wait(300); $('#wait').click(); $('#back').click(); await wait(300);
-    r.changed = H.wait === true && H.plays === 'none';
+    $('#copy-song').click(); await wait(300); r.plain = !$('#hands .hand.faint'); $('#wait').click(); $('#back').click(); await wait(300);
+    r.changed = H.wait === true && H.plays === 'left';
     for (const k in had) { H[k] = had[k]; localStorage.setItem('hannah.' + k, JSON.stringify(had[k])); }
     window.__hannah.player.setSpeed(H.speed);
     r.back = !$('#copy').hidden && $('#copy-card h3').textContent === 'That was Gol-e Gandom!' && localStorage.getItem('hannah.copySkill') === skill;

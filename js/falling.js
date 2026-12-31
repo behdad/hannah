@@ -81,8 +81,9 @@ export class Falling {
       const out = loop && (n.t < loop.from - 1e-6 || n.t >= loop.to - 1e-6);
       const sounding = !out && beat >= n.t && beat < n.t + n.dur;
       g.fillStyle = k.black ? dark[n.hand] : color[n.hand];
-      g.globalAlpha = out ? 0.15 : beat >= n.t + n.dur ? 0.35 : 1;
-      if (sounding) { g.shadowColor = color[n.hand]; g.shadowBlur = 14; }
+      const pale = this.faint?.includes(n.hand);   // (the app's, while the song waits for hers)
+      g.globalAlpha = out ? 0.15 : pale ? (beat >= n.t + n.dur ? 0.12 : 0.3) : beat >= n.t + n.dur ? 0.35 : 1;
+      if (sounding && !pale) { g.shadowColor = color[n.hand]; g.shadowBlur = 14; }
       roundRect(g, x, top + 1, ww, hh, Math.min(6, ww / 3));
       g.fill();
       g.shadowBlur = 0;

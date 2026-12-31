@@ -34,14 +34,14 @@ const store = {
   set(k, v) { try { localStorage.setItem('hannah.' + k, JSON.stringify(v)); } catch {} },
 };
 const settings = {
-  // The hands in use: 'both', 'left', 'right' or 'none'.  The app plays
-  // them (she plays the rest, on her piano), or, waiting (below), she does.
-  // (Was "mode": the app, or silent.)
+  // The hands that are the app's: 'both', 'left', 'right' or 'none'.  The
+  // rest are hers.  (Was "mode": the app, or silent.)
   plays: store.get('plays', store.get('mode', 'app') === 'me' ? 'none' : 'both'),
+  mute: store.get('mute', false),   // the app's hands silent (the speaker, between them)
   view: store.get('view', 'falling'),   // 'falling' | 'sheet'
   cats: store.get('cats', true),
   beat: store.get('beat', true),   // the practice beat: a click on each beat (on unless turned off)
-  // Wait for me: the song waits at each note of the hands in use till she
+  // Wait for me: the song waits at each note of her hands till she
   // strikes it on the keys here.
   wait: store.get('wait', false),
   // Listen: waiting, for her notes played on her own piano, heard by the
@@ -72,10 +72,30 @@ if (!(settings.volume >= 0 && settings.volume <= 1)) settings.volume = 0.85;
 setLoudness(settings.volume);
 setSpeakers(settings.speakers?.id ?? '');
 if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
-// Is this hand in use (its hand lit in the bar)?  And does the app play it?
-// (Waiting, she plays it: the app's silent.)
-const inUse = hand => settings.plays === 'both' || settings.plays === hand;
-const appPlays = hand => !settings.wait && inUse(hand);
+// (Before there was a mute, waiting, `plays` was her hands, the rest left
+// out; and none, not waiting, was silence.)
+function older({ plays, wait }) {
+  if (wait) return plays === 'left' ? { plays: 'right', mute: true } : plays === 'right' ? { plays: 'left', mute: true } : { plays: 'both', mute: false };
+  return plays === 'none' ? { plays: 'both', mute: true } : { plays, mute: false };
+}
+if (store.get('mute', null) === null) {
+  Object.assign(settings, older(settings));
+  store.set('plays', settings.plays); store.set('mute', settings.mute);
+}
+// The hands the song has.  Whose is each: the app's, or hers?  With the
+// song waiting for her, and every hand it has the app's, they're all hers (so
+// turned off again, they're the app's as before).  And does the app sound it?
+const handsIn = new WeakMap();
+function songHands() {
+  if (!song) return ['left', 'right'];
+  if (!handsIn.has(song)) handsIn.set(song, ['left', 'right'].filter(h => song.notes.some(n => n.hand === h)));
+  return handsIn.get(song);
+}
+const given = hand => settings.plays === 'both' || settings.plays === hand;
+const apps = hand => given(hand) && !(settings.wait && songHands().every(given));
+const appPlays = hand => apps(hand) && !settings.mute;
+// (Waiting for hers, the app's are faint: on the keys, the hands, and falling.)
+const faint = hand => settings.wait && apps(hand);
 if (!settings.wait) settings.listen = false;
 if (!NAMINGS.includes(settings.names)) settings.names = 'none';
 if (!['cs', 'small', 'big'].includes(settings.written)) settings.written = 'cs';
@@ -586,13 +606,14 @@ function catsOn(kb, layer) {
     // The finger's cat (none known: the next one's turn).  With the Cats
     // sound it's the one meowing, for `secs` (none: it's silent), after its M
     // (a song's note has that before the beat).
-    on(midi, finger, secs, hum) {
+    on(midi, finger, secs, hum, faint = false) {
       if (!settings.cats || !kb.geometry) return;
       const k = kb.geometry.keys[midi];
       if (!k) return;
       let c = cats.get(midi);
       if (c) {
         c.count++;
+        if (!faint) c.el.classList.remove('faint');
         // (Struck by her a little early, and now the song's note is here:
         // it's its finger's cat from now on.)
         if (finger && !c.finger) { c.finger = finger; draw(c.el, finger); }
@@ -601,7 +622,7 @@ function catsOn(kb, layer) {
         return;
       }
       const el = document.createElement('div');
-      el.className = 'cat' + (k.black ? ' on-black' : '');
+      el.className = 'cat' + (k.black ? ' on-black' : '') + (faint ? ' faint' : '');
       place(el, k);
       draw(el, finger || nextCat());
       layer.append(el);
@@ -620,6 +641,7 @@ function catsOn(kb, layer) {
       setTimeout(() => { if (c.el.classList.contains('leaving')) c.el.remove(); }, 380);
     },
     again(midi) { if (cats.has(midi)) again(cats.get(midi)); },
+    faint(midi, is) { cats.get(midi)?.el.classList.toggle('faint', is); },
     // (The keys drawn again, narrower: each cat stays on its own.)
     moved() {
       for (const [midi, c] of cats) if (kb.geometry.keys[midi]) place(c.el, kb.geometry.keys[midi]);
@@ -631,7 +653,7 @@ function catsOn(kb, layer) {
   };
 }
 const songCats = catsOn(keyboard, $('#catlayer'));
-const catOn = (midi, finger, secs, hum) => songCats.on(midi, finger, secs, hum);
+const catOn = (...a) => songCats.on(...a);
 const catOff = midi => songCats.off(midi);
 const clearCats = () => songCats.clear();
 
@@ -675,6 +697,9 @@ function tuneOf(s) {
   return [...tops.values()].sort((a, b) => a.t - b.t).map(n => ({ midi: n.midi, finger: n.finger }));
 }
 
+// (The app's own notes, from the speaker: not hers.)
+const ownNote = n => listener?.hush(n.midi, 60 / player.bpm * n.dur + 0.3);
+
 let rounds = 0;   // of the loop, so far
 const player = new Player({
   onBeat: beat => {
@@ -686,15 +711,17 @@ const player = new Player({
     if (!seeking) $('#seek').value = Math.max(0, shown);   // (the lead-in: at the very start)
   },
   onNoteOn: n => {
-    keyboard.light(n.midi, n.hand, parts(n)); catOn(n.midi, n.finger, appPlays(n.hand) && 60 / player.bpm * n.dur); hands.on(n);
-    // (The app's own notes, from the speaker: not hers.)
-    if (appPlays(n.hand)) listener?.hush(n.midi, 60 / player.bpm * n.dur + 0.3);
+    // (One due with a note of hers the song waits for sounds once that's
+    // struck: strikeHers.)
+    const sounds = appPlays(n.hand) && !player.pending();
+    keyboard.light(n.midi, n.hand, { ...parts(n), faint: faint(n.hand) }); catOn(n.midi, n.finger, sounds && 60 / player.bpm * n.dur, undefined, faint(n.hand)); hands.on(n);
+    if (sounds) ownNote(n);
   },
   onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
   // (A round of the loop: a cat for it, if she's playing any of it.)
   onRound: seconds => {
     rounds++;
-    if (!away && settings.cats && (settings.wait || settings.plays !== 'both')) roundDone($('#play .stage'), rounds, seconds * 1000);
+    if (!away && settings.cats && !songHands().every(appPlays)) roundDone($('#play .stage'), rounds, seconds * 1000);
   },
   // (Played to the end away from it: put away, and the bar goes.)
   onEnd: () => {
@@ -716,10 +743,10 @@ player.speed = settings.speed;
 // A note sounds when the app plays its hand.
 player.soundFor = n => appPlays(n.hand);
 // (The beat's clicks: soft with the app playing both hands; full once she plays, on her own piano.)
-player.softClicks = () => !settings.wait && settings.plays === 'both';
-// Wait for me: the song waits for the notes of the hands in use; with none
-// (or none the song has), for them all.  (Again whenever the hands change.)
-const applyWait = () => player.setWait(settings.wait ? n => inUse(n.hand) || !song?.notes.some(o => inUse(o.hand)) : null);
+player.softClicks = () => songHands().every(appPlays);
+// Wait for me: the song waits for the notes of her hands.  (Again whenever
+// the hands change.)
+const applyWait = () => player.setWait(settings.wait ? n => !apps(n.hand) : null);
 applyWait();
 // While it waits, the keys to strike beat (her finger's colour, as lit);
 // each struck one of a chord stops.
@@ -735,8 +762,15 @@ function syncAwait() {
 // cats on, a few of its finger's flowers fly up from it.
 function strikeHers(midi, any) {
   const note = player.gates[player.gate]?.notes.find(n => n.midi === midi);
+  const at = player.pending() && player.stop;
   if (!player.strike(midi, any)) return false;
   syncAwait();
+  // (The app's notes due with it, lit already, sound now.)
+  if (at !== null && player.stop !== at) for (const n of player.on) {
+    if (n.t < at - 1e-6 || !appPlays(n.hand)) continue;
+    ownNote(n);
+    songCats.sing(n.midi, 60 / player.bpm * n.dur);
+  }
   const key = keyboard.keys[midi], host = $('#play .stage');
   if (settings.cats && note && key && !away) {
     const k = key.getBoundingClientRect();
@@ -2511,15 +2545,28 @@ $('#sheet').addEventListener('click', e => {
 function handsChanged() {
   player.resound();
   applyWait();
+  showFaint();
   syncButtons();
 }
-// Wait for me: the song waits for the hands lit, and leaves them as they
-// are: off again, the app plays them as before.
+// (What's lit now, too, as faint as its hand is.)
+function showFaint() {
+  falling.faint = songHands().filter(faint);
+  hands.setFaint(falling.faint);
+  for (const m of new Set([...player.on].map(n => n.midi))) {
+    const is = [...player.on].every(n => n.midi !== m || faint(n.hand));
+    keyboard.setFaint(m, is); songCats.faint(m, is);
+  }
+  if (song && !player.playing && settings.view === 'falling' && !$('#play').hidden) falling.draw(player.beat, player.bpm, player.loop);
+}
+// Wait for me: the song waits for her hands.
+function setWaiting(on) {
+  settings.wait = on;
+  store.set('wait', on);
+  if (!on) listenOff();
+}
 $('#wait').addEventListener('click', () => {
   unlock();
-  settings.wait = !settings.wait;
-  store.set('wait', settings.wait);
-  if (!settings.wait) listenOff();
+  setWaiting(!settings.wait);
   handsChanged();
 });
 
@@ -2584,12 +2631,10 @@ $('#listen').addEventListener('click', () => {
   settings.listen = !settings.listen;
   store.set('listen', settings.listen);
   if (settings.listen) {
-    if (!settings.wait) { settings.wait = true; store.set('wait', true); }
-    player.resound();
-    applyWait();
+    if (!settings.wait) setWaiting(true);
+    handsChanged();
     hear();
-  } else deaf();
-  syncButtons();
+  } else { deaf(); syncButtons(); }
 });
 // (Hidden, closed; shown again while it plays, opened again: allowed
 // already, it needs no tap.)
@@ -2697,22 +2742,23 @@ for (const b of document.querySelectorAll('.ear')) {
     }
   });
 }
-// The hands: each played by the app, or by her (silent here).  Both:
-// the app plays the song; neither: she does; one: she practises the
-// other with the app.
-// The speaker, between the hands: all sound off (she plays it all), or,
-// from silence, both hands on.
+// The hands: each the app's, or hers.  Both the app's: it plays the song;
+// neither: she does; one: she practises the other with the app.  The
+// speaker, between them: whether the app's sound; whose they are stays.
 $('#sound').addEventListener('click', () => {
-  settings.plays = settings.plays === 'none' ? 'both' : 'none';
-  store.set('plays', settings.plays);
+  settings.mute = !settings.mute;
+  store.set('mute', settings.mute);
   handsChanged();
 });
 for (const b of document.querySelectorAll('[data-plays]')) {
   b.addEventListener('click', () => {
     const h = b.dataset.plays, other = h === 'left' ? 'right' : 'left';
-    const on = !inUse(h), keep = inUse(other);
-    settings.plays = on && keep ? 'both' : on ? h : keep ? other : 'none';
+    // (The other as it's shown; one the song hasn't, as it was.)
+    const give = !apps(h), keep = songHands().includes(other) ? apps(other) : given(other);
+    settings.plays = give && keep ? 'both' : give ? h : keep ? other : 'none';
     store.set('plays', settings.plays);
+    // (All given to the app: nothing to wait for.)
+    if (give && settings.wait && songHands().every(given)) setWaiting(false);
     handsChanged();
   });
 }
@@ -2849,14 +2895,14 @@ drum.addEventListener('click', e => {
 
 function syncButtons() {
   syncUrl();
-  const loud = settings.plays !== 'none';
-  $('#sound').classList.toggle('loud', loud);
-  $('#sound').title = loud ? 'Sound on (tap: silent, you play it all)' : 'Silent: you play (tap: the app plays both hands)';
+  $('#sound').classList.toggle('loud', !settings.mute);
+  $('#sound').title = settings.mute ? "The app's hands are silent (tap: they sound)" : "The app's hands sound (tap: silent)";
   for (const b of document.querySelectorAll('[data-plays]')) {
-    const h = b.dataset.plays, on = inUse(h);
-    b.classList.toggle('on', on);
-    b.title = settings.wait ? (on ? `The song waits for your ${h} hand (tap: leave it out)` : `The ${h} hand is left out (tap: the song waits for it)`)
-      : on ? `The app plays the ${h} hand (tap: you play it)` : `You play the ${h} hand (tap: the app plays it)`;
+    const h = b.dataset.plays, app = apps(h);
+    b.classList.toggle('app', app);
+    b.classList.toggle('on', app && !settings.mute);
+    b.querySelector('.who').textContent = app ? 'app' : 'you';
+    b.title = app ? `The app plays the ${h} hand (tap: you play it)` : `You play the ${h} hand${settings.wait ? ': the song waits for it' : ''} (tap: the app plays it)`;
     // (Only the hands the song has.)
     b.hidden = !!song && !song.notes.some(n => n.hand === h);
   }
@@ -3140,12 +3186,16 @@ function fromUrl(s) {
     if (VIEWS.includes(q.get('view'))) { settings.view = q.get('view'); store.set('view', settings.view); }
     // (An older link's sound=on or off: both hands, or neither.)
     const plays = q.get('plays') ?? { on: 'both', off: 'none' }[q.get('sound')];
-    if (PLAYS.includes(plays)) { settings.plays = plays; store.set('plays', plays); player.resound(); }
     if (['on', 'off'].includes(q.get('wait'))) { settings.wait = q.get('wait') === 'on'; store.set('wait', settings.wait); }
+    if (PLAYS.includes(plays)) {
+      Object.assign(settings, ['on', 'off'].includes(q.get('mute')) ? { plays, mute: q.get('mute') === 'on' } : older({ plays, wait: settings.wait }));
+      store.set('plays', settings.plays); store.set('mute', settings.mute);
+      player.resound();
+    }
     // (Listening is only asked for here: the microphone waits for a tap.)
     if (['on', 'off'].includes(q.get('listen'))) { settings.listen = q.get('listen') === 'on' && settings.wait; store.set('listen', settings.listen); }
     if (!settings.wait && settings.listen) { settings.listen = false; store.set('listen', false); }
-    applyWait();
+    applyWait(); showFaint();
     if (['on', 'off'].includes(q.get('cats'))) { settings.cats = q.get('cats') === 'on'; store.set('cats', settings.cats); }
     if (['on', 'off'].includes(q.get('beat'))) { settings.beat = q.get('beat') === 'on'; store.set('beat', settings.beat); player.setBeat(settings.beat); }
     if (['on', 'off'].includes(q.get('chords'))) { settings.chords = q.get('chords') === 'on'; store.set('chords', settings.chords); }
@@ -3167,7 +3217,7 @@ function syncUrl() {
   let hash;
   if (!$('#play').hidden && song) {
     hash = `#/play/${song.id}?` + new URLSearchParams({
-      tempo: bpm(), view: settings.view, plays: settings.plays,
+      tempo: bpm(), view: settings.view, plays: settings.plays, mute: settings.mute ? 'on' : 'off',
       cats: settings.cats ? 'on' : 'off', beat: settings.beat ? 'on' : 'off', wait: settings.wait ? 'on' : 'off', listen: settings.listen ? 'on' : 'off', chords: settings.chords ? 'on' : 'off', fingers: settings.fingers ? 'on' : 'off', names: settings.names,
       ...(loop ? { loop: loopText() } : {}),
     });
@@ -3215,17 +3265,16 @@ let songFrom = '#/';
 let toHear = null;   // (its id)
 function hearSong(id) {
   toHear = id;
-  Object.assign(settings, { plays: 'both', wait: false, listen: false, speed: 1, view: 'falling' });
+  Object.assign(settings, { plays: 'both', mute: false, wait: false, listen: false, speed: 1, view: 'falling' });
   player.setSpeed(1);
 }
 function heardSong() {
   toHear = null;
-  for (const [k, plain] of Object.entries({ plays: 'both', wait: false, listen: false, speed: 1, view: 'falling' })) settings[k] = store.get(k, plain);
+  for (const [k, plain] of Object.entries({ plays: 'both', mute: false, wait: false, listen: false, speed: 1, view: 'falling' })) settings[k] = store.get(k, plain);
   if (!PLAYS.includes(settings.plays)) settings.plays = 'both';
   if (!settings.wait) settings.listen = false;
   player.setSpeed(settings.speed);
-  applyWait();
-  syncButtons();
+  handsChanged();
 }
 const pageOn = () => [...document.querySelectorAll('.screen')].find(s => !s.hidden)?.id;
 let leftAt = 0;   // (when a game was last left)

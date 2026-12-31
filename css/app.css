@@ -679,14 +679,16 @@ html.dark .piano-link .b { fill: #2a2326; }
 .controls .seg button { padding: 7px 12px; }
 /* The switches are icons (each has its title): she learns them. */
 .controls .toggle { padding: 7px 12px; }
-/* The hands the app plays: a hand each (the right's thumb on the left,
-   as she sees it on the keys), white when the app plays it, the lines
-   between its fingers in the pill's red; an outline in the hand's
-   colour when she does. */
-.plays .hand-icon { width: 22px; height: 22px; stroke-width: 1.6; }
-/* The speaker between them: red, its waves white, while any hand sounds
-   (joined to the red hands, straight-edged); gray and crossed out when
-   none does. */
+/* The hands, each the app's or hers, as the word under it says (the
+   right's thumb on the left, as she sees it on the keys): white on red
+   when the app plays it, the lines between its fingers in the pill's red;
+   gray, the app's but silent; an outline in the hand's colour when it's
+   hers. */
+.controls .plays [data-plays] { flex-direction: column; gap: 1px; }
+.plays .hand-icon { width: 20px; height: 20px; stroke-width: 1.6; }
+.plays .who { font: 700 11px/1 var(--sans); }
+/* The speaker between them: red while the app's hands sound (joined to
+   the red ones, straight-edged); gray and crossed out when they don't. */
 .plays { gap: 0; }
 .controls .plays [data-plays=left] { border-radius: 999px 0 0 999px; padding-right: 4px; }
 .controls .plays [data-plays=right] { border-radius: 0 999px 999px 0; padding-left: 4px; }
@@ -701,6 +703,8 @@ html.dark .piano-link .b { fill: #2a2326; }
 .plays button.on .hand-icon path { fill: currentColor; stroke: var(--accent); stroke-width: 1.2; }
 .plays button:not(.on)[data-plays=left] { color: var(--left); }
 .plays button:not(.on)[data-plays=right] { color: var(--right); }
+.plays button.app:not(.on)[data-plays] { color: var(--muted); }
+.plays button.app:not(.on) .hand-icon path { fill: currentColor; stroke: var(--surface); stroke-width: 1.2; }
 button svg, label svg, a.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 button svg .fill, label svg .fill, a.icon svg .fill { fill: currentColor; stroke: none; }
 .icon {
@@ -1685,6 +1689,15 @@ a.icon { color: inherit; }
 .key.white[data-hand=left] { background: linear-gradient(var(--left-bg), var(--left) 85%); }
 .key.black[data-hand=right] { background: linear-gradient(var(--right), var(--right-dark)); }
 .key.black[data-hand=left] { background: linear-gradient(var(--left), var(--left-dark)); }
+/* (The app's hand, while the song waits for hers: faint.) */
+.key.white.faint[data-hand=right] { background: linear-gradient(var(--white-key), color-mix(in srgb, var(--right) 24%, var(--white-key)) 85%); }
+.key.white.faint[data-hand=left] { background: linear-gradient(var(--white-key), color-mix(in srgb, var(--left) 24%, var(--white-key)) 85%); }
+.key.black.faint[data-hand=right] { background: linear-gradient(#2a2225, color-mix(in srgb, var(--right) 38%, #2a2225)); }
+.key.black.faint[data-hand=left] { background: linear-gradient(#2a2225, color-mix(in srgb, var(--left) 38%, #2a2225)); }
+.key.white.faint :is(.finger, .name) { color: #6b5f63; text-shadow: none; opacity: .6; }
+.key.black.faint :is(.finger, .name) { opacity: .5; }
+.cat.faint { opacity: .4; }
+.hand.faint { opacity: .4; }
 /* Wait for me: the keys the song waits for beat; a wrong key, struck
    while it waits, darkens for a moment. */
 .key.await { animation: await 1s ease-in-out infinite; }
@@ -1950,7 +1963,9 @@ a.icon { color: inherit; }
   .controls { gap: 5px; }
   .controls .seg { padding: 2px; }
   .controls .seg button, .controls .toggle, .controls .pair button:first-child, .controls .pair button:last-child { padding: 5px 8px; }
-  .controls svg, .plays .hand-icon { width: 18px; height: 18px; }
+  .controls svg { width: 18px; height: 18px; }
+  .plays .hand-icon { width: 15px; height: 15px; }
+  .plays .who { font-size: 10px; }
   .speed { height: 36px; padding-left: 2px; }
   .speed #beat { height: 30px; padding: 0 8px; }
   .drum { --item: 11px; height: 36px; padding: calc((36px - var(--item)) / 2) 0; }

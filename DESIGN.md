@@ -120,18 +120,19 @@ back.
 ## The player
 
 - **Who plays.** A hand for each hand, a speaker between them, in one
-  pill: a hand filled (white on red), the app plays it; an outline, it's
-  silent and she plays it on her real piano. The speaker (crossed
-  out with neither: which hands are on, they say themselves; red, as the hands are,
-  while any sounds, so the pill is all red with both and all white in
-  silence) turns them all off, or from silence both on: so
-  the hands read as the sound's, and silence is one tap. Both
-  filled, the app plays the song (to listen first); neither, she plays
-  it all; one, she practises the other hand with the app playing along,
-  as teachers have a piece learned a hand at a time. Everything else
-  (keys, falling notes, sheet music, cats) is the same whoever plays, so
-  she can listen first and then play the same picture. A song for one
-  hand shows its hand only.
+  pill. Each hand is the app's or hers, and says so under it, *app* or
+  *you*: the app's filled, white on red; hers an outline, which she plays
+  on her real piano. A tap gives it to the other. It means the same
+  whether the song waits for her or not; the word is there as a hand
+  only lit or unlit could be read either way. Both the app's, it plays the
+  song (to listen first); neither, she plays it all; one, she practises
+  the other hand with the app playing along, as teachers have a piece
+  learned a hand at a time. The speaker is only whether the app's hands
+  sound: off (crossed out, and they're gray), it's silent, to practise a
+  hand alone or play along with the picture; whose hand is whose stays.
+  Everything else (keys, falling notes, sheet music, cats) is the same
+  whoever plays, so she can listen first and then play the same picture.
+  A song for one hand shows its hand only.
 - **Two views.** *Play along*: notes fall toward the keys and land on
   them as they're due, about three seconds ahead whatever the tempo, so
   she can read ahead; bar lines cross the view, numbered. *Notes*: the
@@ -185,14 +186,17 @@ back.
   the tempo, the beat, waiting, listening. Paused, she can look anywhere.
   It's the song's only: another song starts with none.
 - **Wait for me** (an hourglass, by the hands, in a pill with Listen; off until she turns it
-  on, and kept): the song waits at each note of the
-  hands lit in the bar till she strikes it on the keys here, then plays
-  on at the tempo to the next; the beat waits too. A hand not lit is left
-  out, silent, so she can practise one alone. Lit always means in use:
-  without waiting the app plays those hands, waiting she does, and the
-  app is silent. So turning it on or off never changes the hands, and
-  off again, the song plays on as it did. With none lit, or none the
-  song has, it waits for them all. While it waits
+  on, and kept): the song waits at each note of her hands
+  till she strikes it on the keys here, then plays
+  on at the tempo to the next; the beat waits too. The app's hand, if it
+  has one, plays along: a note due with one of hers sounds as she strikes
+  it, so the two are together however long she takes. It's faint
+  meanwhile (its keys and finger numbers, its hand, its cats, its notes
+  falling; not on the sheet music, which she reads as it's printed), so
+  what to play is what stands out. Turned on with both hands the app's,
+  they're both hers, as there'd be nothing to wait for, and off again the
+  app has them back; hands she chose stay as she chose them. And with the
+  last of hers given to the app, it stops waiting. While it waits
   the keys to strike beat, in their hand's colour, ringed; a chord's
   keys count one by one, together or not (several at once on glass is
   hard for small hands), and the song goes on when all are struck. A
@@ -222,7 +226,17 @@ back.
   more than it can be sure of; of a chord with the right hand in it, the
   right hand's (the tune, the easiest to hear). A note ringing on isn't
   struck again; struck again, it is, even while it rings. The app's own
-  notes (the hand it plays, a key tapped here) don't count as hers, and
+  notes (the hand it plays, a key tapped here) don't count as hers, nor,
+  nearly always, do their overtones: in a trial of eight songs, with the app
+  playing the left hand and hers left unplayed, at most one of 48 notes was
+  passed by itself with the piano's sound, 1 or 2 with the organ's, and 3
+  to 12 with the accordion's, the most from a tablet's small speaker. (To
+  pass over any strike just as one of the app's starts would mend most of
+  that, but it lost 3 of 48 that she did play, whatever the sound.) Where
+  the app's hand is twice as loud at the microphone as hers, it hides some
+  she does play: 3 of 48 under the piano, 6 under the organ, 16 under the
+  accordion; and hers in the left hand, low, more easily, 6 of 40
+  under the piano. The speaker between the hands, or headphones, mend it. And
   the beat is a click of noise, no pitch, so it can't be taken for one.
   A strike it misses is heard another way: the pitch of the sound (YIN, on
   the short window made coarser, 75 to 1100 Hz), one note at a time, held
@@ -797,7 +811,7 @@ me), the finger it waits for, tapped, strikes its key, and the song goes on.
   view while the next round is counted in, so never over the music as it
   plays (while she plays, the cats on the keys are enough); all five
   there, they hop, with flowers, and it starts from one again. So going over a hard bit is something to
-  collect, not a score; not when the app plays both hands (unless it waits for her).
+  collect, not a score; not when the app plays them all.
 - **A green check** on a song's card in the list once it's been played
   to the end on this device (here or away from it): what's been tried,
   and what's still new. The app can't tell who played (without the
@@ -1233,10 +1247,11 @@ The address always says what's on screen, so it can be copied and sent
 
 - `#/?style=folk&q=gol`: the song list, as chosen (only what differs
   from all songs and no search).
-- `#/play/fur-elise?tempo=60&view=sheet&plays=left&cats=on&beat=on&wait=on&listen=off&fingers=on&names=letters`:
-  a song, at that tempo, in that view, the hands lit (`both`,
-  `left`, `right` or `none`; an older link's `sound=on` or `off` is both
-  or none), cats
+- `#/play/fur-elise?tempo=60&view=sheet&plays=left&mute=off&cats=on&beat=on&wait=on&listen=off&fingers=on&names=letters`:
+  a song, at that tempo, in that view, the app's hands (`both`,
+  `left`, `right` or `none`), silent or not (a link without `mute` is an older
+  one: waiting, its hands were hers, the other left out; `none`, or
+  `sound=off`, was silence), cats
   on or off, the beat on or off, waiting for her on or off, listening
   on or off (the microphone still waits for a tap), fingers on or off, its notes named so (or `none`). An
   older link's `labels=` (fingers, or one naming) still opens as it

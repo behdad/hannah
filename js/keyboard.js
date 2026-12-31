@@ -137,14 +137,19 @@ export class Keyboard {
 
   // Lit, in the hand's colour, with the note's name and its finger (either
   // may be '').
-  light(midi, hand, { name = '', finger = '' } = {}) {
+  light(midi, hand, { name = '', finger = '', faint = false } = {}) {
     const d = this.keys[midi];
     if (!d) return;
     // The same note again, right after (or while it still sounds): the
     // key would just stay lit, so it shows the new strike, briefly unlit.
     const again = this.lit.has(midi) || performance.now() - (d.offAt || -1e9) < 60;
+    // (Faint only while all that hold it are; and hers, not the app's hand
+    // on the same key, says whose it is.)
+    const mine = this.lit.has(midi) && !d.classList.contains('faint') && faint;
     this.lit.set(midi, (this.lit.get(midi) || 0) + 1);
+    if (mine) return;
     d.dataset.hand = hand;
+    d.classList.toggle('faint', faint);
     if (again) { d.classList.remove('again'); void d.offsetWidth; d.classList.add('again'); }
     const nm = d.querySelector('.name');
     nm.textContent = name;
@@ -152,6 +157,7 @@ export class Keyboard {
     nm.lang = /[\u0600-\u06FF]/.test(name) ? 'fa' : '';
     d.querySelector('.finger').textContent = finger;
   }
+  setFaint(midi, is) { if (this.lit.has(midi)) this.keys[midi]?.classList.toggle('faint', is); }
   unlight(midi) {
     const d = this.keys[midi];
     if (!d) return;
@@ -160,6 +166,7 @@ export class Keyboard {
     this.lit.delete(midi);
     d.offAt = performance.now();
     delete d.dataset.hand;
+    d.classList.remove('faint');
     d.querySelector('.finger').textContent = '';
     d.querySelector('.name').textContent = '';
   }

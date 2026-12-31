@@ -82,6 +82,8 @@ export class Hands {
     }
   }
 
+  // (The app's hands, while the song waits for hers.)
+  setFaint(which) { for (const h of ['left', 'right']) this.el[h].classList.toggle('faint', which.includes(h)); }
   on(n) {
     if (!n.finger) return;
     const k = n.hand + n.finger;
