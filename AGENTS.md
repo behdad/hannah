@@ -54,8 +54,8 @@ Anything beyond this is still to be settled: ask before assuming.
   name, never `git add -A`.
 - **Test before shipping.** Ship only once the checks pass; a script
   that tests what's staged and then pushes works well.
-- **The deploy command stays out of the repo** (it's in local git
-  config); don't write deploy details into any file here.
+- **To deploy: `git deploy`.** Don't write more about it into any file
+  here.
 - **Web is enough:** a static site (HTML, CSS, ES modules), no build
   step, no server unless one is asked for. No app stores.
 - **Any browser you start runs muted** (`--mute-audio`): someone may be
@@ -88,8 +88,6 @@ pulls it).
 
 - Ship with a `scripts/ship.sh` adapted from ~/eneri/scripts/ship.sh: it
   tests exactly what's staged in a scratch worktree, and only then
-  commits, pushes and deploys. Use `hannah.deploy` where it says
-  `eneri.deploy`, and this project's own checks in place of Eneri's.
-- The deploy command is in `git config hannah.deploy` (local to this
-  checkout, already set). Don't copy it into any file.
+  commits, pushes and deploys (`git deploy`), with this project's own
+  checks in place of Eneri's.
 - Cache-busting `?v=` hashes on CSS/JS links, as in ~/eneri/scripts/bust.mjs.
