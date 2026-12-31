@@ -95,7 +95,7 @@ function events(text, hand) {
   parseHand(text, hand).forEach((bar, i) => {
     let beat = 0;
     for (const it of bar) {
-      if (it.rest) rested = true;
+      if (it.rest || it.pitches[0].koron) rested = true;   // (a koron is the app's: the hand's free)
       else {
         const pitches = it.pitches.map(p => ({ ...p, x: hand === 'right' ? p.midi : -p.midi }));
         out.push({ bar: i + 1, beat: beat + 1, dur: it.dur, pitches, rested });

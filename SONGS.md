@@ -37,8 +37,10 @@ free (an old edition, or one published in Iran); otherwise the left
 hand is ours.
 
 Iranian songs are ones that play on a piano: no quarter-tones. If a
-source writes a koron or a sori, leave that part out (Morgh-e Sahar
-stops at bar 42, where the koron sections start) or leave the song out.
+source writes a koron or a sori, leave that part out or leave the song
+out. Morgh-e Sahar is the one exception (Behdad): it's there to its end,
+with its korons, which only the app plays (DESIGN.md, Songs). Another
+song with korons is for him to decide.
 
 When it's unclear, it stays out until it's settled; write it under
 "Held back" below.
@@ -88,7 +90,8 @@ applies:
    middle C"), ties merged, grace notes and ornaments left out, repeats
    written out, a 2/4 written as 4/4, sections left out and why.
 4. For an Iranian song, quarter-tones: none, and the evidence (a plain
-   key signature, no koron anywhere).
+   key signature, no koron anywhere). (In Morgh-e Sahar: which bars, and
+   who says so.)
 5. What's ours: the left hand (or whose it is), the fingering (the
    positions and shifts), the tempo if no source gives one, an ending.
 6. How sure: "Confidence: high", or by part ("high for the verse,
@@ -151,7 +154,9 @@ A hand is one string of tokens, `|` between bars (`js/music.js`,
 - `E4:1:3`: PITCH:BEATS:FINGER. E above middle C (C4 is middle C), one
   beat (a quarter note), third finger.
 - Pitches are written as sounded, with their accidental every time:
-  `F#4` in G major too (the `key` doesn't add it). `#`, `b`, `##`, `bb`.
+  `F#4` in G major too (the `key` doesn't add it). `#`, `b`, `##`, `bb`; and `k`, a koron
+  (`Ak5:1:0`): on its own, not in a chord, and its finger 0, as only
+  the app plays it.
   Spell them as the source does (`Bb`, not `A#`, in F): the note names
   shown on the keys and the staff follow the spelling.
 - `C3+E3+G3:4:5+3+1`: a chord, one finger for each pitch in the same
@@ -352,7 +357,8 @@ So nobody adds them again without settling what stopped them:
   have one, but neither source writes one, so the app plays it as they
   print it. Change it only with a source that shows a koron. Its third
   strain is only in a cut-off preview, and the ending is ours.
-- **Morgh-e Sahar** is in (level 3, with its words), only its first 42
-  bars, before the koron sections. It's a grown-up political song, not
-  a children's one; only its `transcription` says so: nothing in the
-  app marks it.
+- **Morgh-e Sahar** is in, to the end of its first part (95 bars, level
+  3, with its words). Its bars 43–95 are from one source, a setar book:
+  a second one with every note, or someone who plays it, would settle
+  them. It's a grown-up political song, not a children's one; only its
+  `transcription` says so: nothing in the app marks it.

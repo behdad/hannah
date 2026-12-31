@@ -880,7 +880,18 @@ with the US or Canada; diaspora releases are protected, so they're out).
 Each is transcribed from the source it names; the left-hand parts and
 the fingering are this app's own arrangement, unless the song says it
 keeps the composer's. Iranian tunes are ones that
-are played on a piano without quarter-tones. A song is text, one string
+are played on a piano without quarter-tones, but for one: Morgh-e Sahar
+goes on to its end through bars with korons (A or E, a quarter-tone
+below), as stopping where they begin left out more than half of it. A koron
+is between two keys, so it's the app's to play, whoever's hand it's in:
+the app sounds it (unless it's silent), the song doesn't wait for it,
+and no key lights for it, with no finger and no cat. So that it's plain
+there's nothing to press, it falls as an outline, not a solid bar,
+halfway between the places of its two keys. On the staff it's written as
+Iranian music is, with its sign, and named with it (A𝇪, لا𝇪). Under the
+korons the left hand is C and G alone, like a setar's open strings, as
+any third would clash; and no chord is named there, as theirs is neither
+major nor minor. A song is text, one string
 per hand (format in `js/music.js`): `E4:1:3` is E above middle C, one
 beat, third finger; `C3+G3:2:5+1` a chord; `r:1` a rest; `|` a bar line.
 `test/songs.mjs` checks every bar adds up, both hands have the same
@@ -1049,8 +1060,9 @@ once the second line is played, and is back at the top.
 
 Drawn as SVG by `js/sheet.js`. Its music glyphs (clefs, note heads,
 flags, rests, accidentals, the time signature's digits) are Bravura's,
-the SMuFL reference font: the 34 glyphs the app uses (Settings' ♩ ♪
-too), subset into `fonts/music.woff2` (9 KB) and renamed "Hannah
+the SMuFL reference font: the 35 glyphs the app uses (Settings' ♩ ♪
+too), and its koron again as a sign after a letter (U+1D1EA, which
+Bravura leaves out and text fonts lack), subset into `fonts/music.woff2` (10 KB) and renamed "Hannah
 Music", as the OFL asks of a modified version (the license beside it). Its
 line box is set to a note head's height (±0.125 em; Bravura's own is
 ±2 em), since the lines are stacked, and the chords placed, by each

@@ -5,19 +5,22 @@
 //
 // A hand is a string of tokens: `|` between bars, `PITCH:BEATS:FINGER` for
 // a note (C4 is middle C), `A3+C4:1:5+3` for a chord, `r:BEATS` for a
-// rest.  Beats are quarter notes.
+// rest.  Beats are quarter notes.  Ak5 is A koron, a quarter-tone below A: no
+// key plays it, so it's always the app's, and its finger is 0.
 
 const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const STEP_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-const ALTERS = { '': 0, '#': 1, '##': 2, b: -1, bb: -2 };
+const ALTERS = { '': 0, '#': 1, '##': 2, b: -1, bb: -2, k: -0.5 };
 
 export function parsePitch(s) {
-  const m = /^([A-G])(##|#|bb|b)?(-?\d)$/.exec(s);
+  const m = /^([A-G])(##|#|bb|b|k)?(-?\d)$/.exec(s);
   if (!m) throw new Error(`bad pitch "${s}"`);
-  const alter = ALTERS[m[2] || ''], octave = +m[3];
+  const alter = ALTERS[m[2] || ''], octave = +m[3], heard = 12 * (octave + 1) + STEPS[m[1]] + alter;
   return {
     step: m[1], alter, octave,
-    midi: 12 * (octave + 1) + STEPS[m[1]] + alter,
+    // Its key, and what it sounds: the same, but for a koron, which has no
+    // key (its letter's, above it) and sounds half a semitone lower.
+    midi: Math.ceil(heard), heard, koron: alter === -0.5,
     // Lines and spaces up from C0: where it sits on a staff.
     diatonic: octave * 7 + STEP_INDEX[m[1]],
   };
@@ -79,7 +82,7 @@ export function prepare(song) {
         const item = { ...it, t: u };
         bar[h].push(item);
         for (const p of item.pitches) {
-          notes.push({ t: u, dur: it.dur, midi: p.midi, finger: p.finger, hand: h, name: p.name, item, pitch: p });
+          notes.push({ t: u, dur: it.dur, midi: p.midi, heard: p.heard, koron: p.koron, finger: p.finger, hand: h, name: p.name, item, pitch: p });
         }
         u += it.dur;
       }
@@ -136,7 +139,7 @@ export function cName(midi, labels) {
 }
 // Any white key's (with all the names written: Settings), a C's as above.
 export const whiteName = (midi, labels) => midi % 12 === 0 ? cName(midi, labels) : (NAMES_IN[labels] || NAMES_IN.letters)['C D EF G A B'[midi % 12]];
-const ALTER_SIGN = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' };
+const ALTER_SIGN = { '-2': '♭♭', '-1': '♭', '-0.5': '\u{1D1EA}', 0: '', 1: '♯', 2: '♯♯' };   // (the koron: in Hannah Music)
 export const LABELS = ['fingers', 'letters', 'solfege', 'persian'];
 // The ways of naming the notes (or 'none'), shown with the fingers or alone.
 export const NAMINGS = ['letters', 'solfege', 'persian'];
@@ -155,15 +158,17 @@ export const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
 // level (the level is the coarse, hand-given rating): how many notes come
 // a second in each hand (the left counting more: two hands at once is the
 // big step), how far the hand jumps from note to note, how many black
-// keys, chords, and, a little, how long it is.
+// keys, chords, and, a little, how long it is.  (A koron is the app's to
+// play: not counted.)
 export function difficulty(song) {
   const s = song.notes ? song : prepare(song);
   const seconds = s.length * 60 / s.tempo;
-  const onsets = h => new Set(s.notes.filter(n => n.hand === h).map(n => n.t)).size;
-  const right = s.notes.filter(n => n.hand === 'right');
+  const played = s.notes.filter(n => !n.koron);
+  const onsets = h => new Set(played.filter(n => n.hand === h).map(n => n.t)).size;
+  const right = played.filter(n => n.hand === 'right');
   let leap = 0;
   for (let i = 1; i < right.length; i++) leap += Math.min(12, Math.abs(right[i].midi - right[i - 1].midi));
-  const black = s.notes.filter(n => [1, 3, 6, 8, 10].includes(n.midi % 12)).length / s.notes.length;
+  const black = played.filter(n => [1, 3, 6, 8, 10].includes(n.midi % 12)).length / played.length;
   const items = s.bars.flatMap(b => [...b.right, ...b.left]).filter(it => it.pitches.length);
   const chords = items.filter(it => it.pitches.length > 1).length / items.length;
   return onsets('right') / seconds + 1.5 * onsets('left') / seconds

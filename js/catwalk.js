@@ -117,7 +117,7 @@ export function fromSong(song, choice) {
     const a = kinds(song.bars[i]), b = a && kinds(song.bars[i + 1]), rhythm = `${a} | ${b}`;
     if (!b || !fits(choice, rhythm) || count(rhythm, 'qhedD') < 4) continue;
     const from = song.bars[i].start, to = from + 4 * meter.bar, beat = 60 / song.tempo;
-    const tune = song.notes.filter(n => n.hand === 'right' && n.t >= from - 1e-6 && n.t < to - 1e-6).map(n => ({ midi: n.midi, at: (n.t - from) * beat, for: n.dur * beat }));
+    const tune = song.notes.filter(n => n.hand === 'right' && n.t >= from - 1e-6 && n.t < to - 1e-6).map(n => ({ midi: n.heard, at: (n.t - from) * beat, for: n.dur * beat }));
     return { song, rhythm, tune };
   }
   return null;

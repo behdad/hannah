@@ -24,7 +24,7 @@ export function opening(song) {
   const tops = new Map(), hand = song.notes.some(n => n.hand === 'right') ? 'right' : 'left';
   for (const n of song.notes) if (n.hand === hand && n.finger && !(tops.get(n.t)?.midi > n.midi)) tops.set(n.t, n);
   const all = [...tops.values()].sort((a, b) => a.t - b.t).slice(0, LONGEST + 1);
-  if (all.length < SHORTEST) return null;
+  if (all.length < SHORTEST || song.notes.some(n => n.koron && n.t <= all.at(-1).t)) return null;   // (a koron has no key)
   const gap = i => (all[i + 1] ? all[i + 1].t - all[i].t : all[i].dur || 1);
   let end = 0, best = -Infinity;
   for (let n = SHORTEST; n <= Math.min(LONGEST, all.length); n++) {

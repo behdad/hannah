@@ -89,7 +89,7 @@ export function heist(song) {
   const tops = new Map();
   for (const n of song.notes) if (n.hand === 'right' && !(tops.get(n.t)?.midi > n.midi)) tops.set(n.t, n);
   const all = [...tops.values()].sort((a, b) => a.t - b.t), some = all.slice(0, LENGTH);
-  if (some.length < LENGTH) return null;
+  if (some.length < LENGTH || some.some(n => n.koron)) return null;   // (a koron has no key)
   const midis = some.map(n => n.midi);
   if (new Set(midis).size < 3) return null;
   const keys = WINDOWS.find(([a, b]) => Math.min(...midis) >= a && Math.max(...midis) <= b);

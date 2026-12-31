@@ -1,7 +1,7 @@
 // The songs are well formed: every note parses, every bar adds up to the
 // time signature (the pickup to `pickup`; a last bar may complete it),
 // both hands have the same bars, fingers are 1–5 (and different within a
-// chord), notes fit the hands' ranges, durations are ones the sheet music
+// chord; a koron's 0), notes fit the hands' ranges, durations are ones the sheet music
 // can draw, and every song names a source and says how it was
 // transcribed.  Also: only known fields; an Iranian song has its Persian
 // title and its meaning; words fit the notes; the songs are in songs.js's
@@ -75,6 +75,11 @@ for (const song of SONGS) {
       for (const it of items) {
         if (!drawable(it.dur) && !(it.rest && Math.abs(it.dur - sum) < 1e-9)) fail(song, `${hand} hand, bar ${i + 1}: a ${it.dur}-beat note the sheet music can't draw`);
         const fingers = it.pitches.map(p => p.finger);
+        // (A koron, which only the app plays: alone, in an Iranian song, and with no finger.)
+        if (it.pitches.some(p => p.koron)) {
+          if (it.pitches.length > 1 || fingers[0] !== 0 || song.origin !== 'iranian') fail(song, `${hand} hand, bar ${i + 1}: a koron is a note alone, its finger 0, in an Iranian song`);
+          continue;
+        }
         if (fingers.some(f => !(f >= 1 && f <= 5))) fail(song, `${hand} hand, bar ${i + 1}: finger not 1–5`);
         if (new Set(fingers).size !== fingers.length) fail(song, `${hand} hand, bar ${i + 1}: one finger on two keys`);
         for (const p of it.pitches) {

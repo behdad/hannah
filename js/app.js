@@ -690,15 +690,21 @@ const showHands = () => $('.falling-view').classList.toggle('with-hands', settin
 showHands();
 
 // A song's tune, for the cats at its end: the right hand's notes, the top
-// one of a chord (the left's, if it's alone), with their fingers.
+// one of a chord (the left's, if it's alone), with their fingers.  (As far as
+// the first koron: a cat has a key to sit on.)
 function tuneOf(s) {
   const tops = new Map(), hand = s.notes.some(n => n.hand === 'right') ? 'right' : 'left';
-  for (const n of s.notes) if (n.hand === hand && n.finger && !(tops.get(n.t)?.midi > n.midi)) tops.set(n.t, n);
+  const end = s.notes.find(n => n.koron)?.t ?? Infinity;
+  for (const n of s.notes) if (n.hand === hand && n.finger && n.t < end && !(tops.get(n.t)?.midi > n.midi)) tops.set(n.t, n);
   return [...tops.values()].sort((a, b) => a.t - b.t).map(n => ({ midi: n.midi, finger: n.finger }));
 }
 
-// (The app's own notes, from the speaker: not hers.)
-const ownNote = n => listener?.hush(n.midi, 60 / player.bpm * n.dur + 0.3);
+// (The app's own notes, from the speaker: not hers.  A koron is heard as
+// either of the keys it's between.)
+const ownNote = n => { for (const m of n.koron ? [n.midi, n.midi - 1] : [n.midi]) listener?.hush(m, 60 / player.bpm * n.dur + 0.3); };
+// A koron is between two keys, so it's always the app's, whoever's hand it's
+// in: the song doesn't wait for it, and no key, finger or cat goes with it.
+const sounds = n => n.koron ? !settings.mute : appPlays(n.hand);
 
 let rounds = 0;   // of the loop, so far
 const player = new Player({
@@ -713,11 +719,12 @@ const player = new Player({
   onNoteOn: n => {
     // (One due with a note of hers the song waits for sounds once that's
     // struck: strikeHers.)
-    const sounds = appPlays(n.hand) && !player.pending();
-    keyboard.light(n.midi, n.hand, { ...parts(n), faint: faint(n.hand) }); catOn(n.midi, n.finger, sounds && 60 / player.bpm * n.dur, undefined, faint(n.hand)); hands.on(n);
-    if (sounds) ownNote(n);
+    const now = sounds(n) && !player.pending();
+    if (now) ownNote(n);
+    if (n.koron) return;
+    keyboard.light(n.midi, n.hand, { ...parts(n), faint: faint(n.hand) }); catOn(n.midi, n.finger, now && 60 / player.bpm * n.dur, undefined, faint(n.hand)); hands.on(n);
   },
-  onNoteOff: n => { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); },
+  onNoteOff: n => { if (!n.koron) { keyboard.unlight(n.midi); catOff(n.midi); hands.off(n); } },
   // (A round of the loop: a cat for it, if she's playing any of it.)
   onRound: seconds => {
     rounds++;
@@ -741,12 +748,12 @@ const player = new Player({
 });
 player.speed = settings.speed;
 // A note sounds when the app plays its hand.
-player.soundFor = n => appPlays(n.hand);
+player.soundFor = sounds;
 // (The beat's clicks: soft with the app playing both hands; full once she plays, on her own piano.)
 player.softClicks = () => songHands().every(appPlays);
 // Wait for me: the song waits for the notes of her hands.  (Again whenever
 // the hands change.)
-const applyWait = () => player.setWait(settings.wait ? n => !apps(n.hand) : null);
+const applyWait = () => player.setWait(settings.wait ? n => !apps(n.hand) && !n.koron : null);
 applyWait();
 // While it waits, the keys to strike beat (her finger's colour, as lit);
 // each struck one of a chord stops.
@@ -767,9 +774,9 @@ function strikeHers(midi, any) {
   syncAwait();
   // (The app's notes due with it, lit already, sound now.)
   if (at !== null && player.stop !== at) for (const n of player.on) {
-    if (n.t < at - 1e-6 || !appPlays(n.hand)) continue;
+    if (n.t < at - 1e-6 || !sounds(n)) continue;
     ownNote(n);
-    songCats.sing(n.midi, 60 / player.bpm * n.dur);
+    if (!n.koron) songCats.sing(n.midi, 60 / player.bpm * n.dur);
   }
   const key = keyboard.keys[midi], host = $('#play .stage');
   if (settings.cats && note && key && !away) {
@@ -2318,7 +2325,7 @@ function layoutPlayer() {
   for (const n of player.on) hands.on(n);
   if (settings.view === 'sheet') sheet.setSong(song);
   player.onBeat(player.beat);
-  for (const n of player.on) { keyboard.light(n.midi, n.hand, parts(n)); if (settings.cats) catOn(n.midi, n.finger); }
+  for (const n of player.on) if (!n.koron) { keyboard.light(n.midi, n.hand, parts(n)); if (settings.cats) catOn(n.midi, n.finger); }
 }
 
 function syncPlaying() {
@@ -2552,8 +2559,9 @@ function handsChanged() {
 function showFaint() {
   falling.faint = songHands().filter(faint);
   hands.setFaint(falling.faint);
-  for (const m of new Set([...player.on].map(n => n.midi))) {
-    const is = [...player.on].every(n => n.midi !== m || faint(n.hand));
+  const lit = [...player.on].filter(n => !n.koron);
+  for (const m of new Set(lit.map(n => n.midi))) {
+    const is = lit.every(n => n.midi !== m || faint(n.hand));
     keyboard.setFaint(m, is); songCats.faint(m, is);
   }
   if (song && !player.playing && settings.view === 'falling' && !$('#play').hidden) falling.draw(player.beat, player.bpm, player.loop);
@@ -2979,7 +2987,7 @@ function applyLabels() {
   showHands();
   sheetLabels();
   persianFont();
-  for (const n of player.on) keyboard.light(n.midi, n.hand, parts(n));
+  for (const n of player.on) if (!n.koron) keyboard.light(n.midi, n.hand, parts(n));
   syncButtons();
 }
 for (const b of document.querySelectorAll('[data-fingers]')) {
@@ -3504,7 +3512,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // French titles, and Persian), About, Privacy, Terms.  (The first
   // visit's own loads came before the service worker: so again.)
   const ahead = async () => {
-    const urls = new Set(['fonts/music.woff2', 'about.html', 'privacy.html', 'terms.html', 'css/app.css', 'css/page.css', 'icons/icon.svg']);
+    const urls = new Set(['fonts/music.woff2?v=949db85162', 'about.html', 'privacy.html', 'terms.html', 'css/app.css', 'css/page.css', 'icons/icon.svg']);
     try { for (const u of Object.values(JSON.parse($('script[type=importmap]').textContent).imports)) urls.add(u); } catch {}
     for (const el of document.querySelectorAll('link[href], script[src]')) {
       const u = new URL(el.href || el.src, location.href);

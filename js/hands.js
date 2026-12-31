@@ -59,7 +59,7 @@ export class Hands {
     this.strikes = {};
     for (const h of ['left', 'right']) {
       const list = this.strikes[h] = [];
-      for (const n of song.notes.filter(n => n.hand === h).sort((a, b) => a.t - b.t)) {
+      for (const n of song.notes.filter(n => n.hand === h && !n.koron).sort((a, b) => a.t - b.t)) {
         const last = list[list.length - 1];
         if (last && n.t - last.t < 1e-6) last.fingers.push(n.finger);
         else list.push({ t: n.t, fingers: [n.finger], gap: last ? n.t - last.t : Infinity });

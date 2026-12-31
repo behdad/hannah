@@ -5,6 +5,7 @@
 import { labelFor } from './music.js';
 
 const SECONDS_SHOWN = 3.2; // how far ahead the view reaches, at any tempo
+const FONT = '"PT Sans", Vazirmatn, "Hannah Music", sans-serif';   // (the last: a koron after a note's name)
 
 export class Falling {
   constructor(canvas) {
@@ -18,6 +19,7 @@ export class Falling {
   setSong(song, geometry) {
     this.song = song;
     this.geometry = geometry;
+    if (song.notes.some(n => n.koron)) document.fonts.load('14px "Hannah Music"', '\u{1D1EA}');   // (a canvas doesn't wait for it)
     this.resize();
   }
 
@@ -76,7 +78,11 @@ export class Falling {
       const k = keys[n.midi];
       if (!k) continue;
       const pad = k.black ? 1 : Math.max(2, k.w * 0.1);
-      const x = k.x + pad, ww = k.w - 2 * pad;
+      let x = k.x + pad, ww = k.w - 2 * pad;
+      // A koron is between two keys, and so is its place: halfway from its
+      // letter's key to the black one below it.
+      const flat = n.koron && keys[n.midi - 1];
+      if (flat) { ww = flat.w - 2; x = (k.x + k.w / 2 + flat.x + flat.w / 2) / 2 - ww / 2; }
       const hh = Math.max(4, bottom - top - 2);
       const out = loop && (n.t < loop.from - 1e-6 || n.t >= loop.to - 1e-6);
       const sounding = !out && beat >= n.t && beat < n.t + n.dur;
@@ -84,21 +90,33 @@ export class Falling {
       const pale = this.faint?.includes(n.hand);   // (the app's, while the song waits for hers)
       g.globalAlpha = out ? 0.15 : pale ? (beat >= n.t + n.dur ? 0.12 : 0.3) : beat >= n.t + n.dur ? 0.35 : 1;
       if (sounding && !pale) { g.shadowColor = color[n.hand]; g.shadowBlur = 14; }
-      roundRect(g, x, top + 1, ww, hh, Math.min(6, ww / 3));
-      g.fill();
+      const shown = g.globalAlpha;
+      if (n.koron) {
+        // Only its outline: no key to press, the app plays it.
+        roundRect(g, x + 1.25, top + 2.25, ww - 2.5, Math.max(1, hh - 2.5), Math.min(5, ww / 3));
+        g.globalAlpha = shown * 0.12;
+        g.fill();
+        g.globalAlpha = shown;
+        g.strokeStyle = color[n.hand];
+        g.lineWidth = 2.5;
+        g.stroke();
+      } else {
+        roundRect(g, x, top + 1, ww, hh, Math.min(6, ww / 3));
+        g.fill();
+      }
       g.shadowBlur = 0;
       // Its finger at the bottom, its name above (where the note's long
       // enough for both; else the finger, or the name alone).
       const { fingers, names } = this.labels || {};
       const finger = fingers ? labelFor(n, 'fingers') : '';
       const name = names && names !== 'none' ? labelFor(n, names) : '';
-      g.fillStyle = '#fff';
+      g.fillStyle = n.koron ? dark[n.hand] : '#fff';
       const fit = (label, max) => {
         // As big as fits the note's width (a name is longer than a finger).
         let size = Math.round(Math.min(max, ww * 0.6));
-        g.font = `700 ${size}px "PT Sans", Vazirmatn, sans-serif`;
+        g.font = `700 ${size}px ${FONT}`;
         const tw = g.measureText(label).width;
-        if (tw > ww - 4) { size = Math.max(8, Math.floor(size * (ww - 4) / tw)); g.font = `700 ${size}px "PT Sans", Vazirmatn, sans-serif`; }
+        if (tw > ww - 4) { size = Math.max(8, Math.floor(size * (ww - 4) / tw)); g.font = `700 ${size}px ${FONT}`; }
         return size;
       };
       let ly = bottom - Math.min(11, hh / 2);

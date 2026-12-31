@@ -17,10 +17,11 @@ const pc = midi => ((midi % 12) + 12) % 12;
 // sounds, the left hand's ×1.5) and the bass.
 export function sounding(song, a, b) {
   const w = new Array(12).fill(0), wl = new Array(12).fill(0);
-  let bass = null, left = false;
+  let bass = null, left = false, korons = 0;
   for (const n of song.notes) {
     const over = Math.min(b, n.t + n.dur) - Math.max(a, n.t);
     if (over <= 0) continue;
+    if (n.koron) { korons += over; continue; }   // (in no chord named here)
     const p = pc(n.midi);
     w[p] += over * (n.hand === 'left' ? 1.5 : 1);
     if (n.hand === 'left') wl[p] += over;
@@ -32,15 +33,16 @@ export function sounding(song, a, b) {
   const ls = song.notes.filter(n => n.hand === 'left' && n.t >= a && n.t < b);
   const same = ls.filter(l => song.notes.some(r => r.hand === 'right' && r.t === l.t && pc(r.midi) === pc(l.midi))).length;
   const unison = ls.length >= 2 && same >= 0.75 * ls.length;
-  return { w, wl, bass: bass && pc(bass.midi), left, unison };
+  return { w, wl, bass: bass && pc(bass.midi), left, unison, korons };
 }
 
 // The chord that best fits what's sounding, and how well (0–1), or null.
 // Where the third isn't sounding (a bass note under a tune that doesn't
 // touch it), only the key's own three main chords are named, on their
-// root in the bass: I, IV and V (in a minor key i, iv and V).
-export function best({ w, wl, bass, unison, left }, key) {
-  const total = w.reduce((a, b) => a + b, 0);
+// root in the bass: I, IV and V (in a minor key i, iv and V).  Not in a song
+// with korons: its thirds can be neither major nor minor.
+export function best({ w, wl, bass, unison, left, korons }, key) {
+  const total = w.reduce((a, b) => a + b, korons);
   // (The tune alone, or both hands on it in octaves, doesn't say a chord.)
   if (!total || unison || !left) return null;
   let top = null;
@@ -84,7 +86,7 @@ function keyOf(song) {
   const lastBass = song.notes.filter(n => n.hand === 'left').at(-1);
   const isMinor = lastBass && pc(lastBass.midi) === minor;
   const t = isMinor ? minor : major;
-  const main = new Map(isMinor
+  const main = new Map(song.notes.some(n => n.koron) ? [] : isMinor
     ? [[t, 'm'], [(t + 5) % 12, 'm'], [(t + 7) % 12, '']]
     : [[t, ''], [(t + 5) % 12, ''], [(t + 7) % 12, '']]);
   return { main, sharps: song.key > 0 };

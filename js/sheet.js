@@ -31,12 +31,12 @@ const LINE_GAP = 2.5 * S;      // between one line of music and the next
 // spaces, are from the font's metadata (Bravura.json).
 const G = {
   gClef: '\uE050', fClef: '\uE062',
-  sharp: '\uE262', flat: '\uE260', natural: '\uE261',
+  sharp: '\uE262', flat: '\uE260', natural: '\uE261', koron: '\uE460',
   whole: '\uE0A2', half: '\uE0A3', quarter: '\uE0A4',
   restWhole: '\uE4E3', restHalf: '\uE4E4', rest4: '\uE4E5', rest8: '\uE4E6', rest16: '\uE4E7', rest32: '\uE4E8',
 };
 const WIDTH = {
-  [G.gClef]: 2.684, [G.fClef]: 2.736, [G.sharp]: 0.996, [G.flat]: 0.904, [G.natural]: 0.672,
+  [G.gClef]: 2.684, [G.fClef]: 2.736, [G.sharp]: 0.996, [G.flat]: 0.904, [G.natural]: 0.672, [G.koron]: 1.208,
   [G.whole]: 1.688, [G.half]: 1.18, [G.quarter]: 1.18,
   [G.restWhole]: 1.128, [G.restHalf]: 1.128, [G.rest4]: 1.08, [G.rest8]: 0.988, [G.rest16]: 1.28, [G.rest32]: 1.452,
 };
@@ -581,7 +581,7 @@ export class Sheet {
       const cols = [];
       for (const p of [...ps].reverse()) {
         if (alterOf(p) === p.alter) continue;
-        const glyph = p.alter > 0 ? G.sharp : p.alter < 0 ? G.flat : G.natural;
+        const glyph = p.koron ? G.koron : p.alter > 0 ? G.sharp : p.alter < 0 ? G.flat : G.natural;
         let c = 0;
         while (cols[c]?.some(d => d - p.diatonic < 6)) c++;
         (cols[c] ||= []).push(p.diatonic);

@@ -31,8 +31,8 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
 });
 
 // (The few: a pickup, 6/8, chords in both hands, a song's words in
-// Persian, the longest ones, ties and triplets, a fast one.)
-const FEW = ['happy-farmer', 'row-row-row-your-boat', 'satie-gymnopedie-1', 'jan-e-maryam', 'fur-elise', 'the-entertainer', 'arusak-e-ghashang-e-man', 'hall-of-the-mountain-king', 'chopin-prelude-in-a'];
+// Persian, the longest ones, ties and triplets, a fast one, korons.)
+const FEW = ['happy-farmer', 'row-row-row-your-boat', 'satie-gymnopedie-1', 'jan-e-maryam', 'fur-elise', 'the-entertainer', 'arusak-e-ghashang-e-man', 'hall-of-the-mountain-king', 'chopin-prelude-in-a', 'morgh-e-sahar'];
 const played = process.env.ALL_SONGS ? SONGS : SONGS.filter((s, i) => i === 0 || FEW.includes(s.id));
 if (!process.env.ALL_SONGS && played.length !== FEW.length + 1) PARTS.push(async ({ fail }) => fail(`the few songs played through: ${played.length} found of ${FEW.length + 1}`));
 // Each song a part of its own (they're shared among the browsers).
@@ -79,7 +79,7 @@ for (const s of played) PARTS.push(async ({ b, ok, fail, checkErrors }) => {
           cancelAnimationFrame(p.raf);
           look();
           if (!p.playing || wrong) break;
-          const want = new Set(p.song.notes.filter(n => p.beat >= n.t && p.beat < n.t + n.dur).map(n => n.midi));
+          const want = new Set(p.song.notes.filter(n => !n.koron && p.beat >= n.t && p.beat < n.t + n.dur).map(n => n.midi));   // (a koron has no key)
           const lit = new Set([...document.querySelectorAll('#keyboard .key[data-hand]')].map(k => +k.dataset.midi));
           if (want.size !== lit.size || [...want].some(m => !lit.has(m))) wrong = 'at beat ' + p.beat.toFixed(2) + ': lit ' + [...lit] + ', should be ' + [...want];
         }
@@ -242,6 +242,54 @@ PARTS.push(async ({ b, ok, fail, checkErrors }) => {
   low.length > 3 && !covered.length ? ok(`words: clear of the notes above them in the ${low.length} songs that go low`)
     : fail(`words under a low note, covered by it: ${JSON.stringify(covered.length ? covered : low)}`);
   checkErrors('words under low notes');
+});
+
+// A koron (Morgh-e Sahar has the only ones) is between two keys: it sounds a
+// quarter-tone low, whoever's hand it's in, and the song never waits for it.
+PARTS.push(async ({ b, ok, fail, checkErrors }) => {
+  const r = await b.js(`
+    const wait = ms => new Promise(r => setTimeout(r, ms)), r = {}, h = window.__hannah, p = h.player;
+    location.hash = '#/play/morgh-e-sahar?view=sheet&cats=off&fingers=on&names=letters';
+    for (let i = 0; i < 40 && h.song?.id !== 'morgh-e-sahar'; i++) await wait(50);
+    await wait(300);
+    const korons = h.song.notes.filter(n => n.koron), bar = 3;
+    r.signs = [...document.querySelectorAll('#sheet .acc')].filter(t => t.textContent === '\uE460').length === new Set(korons.map(n => Math.floor(n.t / bar))).size && korons.length > 10;
+    const names = [...document.querySelectorAll('#sheet .finger')].map(t => t.textContent);
+    r.names = names.filter(t => t === 'A\u{1D1EA}' || t === 'E\u{1D1EA}').length === korons.length && !names.some(t => /undefined|NaN|^0$/.test(t));
+    // Its pitch: bar 68, two A korons and a G, over C and G.
+    const made = [], C = AudioContext.prototype, was = C.createOscillator;
+    C.createOscillator = function () { const o = was.call(this); made.push(o); return o; };
+    const heard = async ms => { made.length = 0; p.seek(67 * bar - 0.1); await p.play(); await wait(ms); p.pause(); return midi => made.some(o => Math.abs(1200 * Math.log2(o.frequency.value / (440 * 2 ** ((midi - 69) / 12)))) < 1); };
+    const on = (which, is) => { const x = document.querySelector(which); if (x.classList.contains('on') !== is) x.click(); };
+    on('[data-plays=left]', true); on('[data-plays=right]', true);
+    let is = await heard(1300);
+    r.low = is(80.5) && !is(80) && !is(81) && is(79) && is(48);
+    on('[data-plays=right]', false);               // (the right hand hers: her G silent, the korons not)
+    is = await heard(1300);
+    r.hers = is(80.5) && !is(79) && is(48);
+    document.querySelector('#sound').click();        // (the app silent: they are too)
+    is = await heard(500); r.silent = !made.length;
+    document.querySelector('#sound').click();
+    C.createOscillator = was;
+    // Waiting for both her hands, bars 67 to 82, on a made-up clock: she
+    // strikes what it asks for, and never a koron.
+    on('[data-plays=left]', false); if (!h.settings.wait) document.querySelector('#wait').click();
+    p.seek(66 * bar); await p.play(); cancelAnimationFrame(p.raf);
+    let fake = 0, struck = 0; r.asked = [];
+    p.now = () => fake; p.useAudio = false; p.t0 = p.lastT = 0; p.b0 = p.beat;
+    for (let i = 0; i < 4000 && p.playing && p.beat < 82 * bar; i++) {
+      fake += 0.05; p.tick(); cancelAnimationFrame(p.raf);
+      if (p.beat >= 82 * bar - 1e-6) break;             // (bar 83: an A that's hers)
+      for (const m of [...p.pending() || []]) { if ([80, 81].includes(m)) r.asked.push(p.beat); p.strike(m); struck++; }
+    }
+    r.went = p.beat >= 82 * bar - 1; r.struck = struck === h.song.notes.filter(n => !n.koron && n.t >= 66 * bar && n.t < 82 * bar).length;
+    r.at = p.beat; delete p.now; p.pause();
+    document.querySelector('#wait').click();
+    return r;`);
+  r.signs && r.names ? ok('korons: each with its sign, before the note and after its name') : fail(`korons on the staff: ${JSON.stringify(r)}`);
+  r.low && r.hers && r.silent ? ok("korons: a quarter-tone low, the app's in her hand too, silent as the app is") : fail(`the sound of a koron: ${JSON.stringify(r)}`);
+  r.went && r.struck && !r.asked.length ? ok('korons: waiting for her, the song passes them') : fail(`waiting at the korons: ${JSON.stringify(r)}`);
+  checkErrors('korons');
 });
 
 PARTS.push(async ({ b, ok, fail, checkErrors }) => {

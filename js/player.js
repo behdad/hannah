@@ -309,7 +309,7 @@ export class Player {
       // (A note already late is left out, never sounded all at once with others.)
       if ((this.soundFor ? this.soundFor(n) : this.sound) && audioContext() && this.audioTimeOf(n.t) > audioContext().currentTime - LATE) {
         const dur = n.dur * 60 / this.bpm * 0.96;
-        this.stops.set(n, playNote(n.midi, this.audioTimeOf(n.t), dur));
+        this.stops.set(n, playNote(n.heard, this.audioTimeOf(n.t), dur));
       }
     }
     const clicks = this.clicks;

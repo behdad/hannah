@@ -31,6 +31,8 @@ const appJs = join(ROOT, 'js/app.js');
 
 // The service worker is registered from app.js but resolved against the page.
 rewrite(appJs, t => t.replace(/register\('sw\.js(?:\?v=[0-9a-f]+)?'/, `register('sw.js?v=${assetHash('sw.js')}'`));
+// The sheet music's font, in the stylesheet and in app.js's list of what to keep offline.
+for (const f of [appJs, join(ROOT, 'css/app.css')]) rewrite(f, t => t.replace(/fonts\/music\.woff2(?:\?v=[0-9a-f]+)?/, `fonts/music.woff2?v=${assetHash('fonts/music.woff2')}`));
 const version = new Map(), statics = new Set();
 const visit = file => {
   if (version.has(file)) return;

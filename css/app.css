@@ -1824,11 +1824,11 @@ a.icon { color: inherit; }
    and renamed "Hannah Music" (as its license asks of a modified version:
    fonts/OFL-Bravura.txt).  At 4 staff spaces to the em, as SMuFL fonts
    are drawn: S is 10px, so 40px. */
-@font-face { font-family: 'Hannah Music'; src: url(../fonts/music.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Hannah Music'; src: url(../fonts/music.woff2?v=949db85162) format('woff2'); font-display: block; }
 .score .glyph { font: 40px/1 var(--music); }
 .score .timesig { font: 40px/1 var(--music); text-anchor: middle; fill: var(--ink); }
 .score .barnum { font: italic 11px var(--sans); fill: var(--muted); }
-.score .finger { font: 700 12px var(--sans), 'Vazirmatn'; text-anchor: middle; dominant-baseline: central; }
+.score .finger { font: 700 12px var(--sans), 'Vazirmatn', var(--music); text-anchor: middle; dominant-baseline: central; }
 .score .finger.name { font-weight: 400; font-size: 12.5px; }
 .score .finger.fa { direction: rtl; }   /* (a flat or sharp after its name: on the left) */
 .score .chord { font: 700 15px var(--sans); fill: var(--accent-dark); }
